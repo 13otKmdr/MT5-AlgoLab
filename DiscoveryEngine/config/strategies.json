@@ -1,0 +1,49 @@
+{
+  "mt5_host": "localhost",
+  "mt5_port": 5555,
+  "timeout": 5000,
+  "lookforward_candles": 10,
+  "min_samples": 30,
+  "min_win_rate": 0.50,
+  "min_edge_score": 1.0,
+  "triggers": [
+    {
+      "name": "NNFX-Strategy\Triggers\MACD",
+      "parameters": [12, 26, 9],
+      "buffer_index": 0,
+      "config": {
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      }
+    },
+    {
+      "name": "NNFX-Strategy\Triggers\RSI",
+      "parameters": [14],
+      "buffer_index": 0,
+      "config": {
+        "signal_type": "cross_threshold",
+        "threshold": 50.0
+      }
+    }
+  ],
+  "confirmations": [
+    {
+      "name": "NNFX-Strategy\Confirmations\Stochastic",
+      "parameters": [5, 3, 3],
+      "buffer_index": 0,
+      "config": {
+        "confirmation_type": "same_direction",
+        "threshold": 0.0
+      }
+    },
+    {
+      "name": "NNFX-Strategy\Confirmations\ADX",
+      "parameters": [14],
+      "buffer_index": 0,
+      "config": {
+        "confirmation_type": "threshold",
+        "threshold": 25.0
+      }
+    }
+  ]
+}
