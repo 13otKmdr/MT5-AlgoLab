@@ -57,10 +57,19 @@ Errors are learning opportunities. When something breaks:
 - `.tmp/` - All intermediate files (dossiers, scraped data, temp exports). Never commit, always regenerated.
 - `execution/` - Python scripts (the deterministic tools)
 - `directives/` - SOPs in Markdown (the instruction set)
+- `skills/` - Specialized knowledge packages and workflows
 - `.env` - Environment variables and API keys
 - `credentials.json`, `token.json` - Google OAuth credentials (required files, in `.gitignore`)
 
 **Key principle:** Local files are only for processing. Deliverables live in cloud services (Google Sheets, Slides, etc.) where the user can access them. Everything in `.tmp/` can be deleted and regenerated.
+
+## Standard Troubleshooting Protocols
+
+When tools fail, follow these checks before asking the user:
+
+1.  **Connectivity**: If MT5/ZMQ fails, run `python DiscoveryEngine/health_check.py`.
+2.  **Logic**: If unexpected results occur, run `python DiscoveryEngine/run_tests.py`.
+3.  **Environment**: If imports fail, check `requirements.txt` and run `pip install`.
 
 ## Summary
 

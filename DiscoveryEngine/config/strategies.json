@@ -8,7 +8,7 @@
   "min_edge_score": 1.0,
   "triggers": [
     {
-      "name": "NNFX-Strategy\Triggers\MACD",
+      "name": "NNFX-Strategy\\Triggers\\MACD",
       "parameters": [12, 26, 9],
       "buffer_index": 0,
       "config": {
@@ -17,7 +17,7 @@
       }
     },
     {
-      "name": "NNFX-Strategy\Triggers\RSI",
+      "name": "NNFX-Strategy\\Triggers\\RSI",
       "parameters": [14],
       "buffer_index": 0,
       "config": {
@@ -28,7 +28,7 @@
   ],
   "confirmations": [
     {
-      "name": "NNFX-Strategy\Confirmations\Stochastic",
+      "name": "NNFX-Strategy\\Confirmations\\Stochastic",
       "parameters": [5, 3, 3],
       "buffer_index": 0,
       "config": {
@@ -37,7 +37,7 @@
       }
     },
     {
-      "name": "NNFX-Strategy\Confirmations\ADX",
+      "name": "NNFX-Strategy\\Confirmations\\ADX",
       "parameters": [14],
       "buffer_index": 0,
       "config": {
