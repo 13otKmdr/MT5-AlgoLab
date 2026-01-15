@@ -1,3 +1,3 @@
-from .zmq_client import ZMQClient
+from .mt5_client import MT5Client
 
-__all__ = ["ZMQClient"]
+__all__ = ["MT5Client"]

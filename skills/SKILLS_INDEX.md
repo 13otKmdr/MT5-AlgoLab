@@ -9,6 +9,7 @@ This index serves as a registry of all available specialized skills for the NNFX
 | **[`discovery-engine`](discovery-engine/SKILL.md)** | Orchestrates the NNFX strategy discovery process. | Use when you need to run the Discovery Engine, validate strategies, or find new trading candidates. |
 | **[`mt5-discovery-worker`](mt5-discovery-worker/SKILL.md)** | Manages the MT5 ZeroMQ server. | Use when setting up the MT5 terminal or troubleshooting connection issues. |
 | **[`add-strategy`](add-strategy/SKILL.md)** | Guides configuration of `strategies.json`. | Use when adding new indicators, triggers, or confirmations to the search space. |
+| **[`debug-system`](debug-system/SKILL.md)** | Formal troubleshooting protocols. | Use when the system fails to connect, returns no data, or crashes. |
 
 ## 🔍 Validation Skills (Implicit)
 

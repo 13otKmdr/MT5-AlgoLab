@@ -6,10 +6,25 @@
   "min_samples": 30,
   "min_win_rate": 0.50,
   "min_edge_score": 1.0,
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "AUDUSD",
+    "USDCAD",
+    "USDCHF",
+    "NZDUSD",
+    "XAUUSD"
+  ],
+  "timeframe": "H1",
   "triggers": [
     {
       "name": "NNFX-Strategy\\Triggers\\MACD",
-      "parameters": [12, 26, 9],
+      "parameters": [
+        12,
+        26,
+        9
+      ],
       "buffer_index": 0,
       "config": {
         "signal_type": "cross_zero",
@@ -18,7 +33,9 @@
     },
     {
       "name": "NNFX-Strategy\\Triggers\\RSI",
-      "parameters": [14],
+      "parameters": [
+        14
+      ],
       "buffer_index": 0,
       "config": {
         "signal_type": "cross_threshold",
@@ -29,7 +46,11 @@
   "confirmations": [
     {
       "name": "NNFX-Strategy\\Confirmations\\Stochastic",
-      "parameters": [5, 3, 3],
+      "parameters": [
+        5,
+        3,
+        3
+      ],
       "buffer_index": 0,
       "config": {
         "confirmation_type": "same_direction",
@@ -38,7 +59,9 @@
     },
     {
       "name": "NNFX-Strategy\\Confirmations\\ADX",
-      "parameters": [14],
+      "parameters": [
+        14
+      ],
       "buffer_index": 0,
       "config": {
         "confirmation_type": "threshold",

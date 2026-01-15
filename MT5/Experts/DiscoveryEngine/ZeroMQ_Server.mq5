@@ -139,19 +139,24 @@ string HandleLoadIndicator(string requestJson)
 {
    // Extract payload
    string indicatorName = ExtractNestedJsonValue(requestJson, "payload", "indicator_name");
+   string symbol = ExtractNestedJsonValue(requestJson, "payload", "symbol");
+   if(symbol == "") symbol = _Symbol;
+   
+   string tfStr = ExtractNestedJsonValue(requestJson, "payload", "timeframe");
+   ENUM_TIMEFRAMES period = ParseTimeframe(tfStr);
 
    // Parse parameters array (simplified)
    string paramsStr = ExtractNestedJsonValue(requestJson, "payload", "parameters");
 
    // Create indicator handle
-   int handle = iCustom(_Symbol, _Period, indicatorName);
+   int handle = iCustom(symbol, period, indicatorName);
 
    if(handle == INVALID_HANDLE)
    {
       return "{\"status\":\"ERROR\",\"error\":\"Failed to load indicator: " + indicatorName + "\"}";
    }
 
-   Print("Loaded indicator: ", indicatorName, " with handle: ", handle);
+   Print("Loaded indicator: ", indicatorName, " on ", symbol, " handle: ", handle);
 
    return StringFormat("{\"status\":\"OK\",\"data\":{\"handle\":%d}}", handle);
 }
@@ -165,12 +170,18 @@ string HandleGetBuffer(string requestJson)
    string indicatorName = ExtractNestedJsonValue(requestJson, "payload", "indicator_name");
    int bufferIndex = (int)StringToInteger(ExtractNestedJsonValue(requestJson, "payload", "buffer_index"));
    int count = (int)StringToInteger(ExtractNestedJsonValue(requestJson, "payload", "count"));
+   
+   string symbol = ExtractNestedJsonValue(requestJson, "payload", "symbol");
+   if(symbol == "") symbol = _Symbol;
+   
+   string tfStr = ExtractNestedJsonValue(requestJson, "payload", "timeframe");
+   ENUM_TIMEFRAMES period = ParseTimeframe(tfStr);
 
    // Parse parameters
    string paramsStr = ExtractNestedJsonValue(requestJson, "payload", "parameters");
 
    // Load indicator (simplified - should cache handles in production)
-   int handle = iCustom(_Symbol, _Period, indicatorName);
+   int handle = iCustom(symbol, period, indicatorName);
 
    if(handle == INVALID_HANDLE)
    {
@@ -197,7 +208,7 @@ string HandleGetBuffer(string requestJson)
    }
    dataArray += "]";
 
-   Print("Retrieved ", copied, " values from buffer ", bufferIndex);
+   // Print("Retrieved ", copied, " values from buffer ", bufferIndex);
 
    return "{\"status\":\"OK\",\"data\":" + dataArray + "}";
 }
@@ -208,8 +219,13 @@ string HandleGetBuffer(string requestJson)
 string HandleGetPriceData(string requestJson)
 {
    int count = (int)StringToInteger(ExtractNestedJsonValue(requestJson, "payload", "count"));
-
    if(count <= 0) count = 1000;
+   
+   string symbol = ExtractNestedJsonValue(requestJson, "payload", "symbol");
+   if(symbol == "") symbol = _Symbol;
+   
+   string tfStr = ExtractNestedJsonValue(requestJson, "payload", "timeframe");
+   ENUM_TIMEFRAMES period = ParseTimeframe(tfStr);
 
    // Arrays to hold price data
    double closeData[], openData[], highData[], lowData[];
@@ -222,15 +238,15 @@ string HandleGetPriceData(string requestJson)
    ArrayResize(timeData, count);
 
    // Copy price data
-   int copiedClose = CopyClose(_Symbol, _Period, 0, count, closeData);
-   int copiedOpen = CopyOpen(_Symbol, _Period, 0, count, openData);
-   int copiedHigh = CopyHigh(_Symbol, _Period, 0, count, highData);
-   int copiedLow = CopyLow(_Symbol, _Period, 0, count, lowData);
-   int copiedTime = CopyTime(_Symbol, _Period, 0, count, timeData);
+   int copiedClose = CopyClose(symbol, period, 0, count, closeData);
+   int copiedOpen = CopyOpen(symbol, period, 0, count, openData);
+   int copiedHigh = CopyHigh(symbol, period, 0, count, highData);
+   int copiedLow = CopyLow(symbol, period, 0, count, lowData);
+   int copiedTime = CopyTime(symbol, period, 0, count, timeData);
 
    if(copiedClose <= 0)
    {
-      return "{\"status\":\"ERROR\",\"error\":\"Failed to copy price data\"}";
+      return "{\"status\":\"ERROR\",\"error\":\"Failed to copy price data for " + symbol + "\"}";
    }
 
    // Build JSON response
@@ -281,7 +297,7 @@ string HandleGetPriceData(string requestJson)
    }
    response += "]}}";
 
-   Print("Retrieved ", copiedClose, " price bars");
+   Print("Retrieved ", copiedClose, " price bars for ", symbol);
 
    return response;
 }
@@ -351,3 +367,18 @@ string ExtractNestedJsonValue(string json, string parent, string key)
 }
 
 //+------------------------------------------------------------------+
+//| Helper: Parse Timeframe String                                   |
+//+------------------------------------------------------------------+
+ENUM_TIMEFRAMES ParseTimeframe(string tf)
+{
+   if(tf == "M1") return PERIOD_M1;
+   if(tf == "M5") return PERIOD_M5;
+   if(tf == "M15") return PERIOD_M15;
+   if(tf == "M30") return PERIOD_M30;
+   if(tf == "H1") return PERIOD_H1;
+   if(tf == "H4") return PERIOD_H4;
+   if(tf == "D1") return PERIOD_D1;
+   if(tf == "W1") return PERIOD_W1;
+   if(tf == "MN1") return PERIOD_MN1;
+   return _Period;
+}
