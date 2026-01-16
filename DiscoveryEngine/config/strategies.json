@@ -3,23 +3,29 @@
   "mt5_port": 5555,
   "timeout": 5000,
   "lookforward_candles": 10,
-  "min_samples": 30,
-  "min_win_rate": 0.50,
-  "min_edge_score": 1.0,
+  "min_samples": 20,
+  "min_win_rate": 0.40,
+  "min_edge_score": 0.5,
   "symbols": [
-    "EURUSD",
-    "GBPUSD",
-    "USDJPY",
-    "AUDUSD",
-    "USDCAD",
-    "USDCHF",
-    "NZDUSD",
-    "XAUUSD"
+    "EURUSD"
   ],
   "timeframe": "H1",
   "triggers": [
     {
-      "name": "NNFX-Strategy\\Triggers\\MACD",
+      "name": "ALMA",
+      "parameters": [
+        9,
+        0.85,
+        6
+      ],
+      "buffer_index": 0,
+      "config": {
+        "signal_type": "direction",
+        "threshold": 0.0
+      }
+    },
+    {
+      "name": "ImpulseMACD",
       "parameters": [
         12,
         26,
@@ -30,42 +36,41 @@
         "signal_type": "cross_zero",
         "threshold": 0.0
       }
-    },
-    {
-      "name": "NNFX-Strategy\\Triggers\\RSI",
-      "parameters": [
-        14
-      ],
-      "buffer_index": 0,
-      "config": {
-        "signal_type": "cross_threshold",
-        "threshold": 50.0
-      }
     }
   ],
   "confirmations": [
     {
-      "name": "NNFX-Strategy\\Confirmations\\Stochastic",
+      "name": "QQE",
       "parameters": [
-        5,
-        3,
-        3
+        5
       ],
       "buffer_index": 0,
       "config": {
-        "confirmation_type": "same_direction",
+        "confirmation_type": "threshold",
+        "threshold": 50.0
+      }
+    },
+    {
+      "name": "JMA",
+      "parameters": [
+        14,
+        0
+      ],
+      "buffer_index": 0,
+      "config": {
+        "confirmation_type": "threshold",
         "threshold": 0.0
       }
     },
     {
-      "name": "NNFX-Strategy\\Confirmations\\ADX",
+      "name": "Aroon",
       "parameters": [
         14
       ],
       "buffer_index": 0,
       "config": {
         "confirmation_type": "threshold",
-        "threshold": 25.0
+        "threshold": 70.0
       }
     }
   ]

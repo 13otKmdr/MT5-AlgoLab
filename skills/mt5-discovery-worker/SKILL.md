@@ -1,23 +1,31 @@
 ---
 name: mt5-discovery-worker
-description: MT5 Expert Advisor that acts as a ZeroMQ server to provide indicator and price data to the Discovery Engine.
+description: MT5 Terminal setup for Discovery Engine using the MetaTrader5 Python package
 ---
 
 # MT5 Discovery Worker
 
-This skill manages the MT5 side of the Discovery Engine. It provides a ZeroMQ server that listens for data requests on port 5555.
+This skill manages the MT5 side of the Discovery Engine. For **built-in indicators** (RSI, MACD, etc.), the MetaTrader5 Python package connects directly to the MT5 terminal - **no EA required**.
 
-## Setup
+## Setup for Built-in Indicators
 
-1. **Indicator Catalog**: Ensure indicators listed in `DiscoveryEngine/config/strategies.json` are compiled and present in the `MQL5/Indicators` folder.
-2. **Library**: Ensure the `mql-zmq` library is installed in MT5.
-3. **Attach EA**: Attach `ZeroMQ_Server.mq5` to any chart.
-4. **Allow DLLs**: Ensure "Allow DLL imports" is checked in Tools > Options > Expert Advisors.
+1. **MT5 Terminal**: Ensure MT5 terminal is running and logged into an account.
+2. **Indicator Catalog**: Built-in indicators (RSI, MACD, Stochastic, ADX, etc.) are available by default.
+3. **Python Package**: Install via `pip install MetaTrader5`.
 
 ## Verification
-After attaching the EA, look at the **Experts** tab in the Terminal:
-- Expect: `ZeroMQ Server bound to tcp://*:5555`
-- If you run `health_check.py`, expect: `Client Heartbeat Received`
+Run the health check to verify connectivity:
+```bash
+python DiscoveryEngine/health_check.py --mode all
+```
+
+Expected output:
+- ✅ MT5 connection successful
+- ✅ Price data retrieval working
+- ✅ Indicator handles created successfully
+
+## Custom Indicators (Advanced)
+For custom `.ex5` indicators, you would need a bridge EA. See the LogicLink implementation for details.
 
 ## Key Files
-- `MT5/Experts/DiscoveryEngine/ZeroMQ_Server.mq5`: The main EA source code.
+- `DiscoveryEngine/bridge/mt5_client.py`: Python wrapper for MetaTrader5 package.

@@ -1,0 +1,146 @@
+2026-01-15 19:13:53,659 - INFO - ================================================================================
+2026-01-15 19:13:53,718 - INFO - ================================================================================
+2026-01-15 19:13:53,718 - INFO - 
+Trigger: TRIX
+2026-01-15 19:13:53,718 - INFO - Exit: ATR
+2026-01-15 19:13:53,718 - INFO - Total Confirmations Available: 40
+2026-01-15 19:13:53,746 - INFO - Connected to MT5: MetaTrader 5 (Build 5501)
+2026-01-15 19:13:53,773 - INFO - 
+================================================================================
+2026-01-15 19:13:53,773 - INFO - CONFIRMATION TEST: Test 1: Single Confirmation (Aroon)
+2026-01-15 19:13:53,773 - INFO - Trigger: TRIX | Exit: ATR | Confirmations: 1
+2026-01-15 19:13:53,774 - INFO - ================================================================================
+2026-01-15 19:13:53,774 - INFO - Calculating trigger: TRIX
+2026-01-15 19:13:53,776 - INFO - Calculating exit: ATR
+2026-01-15 19:13:53,778 - INFO - [1/1] Testing: Aroon
+2026-01-15 19:13:53,786 - INFO - 
+================================================================================
+2026-01-15 19:13:53,786 - INFO - SUMMARY: Test 1: Single Confirmation (Aroon)
+2026-01-15 19:13:53,786 - INFO - ================================================================================
+2026-01-15 19:13:53,786 - INFO - Combinations Tested: 1
+2026-01-15 19:13:53,787 - INFO - Profitable (>0 pips): 1
+2026-01-15 19:13:53,787 - INFO - 
+Top 5 Performers:
+2026-01-15 19:13:53,787 - INFO - 1. Aroon: 55.80% WR, +996.9 pips, 276 trades
+2026-01-15 19:13:53,787 - INFO - 
+================================================================================
+2026-01-15 19:13:53,787 - INFO - CONFIRMATION TEST: Test 2: Top 5 Confirmations
+2026-01-15 19:13:53,787 - INFO - Trigger: TRIX | Exit: ATR | Confirmations: 5
+2026-01-15 19:13:53,787 - INFO - ================================================================================
+2026-01-15 19:13:53,788 - INFO - Calculating trigger: TRIX
+2026-01-15 19:13:53,789 - INFO - Calculating exit: ATR
+2026-01-15 19:13:53,790 - INFO - [1/5] Testing: Aroon
+2026-01-15 19:13:53,799 - INFO - [2/5] Testing: ADX
+2026-01-15 19:13:53,806 - INFO - [3/5] Testing: DMI
+2026-01-15 19:13:53,809 - INFO - [4/5] Testing: Vortex
+2026-01-15 19:13:53,812 - INFO - [5/5] Testing: CMF
+2026-01-15 19:13:53,815 - INFO - 
+================================================================================
+2026-01-15 19:13:53,815 - INFO - SUMMARY: Test 2: Top 5 Confirmations
+2026-01-15 19:13:53,815 - INFO - ================================================================================
+2026-01-15 19:13:53,816 - INFO - Combinations Tested: 5
+2026-01-15 19:13:53,816 - INFO - Profitable (>0 pips): 1
+2026-01-15 19:13:53,816 - INFO - 
+Top 5 Performers:
+2026-01-15 19:13:53,816 - INFO - 1. Aroon: 55.80% WR, +996.9 pips, 276 trades
+2026-01-15 19:13:53,816 - INFO - 
+================================================================================
+2026-01-15 19:13:53,817 - INFO - CONFIRMATION TEST: Test 3: Top 15 Confirmations
+2026-01-15 19:13:53,817 - INFO - Trigger: TRIX | Exit: ATR | Confirmations: 15
+2026-01-15 19:13:53,817 - INFO - ================================================================================
+2026-01-15 19:13:53,817 - INFO - Calculating trigger: TRIX
+2026-01-15 19:13:53,819 - INFO - Calculating exit: ATR
+2026-01-15 19:13:53,819 - INFO - [1/15] Testing: ALMA
+2026-01-15 19:13:53,825 - INFO - [2/15] Testing: JMA
+2026-01-15 19:13:53,829 - INFO - [3/15] Testing: TEMA
+2026-01-15 19:13:53,833 - INFO - [4/15] Testing: DEMA
+2026-01-15 19:13:53,837 - INFO - [5/15] Testing: KAMA
+2026-01-15 19:13:53,844 - INFO - [6/15] Testing: HullMA
+2026-01-15 19:13:54,018 - INFO - [7/15] Testing: ZLEMA
+2026-01-15 19:13:54,021 - INFO - [8/15] Testing: T3
+2026-01-15 19:13:54,026 - INFO - [9/15] Testing: VWMA
+2026-01-15 19:13:54,029 - INFO - [10/15] Testing: SMMA
+2026-01-15 19:13:54,035 - INFO - [11/15] Testing: ImpulseMACD
+2026-01-15 19:13:54,038 - INFO - [12/15] Testing: RSI
+2026-01-15 19:13:54,042 - INFO - [13/15] Testing: Stochastic
+2026-01-15 19:13:54,056 - INFO - [14/15] Testing: WilliamsR
+2026-01-15 19:13:54,070 - INFO - [15/15] Testing: CCI
+2026-01-15 19:13:54,086 - INFO - 
+================================================================================
+2026-01-15 19:13:54,086 - INFO - SUMMARY: Test 3: Top 15 Confirmations
+2026-01-15 19:13:54,086 - INFO - ================================================================================
+2026-01-15 19:13:54,086 - INFO - Combinations Tested: 15
+2026-01-15 19:13:54,086 - INFO - Profitable (>0 pips): 11
+2026-01-15 19:13:54,088 - INFO - 
+Top 5 Performers:
+2026-01-15 19:13:54,088 - INFO - 1. CCI: 53.92% WR, +749.3 pips, 293 trades
+2026-01-15 19:13:54,088 - INFO - 2. Stochastic: 52.63% WR, +583.2 pips, 266 trades
+2026-01-15 19:13:54,089 - INFO - 3. WilliamsR: 52.63% WR, +583.2 pips, 266 trades
+2026-01-15 19:13:54,089 - INFO - 4. ImpulseMACD: 54.03% WR, +508.9 pips, 211 trades
+2026-01-15 19:13:54,089 - INFO - 5. TEMA: 50.21% WR, +130.0 pips, 239 trades
+2026-01-15 19:13:54,090 - INFO - 
+================================================================================
+2026-01-15 19:13:54,090 - INFO - CONFIRMATION TEST: Test 4: All 40 Confirmations
+2026-01-15 19:13:54,090 - INFO - Trigger: TRIX | Exit: ATR | Confirmations: 40
+2026-01-15 19:13:54,090 - INFO - ================================================================================
+2026-01-15 19:13:54,090 - INFO - Calculating trigger: TRIX
+2026-01-15 19:13:54,092 - INFO - Calculating exit: ATR
+2026-01-15 19:13:54,093 - INFO - [1/40] Testing: ALMA
+2026-01-15 19:13:54,099 - INFO - [2/40] Testing: JMA
+2026-01-15 19:13:54,102 - INFO - [3/40] Testing: TEMA
+2026-01-15 19:13:54,107 - INFO - [4/40] Testing: DEMA
+2026-01-15 19:13:54,111 - INFO - [5/40] Testing: KAMA
+2026-01-15 19:13:54,117 - INFO - [6/40] Testing: HullMA
+2026-01-15 19:13:54,275 - INFO - [7/40] Testing: ZLEMA
+2026-01-15 19:13:54,279 - INFO - [8/40] Testing: T3
+2026-01-15 19:13:54,285 - INFO - [9/40] Testing: VWMA
+2026-01-15 19:13:54,290 - INFO - [10/40] Testing: SMMA
+2026-01-15 19:13:54,297 - INFO - [11/40] Testing: ImpulseMACD
+2026-01-15 19:13:54,302 - INFO - [12/40] Testing: RSI
+2026-01-15 19:13:54,304 - INFO - [13/40] Testing: Stochastic
+2026-01-15 19:13:54,325 - INFO - [14/40] Testing: WilliamsR
+2026-01-15 19:13:54,338 - INFO - [15/40] Testing: CCI
+2026-01-15 19:13:54,356 - INFO - [16/40] Testing: MFI
+2026-01-15 19:13:54,360 - INFO - [17/40] Testing: ROC
+2026-01-15 19:13:54,366 - INFO - [18/40] Testing: Momentum
+2026-01-15 19:13:54,369 - INFO - [19/40] Testing: QQE
+2026-01-15 19:13:54,372 - INFO - [20/40] Testing: PPO
+2026-01-15 19:13:54,377 - INFO - [21/40] Testing: UltimateOscillator
+2026-01-15 19:13:54,382 - INFO - [22/40] Testing: BBWidth
+2026-01-15 19:13:54,385 - INFO - [23/40] Testing: KeltnerWidth
+2026-01-15 19:13:54,389 - INFO - [24/40] Testing: ChaikinVolatility
+2026-01-15 19:13:54,394 - INFO - [25/40] Testing: HistoricalVolatility
+2026-01-15 19:13:54,398 - INFO - [26/40] Testing: UlcerIndex
+2026-01-15 19:13:54,401 - INFO - [27/40] Testing: MassIndex
+2026-01-15 19:13:54,406 - INFO - [28/40] Testing: DonchianWidth
+2026-01-15 19:13:54,409 - INFO - [29/40] Testing: Aroon
+2026-01-15 19:13:54,419 - INFO - [30/40] Testing: ADX
+2026-01-15 19:13:54,424 - INFO - [31/40] Testing: DMI
+2026-01-15 19:13:54,427 - INFO - [32/40] Testing: Vortex
+2026-01-15 19:13:54,430 - INFO - [33/40] Testing: CMF
+2026-01-15 19:13:54,434 - INFO - [34/40] Testing: OBV
+2026-01-15 19:13:54,437 - INFO - [35/40] Testing: FisherTransform
+2026-01-15 19:13:54,442 - INFO - [36/40] Testing: SchaffTrend
+2026-01-15 19:13:54,457 - INFO - [37/40] Testing: ElderRayBull
+2026-01-15 19:13:54,461 - INFO - [38/40] Testing: ElderRayBear
+2026-01-15 19:13:54,465 - INFO - [39/40] Testing: AwesomeOscillator
+2026-01-15 19:13:54,469 - INFO - [40/40] Testing: KlingerOscillator
+2026-01-15 19:13:54,473 - INFO - 
+================================================================================
+2026-01-15 19:13:54,473 - INFO - SUMMARY: Test 4: All 40 Confirmations
+2026-01-15 19:13:54,474 - INFO - ================================================================================
+2026-01-15 19:13:54,474 - INFO - Combinations Tested: 40
+2026-01-15 19:13:54,474 - INFO - Profitable (>0 pips): 21
+2026-01-15 19:13:54,474 - INFO - 
+Top 5 Performers:
+2026-01-15 19:13:54,474 - INFO - 1. Aroon: 55.80% WR, +996.9 pips, 276 trades
+2026-01-15 19:13:54,474 - INFO - 2. CCI: 53.92% WR, +749.3 pips, 293 trades
+2026-01-15 19:13:54,475 - INFO - 3. ROC: 53.55% WR, +740.2 pips, 282 trades
+2026-01-15 19:13:54,475 - INFO - 4. SchaffTrend: 52.57% WR, +631.0 pips, 272 trades
+2026-01-15 19:13:54,475 - INFO - 5. Stochastic: 52.63% WR, +583.2 pips, 266 trades
+2026-01-15 19:13:54,478 - INFO - 
+================================================================================
+2026-01-15 19:13:54,480 - INFO - ================================================================================
+2026-01-15 19:13:54,481 - INFO - Results saved to: C:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab\output\confirmation_progressive_20260115_191354.json
+2026-01-15 19:13:54,482 - INFO - Log saved to: C:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab\output\logs\confirmation_test_20260115_191353.log
+2026-01-15 19:13:54,482 - INFO - Disconnected from MT5

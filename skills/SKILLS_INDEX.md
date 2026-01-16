@@ -6,8 +6,8 @@ This index serves as a registry of all available specialized skills for the NNFX
 
 | Skill Name | Description | When to Use |
 | :--- | :--- | :--- |
-| **[`discovery-engine`](discovery-engine/SKILL.md)** | Orchestrates the NNFX strategy discovery process. | Use when you need to run the Discovery Engine, validate strategies, or find new trading candidates. |
-| **[`mt5-discovery-worker`](mt5-discovery-worker/SKILL.md)** | Manages the MT5 ZeroMQ server. | Use when setting up the MT5 terminal or troubleshooting connection issues. |
+| **[`discovery-engine`](discovery-engine/SKILL.md)** | Orchestrates the NNFX strategy discovery process using MetaTrader5 Python package. | Use when you need to run the Discovery Engine, validate strategies, or find new trading candidates. |
+| **[`mt5-discovery-worker`](mt5-discovery-worker/SKILL.md)** | Manages MT5 terminal setup for Discovery Engine. | Use when setting up the MT5 terminal or troubleshooting connection issues. |
 | **[`add-strategy`](add-strategy/SKILL.md)** | Guides configuration of `strategies.json`. | Use when adding new indicators, triggers, or confirmations to the search space. |
 | **[`debug-system`](debug-system/SKILL.md)** | Formal troubleshooting protocols. | Use when the system fails to connect, returns no data, or crashes. |
 
@@ -17,7 +17,7 @@ While not separate folders, these scripts are critical "skills" the agent must m
 
 | Script | Purpose | Command |
 | :--- | :--- | :--- |
-| **`health_check.py`** | Verifies ZMQ connectivity to MT5. | `python DiscoveryEngine/health_check.py` |
+| **`health_check.py`** | Verifies MT5 connectivity and data flow. | `python DiscoveryEngine/health_check.py` |
 | **`run_tests.py`** | Verifies logic layer integrity. | `python DiscoveryEngine/run_tests.py` |
 
 ## 🔗 Directives Mapping

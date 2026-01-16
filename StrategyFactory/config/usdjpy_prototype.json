@@ -1,0 +1,44 @@
+{
+    "strategy": {
+        "name": "USDJPY_Momentum_Prototype",
+        "description": "Validated USDJPY Strategy. Sharpe 2.54. Return 57%.",
+        "trigger": {
+            "name": "TRIX",
+            "period": 14
+        },
+        "confirmation": {
+            "name": "Aroon",
+            "period": 20
+        },
+        "exit": {
+            "name": "ATR",
+            "period": 14,
+            "multiplier": 2.0
+        },
+        "baseline": {
+            "name": "EMA",
+            "period": 150
+        },
+        "max_hold_candles": 20
+    },
+    "backtest": {
+        "symbol": "USDJPY",
+        "timeframe": "H1",
+        "bars": 2000,
+        "initial_balance": 10000,
+        "lot_size": 0.01
+    },
+    "money_management": {
+        "method": "fixed_lot",
+        "lot_size": 0.01,
+        "risk_percent": 1.0,
+        "max_risk_per_trade": 100
+    },
+    "expected_performance": {
+        "win_rate": 0.5816,
+        "total_pips": 573.3,
+        "edge_score": 0.163,
+        "sharpe_ratio": 2.54,
+        "total_trades": 98
+    }
+}

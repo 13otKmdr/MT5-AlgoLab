@@ -1,0 +1,162 @@
+2026-01-15 19:19:41,337 - INFO - ================================================================================
+2026-01-15 19:19:41,342 - INFO - ================================================================================
+2026-01-15 19:19:41,343 - INFO - 
+Core Strategy: TRIX + Aroon + ATR
+2026-01-15 19:19:41,343 - INFO - Baseline Indicators: 10
+2026-01-15 19:19:41,343 - INFO - Volume Indicators: 5
+2026-01-15 19:19:41,344 - INFO - Total Tests: 8
+2026-01-15 19:19:41,379 - INFO - Connected to MT5: MetaTrader 5 (Build 5501)
+2026-01-15 19:19:41,396 - INFO - 
+================================================================================
+2026-01-15 19:19:41,397 - INFO - BASELINE & VOLUME STAGE TESTING
+2026-01-15 19:19:41,397 - INFO - Core: TRIX + Aroon + ATR
+2026-01-15 19:19:41,397 - INFO - ================================================================================
+2026-01-15 19:19:41,397 - INFO - Calculating core indicators...
+2026-01-15 19:19:41,405 - INFO - 
+================================================================================
+2026-01-15 19:19:41,406 - INFO - TEST: Test 1: No Filters (Baseline)
+2026-01-15 19:19:41,406 - INFO - ================================================================================
+2026-01-15 19:19:41,406 - INFO - Testing: Baseline=None | Volume=None
+2026-01-15 19:19:41,411 - INFO - 
+================================================================================
+2026-01-15 19:19:41,411 - INFO - SUMMARY: Test 1: No Filters (Baseline)
+2026-01-15 19:19:41,411 - INFO - ================================================================================
+2026-01-15 19:19:41,411 - INFO - Combinations Tested: 1
+2026-01-15 19:19:41,411 - INFO - Valid Results: 1
+2026-01-15 19:19:41,412 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,412 - INFO - 1. Baseline=None, Volume=None: 55.80% WR, +996.9 pips, 276 trades
+2026-01-15 19:19:41,412 - INFO - 
+================================================================================
+2026-01-15 19:19:41,412 - INFO - TEST: Test 2: Single Baseline (EMA 200)
+2026-01-15 19:19:41,412 - INFO - ================================================================================
+2026-01-15 19:19:41,413 - INFO - Testing: Baseline=EMA | Volume=None
+2026-01-15 19:19:41,415 - INFO - 
+================================================================================
+2026-01-15 19:19:41,415 - INFO - SUMMARY: Test 2: Single Baseline (EMA 200)
+2026-01-15 19:19:41,416 - INFO - ================================================================================
+2026-01-15 19:19:41,416 - INFO - Combinations Tested: 1
+2026-01-15 19:19:41,416 - INFO - Valid Results: 1
+2026-01-15 19:19:41,416 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,416 - INFO - 1. Baseline=EMA, Volume=None: 61.11% WR, +1306.9 pips, 234 trades
+2026-01-15 19:19:41,417 - INFO - 
+================================================================================
+2026-01-15 19:19:41,417 - INFO - TEST: Test 3: Top 5 Baselines
+2026-01-15 19:19:41,417 - INFO - ================================================================================
+2026-01-15 19:19:41,418 - INFO - Testing: Baseline=EMA | Volume=None
+2026-01-15 19:19:41,421 - INFO - Testing: Baseline=SMA | Volume=None
+2026-01-15 19:19:41,424 - INFO - Testing: Baseline=EMA | Volume=None
+2026-01-15 19:19:41,429 - INFO - Testing: Baseline=ALMA | Volume=None
+2026-01-15 19:19:41,435 - INFO - Testing: Baseline=JMA | Volume=None
+2026-01-15 19:19:41,438 - INFO - 
+================================================================================
+2026-01-15 19:19:41,439 - INFO - SUMMARY: Test 3: Top 5 Baselines
+2026-01-15 19:19:41,439 - INFO - ================================================================================
+2026-01-15 19:19:41,439 - INFO - Combinations Tested: 5
+2026-01-15 19:19:41,439 - INFO - Valid Results: 5
+2026-01-15 19:19:41,439 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,439 - INFO - 1. Baseline=EMA, Volume=None: 61.11% WR, +1306.9 pips, 234 trades
+2026-01-15 19:19:41,439 - INFO - 2. Baseline=SMA, Volume=None: 63.54% WR, +1244.5 pips, 192 trades
+2026-01-15 19:19:41,440 - INFO - 3. Baseline=EMA, Volume=None: 57.25% WR, +1055.2 pips, 255 trades
+2026-01-15 19:19:41,440 - INFO - 4. Baseline=JMA, Volume=None: 57.25% WR, +1055.2 pips, 255 trades
+2026-01-15 19:19:41,440 - INFO - 5. Baseline=ALMA, Volume=None: 57.26% WR, +888.7 pips, 241 trades
+2026-01-15 19:19:41,440 - INFO - 
+================================================================================
+2026-01-15 19:19:41,440 - INFO - TEST: Test 4: All 10 Baselines
+2026-01-15 19:19:41,440 - INFO - ================================================================================
+2026-01-15 19:19:41,440 - INFO - Testing: Baseline=EMA | Volume=None
+2026-01-15 19:19:41,445 - INFO - Testing: Baseline=SMA | Volume=None
+2026-01-15 19:19:41,447 - INFO - Testing: Baseline=EMA | Volume=None
+2026-01-15 19:19:41,452 - INFO - Testing: Baseline=ALMA | Volume=None
+2026-01-15 19:19:41,456 - INFO - Testing: Baseline=JMA | Volume=None
+2026-01-15 19:19:41,461 - INFO - Testing: Baseline=TEMA | Volume=None
+2026-01-15 19:19:41,464 - INFO - Testing: Baseline=DEMA | Volume=None
+2026-01-15 19:19:41,469 - INFO - Testing: Baseline=HullMA | Volume=None
+2026-01-15 19:19:41,635 - INFO - Testing: Baseline=KAMA | Volume=None
+2026-01-15 19:19:41,640 - INFO - Testing: Baseline=ZLEMA | Volume=None
+2026-01-15 19:19:41,644 - INFO - 
+================================================================================
+2026-01-15 19:19:41,644 - INFO - SUMMARY: Test 4: All 10 Baselines
+2026-01-15 19:19:41,644 - INFO - ================================================================================
+2026-01-15 19:19:41,644 - INFO - Combinations Tested: 10
+2026-01-15 19:19:41,644 - INFO - Valid Results: 10
+2026-01-15 19:19:41,645 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,645 - INFO - 1. Baseline=EMA, Volume=None: 61.11% WR, +1306.9 pips, 234 trades
+2026-01-15 19:19:41,645 - INFO - 2. Baseline=SMA, Volume=None: 63.54% WR, +1244.5 pips, 192 trades
+2026-01-15 19:19:41,645 - INFO - 3. Baseline=EMA, Volume=None: 57.25% WR, +1055.2 pips, 255 trades
+2026-01-15 19:19:41,645 - INFO - 4. Baseline=JMA, Volume=None: 57.25% WR, +1055.2 pips, 255 trades
+2026-01-15 19:19:41,645 - INFO - 5. Baseline=KAMA, Volume=None: 56.97% WR, +961.3 pips, 244 trades
+2026-01-15 19:19:41,646 - INFO - 
+================================================================================
+2026-01-15 19:19:41,646 - INFO - TEST: Test 5: Single Volume (CMF)
+2026-01-15 19:19:41,646 - INFO - ================================================================================
+2026-01-15 19:19:41,646 - INFO - Testing: Baseline=None | Volume=CMF
+2026-01-15 19:19:41,650 - INFO - 
+================================================================================
+2026-01-15 19:19:41,650 - INFO - SUMMARY: Test 5: Single Volume (CMF)
+2026-01-15 19:19:41,650 - INFO - ================================================================================
+2026-01-15 19:19:41,651 - INFO - Combinations Tested: 1
+2026-01-15 19:19:41,651 - INFO - Valid Results: 0
+2026-01-15 19:19:41,651 - INFO - 
+================================================================================
+2026-01-15 19:19:41,651 - INFO - TEST: Test 6: All 5 Volume Indicators
+2026-01-15 19:19:41,651 - INFO - ================================================================================
+2026-01-15 19:19:41,651 - INFO - Testing: Baseline=None | Volume=CMF
+2026-01-15 19:19:41,654 - INFO - Testing: Baseline=None | Volume=OBV
+2026-01-15 19:19:41,659 - INFO - Testing: Baseline=None | Volume=MFI
+2026-01-15 19:19:41,663 - INFO - Testing: Baseline=None | Volume=KlingerOscillator
+2026-01-15 19:19:41,667 - INFO - Testing: Baseline=None | Volume=VWMA
+2026-01-15 19:19:41,677 - INFO - 
+================================================================================
+2026-01-15 19:19:41,678 - INFO - SUMMARY: Test 6: All 5 Volume Indicators
+2026-01-15 19:19:41,678 - INFO - ================================================================================
+2026-01-15 19:19:41,679 - INFO - Combinations Tested: 5
+2026-01-15 19:19:41,679 - INFO - Valid Results: 2
+2026-01-15 19:19:41,679 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,679 - INFO - 1. Baseline=None, Volume=OBV: 54.59% WR, +560.7 pips, 185 trades
+2026-01-15 19:19:41,680 - INFO - 2. Baseline=None, Volume=KlingerOscillator: 55.68% WR, +533.5 pips, 185 trades
+2026-01-15 19:19:41,680 - INFO - 
+================================================================================
+2026-01-15 19:19:41,680 - INFO - TEST: Test 7: Best Baseline + Best Volume
+2026-01-15 19:19:41,680 - INFO - ================================================================================
+2026-01-15 19:19:41,680 - INFO - Testing: Baseline=EMA | Volume=CMF
+2026-01-15 19:19:41,685 - INFO - 
+================================================================================
+2026-01-15 19:19:41,685 - INFO - SUMMARY: Test 7: Best Baseline + Best Volume
+2026-01-15 19:19:41,685 - INFO - ================================================================================
+2026-01-15 19:19:41,686 - INFO - Combinations Tested: 1
+2026-01-15 19:19:41,686 - INFO - Valid Results: 0
+2026-01-15 19:19:41,686 - INFO - 
+================================================================================
+2026-01-15 19:19:41,686 - INFO - TEST: Test 8: All Baseline + Volume Combinations (Top 3 each)
+2026-01-15 19:19:41,686 - INFO - ================================================================================
+2026-01-15 19:19:41,687 - INFO - Testing: Baseline=EMA | Volume=CMF
+2026-01-15 19:19:41,690 - INFO - Testing: Baseline=EMA | Volume=OBV
+2026-01-15 19:19:41,695 - INFO - Testing: Baseline=EMA | Volume=MFI
+2026-01-15 19:19:41,698 - INFO - Testing: Baseline=SMA | Volume=CMF
+2026-01-15 19:19:41,702 - INFO - Testing: Baseline=SMA | Volume=OBV
+2026-01-15 19:19:41,706 - INFO - Testing: Baseline=SMA | Volume=MFI
+2026-01-15 19:19:41,708 - INFO - Testing: Baseline=EMA | Volume=CMF
+2026-01-15 19:19:41,712 - INFO - Testing: Baseline=EMA | Volume=OBV
+2026-01-15 19:19:41,715 - INFO - Testing: Baseline=EMA | Volume=MFI
+2026-01-15 19:19:41,719 - INFO - 
+================================================================================
+2026-01-15 19:19:41,719 - INFO - SUMMARY: Test 8: All Baseline + Volume Combinations (Top 3 each)
+2026-01-15 19:19:41,720 - INFO - ================================================================================
+2026-01-15 19:19:41,720 - INFO - Combinations Tested: 9
+2026-01-15 19:19:41,720 - INFO - Valid Results: 3
+2026-01-15 19:19:41,720 - INFO - 
+Top 5 Performers:
+2026-01-15 19:19:41,721 - INFO - 1. Baseline=SMA, Volume=OBV: 62.42% WR, +922.6 pips, 157 trades
+2026-01-15 19:19:41,721 - INFO - 2. Baseline=EMA, Volume=OBV: 58.38% WR, +782.8 pips, 173 trades
+2026-01-15 19:19:41,721 - INFO - 3. Baseline=EMA, Volume=OBV: 56.74% WR, +665.3 pips, 178 trades
+2026-01-15 19:19:41,724 - INFO - 
+================================================================================
+2026-01-15 19:19:41,727 - INFO - ================================================================================
+2026-01-15 19:19:41,727 - INFO - Results saved to: C:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab\output\baseline_volume_20260115_191941.json
+2026-01-15 19:19:41,728 - INFO - Log saved to: C:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab\output\logs\baseline_volume_test_20260115_191941.log
+2026-01-15 19:19:41,728 - INFO - Disconnected from MT5

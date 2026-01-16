@@ -1,0 +1,87 @@
+"""
+Socket Client for Logic-Link Bridge
+Communicates with LogicLink.mq5 EA for custom indicator data
+"""
+import socket
+import logging
+import numpy as np
+from typing import List, Any, Optional
+
+logger = logging.getLogger(__name__)
+
+class SocketClient:
+    """Socket client for MT5 LogicLink bridge"""
+    
+    def __init__(self, host: str = "127.0.0.1", port: int = 5556):
+        self.host = host
+        self.port = port
+        self.sock = None
+
+    def connect(self) -> bool:
+        """Connect to the LogicLink server"""
+        try:
+            self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.sock.settimeout(5.0)
+            self.sock.connect((self.host, self.port))
+            logger.info(f"Connected to LogicLink at {self.host}:{self.port}")
+            return True
+        except Exception as e:
+            logger.error(f"Socket connection error: {e}")
+            self.sock = None
+            return False
+
+    def disconnect(self):
+        """Disconnect from the LogicLink server"""
+        if self.sock:
+            self.sock.close()
+            self.sock = None
+            logger.info("Disconnected from LogicLink")
+
+    def get_custom_buffer(
+        self,
+        symbol: str,
+        timeframe_minutes: int,
+        indicator_name: str,
+        buffer_index: int,
+        count: int,
+        params: List[Any]
+    ) -> Optional[np.ndarray]:
+        """
+        Request custom indicator buffer from LogicLink EA
+        """
+        if not self.sock:
+            if not self.connect():
+                return None
+
+        # Format: GET_CUSTOM|SYMBOL|PERIOD|NAME|BUFFER|COUNT|PARAM1,PARAM2,...
+        params_str = ",".join(map(str, params))
+        request = f"GET_CUSTOM|{symbol}|{timeframe_minutes}|{indicator_name}|{buffer_index}|{count}|{params_str}"
+        
+        try:
+            self.sock.sendall(request.encode('utf-8'))
+            
+            # Receive response (using a large buffer for data)
+            # Response format: OK|val1,val2,val3... or ERROR|MSG
+            data = b""
+            while True:
+                chunk = self.sock.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+                if b"\x00" in chunk or len(chunk) < 65536: # Simple check for end of stream if EA closes or sends all
+                    # Note: In MQL5 SocketWrite might not send null terminator unless we add it
+                    # For simplicity, we assume we get enough data or timeout
+                    break
+            
+            response = data.decode('utf-8').strip('\x00')
+            if response.startswith("OK|"):
+                values_str = response[3:].split(',')
+                return np.array([float(v) for v in values_str if v], dtype=np.float64)
+            else:
+                logger.error(f"LogicLink error: {response}")
+                return None
+                
+        except Exception as e:
+            logger.error(f"Socket communication error: {e}")
+            self.disconnect()
+            return None

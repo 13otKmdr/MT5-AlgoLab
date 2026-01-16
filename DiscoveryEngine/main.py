@@ -63,8 +63,8 @@ class DiscoveryEngine:
         conn.close()
     
     def run_discovery(self, data_count: int = 1000):
-        """Run discovery process using MT5 price data"""
-        logger.info("Starting Discovery Engine (MT5 Official Package)...")
+        """Run discovery process using MT5 price data and built-in indicators"""
+        logger.info("Starting Discovery Engine (MT5 Built-in Indicators)...")
         
         if not self.mt5_client.connect():
             logger.error("Failed to connect to MT5")
@@ -72,12 +72,16 @@ class DiscoveryEngine:
         
         symbols = self.config.get("symbols", ["EURUSD"])
         timeframe = self.config.get("timeframe", "H1")
+        triggers = self.config.get("triggers", [])
+        confirmations = self.config.get("confirmations", [])
+        
+        candidates = []
         
         try:
             for symbol in symbols:
                 logger.info(f"Processing Symbol: {symbol} ({timeframe})")
                 
-                # Get price data using official MT5 package
+                # Get price data
                 price_data = self.mt5_client.get_price_data(
                     symbol=symbol,
                     timeframe=timeframe,
@@ -89,15 +93,103 @@ class DiscoveryEngine:
                     continue
                 
                 close_prices = price_data['close'].values
-                logger.info(f"Retrieved {len(close_prices)} bars for {symbol}")
                 
-                # NOTE: Custom indicator buffers require a separate native-socket EA
-                # For now, Discovery Engine works with price data only
-                # Future: Add native socket EA for iCustom indicator buffers
+                for trigger in triggers:
+                    # Create trigger handle
+                    t_handle = self.mt5_client.get_indicator_handle(
+                        indicator_type=trigger["name"],
+                        symbol=symbol,
+                        timeframe=timeframe,
+                        params=trigger.get("parameters", [])
+                    )
+                    
+                    if t_handle is None or t_handle == -1:
+                        continue
+                    
+                    # Get trigger buffer
+                    t_buffer = self.mt5_client.get_indicator_buffer(
+                        handle=t_handle,
+                        buffer_index=trigger.get("buffer_index", 0),
+                        count=data_count
+                    )
+                    
+                    if t_buffer is None:
+                        self.mt5_client.release_handle(t_handle)
+                        continue
+                        
+                    for confirmation in confirmations:
+                        # Create confirmation handle
+                        c_handle = self.mt5_client.get_indicator_handle(
+                            indicator_type=confirmation["name"],
+                            symbol=symbol,
+                            timeframe=timeframe,
+                            params=confirmation.get("parameters", [])
+                        )
+                        
+                        if c_handle is None or c_handle == -1:
+                            continue
+                        
+                        # Get confirmation buffer
+                        c_buffer = self.mt5_client.get_indicator_buffer(
+                            handle=c_handle,
+                            buffer_index=confirmation.get("buffer_index", 0),
+                            count=data_count
+                        )
+                        
+                        if c_buffer is None:
+                            self.mt5_client.release_handle(c_handle)
+                            continue
+                        
+                        logger.info(f"Testing: {trigger['name']} + {confirmation['name']} on {symbol}")
+                        
+                        # Run validation
+                        result = self.validator.test_strategy_combination(
+                            trigger_buffer=t_buffer.tolist(),
+                            confirmation_buffer=c_buffer.tolist(),
+                            price_buffer=close_prices.tolist(),
+                            trigger_config=trigger.get("config", {}),
+                            confirmation_config=confirmation.get("config", {})
+                        )
+                        
+                        if result:
+                            # Calculate extended metrics
+                            metrics = self.calculator.calculate_metrics(result["pips_array"])
+                            
+                            # Merge results
+                            full_metrics = {
+                                "symbol": symbol,
+                                "timeframe": timeframe,
+                                "trigger_name": trigger["name"],
+                                "trigger_params": str(trigger.get("parameters", [])),
+                                "confirmation_name": confirmation["name"],
+                                "confirmation_params": str(confirmation.get("parameters", [])),
+                                **result,
+                                **metrics
+                            }
+                            
+                            # Check if candidate
+                            if full_metrics["win_rate"] >= self.calculator.min_win_rate and \
+                               full_metrics["edge_score"] >= self.calculator.min_edge_score:
+                                logger.info(f" -> Candidate found! Win Rate: {full_metrics['win_rate']:.2f}, Edge: {full_metrics['edge_score']:.2f}")
+                                candidates.append(full_metrics)
+                                self._save_to_database(full_metrics)
+                        
+                        self.mt5_client.release_handle(c_handle)
+                    
+                    self.mt5_client.release_handle(t_handle)
+            
+            if candidates:
+                self._save_candidates(candidates)
+                logger.info(f"Discovery complete. Found {len(candidates)} candidates.")
+            else:
+                logger.info("Discovery complete. No candidates found.")
                 
+        except Exception as e:
+            logger.error(f"Error during discovery: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
         finally:
             self.mt5_client.disconnect()
-            logger.info("Discovery Engine complete")
     
     def _save_to_database(self, metrics: Dict):
         """Save strategy metrics to SQLite database"""

@@ -1,0 +1,98 @@
+[
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "ALMA",
+    "confirmation": "JMA",
+    "total_trades": 982,
+    "wins": 463,
+    "losses": 519,
+    "win_rate": 0.4714867617107943,
+    "edge_score": -0.05702647657841142,
+    "total_pips": 180.19999999999817
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "ALMA",
+    "confirmation": "Aroon",
+    "total_trades": 456,
+    "wins": 209,
+    "losses": 247,
+    "win_rate": 0.4583333333333333,
+    "edge_score": -0.08333333333333337,
+    "total_pips": 88.40000000001086
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "JMA",
+    "total_trades": 416,
+    "wins": 212,
+    "losses": 204,
+    "win_rate": 0.5096153846153846,
+    "edge_score": 0.019230769230769162,
+    "total_pips": 469.2000000000014
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "Aroon",
+    "total_trades": 271,
+    "wins": 133,
+    "losses": 138,
+    "win_rate": 0.4907749077490775,
+    "edge_score": -0.01845018450184499,
+    "total_pips": 313.1000000000019
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "Stochastic",
+    "total_trades": 243,
+    "wins": 118,
+    "losses": 125,
+    "win_rate": 0.48559670781893005,
+    "edge_score": -0.028806584362139898,
+    "total_pips": 197.60000000000875
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "RSI",
+    "total_trades": 287,
+    "wins": 140,
+    "losses": 147,
+    "win_rate": 0.4878048780487805,
+    "edge_score": -0.024390243902439046,
+    "total_pips": 163.90000000000822
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "CCI",
+    "total_trades": 273,
+    "wins": 129,
+    "losses": 144,
+    "win_rate": 0.4725274725274725,
+    "edge_score": -0.05494505494505497,
+    "total_pips": 95.09999999999907
+  },
+  {
+    "symbol": "EURUSD",
+    "timeframe": "H1",
+    "trigger": "TRIX",
+    "confirmation": "WilliamsR",
+    "total_trades": 243,
+    "wins": 118,
+    "losses": 125,
+    "win_rate": 0.48559670781893005,
+    "edge_score": -0.028806584362139898,
+    "total_pips": 197.60000000000875
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "timestamp": "20260115_202319",
+  "params": {
+    "trix": 14,
+    "aroon": 20,
+    "ema": 150,
+    "atr_mult": 2.0
+  },
+  "results": {
+    "EURUSD": {
+      "total_trades": 81,
+      "wins": 42,
+      "losses": 39,
+      "win_rate": 0.5185185185185185,
+      "total_pips": 18.385714285715828,
+      "avg_pips": 0.22698412698414602,
+      "edge_score": 0.03703703703703698,
+      "total_profit": 1.8385714285715782,
+      "gross_profit": 86.1899999999998,
+      "gross_loss": 84.35142857142819,
+      "profit_factor": 1.0217965653896985,
+      "max_drawdown": 14.04857142856963,
+      "max_drawdown_pct": 0.1404857142856963,
+      "sharpe_ratio": 0.1657338322804681,
+      "recovery_factor": 0.1308724832215039,
+      "avg_hold_time": 7.444444444444445,
+      "max_hold_time": 20.0,
+      "consecutive_wins": 5,
+      "consecutive_losses": 6,
+      "final_balance": 10001.838571428565,
+      "return_pct": 0.018385714285650466
+    },
+    "GBPUSD": {
+      "total_trades": 71,
+      "wins": 31,
+      "losses": 40,
+      "win_rate": 0.43661971830985913,
+      "total_pips": -234.62857142857683,
+      "avg_pips": -3.3046277665996735,
+      "edge_score": -0.12676056338028174,
+      "total_profit": -23.46285714285767,
+      "gross_profit": 76.46714285714197,
+      "gross_loss": 99.92999999999964,
+      "profit_factor": 0.7652070735228884,
+      "max_drawdown": 27.562857142855137,
+      "max_drawdown_pct": 0.2756285714285514,
+      "sharpe_ratio": -1.965303862933061,
+      "recovery_factor": -0.8512490929823553,
+      "avg_hold_time": 9.211267605633802,
+      "max_hold_time": 20.0,
+      "consecutive_wins": 5,
+      "consecutive_losses": 5,
+      "final_balance": 9976.537142857147,
+      "return_pct": -0.23462857142852955
+    },
+    "USDJPY": {
+      "total_trades": 98,
+      "wins": 57,
+      "losses": 41,
+      "win_rate": 0.5816326530612245,
+      "total_pips": 57338.57142856891,
+      "avg_pips": 585.0874635568256,
+      "edge_score": 0.16326530612244894,
+      "total_profit": 5733.857142856893,
+      "gross_profit": 19918.714285714228,
+      "gross_loss": 14184.857142857341,
+      "profit_factor": 1.4042238201703794,
+      "max_drawdown": 2424.4285714285925,
+      "max_drawdown_pct": 24.244285714285922,
+      "sharpe_ratio": 2.542662103592261,
+      "recovery_factor": 2.365034470567315,
+      "avg_hold_time": 8.826530612244898,
+      "max_hold_time": 20.0,
+      "consecutive_wins": 8,
+      "consecutive_losses": 6,
+      "final_balance": 15733.85714285689,
+      "return_pct": 57.338571428568905
+    }
+  },
+  "summary": {
+    "total_trades": 250,
+    "total_pips": 57122.32857142605,
+    "profitable_symbols": [
+      "EURUSD",
+      "USDJPY"
+    ]
+  }
+}

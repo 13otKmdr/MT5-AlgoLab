@@ -1,0 +1,44 @@
+{
+    "strategy": {
+        "name": "TRIX_Aroon_EMA_Optimized",
+        "description": "Optimized parameters (In-Sample WR 54.7%, but Failed OOS Validation)",
+        "trigger": {
+            "name": "TRIX",
+            "period": 14
+        },
+        "confirmation": {
+            "name": "Aroon",
+            "period": 20
+        },
+        "exit": {
+            "name": "ATR",
+            "period": 14,
+            "multiplier": 2.0
+        },
+        "baseline": {
+            "name": "EMA",
+            "period": 150
+        },
+        "max_hold_candles": 20
+    },
+    "backtest": {
+        "symbol": "EURUSD",
+        "timeframe": "H1",
+        "bars": 1000,
+        "initial_balance": 10000,
+        "lot_size": 0.01
+    },
+    "money_management": {
+        "method": "fixed_lot",
+        "lot_size": 0.01,
+        "risk_percent": 1.0,
+        "max_risk_per_trade": 100
+    },
+    "expected_performance": {
+        "win_rate": 0.5471,
+        "total_pips": 60.1,
+        "edge_score": 0.094,
+        "avg_pips_trade": 1.13,
+        "total_trades": 53
+    }
+}
