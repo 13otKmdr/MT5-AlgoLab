@@ -116,13 +116,53 @@ class TrixAroonEmaStrategy:
         if current_index - entry_index >= self.max_hold_candles:
             return True, self.close[current_index], "max_hold"
         
-        # Check if stop loss hit
-        if self.low[current_index] <= stop_loss:
-            return True, stop_loss, "stop_loss"
+        # Check if stop loss hit (if SL is active)
+        if stop_loss is not None:
+            if self.low[current_index] <= stop_loss and stop_loss < entry_price: # Sell SL or Buy SL below entry
+                 # Logic for BUY: SL is below. 
+                 # Logic for SELL: SL is above. 
+                 # We need to know direction to properly check SL.
+                 # Current implementation implies 'stop_loss' is a price level.
+                 # If BUY trade: SL < Entry. if Low <= SL, Close.
+                 # If SELL trade: SL > Entry. if High >= SL, Close.
+                 # WE MISSED DIRECTION! `check_exit` needs direction or implied by entry/sl relation.
+                 pass
+
+        # To fix the direction issue properly without breaking interface:
+        # Determine direction from Stop Loss vs Entry Price relation
+        is_buy = stop_loss < entry_price if stop_loss else take_profit > entry_price if take_profit else True 
+        # Fallback: We need to pass direction to check_exit explicitly or infer.
+        # Let's infer: If SL < Entry -> Buy. If SL > Entry -> Sell.
         
-        # Check if take profit hit
-        if self.high[current_index] >= take_profit:
-            return True, take_profit, "take_profit"
+        direction = 1
+        if stop_loss and stop_loss > entry_price: direction = -1
+        elif take_profit and take_profit < entry_price: direction = -1
+        
+        # 1. Check Hard SL
+        if stop_loss is not None:
+            if direction == 1 and self.low[current_index] <= stop_loss:
+                return True, stop_loss, "stop_loss"
+            if direction == -1 and self.high[current_index] >= stop_loss:
+                return True, stop_loss, "stop_loss"
+
+        # 2. Check Hard TP
+        if take_profit is not None:
+            if direction == 1 and self.high[current_index] >= take_profit:
+                return True, take_profit, "take_profit"
+            if direction == -1 and self.low[current_index] <= take_profit:
+                return True, take_profit, "take_profit"
+                
+        # 3. Check Runner Exit (Indicator Reversal) - Only if TP is None (Runner Phase)
+        # Or always check? NNFX says exit if indicator flips.
+        if take_profit is None:
+            # TRIX Reversal Logic:
+            # Buy Exit: TRIX turns negative (or crosses down? simple zero cross for now)
+            # Sell Exit: TRIX turns positive
+            trix_val = self.trix[current_index]
+            if direction == 1 and trix_val < 0:
+                return True, self.close[current_index], "exit_indicator"
+            if direction == -1 and trix_val > 0:
+                return True, self.close[current_index], "exit_indicator"
         
         return False, None, None
     

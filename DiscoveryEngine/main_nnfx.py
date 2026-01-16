@@ -43,7 +43,10 @@ class NNFXDiscoveryEngine:
         try:
             settings = self.config['symbol_settings']
             symbols = settings['symbols']
-            timeframe = settings['timeframe']
+            timeframes = settings['timeframe']
+            if isinstance(timeframes, str):
+                timeframes = [timeframes]
+                
             count = settings['data_count']
             
             # Cartesian Product of Components
@@ -56,10 +59,12 @@ class NNFXDiscoveryEngine:
                 comps['exits']
             ))
             
-            logger.info(f"Generated {len(combos)} strategy combinations to test per symbol.")
+            logger.info(f"Generated {len(combos)} strategy combinations to test per symbol/timeframe.")
             
             for symbol in symbols:
-                self._process_symbol(symbol, timeframe, count, combos)
+                for tf in timeframes:
+                    logger.info(f"--- Scanning {symbol} on {tf} ---")
+                    self._process_symbol(symbol, tf, count, combos)
                 
         finally:
             self.client.disconnect()
@@ -103,7 +108,8 @@ class NNFXDiscoveryEngine:
                 'close': price_data['close'].values,
                 'high': price_data['high'].values,
                 'low': price_data['low'].values,
-                'atr': price_data['atr'].values
+                'atr': price_data['atr'].values,
+                'time': price_data['time'].values
             }
             data_dict.update(components_data)
                 
@@ -128,10 +134,24 @@ class NNFXDiscoveryEngine:
                 atr_multiplier_tp1=1.0
             )
             
-            metrics = self.validator.calculate_metrics(trades)
+            metrics = self.validator.calculate_interleaved_metrics(trades)
             
-            if metrics['win_rate'] > 0.5 and metrics['total_pips'] > 0:
-                logger.info(f"  FOUND: {trigger['name']}/{confirm['name']} -> WR:{metrics['win_rate']:.2%} Pips:{metrics['total_pips']:.1f}")
+            # Robustness Filter
+            # 1. High Score (> 50%)
+            # 2. Passed Robustness Check (IS/OOS Variance < 20%)
+            
+            is_m = metrics['is_metrics']
+            oos_m = metrics['oos_metrics']
+            
+            score = metrics['robustness_score']
+            variation = metrics['variation_pct']
+            passed = metrics['passed']
+            
+            if passed: # Strict Pass
+                logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']}")
+                logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.1f}")
+                logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.1f}")
+                logger.info(f"    Robustness: {score:.2f} (Var: {variation:.1%})")
 
     def _get_indicator(self, symbol, time, conf, count):
         # Wrapper to fetch from MT5

@@ -26,30 +26,50 @@ class Position:
         self.take_profit = take_profit
         self.lot_size = lot_size
         
-        self.exit_index = None
-        self.exit_price = None
-        self.exit_reason = None
-        self.pips = None
-        self.profit = None
-        self.is_closed = False
+        self.tp1_exit_index = None
+        self.tp1_exit_price = None
+        self.tp1_pips = 0.0
+        self.tp1_profit = 0.0
+        
+        self.runner_exit_index = None
+        self.runner_exit_price = None
+        self.runner_pips = 0.0
+        self.runner_profit = 0.0
+        
+        self.is_partial_closed = False
+        
+    def close_partial(self, exit_index: int, exit_price: float, percent: float = 0.5):
+        """Close a portion of the position (TP1)"""
+        self.tp1_exit_index = exit_index
+        self.tp1_exit_price = exit_price
+        self.is_partial_closed = True
+        
+        partial_lots = self.lot_size * percent
+        self.tp1_pips = (exit_price - self.entry_price) * 10000 
+        if self.entry_price > 10: self.tp1_pips /= 100 # JPY adjustment simplified
+        
+        self.tp1_profit = self.tp1_pips * partial_lots * 10 
         
     def close(self, exit_index: int, exit_price: float, exit_reason: str):
-        """
-        Close the position
-        
-        Args:
-            exit_index: Bar index where position was closed
-            exit_price: Exit price
-            exit_reason: Reason for exit ('stop_loss', 'take_profit', 'max_hold')
-        """
+        """Close the remainder of the position"""
         self.exit_index = exit_index
         self.exit_price = exit_price
         self.exit_reason = exit_reason
         self.is_closed = True
         
-        # Calculate P&L
-        self.pips = (exit_price - self.entry_price) * 10000  # For 4-digit pairs
-        self.profit = self.pips * self.lot_size * 10  # $10 per pip per 0.01 lot
+        # Calculate Runner P&L (Remaining 50%)
+        # Note: If partial open, this closes remainder. If full open, closes all.
+        remaining_lots = self.lot_size * 0.5 if self.is_partial_closed else self.lot_size
+        
+        raw_pips = (exit_price - self.entry_price) * 10000
+        if self.entry_price > 10: raw_pips /= 100
+        
+        self.runner_pips = raw_pips
+        self.runner_profit = self.runner_pips * remaining_lots * 10
+        
+        # Aggregate
+        self.pips = self.tp1_pips + self.runner_pips
+        self.profit = self.tp1_profit + self.runner_profit
         
     def get_hold_time(self) -> int:
         """Return number of candles position was held"""
@@ -61,7 +81,7 @@ class Position:
         """Return True if position was profitable"""
         if not self.is_closed:
             return None
-        return self.pips > 0
+        return self.profit > 0
     
     def to_dict(self) -> dict:
         """Convert position to dictionary"""
@@ -71,11 +91,12 @@ class Position:
             "exit_index": int(self.exit_index) if self.exit_index is not None else None,
             "exit_price": float(self.exit_price) if self.exit_price is not None else None,
             "exit_reason": self.exit_reason,
-            "stop_loss": float(self.stop_loss),
-            "take_profit": float(self.take_profit),
+            "stop_loss": float(self.stop_loss) if self.stop_loss else 0.0,
+            "take_profit": float(self.take_profit) if self.take_profit else 0.0,
             "lot_size": float(self.lot_size),
             "pips": float(self.pips) if self.pips is not None else None,
             "profit": float(self.profit) if self.profit is not None else None,
             "hold_time": int(self.get_hold_time()) if self.get_hold_time() is not None else None,
-            "is_winner": bool(self.is_winner()) if self.is_winner() is not None else None
+            "is_winner": bool(self.is_winner()) if self.is_winner() is not None else None,
+            "tp1_hit": self.is_partial_closed
         }

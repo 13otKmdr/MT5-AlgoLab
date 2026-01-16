@@ -82,21 +82,53 @@ class BacktestEngine:
             # Check if we have an open position
             if self.current_position is not None:
                 # Check for exit
+                # Need to update strat check_exit signature? No, we inferred direction.
+                
+                # Dynamic Management
+                current_sl = self.current_position.stop_loss
+                current_tp = self.current_position.take_profit
+                
+                # If partial taken, TP is removed (Runner Mode)
+                if self.current_position.is_partial_closed:
+                    current_tp = None
+                
                 exit_triggered, exit_price, exit_reason = self.strategy.check_exit(
                     self.current_position.entry_index,
                     i,
                     self.current_position.entry_price,
-                    self.current_position.stop_loss,
-                    self.current_position.take_profit
+                    current_sl,
+                    current_tp
                 )
                 
                 if exit_triggered:
-                    # Close position
-                    self.current_position.close(i, exit_price, exit_reason)
-                    self.balance += self.current_position.profit
-                    self.positions.append(self.current_position)
-                    
-                    self.current_position = None
+                    # Handle Exits
+                    if exit_reason == "take_profit":
+                        # TP1 HIT -> Partial Close + Move SL to BE
+                        self.current_position.close_partial(i, exit_price, percent=0.5)
+                        
+                        # Move SL to Breakeven
+                        # Adjust slightly for spread if possible, but pure BE for now
+                        self.current_position.stop_loss = self.current_position.entry_price
+                        
+                        # Remove TP (Runner runs free)
+                        self.current_position.take_profit = None
+                        
+                        # Log/Track?
+                        # Continue holding...
+                        pass
+                        
+                    elif exit_reason in ["stop_loss", "max_hold", "exit_indicator"]:
+                        # Full Close (Remainder)
+                        self.current_position.close(i, exit_price, exit_reason)
+                        self.balance += self.current_position.profit
+                        self.positions.append(self.current_position)
+                        self.current_position = None
+                        
+                    elif exit_reason == "end_of_data": # Fallback
+                        self.current_position.close(i, exit_price, exit_reason)
+                        self.balance += self.current_position.profit
+                        self.positions.append(self.current_position)
+                        self.current_position = None
             
             # Check for new entry (only if no open position)
             if self.current_position is None:

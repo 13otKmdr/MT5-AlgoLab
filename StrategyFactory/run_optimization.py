@@ -12,12 +12,14 @@ from datetime import datetime
 from concurrent.futures import ProcessPoolExecutor
 
 # Add parent directories to path
+sys.path.insert(0, str(Path(__file__).parent.parent)) # Project Root (for execution module)
 sys.path.insert(0, str(Path(__file__).parent.parent / "DiscoveryEngine"))
 sys.path.insert(0, str(Path(__file__).parent))
 
 from bridge.mt5_client import MT5Client
 from strategies.trix_aroon_ema import TrixAroonEmaStrategy
 from backtesting.engine import BacktestEngine
+from logic.nnfx_validation import NNFXValidator, TradeResult 
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -41,35 +43,64 @@ def run_single_optimization(args):
     
     return {
         "params": params,
-        "metrics": results['metrics']
+        "metrics": results['metrics'],
+        "positions": results['positions'] # Added
     }
 
 
-def run_optimization():
+import argparse
+
+def run_optimization(config_path: str = None):
     """Execute grid search optimization"""
     logger.info("="*80)
     logger.info("STRATEGY FACTORY - PARAMETER OPTIMIZATION")
     logger.info("="*80)
     
-    # Configuration
-    symbol = "EURUSD"
-    timeframe = "H1"
-    bars = 2000  # More data for optimization
-    split_ratio = 0.7  # 70% training, 30% testing
-    initial_balance = 10000
-    
-    # Parameter Grid
-    param_grid = {
-        "trix": [10, 12, 14, 16],
-        "aroon": [10, 14, 20],
-        "ema": [150, 200, 250],
-        "atr_mult": [1.5, 2.0, 2.5]
+    # Defaults
+    config = {
+        "backtest": {
+            "symbol": "EURUSD",
+            "timeframe": "H1",
+            "bars": 2000,
+            "split_ratio": 0.7,
+            "initial_balance": 10000
+        },
+        "strategy": {
+            "param_grid": {
+                "trix": [10, 12, 14, 16],
+                "aroon": [10, 14, 20],
+                "ema": [150, 200, 250],
+                "atr_mult": [1.5, 2.0, 2.5]
+            }
+        }
     }
+
+    # Load from file if provided
+    if config_path:
+        try:
+            with open(config_path, 'r') as f:
+                loaded_conf = json.load(f)
+                if 'backtest' in loaded_conf: config['backtest'].update(loaded_conf['backtest'])
+                if 'strategy' in loaded_conf: config['strategy'].update(loaded_conf['strategy'])
+                logger.info(f"Loaded configuration from {config_path}")
+        except Exception as e:
+            logger.error(f"Failed to load config file: {e}")
+            return
+
+    # Extract Backtest Config
+    b_conf = config['backtest']
+    symbol = b_conf['symbol']
+    timeframe = b_conf['timeframe']
+    bars = b_conf['bars']
+    initial_balance = b_conf['initial_balance']
+    
+    # Extract Parameter Grid
+    param_grid = config['strategy']['param_grid']
     
     # Generate combinations
     keys, values = zip(*param_grid.items())
     combinations = [dict(zip(keys, v)) for v in itertools.product(*values)]
-    logger.info(f"Total Combinations: {len(combinations)}")
+    logger.info(f"Target: {symbol} ({timeframe}) | Total Combinations: {len(combinations)}")
     
     # Connect to MT5
     client = MT5Client()
@@ -86,94 +117,115 @@ def run_optimization():
             logger.error("Failed to fetch data")
             return
             
-        # Split data
-        split_idx = int(len(all_data) * split_ratio)
-        train_data = all_data.iloc[:split_idx].copy()
-        test_data = all_data.iloc[split_idx:].copy()
-        test_data.reset_index(drop=True, inplace=True)
+        logger.info(f"Data Loaded: {len(all_data)} bars")
         
-        logger.info(f"In-Sample (Train): {len(train_data)} bars")
-        logger.info(f"Out-of-Sample (Test): {len(test_data)} bars")
-        
-        # Run In-Sample Optimization
-        logger.info("\nRunning In-Sample Optimization...")
+        # Run Optimization
+        logger.info("\nRunning Optimization (Interleaved Validation)...")
         
         results = []
-        # Run sequentially for simplicity and stability (MT5 client isn't thread-safe for data, but here we passed data)
-        # We can use parallelism if we handle data passing correctly
+        validator = NNFXValidator()
         
         for i, params in enumerate(combinations, 1):
             if i % 10 == 0:
                 print(f"Processing {i}/{len(combinations)}...", end='\r')
                 
-            res = run_single_optimization((params, train_data, initial_balance))
+            # Run on FULL Data
+            res = run_single_optimization((params, all_data, initial_balance))
             
-            # Simple filter: Win Rate > 50% and Positive Profit
-            metrics = res['metrics']
-            if metrics['win_rate'] > 0.50 and metrics['total_profit'] > 0:
-                res['score'] = metrics['total_pips'] * metrics['win_rate']  # Custom score
-                results.append(res)
+            # Map Positions to TradeResult for Validator
+            val_trades = []
+            if 'positions' in res:
+                for p in res['positions']:
+                    idx = p['entry_index']
+                    
+                    # Safe timestamp lookup
+                    entry_time = pd.Timestamp.now() # Fallback
+                    if idx < len(all_data):
+                        if isinstance(all_data.index, pd.DatetimeIndex):
+                            entry_time = all_data.index[idx]
+                        elif 'time' in all_data.columns:
+                            entry_time = pd.to_datetime(all_data['time'].iloc[idx])
+                    
+                    # Infer Direction if missing
+                    # If SL < Entry -> Long (1). If SL > Entry -> Short (-1).
+                    direction = 1
+                    ep = p['entry_price']
+                    sl = p['stop_loss']
+                    if sl > 0:
+                        direction = 1 if sl < ep else -1
+                    
+                    t = TradeResult(
+                        entry_index=idx,
+                        entry_time=entry_time,
+                        entry_price=ep,
+                        direction=direction,
+                        sl_price=sl,
+                        tp1_price=p['take_profit'],
+                        total_pips=p['profit'] # Using profit as proxy
+                    )
+                    val_trades.append(t)
+            
+            # Calculate Interleaved Metrics
+            metrics = validator.calculate_interleaved_metrics(val_trades)
+            
+            res['metrics'] = metrics 
+            # Score: In-Sample Profit, filtered by Pass status
+            res['score'] = metrics['is_metrics']['total_profit'] if metrics['passed'] else -9999
+            
+            results.append(res)
         
-        logger.info(f"\nOptimization complete. Found {len(results)} profitable combinations.")
+        logger.info(f"\nOptimization complete. Processed {len(results)} combinations.")
         
         # Sort by Score
         results.sort(key=lambda x: x['score'], reverse=True)
         top_results = results[:5]
         
+        if not top_results:
+             logger.warning("No results to report.")
+             return
+
         logger.info("\n" + "="*80)
-        logger.info("TOP 5 IN-SAMPLE CONFIGURATIONS")
+        logger.info("TOP 5 CONFIGURATIONS (Sorted by Robust Profit)")
         logger.info("="*80)
         
         for i, res in enumerate(top_results, 1):
             p = res['params']
             m = res['metrics']
-            logger.info(f"{i}. TRIX={p['trix']}, Aroon={p['aroon']}, EMA={p['ema']}, ATR={p['atr_mult']}x")
-            logger.info(f"   WR: {m['win_rate']:.2%}, Pips: {m['total_pips']:.1f}, Profit: ${m['total_profit']:.2f}")
+            is_m = m['is_metrics']
+            oos_m = m['oos_metrics']
             
-        # Validate Top Result on Out-of-Sample Data
-        best_params = top_results[0]['params']
-        logger.info("\n" + "="*80)
-        logger.info("OUT-OF-SAMPLE VALIDATION (Best Config)")
-        logger.info("="*80)
-        logger.info(f"Testing: {best_params}")
-        
-        oos_results = run_single_optimization((best_params, test_data, initial_balance))
-        oos_m = oos_results['metrics']
-        
-        logger.info(f"WR: {oos_m['win_rate']:.2%}")
-        logger.info(f"Pips: {oos_m['total_pips']:.1f}")
-        logger.info(f"Profit: ${oos_m['total_profit']:.2f}")
-        logger.info(f"Trades: {oos_m['total_trades']}")
-        logger.info(f"Drawdown: {oos_m['max_drawdown_pct']:.2f}%")
-        
-        insample_m = top_results[0]['metrics']
-        
-        # Robustness Check
-        wr_drop = insample_m['win_rate'] - oos_m['win_rate']
-        logger.info(f"\nRobustness Check:")
-        logger.info(f"Win Rate Drop: {wr_drop:.2%}")
-        
-        if wr_drop < 0.10 and oos_m['total_profit'] > 0:
-            logger.info("✅ STRATEGY ROBUST (Passed OOS Validation)")
-        else:
-            logger.warning("⚠️ STRATEGY FRAGILE (Failed OOS Validation)")
+            logger.info(f"{i}. TRIX={p['trix']}, Aroon={p['aroon']}, EMA={p['ema']}, ATR={p['atr_mult']}x")
+            logger.info(f"   Shape: IS_WR {is_m['win_rate']:.1%} | OOS_WR {oos_m['win_rate']:.1%} | Robustness: {m['robustness_score']:.2f}")
+            logger.info(f"   Profit: IS ${is_m['total_profit']:.1f} | OOS ${oos_m['total_profit']:.1f}")
+
+        # Check Best Result
+        best_result = top_results[0]
+        if not best_result['metrics']['passed']:
+            logger.warning("\n⚠️  WARNING: Best result failed Robustness Validation.")
             
         # Save Results
         output_dir = Path(__file__).parent / "reports"
+        output_dir.mkdir(exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         
         final_report = {
-            "best_params": best_params,
-            "in_sample": insample_m,
-            "out_of_sample": oos_m,
+            "best_params": best_result['params'],
+            "metrics": best_result['metrics'],
             "all_top_configs": top_results
         }
         
-        with open(output_dir / f"optimization_{timestamp}.json", 'w') as f:
-            json.dump(final_report, f, indent=2)
+        out_path = output_dir / f"optimization_{timestamp}.json"
+        with open(out_path, 'w') as f:
+            json.dump(final_report, f, indent=2,  default=str)
+            
+        logger.info(f"\nSaved detailed report to: {out_path}")
             
     finally:
         client.disconnect()
 
 if __name__ == "__main__":
-    run_optimization()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", help="Path to optimization config JSON")
+    args = parser.parse_args()
+    
+    run_optimization(args.config)

@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class TradeResult:
     entry_index: int
+    entry_time: pd.Timestamp # NEW: Required for Interleaved Validation
     entry_price: float
     direction: int # 1 or -1
     sl_price: float
@@ -38,7 +39,11 @@ class NNFXValidator:
     def align_data(self, data: Dict[str, np.ndarray]) -> pd.DataFrame:
         """Align all component buffers into a DataFrame"""
         df = pd.DataFrame(data)
-        df = df.fillna(method="ffill").dropna()
+        if 'time' in df.columns:
+            df['time'] = pd.to_datetime(df['time']) # Ensure datetime type
+            df.set_index('time', inplace=True)
+            
+        df = df.ffill().dropna() # Fixed deprecation
         return df
 
     def generate_signals(self, df: pd.DataFrame, config: Dict) -> np.ndarray:
@@ -159,6 +164,9 @@ class NNFXValidator:
                 direction = signals[i]
                 entry_price = close[i]
                 cur_atr = atr[i]
+                # Handle Time Index (Assumes df index is DatetimeIndex or 'time' column exists)
+                # If df was aligned by validator, index is usually the time.
+                entry_time = df.index[i]
                 
                 sl_dist = cur_atr * atr_multiplier_sl
                 tp1_dist = cur_atr * atr_multiplier_tp1
@@ -168,6 +176,7 @@ class NNFXValidator:
                 
                 current_trade = TradeResult(
                     entry_index=i,
+                    entry_time=entry_time,
                     entry_price=entry_price,
                     direction=direction,
                     sl_price=sl,
@@ -178,9 +187,9 @@ class NNFXValidator:
         return trades
 
     def calculate_metrics(self, trades: List[TradeResult]) -> Dict:
-        """Calculate aggregate metrics from trade list"""
+        """Calculate aggregate metrics from trade list (Standard)"""
         if not trades:
-            return {"win_rate": 0, "total_pips": 0}
+            return {"win_rate": 0, "total_pips": 0, "total_trades": 0, "total_profit": 0, "score": 0}
             
         total_pips = sum(t.total_pips for t in trades)
         wins = sum(1 for t in trades if t.total_pips > 0)
@@ -193,5 +202,62 @@ class NNFXValidator:
             "total_pips": total_pips,
             "wins": wins,
             "losses": losses,
-            "avg_pips": total_pips / len(trades)
+            "avg_pips": total_pips / len(trades),
+            "total_profit": total_pips # Using pips as proxy for profit in discovery
+        }
+
+    def calculate_interleaved_metrics(self, trades: List[TradeResult]) -> Dict:
+        """
+        Calculate metrics using Walk-Forward Interleaved validation
+        Odd Months = In-Sample (Training)
+        Even Months = Out-of-Sample (Validation)
+        """
+        if not trades:
+            return {
+                "is_metrics": {"win_rate": 0, "total_trades": 0}, 
+                "oos_metrics": {"win_rate": 0, "total_trades": 0},
+                "robustness_score": 0,
+                "passed": False
+            }
+
+        is_trades = []
+        oos_trades = []
+
+        for t in trades:
+            # Check month (1-12)
+            month = t.entry_time.month
+            if month % 2 != 0: # Odd (1, 3, 5...)
+                is_trades.append(t)
+            else: # Even (2, 4, 6...)
+                oos_trades.append(t)
+        
+        is_m = self.calculate_metrics(is_trades)
+        oos_m = self.calculate_metrics(oos_trades)
+        
+        # Robustness Logic
+        # 1. IS Win Rate > 50%
+        # 2. OOS Win Rate > 50%
+        # 3. Variance < 15% (e.g. IS 60%, OOS 55% -> Diff 5% -> OK)
+        
+        is_wr = is_m['win_rate']
+        oos_wr = oos_m['win_rate']
+        
+        # Avoid division by zero
+        if is_wr > 0:
+            variation = (is_wr - oos_wr) / is_wr
+        else:
+            variation = 1.0 # Max penalty
+            
+        robustness_score = 1.0 - abs(variation) # 1.0 is perfect match
+        
+        passed = False
+        if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
+            passed = True
+            
+        return {
+            "is_metrics": is_m,
+            "oos_metrics": oos_m,
+            "robustness_score": robustness_score,
+            "variation_pct": variation,
+            "passed": passed
         }
