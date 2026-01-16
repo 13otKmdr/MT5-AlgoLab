@@ -1,0 +1,6 @@
+2026-01-15 21:07:10,221 - INFO - Initializing Production Build...
+2026-01-15 21:07:10,236 - INFO - Starting Master Controller with 1 strategies.
+2026-01-15 21:07:10,236 - INFO - Loaded Strategy: USDJPY (H1)
+2026-01-15 21:07:10,236 - INFO - Master Controller Started.
+2026-01-15 21:07:10,237 - INFO - Compliance: New day started. Reference balance: $99264.37
+2026-01-16 00:38:53,138 - INFO - Compliance: New day started. Reference balance: $99264.37

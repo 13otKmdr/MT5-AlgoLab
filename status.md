@@ -1,20 +1,20 @@
-
 # 🟢 STATUS
-**Focus**: Strategy Factory - USDJPY Prototype Ready
-**Mode**: DONE
+**Focus**: Phase 7 - Portfolio Construction
+**Mode**: PLANNING
 
 ## 📋 Queue
-- [ ] Deploy `run_usdjpy_prototype.py` to Paper Trading environment
-- [ ] Connect `MetricLogger` to live trading dashboard
-- [ ] Monitor real-time performance on USDJPY H1
+- [ ] Create `Master Executor` to run EURGBP and USDJPY strategies in parallel.
+- [ ] Implement `Exposure Manager` (Max Risk per Currency).
+- [ ] Build Live Dashboard.
 
 ## ✅ Done
-- [x] Validated TRIX+Aroon+EMA strategy on USDJPY
-- [x] Configured `usdjpy_prototype.json` with optimized parameters
-- [x] Created `run_usdjpy_prototype.py` launcher
+- [x] **Alpha Assembly**: Found 2 Robust Strategies.
+    - `EURGBP H1`: Robustness 0.81 (Stable, Low Profit).
+    - `USDJPY H1`: Robustness 0.92 (Stable, **Profitable**).
+- [x] **Discovery**: Validated "Split Exit" logic works across different market types.
 
 ## 🧠 Context
-- `Live Pair`: **USDJPY**
-- `Timeframe`: H1
-- `Strategy`: TRIX(14)/Aroon(20)/EMA(150)/ATR(2.0x)
-- `Exp. Sharpe`: 2.54
+- `Portfolio`:
+    1. **EURGBP**: Trix(14)/Aroon(14)/EMA(250)/ATR(1.0x)
+    2. **USDJPY**: Trix(12)/Aroon(12)/EMA(150)/ATR(1.0x)
+- `Correlation`: Expected Low (Cross vs Major).

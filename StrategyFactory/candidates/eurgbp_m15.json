@@ -1,0 +1,34 @@
+{
+    "backtest": {
+        "symbol": "EURGBP",
+        "timeframe": "M15",
+        "bars": 3000,
+        "split_ratio": 0.7,
+        "initial_balance": 10000
+    },
+    "strategy": {
+        "name": "TRIX_Aroon_EMA",
+        "param_grid": {
+            "trix": [
+                12,
+                14,
+                16
+            ],
+            "aroon": [
+                12,
+                14,
+                16
+            ],
+            "ema": [
+                150,
+                200,
+                250
+            ],
+            "atr_mult": [
+                1.5,
+                2.0,
+                2.5
+            ]
+        }
+    }
+}

@@ -4,8 +4,12 @@
         "symbols": [
             "USDJPY"
         ],
-        "timeframe": "D1",
-        "data_count": 500
+        "timeframe": [
+            "M15",
+            "H1",
+            "H4"
+        ],
+        "data_count": 10000
     },
     "risk_management": {
         "atr_period": 14,

@@ -1,0 +1,33 @@
+{
+    "max_currency_risk": 0.02,
+    "symbols": [
+        "EURUSD",
+        "GBPUSD",
+        "USDJPY",
+        "AUDUSD",
+        "USDCAD",
+        "USDCHF",
+        "NZDUSD",
+        "EURGBP",
+        "EURJPY",
+        "EURAUD",
+        "EURCAD",
+        "EURCHF",
+        "EURNZD",
+        "GBPJPY",
+        "GBPAUD",
+        "GBPCAD",
+        "GBPCHF",
+        "GBPNZD",
+        "AUDJPY",
+        "AUDCAD",
+        "AUDCHF",
+        "AUDNZD",
+        "CADJPY",
+        "CADCHF",
+        "CHFJPY",
+        "NZDJPY",
+        "NZDCAD",
+        "NZDCHF"
+    ]
+}
