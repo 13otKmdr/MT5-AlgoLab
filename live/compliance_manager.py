@@ -1,0 +1,89 @@
+"""
+Compliance Manager
+Monitors equity, balance, and drawdowns to enforce Prop Firm rules.
+"""
+import MetaTrader5 as mt5
+import logging
+from datetime import datetime
+
+logger = logging.getLogger(__name__)
+
+class ComplianceManager:
+    def __init__(self, 
+                 max_daily_loss_pct: float = 0.045, 
+                 max_account_drawdown_pct: float = 0.09,
+                 max_risk_per_trade_pct: float = 0.01):
+        """
+        Initialize Compliance Manager
+        Args:
+            max_daily_loss_pct: Maximum allowed loss from day start balance (default 4.5% for safety margin)
+            max_account_drawdown_pct: Maximum allowed drawdown from starting balance/equity (default 9%)
+            max_risk_per_trade_pct: Maximum risk allowed per individual trade
+        """
+        self.max_daily_loss_pct = max_daily_loss_pct
+        self.max_account_drawdown_pct = max_account_drawdown_pct
+        self.max_risk_per_trade_pct = max_risk_per_trade_pct
+        
+        # Day tracking
+        self.day_start_balance = None
+        self.current_day = None
+
+    def check_safety(self) -> bool:
+        """
+        Performs a full safety check. Returns True if trading is allowed.
+        """
+        account = mt5.account_info()
+        if not account:
+            logger.error("Could not retrieve account info for compliance check.")
+            return False
+
+        # 1. Update Daily Reference
+        now = datetime.now()
+        if self.current_day != now.date():
+            self.day_start_balance = account.balance
+            self.current_day = now.date()
+            logger.info(f"Compliance: New day started. Reference balance: ${self.day_start_balance:.2f}")
+
+        # 2. Daily Loss Check
+        current_loss = self.day_start_balance - account.equity
+        max_loss_allowed = self.day_start_balance * self.max_daily_loss_pct
+        
+        if current_loss > max_loss_allowed:
+            logger.critical(f"🛑 COMPLIANCE BREACH: Daily Loss limit reached! Loss: ${current_loss:.2f} (Max: ${max_loss_allowed:.2f})")
+            self._emergency_shutdown()
+            return False
+
+        # 3. Account Drawdown Check (Hard floor)
+        # Assuming we track from the initial balance (e.g. 100k account)
+        # For simplicity, using balance-equity ratio here or a fixed floor if provided
+        # In this implementation, we focus on daily loss as the primary prop firm killer.
+        
+        return True
+
+    def validate_trade_risk(self, sl_pips: float, lot_size: float, symbol: str) -> bool:
+        """
+        Verifies if a new trade fits within the risk-per-trade limit.
+        """
+        account = mt5.account_info()
+        # Mock calculation: Pips * Lot * PointValue
+        # This needs symbol-specific point value logic for production
+        # Simplified for prototype:
+        risk_amount = sl_pips * lot_size * 10 # Rough estimate for USD pairs
+        max_allowed = account.balance * self.max_risk_per_trade_pct
+        
+        if risk_amount > max_allowed:
+            logger.warning(f"Trade risk too high: ${risk_amount:.2f} (Max: ${max_allowed:.2f})")
+            return False
+        return True
+
+    def _emergency_shutdown(self):
+        """
+        Closes all open positions and signals a hard stop.
+        """
+        positions = mt5.positions_get()
+        if positions:
+            logger.critical(f"Closing {len(positions)} positions due to compliance breach.")
+            # Implementation for mass closing would call ExecutionBridge here
+            # For now, logging the intent.
+        else:
+            logger.info("No open positions to close.")

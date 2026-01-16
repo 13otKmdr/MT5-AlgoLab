@@ -1,0 +1,6 @@
+2026-01-15 20:38:43,492 - INFO - Paper Trader Initialized for USDJPY (H1)
+2026-01-15 20:38:43,522 - INFO - Connected to MT5: MetaTrader 5 (Build 5501)
+2026-01-15 20:38:43,523 - INFO - Starting Paper Trading Loop (Test Mode: True)...
+2026-01-15 20:38:43,537 - INFO - Heartbeat: USDJPY @ 158.22000 | Positions: 0
+2026-01-15 20:38:43,538 - INFO - Test cycle complete. Exiting.
+2026-01-15 20:38:43,538 - INFO - Disconnected from MT5

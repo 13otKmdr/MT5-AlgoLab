@@ -133,6 +133,16 @@ class IndicatorLibrary:
         for i in range(period, len(prices)):
             smma[i] = (smma[i-1] * (period - 1) + prices[i]) / period
         return smma
+
+    @staticmethod
+    def ema(prices: np.ndarray, period: int = 14) -> np.ndarray:
+        """Exponential Moving Average"""
+        return pd.Series(prices).ewm(span=period, adjust=False).mean().values
+
+    @staticmethod
+    def sma(prices: np.ndarray, period: int = 14) -> np.ndarray:
+        """Simple Moving Average"""
+        return pd.Series(prices).rolling(window=period).mean().values
     
     # ========== MOMENTUM INDICATORS (12) ==========
     
@@ -483,3 +493,39 @@ class IndicatorLibrary:
         ema55 = pd.Series(vf).ewm(span=55, adjust=False).mean().values
         
         return ema34 - ema55
+
+    @staticmethod
+    def volume_oscillator(volume: np.ndarray, fast: int = 5, slow: int = 10) -> np.ndarray:
+        """Volume Oscillator"""
+        ema_fast = pd.Series(volume).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(volume).ewm(span=slow, adjust=False).mean().values
+        return ((ema_fast - ema_slow) / ema_slow) * 100
+
+    @staticmethod
+    def wae(high: np.ndarray, low: np.ndarray, close: np.ndarray, 
+            sensitivity: int = 150, fast: int = 20, slow: int = 40, channel: int = 20, mult: float = 2.0) -> np.ndarray:
+        """
+        Waddah Attar Explosion (Simplified)
+        Returns: Positive value for bullish explosion, negative for bearish.
+        """
+        # Explosion calc (MACD based)
+        ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
+        macd = ema_fast - ema_slow
+        
+        # Dead zone (Bollinger Band based)
+        std = pd.Series(close).rolling(channel).std().values
+        dead_zone = mult * std
+        
+        # Trend
+        trend = macd - np.roll(macd, 1)
+        trend[np.isnan(trend)] = 0
+        
+        # Simplified Explosion Signal
+        explosion = np.zeros_like(close)
+        for i in range(1, len(close)):
+            if abs(trend[i] * sensitivity) > dead_zone[i]:
+                explosion[i] = trend[i] * sensitivity
+            else:
+                explosion[i] = 0
+        return explosion

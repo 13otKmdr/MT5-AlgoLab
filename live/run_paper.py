@@ -13,6 +13,7 @@ from datetime import datetime
 # Add parent directories to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "DiscoveryEngine"))
 sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "StrategyFactory"))
 
 from bridge.mt5_client import MT5Client
 from strategies.trix_aroon_ema import TrixAroonEmaStrategy

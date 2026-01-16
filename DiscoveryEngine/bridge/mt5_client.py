@@ -9,6 +9,7 @@ from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 import logging
 from bridge.socket_client import SocketClient
+from execution.indicators_library import IndicatorLibrary
 
 logger = logging.getLogger(__name__)
 
@@ -191,69 +192,21 @@ class MT5Client:
         params: List[Any]
     ) -> Optional[int]:
         """
-        Create a handle for a built-in MT5 indicator
-
-        Args:
-            indicator_type: Name of indicator (RSI, MACD, etc.)
-            symbol: Trading symbol
-            timeframe: Timeframe string
-            params: List of numeric parameters
-
-        Returns:
-            Indicator handle (int) or None if failed
+        Routes to Python IndicatorLibrary (Handle 0) or LogicLink Bridge (Negative handles)
         """
-        if not self._connected:
-            return None
-
-        tf = TIMEFRAMES.get(timeframe.upper())
-        if tf is None:
-            return None
-
-        try:
-            handle = -1
-            itype = indicator_type.upper()
+        itype = indicator_type.upper()
+        
+        # 1. Check if it's in our Python IndicatorLibrary
+        # Most indicators are here now
+        if hasattr(IndicatorLibrary, itype.lower()) or itype in ["EMA", "SMA", "VOLUMEOSCILLATOR", "WAE"]:
+            return 0 # 0 signifies Python-calculated
             
-            if itype == "RSI":
-                period = params[0] if params else 14
-                handle = mt5.iRSI(symbol, tf, period)
-            elif itype == "MACD":
-                fast, slow, signal = params if len(params) >= 3 else (12, 26, 9)
-                handle = mt5.iMACD(symbol, tf, fast, slow, signal, mt5.PRICE_CLOSE)
-            elif itype == "STOCHASTIC":
-                k, d, slow = params if len(params) >= 3 else (5, 3, 3)
-                handle = mt5.iStochastic(symbol, tf, k, d, slow, mt5.MODE_SMA, mt5.STO_LOWHIGH)
-            elif itype == "ADX":
-                period = params[0] if params else 14
-                handle = mt5.iADX(symbol, tf, period)
-            elif itype == "BANDS":
-                period, dev = params[:2] if len(params) >= 2 else (20, 2.0)
-                handle = mt5.iBands(symbol, tf, period, 0, dev, mt5.PRICE_CLOSE)
-            elif itype == "ATR":
-                period = params[0] if params else 14
-                handle = mt5.iATR(symbol, tf, period)
-            elif itype == "CCI":
-                period = params[0] if params else 14
-                handle = mt5.iCCI(symbol, tf, period, mt5.PRICE_CLOSE)
-            elif itype == "MA":
-                period, method = params[:2] if len(params) >= 2 else (14, mt5.MODE_SMA)
-                handle = mt5.iMA(symbol, tf, period, 0, method, mt5.PRICE_CLOSE)
-            else:
-                # Use SocketClient for custom indicators
-                logger.info(f"Using LogicLink bridge for: {indicator_type}")
-                custom_id = self._next_custom_id
-                self.custom_handles[custom_id] = (indicator_type, symbol, timeframe, params)
-                self._next_custom_id -= 1
-                return custom_id
-
-            if handle == -1 or handle is None:
-                error = mt5.last_error()
-                logger.error(f"Failed to create handle for {indicator_type} on {symbol}: {error}")
-                return None
-
-            return handle
-        except Exception as e:
-            logger.error(f"Error creating indicator handle: {e}")
-            return None
+        # 2. Otherwise use SocketClient for custom indicators
+        logger.info(f"Using LogicLink bridge for: {indicator_type}")
+        custom_id = self._next_custom_id
+        self.custom_handles[custom_id] = (indicator_type, symbol, timeframe, params)
+        self._next_custom_id -= 1
+        return custom_id
 
     def get_indicator_buffer(
         self,
@@ -314,6 +267,101 @@ class MT5Client:
         elif handle is not None and handle < 0:
             if handle in self.custom_handles:
                 del self.custom_handles[handle]
+
+    def get_indicator_data(
+        self,
+        symbol: str,
+        timeframe: str,
+        name: str,
+        params: Any,
+        count: int
+    ) -> Optional[np.ndarray]:
+        """
+        Get indicator data. Routes to MT5 Built-ins OR local IndicatorLibrary.
+        """
+        name_up = name.upper()
+        
+        # 1. Check if it's in our Python IndicatorLibrary first (for custom NNFX logic)
+        # Or if it's explicitly named for Python calc
+        python_indicators = ["VOLUMEOSCILLATOR", "WAE", "ALMA", "JMA", "TRIX", "EMA", "SMA", "RSI", "ATR", "MACD"]
+        
+        if name_up in python_indicators:
+            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+
+        # 2. Otherwise try MT5 handles
+        p_list = []
+        if isinstance(params, list):
+            p_list = params
+        elif isinstance(params, dict):
+            if name_up in ["RSI", "CCI", "ADX", "ATR", "TRIX", "WPR"]:
+                p_list = [params.get("period", 14)]
+            elif name_up == "MACD":
+                p_list = [params.get("fast", 12), params.get("slow", 26), params.get("signal", 9)]
+            elif name_up == "STOCHASTIC":
+                p_list = [params.get("k", 5), params.get("d", 3), params.get("slowing", 3)]
+            elif name_up == "BANDS":
+                p_list = [params.get("period", 20), params.get("deviation", 2.0)]
+            elif name_up == "MA":
+                p_list = [params.get("period", 14), params.get("method", 0)]
+        
+        handle = self.get_indicator_handle(name, symbol, timeframe, p_list)
+        if handle is None: 
+            # Final fallback: maybe it's in the library but not in our explicit python_indicators list
+            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+        
+        if handle == 0:
+            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+            
+        buffer_idx = params.get("buffer_index", 0) if isinstance(params, dict) else 0
+        data = self.get_indicator_buffer(handle, buffer_idx, count)
+        self.release_handle(handle)
+        return data
+
+    def _get_python_indicator(self, symbol, timeframe, name, params, count):
+        """Helper to call IndicatorLibrary with necessary price data"""
+        try:
+            # Fetch base data for calculations
+            df = self.get_price_data(symbol, timeframe, count + 100) # Get extra for warmup
+            if df is None: return None
+            
+            close = df['close'].values
+            high = df['high'].values
+            low = df['low'].values
+            volume = df['tick_volume'].values if 'tick_volume' in df else np.ones_like(close)
+            
+            name_low = name.lower()
+            if name_low == "volumeoscillator":
+                data = IndicatorLibrary.volume_oscillator(volume, params.get("fast", 5), params.get("slow", 10))
+            elif name_low == "wae":
+                data = IndicatorLibrary.wae(high, low, close, **params)
+            elif name_low in ["aroon", "mass_index", "donchian_width", "chaikin_volatility"]:
+                # High/Low required
+                data = IndicatorLibrary.aroon(high, low, **params) if name_low == "aroon" else \
+                       getattr(IndicatorLibrary, name_low)(high, low, **params)
+            elif name_low in ["atr", "stochastic", "williams_r", "cci", "mfi", "vortex", "cmf", "fisher_transform", "ultimate_oscillator"]:
+                # High/Low/Close (+ Volume in some) required
+                if name_low in ["mfi", "cmf"]:
+                    data = getattr(IndicatorLibrary, name_low)(high, low, close, volume, **params)
+                elif name_low == "atr":
+                    data = IndicatorLibrary.atr(high, low, close, **params)
+                else:
+                    data = getattr(IndicatorLibrary, name_low)(high, low, close, **params)
+            elif name_low in ["elder_ray_bull", "elder_ray_bear"]:
+                 # High/Close or Low/Close
+                 buffer = high if "bull" in name_low else low
+                 data = getattr(IndicatorLibrary, name_low)(buffer, close, **params)
+            elif hasattr(IndicatorLibrary, name_low):
+                # Price only (SMA, EMA, TRIX, etc.)
+                func = getattr(IndicatorLibrary, name_low)
+                data = func(close, **params) if isinstance(params, dict) else func(close)
+            else:
+                return None
+            
+            # Return last 'count' values
+            return data[-count:]
+        except Exception as e:
+            logger.error(f"Error in Python indicator {name}: {e}")
+            return None
 
     def __enter__(self):
         """Context manager entry"""

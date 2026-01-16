@@ -1,0 +1,197 @@
+"""
+NNFX Strategy Validator
+Implements strict NNFX rules:
+- 5 Components: Trigger, Confirm, Baseline, Volume, Exit
+- Risk: 1.5 ATR SL, 1.0 ATR TP1, Runner Exit
+"""
+import numpy as np
+import pandas as pd
+from typing import List, Dict, Tuple, Optional
+import logging
+from dataclasses import dataclass
+
+logger = logging.getLogger(__name__)
+
+@dataclass
+class TradeResult:
+    entry_index: int
+    entry_price: float
+    direction: int # 1 or -1
+    sl_price: float
+    tp1_price: float
+    
+    tp1_hit: bool = False
+    tp1_index: int = -1
+    tp1_pips: float = 0.0
+    
+    runner_closed: bool = False
+    runner_index: int = -1
+    runner_price: float = 0.0
+    runner_pips: float = 0.0
+    
+    total_pips: float = 0.0
+
+class NNFXValidator:
+    def __init__(self, min_samples: int = 30):
+        self.min_samples = min_samples
+
+    def align_data(self, data: Dict[str, np.ndarray]) -> pd.DataFrame:
+        """Align all component buffers into a DataFrame"""
+        df = pd.DataFrame(data)
+        df = df.fillna(method="ffill").dropna()
+        return df
+
+    def generate_signals(self, df: pd.DataFrame, config: Dict) -> np.ndarray:
+        """Vectorized signal generation based on 5 components"""
+        # 1. Trigger (Crossover or Threshold)
+        # Assumes normalized libraries returning comparable signals
+        # For simplicity in this factory, we assume buffers are already signal-like or we have logic
+        # Implementation depends on the specific indicator types
+        
+        # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close'
+        trigger = df['trigger'].values
+        confirm = df['confirm'].values
+        base = df['baseline'].values
+        vol = df['volume'].values
+        price = df['close'].values
+        
+        # Logic:
+        # Buy: Trigger > 0, Confirm > 0, Price > Baseline, Vol > MinVol
+        # Sell: Trigger < 0, Confirm < 0, Price < Baseline, Vol > MinVol
+        
+        buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0)
+        sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0)
+        
+        base_signals = np.zeros(len(df), dtype=int)
+        base_signals[buy_sig] = 1
+        base_signals[sell_sig] = -1
+        
+        # Filter: Only take NEW signals (crossover) ?
+        # NNFX usually enters on Confirmation agreement.
+        # Let's simple filter for "change of state"
+        # signals = np.zeros_like(base_signals)
+        # signals[1:] = np.where(base_signals[1:] != base_signals[:-1], base_signals[1:], 0)
+        
+        return base_signals
+
+    def simulate_trades(self, 
+                        df: pd.DataFrame, 
+                        signals: np.ndarray, 
+                        atr_multiplier_sl: float = 1.5,
+                        atr_multiplier_tp1: float = 1.0) -> List[TradeResult]:
+        """Iterative trade simulation with split exits"""
+        
+        trades = []
+        in_trade = False
+        current_trade = None
+        
+        high = df['high'].values
+        low = df['low'].values
+        close = df['close'].values
+        atr = df['atr'].values
+        exit_ind = df['exit'].values # Optional exit indicator
+        
+        for i in range(1, len(df)):
+            # Check Open Trade
+            if in_trade:
+                t = current_trade
+                
+                # Hit SL?
+                sl_hit = False
+                if t.direction == 1:
+                    if low[i] <= t.sl_price: sl_hit = True
+                else:
+                    if high[i] >= t.sl_price: sl_hit = True
+                
+                if sl_hit:
+                    # Close All
+                    loss_price = t.sl_price # Slippage ignored
+                    loss_pips = (loss_price - t.entry_price) * t.direction
+                    # If TP1 wasn't hit, full loss
+                    if not t.tp1_hit:
+                        t.total_pips = loss_pips * 1.0 # Full position
+                    else:
+                        # TP1 was hit, Runner hit B/E setup or SL
+                        # Usually move SL to entry after TP1
+                        t.runner_pips = (t.entry_price - t.entry_price) # Breakeven
+                        t.total_pips = t.tp1_pips * 0.5 + t.runner_pips * 0.5
+                    
+                    t.runner_closed = True
+                    t.runner_index = i
+                    trades.append(t)
+                    in_trade = False
+                    continue
+
+                # Hit TP1?
+                if not t.tp1_hit:
+                    tp1_hit = False
+                    if t.direction == 1 and high[i] >= t.tp1_price: tp1_hit = True
+                    if t.direction == -1 and low[i] <= t.tp1_price: tp1_hit = True
+                    
+                    if tp1_hit:
+                        t.tp1_hit = True
+                        t.tp1_index = i
+                        t.tp1_pips = (t.tp1_price - t.entry_price) * t.direction
+                        # Move SL to Breakeven
+                        t.sl_price = t.entry_price 
+
+                # Runner Exit Logic (Trend Cross or Exit Indicator)
+                # Exit if Price crosses Baseline opposite way OR Exit Ind flips
+                # Simplified: Exit Indicator Flips against trade
+                if t.tp1_hit: # Only manage runner if TP1 hit? Or always? NNFX: Always manage.
+                    exit_signal = False
+                    # Example Exit: Exit Indicator (e.g., TRIX) flips opposite
+                    if t.direction == 1 and exit_ind[i] < 0: exit_signal = True
+                    if t.direction == -1 and exit_ind[i] > 0: exit_signal = True
+                    
+                    if exit_signal:
+                        t.runner_closed = True
+                        t.runner_index = i
+                        t.runner_price = close[i]
+                        t.runner_pips = (close[i] - t.entry_price) * t.direction
+                        t.total_pips = t.tp1_pips * 0.5 + t.runner_pips * 0.5
+                        trades.append(t)
+                        in_trade = False
+                        continue
+
+            # Check New Entry
+            if not in_trade and signals[i] != 0:
+                direction = signals[i]
+                entry_price = close[i]
+                cur_atr = atr[i]
+                
+                sl_dist = cur_atr * atr_multiplier_sl
+                tp1_dist = cur_atr * atr_multiplier_tp1
+                
+                sl = entry_price - (sl_dist * direction)
+                tp1 = entry_price + (tp1_dist * direction)
+                
+                current_trade = TradeResult(
+                    entry_index=i,
+                    entry_price=entry_price,
+                    direction=direction,
+                    sl_price=sl,
+                    tp1_price=tp1
+                )
+                in_trade = True
+                
+        return trades
+
+    def calculate_metrics(self, trades: List[TradeResult]) -> Dict:
+        """Calculate aggregate metrics from trade list"""
+        if not trades:
+            return {"win_rate": 0, "total_pips": 0}
+            
+        total_pips = sum(t.total_pips for t in trades)
+        wins = sum(1 for t in trades if t.total_pips > 0)
+        losses = sum(1 for t in trades if t.total_pips <= 0)
+        win_rate = wins / len(trades)
+        
+        return {
+            "total_trades": len(trades),
+            "win_rate": win_rate,
+            "total_pips": total_pips,
+            "wins": wins,
+            "losses": losses,
+            "avg_pips": total_pips / len(trades)
+        }

@@ -1,0 +1,61 @@
+{
+    "description": "NNFX Discovery Configuration (Quick Test)",
+    "symbol_settings": {
+        "symbols": [
+            "USDJPY"
+        ],
+        "timeframe": "D1",
+        "data_count": 500
+    },
+    "risk_management": {
+        "atr_period": 14,
+        "sl_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+    },
+    "components": {
+        "triggers": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            }
+        ],
+        "confirmations": [
+            {
+                "name": "Aroon",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            }
+        ],
+        "baselines": [
+            {
+                "name": "EMA",
+                "params": {
+                    "period": 200
+                }
+            }
+        ],
+        "volumes": [
+            {
+                "name": "VolumeOscillator",
+                "params": {
+                    "fast": 5,
+                    "slow": 10
+                },
+                "threshold": 0
+            }
+        ],
+        "exits": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 7
+                }
+            }
+        ]
+    }
+}
