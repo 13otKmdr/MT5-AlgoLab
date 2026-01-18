@@ -1,0 +1,203 @@
+{
+  "name": "28-Pair Portfolio",
+  "timestamp": "20260117_103151",
+  "risk_limit_per_currency": 0.02,
+  "strategies": [
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 12,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.55,
+      "robustness_score": 0.8433333333333334
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 16,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.5333333333333333,
+      "robustness_score": 0.96
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "USD",
+      "params": {
+        "trix": 16,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.6363636363636364,
+      "robustness_score": 0.9834710743801652
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "base_currency": "CAD",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 16,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.5789473684210527,
+      "robustness_score": 0.8105263157894738
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "NZD",
+      "params": {
+        "trix": 16,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.5833333333333334,
+      "robustness_score": 0.8863636363636364
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "CAD",
+      "params": {
+        "trix": 16,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.8,
+      "robustness_score": 0.9176470588235293
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 16,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 1.5
+      },
+      "expected_win_rate": 0.48,
+      "robustness_score": 0.8266666666666665
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 12,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 1.5
+      },
+      "expected_win_rate": 0.5625,
+      "robustness_score": 0.9312499999999999
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "CHF",
+      "params": {
+        "trix": 12,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 1.5
+      },
+      "expected_win_rate": 0.5384615384615384,
+      "robustness_score": 0.9185520361990951
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "CAD",
+      "params": {
+        "trix": 16,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.5833333333333334,
+      "robustness_score": 0.9916666666666667
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "base_currency": "CHF",
+      "quote_currency": "JPY",
+      "params": {
+        "trix": 12,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.46153846153846156,
+      "robustness_score": 0.8717948717948718
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "AUD",
+      "params": {
+        "trix": 12,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.5714285714285714,
+      "robustness_score": 0.9350649350649349
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "CAD",
+      "params": {
+        "trix": 16,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "expected_win_rate": 0.46153846153846156,
+      "robustness_score": 0.8811188811188811
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "USD",
+      "params": {
+        "trix": 12,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 1.5
+      },
+      "expected_win_rate": 0.48148148148148145,
+      "robustness_score": 0.9148148148148149
+    }
+  ]
+}

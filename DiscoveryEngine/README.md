@@ -1,12 +1,12 @@
 # Discovery Engine
 
-High-speed NNFX Strategy Discovery System using Python + ZeroMQ + MT5
+High-speed NNFX Strategy Discovery System using Python + MT5
 
 ## Architecture
 
 - **Python (Orchestrator)**: Master control, strategy filtering, statistics
 - **MT5 (Worker)**: Indicator loading, buffer data retrieval
-- **ZeroMQ (Bridge)**: High-performance messaging layer
+
 
 ## Installation
 
@@ -15,7 +15,7 @@ High-speed NNFX Strategy Discovery System using Python + ZeroMQ + MT5
 pip install -r requirements.txt
 ```
 
-2. Install MT5 ZeroMQ Server EA (see MT5 setup instructions)
+
 
 3. Configure strategies in `config/strategies.json`
 
@@ -43,7 +43,8 @@ Edit `config/strategies.json` to customize:
 
 ## Workflow
 
-1. Connect to MT5 via ZeroMQ
+1. Connect to MT5
+
 2. Fetch price data
 3. Test all Trigger + Confirmation combinations
 4. Calculate vectorized statistics

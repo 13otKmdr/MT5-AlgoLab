@@ -1,0 +1,1353 @@
+{
+  "timestamp": "20260117_103252",
+  "total_pairs": 28,
+  "passed_pairs": 22,
+  "failed_pairs": [
+    "EURCHF",
+    "GBPAUD",
+    "AUDCAD",
+    "AUDNZD",
+    "NZDJPY",
+    "NZDCAD"
+  ],
+  "currency_exposure": {
+    "CAD": [
+      "CADJPY",
+      "USDCAD",
+      "GBPCAD",
+      "CADCHF",
+      "EURCAD"
+    ],
+    "JPY": [
+      "CADJPY",
+      "EURJPY",
+      "AUDJPY",
+      "USDJPY",
+      "CHFJPY",
+      "GBPJPY"
+    ],
+    "EUR": [
+      "EURJPY",
+      "EURUSD",
+      "EURGBP",
+      "EURAUD",
+      "EURCAD",
+      "EURNZD"
+    ],
+    "AUD": [
+      "AUDJPY",
+      "AUDUSD",
+      "AUDCHF",
+      "EURAUD"
+    ],
+    "USD": [
+      "USDJPY",
+      "USDCAD",
+      "EURUSD",
+      "USDCHF",
+      "AUDUSD",
+      "NZDUSD",
+      "GBPUSD"
+    ],
+    "CHF": [
+      "CHFJPY",
+      "USDCHF",
+      "CADCHF",
+      "NZDCHF",
+      "AUDCHF",
+      "GBPCHF"
+    ],
+    "GBP": [
+      "GBPJPY",
+      "GBPCAD",
+      "EURGBP",
+      "GBPUSD",
+      "GBPNZD",
+      "GBPCHF"
+    ],
+    "NZD": [
+      "NZDCHF",
+      "NZDUSD",
+      "GBPNZD",
+      "EURNZD"
+    ]
+  },
+  "results": [
+    {
+      "symbol": "EURUSD",
+      "base_currency": "EUR",
+      "quote_currency": "USD",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 16,
+          "win_rate": 0.5625,
+          "total_pips": 3.5450000000002424,
+          "wins": 9,
+          "losses": 7,
+          "avg_pips": 0.22156250000001515,
+          "total_profit": 3.5450000000002424
+        },
+        "oos_metrics": {
+          "total_trades": 28,
+          "win_rate": 0.5357142857142857,
+          "total_pips": 6.53142857142841,
+          "wins": 15,
+          "losses": 13,
+          "avg_pips": 0.23326530612244323,
+          "total_profit": 6.53142857142841
+        },
+        "robustness_score": 0.9523809523809523,
+        "variation_pct": 0.047619047619047644,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 44,
+        "wins": 24,
+        "losses": 20,
+        "win_rate": 0.5454545454545454,
+        "total_pips": 506.0142857142823,
+        "avg_pips": 11.500324675324599,
+        "edge_score": 0.09090909090909083,
+        "total_profit": 10.07642857142865,
+        "gross_profit": 45.68499999999986,
+        "gross_loss": 35.60857142857121,
+        "profit_factor": 1.2829776137366644,
+        "max_drawdown": 6.977142857143917,
+        "max_drawdown_pct": 0.06977142857143917,
+        "sharpe_ratio": 1.804421689764942,
+        "recovery_factor": 1.444205569205361,
+        "avg_hold_time": 12.522727272727273,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 2,
+        "final_balance": 10010.076428571429,
+        "return_pct": 0.1007642857142855
+      },
+      "passed": true
+    },
+    {
+      "symbol": "GBPUSD",
+      "base_currency": "GBP",
+      "quote_currency": "USD",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 17,
+          "win_rate": 0.5294117647058824,
+          "total_pips": -0.4557142857151131,
+          "wins": 9,
+          "losses": 8,
+          "avg_pips": -0.026806722689124297,
+          "total_profit": -0.4557142857151131
+        },
+        "oos_metrics": {
+          "total_trades": 31,
+          "win_rate": 0.4838709677419355,
+          "total_pips": -5.085714285714138,
+          "wins": 15,
+          "losses": 16,
+          "avg_pips": -0.16405529953916573,
+          "total_profit": -5.085714285714138
+        },
+        "robustness_score": 0.913978494623656,
+        "variation_pct": 0.08602150537634407,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 48,
+        "wins": 24,
+        "losses": 24,
+        "win_rate": 0.5,
+        "total_pips": 465.399999999996,
+        "avg_pips": 9.69583333333325,
+        "edge_score": 0.0,
+        "total_profit": -5.54142857142925,
+        "gross_profit": 54.95142857142855,
+        "gross_loss": 60.492857142857794,
+        "profit_factor": 0.908395324123263,
+        "max_drawdown": 13.794285714286161,
+        "max_drawdown_pct": 0.1379428571428616,
+        "sharpe_ratio": -0.6594363250873254,
+        "recovery_factor": -0.4017191383596054,
+        "avg_hold_time": 13.666666666666666,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 5,
+        "final_balance": 9994.458571428571,
+        "return_pct": -0.05541428571428696
+      },
+      "passed": true
+    },
+    {
+      "symbol": "USDJPY",
+      "base_currency": "USD",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 18,
+        "aroon": 10,
+        "ema": 150,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 32,
+          "win_rate": 0.65625,
+          "total_pips": 25.868928571428285,
+          "wins": 21,
+          "losses": 11,
+          "avg_pips": 0.8084040178571339,
+          "total_profit": 25.868928571428285
+        },
+        "oos_metrics": {
+          "total_trades": 51,
+          "win_rate": 0.5490196078431373,
+          "total_pips": 25.28678571428628,
+          "wins": 28,
+          "losses": 23,
+          "avg_pips": 0.49581932773110354,
+          "total_profit": 25.28678571428628
+        },
+        "robustness_score": 0.8366013071895426,
+        "variation_pct": 0.16339869281045744,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 83,
+        "wins": 49,
+        "losses": 34,
+        "win_rate": 0.5903614457831325,
+        "total_pips": 1656.2642857142855,
+        "avg_pips": 19.954991394148017,
+        "edge_score": 0.1807228915662651,
+        "total_profit": 51.155714285714566,
+        "gross_profit": 114.47071428571405,
+        "gross_loss": 63.314999999999486,
+        "profit_factor": 1.8079556864205162,
+        "max_drawdown": 14.42607142857014,
+        "max_drawdown_pct": 0.1442607142857014,
+        "sharpe_ratio": 3.419276399781937,
+        "recovery_factor": 3.546059960884648,
+        "avg_hold_time": 7.831325301204819,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 8,
+        "consecutive_losses": 6,
+        "final_balance": 10051.155714285716,
+        "return_pct": 0.5115571428571638
+      },
+      "passed": true
+    },
+    {
+      "symbol": "USDCHF",
+      "base_currency": "USD",
+      "quote_currency": "CHF",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 250,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 25,
+          "win_rate": 0.68,
+          "total_pips": 9.304999999999842,
+          "wins": 17,
+          "losses": 8,
+          "avg_pips": 0.37219999999999365,
+          "total_profit": 9.304999999999842
+        },
+        "oos_metrics": {
+          "total_trades": 25,
+          "win_rate": 0.56,
+          "total_pips": 3.809285714285461,
+          "wins": 14,
+          "losses": 11,
+          "avg_pips": 0.15237142857141844,
+          "total_profit": 3.809285714285461
+        },
+        "robustness_score": 0.8235294117647058,
+        "variation_pct": 0.1764705882352941,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 50,
+        "wins": 31,
+        "losses": 19,
+        "win_rate": 0.62,
+        "total_pips": 498.8999999999944,
+        "avg_pips": 9.977999999999888,
+        "edge_score": 0.24,
+        "total_profit": 13.114285714285302,
+        "gross_profit": 43.99571428571403,
+        "gross_loss": 30.88142857142872,
+        "profit_factor": 1.4246657723088159,
+        "max_drawdown": 4.524999999999636,
+        "max_drawdown_pct": 0.04524999999999636,
+        "sharpe_ratio": 2.5491154927085766,
+        "recovery_factor": 2.898184688240079,
+        "avg_hold_time": 13.1,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 2,
+        "final_balance": 10013.114285714284,
+        "return_pct": 0.13114285714284052
+      },
+      "passed": true
+    },
+    {
+      "symbol": "AUDUSD",
+      "base_currency": "AUD",
+      "quote_currency": "USD",
+      "best_params": {
+        "trix": 18,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 17,
+          "win_rate": 0.5882352941176471,
+          "total_pips": 3.82642857142862,
+          "wins": 10,
+          "losses": 7,
+          "avg_pips": 0.22508403361344823,
+          "total_profit": 3.82642857142862
+        },
+        "oos_metrics": {
+          "total_trades": 34,
+          "win_rate": 0.5,
+          "total_pips": 2.0221428571429723,
+          "wins": 17,
+          "losses": 17,
+          "avg_pips": 0.05947478991596977,
+          "total_profit": 2.0221428571429723
+        },
+        "robustness_score": 0.85,
+        "variation_pct": 0.15000000000000002,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 51,
+        "wins": 27,
+        "losses": 24,
+        "win_rate": 0.5294117647058824,
+        "total_pips": 410.4000000000018,
+        "avg_pips": 8.047058823529447,
+        "edge_score": 0.05882352941176472,
+        "total_profit": 5.848571428571589,
+        "gross_profit": 42.421428571428535,
+        "gross_loss": 36.572857142856954,
+        "profit_factor": 1.1599156282957748,
+        "max_drawdown": 10.23928571428587,
+        "max_drawdown_pct": 0.1023928571428587,
+        "sharpe_ratio": 1.068607892564553,
+        "recovery_factor": 0.5711893965817998,
+        "avg_hold_time": 13.941176470588236,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 6,
+        "final_balance": 10005.848571428569,
+        "return_pct": 0.05848571428568903
+      },
+      "passed": true
+    },
+    {
+      "symbol": "USDCAD",
+      "base_currency": "USD",
+      "quote_currency": "CAD",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 23,
+          "win_rate": 0.6956521739130435,
+          "total_pips": 25.540714285714582,
+          "wins": 16,
+          "losses": 7,
+          "avg_pips": 1.1104658385093296,
+          "total_profit": 25.540714285714582
+        },
+        "oos_metrics": {
+          "total_trades": 21,
+          "win_rate": 0.7619047619047619,
+          "total_pips": 14.814285714285557,
+          "wins": 16,
+          "losses": 5,
+          "avg_pips": 0.7054421768707408,
+          "total_profit": 14.814285714285557
+        },
+        "robustness_score": 0.9047619047619048,
+        "variation_pct": -0.0952380952380952,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 44,
+        "wins": 32,
+        "losses": 12,
+        "win_rate": 0.7272727272727273,
+        "total_pips": 921.4142857142882,
+        "avg_pips": 20.94123376623382,
+        "edge_score": 0.4545454545454546,
+        "total_profit": 40.35500000000014,
+        "gross_profit": 56.666428571428675,
+        "gross_loss": 16.311428571428536,
+        "profit_factor": 3.4740322298125905,
+        "max_drawdown": 5.854285714285652,
+        "max_drawdown_pct": 0.05854285714285652,
+        "sharpe_ratio": 8.681326323308303,
+        "recovery_factor": 6.893240605173353,
+        "avg_hold_time": 16.113636363636363,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 9,
+        "consecutive_losses": 3,
+        "final_balance": 10040.354999999998,
+        "return_pct": 0.4035499999999774
+      },
+      "passed": true
+    },
+    {
+      "symbol": "NZDUSD",
+      "base_currency": "NZD",
+      "quote_currency": "USD",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 200,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 19,
+          "win_rate": 0.5789473684210527,
+          "total_pips": 4.336785714285751,
+          "wins": 11,
+          "losses": 8,
+          "avg_pips": 0.22825187969925007,
+          "total_profit": 4.336785714285751
+        },
+        "oos_metrics": {
+          "total_trades": 50,
+          "win_rate": 0.5,
+          "total_pips": -4.187500000000066,
+          "wins": 25,
+          "losses": 25,
+          "avg_pips": -0.08375000000000131,
+          "total_profit": -4.187500000000066
+        },
+        "robustness_score": 0.8636363636363635,
+        "variation_pct": 0.1363636363636364,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 69,
+        "wins": 36,
+        "losses": 33,
+        "win_rate": 0.5217391304347826,
+        "total_pips": 258.8142857142849,
+        "avg_pips": 3.7509316770186216,
+        "edge_score": 0.04347826086956519,
+        "total_profit": 0.1492857142856856,
+        "gross_profit": 26.982142857142787,
+        "gross_loss": 26.8328571428571,
+        "profit_factor": 1.0055635415002917,
+        "max_drawdown": 7.2328571428588475,
+        "max_drawdown_pct": 0.07232857142858848,
+        "sharpe_ratio": 0.035661973539716695,
+        "recovery_factor": 0.02063993679635696,
+        "avg_hold_time": 6.971014492753623,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 8,
+        "consecutive_losses": 4,
+        "final_balance": 10000.149285714288,
+        "return_pct": 0.0014928571428754367
+      },
+      "passed": true
+    },
+    {
+      "symbol": "EURGBP",
+      "base_currency": "EUR",
+      "quote_currency": "GBP",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 250,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 17,
+          "win_rate": 0.5882352941176471,
+          "total_pips": -1.269642857143094,
+          "wins": 10,
+          "losses": 7,
+          "avg_pips": -0.07468487394959376,
+          "total_profit": -1.269642857143094
+        },
+        "oos_metrics": {
+          "total_trades": 41,
+          "win_rate": 0.5121951219512195,
+          "total_pips": -0.6685714285716293,
+          "wins": 21,
+          "losses": 20,
+          "avg_pips": -0.01630662020906413,
+          "total_profit": -0.6685714285716293
+        },
+        "robustness_score": 0.8707317073170732,
+        "variation_pct": 0.12926829268292683,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 58,
+        "wins": 31,
+        "losses": 27,
+        "win_rate": 0.5344827586206896,
+        "total_pips": 172.65714285713665,
+        "avg_pips": 2.976847290640287,
+        "edge_score": 0.06896551724137923,
+        "total_profit": -1.9382142857147238,
+        "gross_profit": 19.203928571428385,
+        "gross_loss": 21.142142857143114,
+        "profit_factor": 0.9083246055609788,
+        "max_drawdown": 5.620714285716531,
+        "max_drawdown_pct": 0.05620714285716531,
+        "sharpe_ratio": -0.6500875753700666,
+        "recovery_factor": -0.3448341593594522,
+        "avg_hold_time": 6.913793103448276,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 5,
+        "consecutive_losses": 4,
+        "final_balance": 9998.06178571428,
+        "return_pct": -0.019382142857193682
+      },
+      "passed": true
+    },
+    {
+      "symbol": "EURJPY",
+      "base_currency": "EUR",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 20,
+          "win_rate": 0.7,
+          "total_pips": 29.738571428571564,
+          "wins": 14,
+          "losses": 6,
+          "avg_pips": 1.4869285714285783,
+          "total_profit": 29.738571428571564
+        },
+        "oos_metrics": {
+          "total_trades": 31,
+          "win_rate": 0.6129032258064516,
+          "total_pips": 30.293571428570516,
+          "wins": 19,
+          "losses": 12,
+          "avg_pips": 0.9772119815667908,
+          "total_profit": 30.293571428570516
+        },
+        "robustness_score": 0.8755760368663595,
+        "variation_pct": 0.12442396313364049,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 51,
+        "wins": 33,
+        "losses": 18,
+        "win_rate": 0.6470588235294118,
+        "total_pips": 1782.4999999999934,
+        "avg_pips": 34.95098039215674,
+        "edge_score": 0.2941176470588236,
+        "total_profit": 60.03214285714208,
+        "gross_profit": 126.16785714285683,
+        "gross_loss": 66.13571428571476,
+        "profit_factor": 1.9077114159196276,
+        "max_drawdown": 8.852142857145736,
+        "max_drawdown_pct": 0.08852142857145735,
+        "sharpe_ratio": 4.636352697492386,
+        "recovery_factor": 6.7816509319754354,
+        "avg_hold_time": 15.098039215686274,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 2,
+        "final_balance": 10060.032142857139,
+        "return_pct": 0.6003214285713875
+      },
+      "passed": true
+    },
+    {
+      "symbol": "EURAUD",
+      "base_currency": "EUR",
+      "quote_currency": "AUD",
+      "best_params": {
+        "trix": 10,
+        "aroon": 14,
+        "ema": 150,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 28,
+          "win_rate": 0.6071428571428571,
+          "total_pips": -0.8774999999998652,
+          "wins": 17,
+          "losses": 11,
+          "avg_pips": -0.0313392857142809,
+          "total_profit": -0.8774999999998652
+        },
+        "oos_metrics": {
+          "total_trades": 26,
+          "win_rate": 0.5,
+          "total_pips": -6.590714285714784,
+          "wins": 13,
+          "losses": 13,
+          "avg_pips": -0.25348901098903015,
+          "total_profit": -6.590714285714784
+        },
+        "robustness_score": 0.823529411764706,
+        "variation_pct": 0.17647058823529405,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 54,
+        "wins": 30,
+        "losses": 24,
+        "win_rate": 0.5555555555555556,
+        "total_pips": 450.8142857142828,
+        "avg_pips": 8.348412698412645,
+        "edge_score": 0.11111111111111116,
+        "total_profit": -7.468214285714646,
+        "gross_profit": 53.65964285714287,
+        "gross_loss": 61.12785714285752,
+        "profit_factor": 0.8778263359001572,
+        "max_drawdown": 19.6103571428539,
+        "max_drawdown_pct": 0.196103571428539,
+        "sharpe_ratio": -0.9356103597329255,
+        "recovery_factor": -0.38083010071216866,
+        "avg_hold_time": 8.0,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 5,
+        "final_balance": 9992.531785714289,
+        "return_pct": -0.07468214285710928
+      },
+      "passed": true
+    },
+    {
+      "symbol": "EURCAD",
+      "base_currency": "EUR",
+      "quote_currency": "CAD",
+      "best_params": {
+        "trix": 18,
+        "aroon": 10,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 23,
+          "win_rate": 0.6086956521739131,
+          "total_pips": 9.223571428571331,
+          "wins": 14,
+          "losses": 9,
+          "avg_pips": 0.40102484472049266,
+          "total_profit": 9.223571428571331
+        },
+        "oos_metrics": {
+          "total_trades": 26,
+          "win_rate": 0.5384615384615384,
+          "total_pips": -7.3800000000009405,
+          "wins": 14,
+          "losses": 12,
+          "avg_pips": -0.28384615384619,
+          "total_profit": -7.3800000000009405
+        },
+        "robustness_score": 0.8846153846153845,
+        "variation_pct": 0.11538461538461549,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 49,
+        "wins": 28,
+        "losses": 21,
+        "win_rate": 0.5714285714285714,
+        "total_pips": 554.771428571417,
+        "avg_pips": 11.321865889212592,
+        "edge_score": 0.1428571428571428,
+        "total_profit": 1.8435714285703932,
+        "gross_profit": 61.223571428571056,
+        "gross_loss": 59.38000000000065,
+        "profit_factor": 1.031047009575116,
+        "max_drawdown": 34.5228571428579,
+        "max_drawdown_pct": 0.345228571428579,
+        "sharpe_ratio": 0.21624812641885435,
+        "recovery_factor": 0.05340147314405557,
+        "avg_hold_time": 13.979591836734693,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 7,
+        "final_balance": 10001.843571428573,
+        "return_pct": 0.01843571428573341
+      },
+      "passed": true
+    },
+    {
+      "symbol": "EURNZD",
+      "base_currency": "EUR",
+      "quote_currency": "NZD",
+      "best_params": {
+        "trix": 18,
+        "aroon": 18,
+        "ema": 250,
+        "atr_mult": 1.5
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 24,
+          "win_rate": 0.5833333333333334,
+          "total_pips": 1.5521428571423375,
+          "wins": 14,
+          "losses": 10,
+          "avg_pips": 0.0646726190475974,
+          "total_profit": 1.5521428571423375
+        },
+        "oos_metrics": {
+          "total_trades": 27,
+          "win_rate": 0.48148148148148145,
+          "total_pips": -21.751428571428868,
+          "wins": 13,
+          "losses": 14,
+          "avg_pips": -0.8056084656084765,
+          "total_profit": -21.751428571428868
+        },
+        "robustness_score": 0.8253968253968254,
+        "variation_pct": 0.1746031746031747,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 51,
+        "wins": 27,
+        "losses": 24,
+        "win_rate": 0.5294117647058824,
+        "total_pips": 615.4392857142766,
+        "avg_pips": 12.067436974789738,
+        "edge_score": 0.05882352941176472,
+        "total_profit": -20.19928571428653,
+        "gross_profit": 86.05321428571399,
+        "gross_loss": 106.25250000000051,
+        "profit_factor": 0.8098935487232166,
+        "max_drawdown": 30.768392857144136,
+        "max_drawdown_pct": 0.30768392857144133,
+        "sharpe_ratio": -1.4941430620420184,
+        "recovery_factor": -0.6564946634707455,
+        "avg_hold_time": 10.137254901960784,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 3,
+        "final_balance": 9979.800714285713,
+        "return_pct": -0.20199285714286816
+      },
+      "passed": true
+    },
+    {
+      "symbol": "GBPJPY",
+      "base_currency": "GBP",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 10,
+        "aroon": 14,
+        "ema": 200,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 28,
+          "win_rate": 0.5357142857142857,
+          "total_pips": 23.472857142857322,
+          "wins": 15,
+          "losses": 13,
+          "avg_pips": 0.8383163265306186,
+          "total_profit": 23.472857142857322
+        },
+        "oos_metrics": {
+          "total_trades": 45,
+          "win_rate": 0.4666666666666667,
+          "total_pips": 5.672142857143001,
+          "wins": 21,
+          "losses": 24,
+          "avg_pips": 0.12604761904762224,
+          "total_profit": 5.672142857143001
+        },
+        "robustness_score": 0.8711111111111112,
+        "variation_pct": 0.12888888888888886,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 73,
+        "wins": 36,
+        "losses": 37,
+        "win_rate": 0.4931506849315068,
+        "total_pips": 2169.528571428572,
+        "avg_pips": 29.719569471624272,
+        "edge_score": -0.013698630136986356,
+        "total_profit": 29.145000000000323,
+        "gross_profit": 197.2578571428565,
+        "gross_loss": 168.11285714285617,
+        "profit_factor": 1.1733656812175524,
+        "max_drawdown": 33.415714285714785,
+        "max_drawdown_pct": 0.3341571428571478,
+        "sharpe_ratio": 1.1066628058254115,
+        "recovery_factor": 0.8721944337565697,
+        "avg_hold_time": 13.780821917808218,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 5,
+        "consecutive_losses": 5,
+        "final_balance": 10029.145000000002,
+        "return_pct": 0.2914500000000225
+      },
+      "passed": true
+    },
+    {
+      "symbol": "GBPCHF",
+      "base_currency": "GBP",
+      "quote_currency": "CHF",
+      "best_params": {
+        "trix": 14,
+        "aroon": 14,
+        "ema": 150,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 50,
+          "win_rate": 0.62,
+          "total_pips": 10.215357142857151,
+          "wins": 31,
+          "losses": 19,
+          "avg_pips": 0.20430714285714302,
+          "total_profit": 10.215357142857151
+        },
+        "oos_metrics": {
+          "total_trades": 43,
+          "win_rate": 0.5116279069767442,
+          "total_pips": -9.674642857143368,
+          "wins": 22,
+          "losses": 21,
+          "avg_pips": -0.22499169435217137,
+          "total_profit": -9.674642857143368
+        },
+        "robustness_score": 0.8252063015753939,
+        "variation_pct": 0.17479369842460613,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 93,
+        "wins": 53,
+        "losses": 40,
+        "win_rate": 0.5698924731182796,
+        "total_pips": 486.79285714285277,
+        "avg_pips": 5.234331797234976,
+        "edge_score": 0.13978494623655924,
+        "total_profit": 0.5407142857137837,
+        "gross_profit": 48.138571428571495,
+        "gross_loss": 47.59785714285768,
+        "profit_factor": 1.011360055224565,
+        "max_drawdown": 10.343571428567884,
+        "max_drawdown_pct": 0.10343571428567883,
+        "sharpe_ratio": 0.07812097091695828,
+        "recovery_factor": 0.05227539534559468,
+        "avg_hold_time": 6.89247311827957,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 4,
+        "final_balance": 10000.540714285724,
+        "return_pct": 0.005407142857238796
+      },
+      "passed": true
+    },
+    {
+      "symbol": "GBPCAD",
+      "base_currency": "GBP",
+      "quote_currency": "CAD",
+      "best_params": {
+        "trix": 14,
+        "aroon": 10,
+        "ema": 250,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 22,
+          "win_rate": 0.5909090909090909,
+          "total_pips": 10.797857142856971,
+          "wins": 13,
+          "losses": 9,
+          "avg_pips": 0.4908116883116805,
+          "total_profit": 10.797857142856971
+        },
+        "oos_metrics": {
+          "total_trades": 18,
+          "win_rate": 0.5555555555555556,
+          "total_pips": 4.577857142856855,
+          "wins": 10,
+          "losses": 8,
+          "avg_pips": 0.25432539682538086,
+          "total_profit": 4.577857142856855
+        },
+        "robustness_score": 0.9401709401709402,
+        "variation_pct": 0.05982905982905984,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 40,
+        "wins": 23,
+        "losses": 17,
+        "win_rate": 0.575,
+        "total_pips": 824.6571428571393,
+        "avg_pips": 20.616428571428482,
+        "edge_score": 0.1499999999999999,
+        "total_profit": 15.375714285713824,
+        "gross_profit": 76.99999999999996,
+        "gross_loss": 61.62428571428614,
+        "profit_factor": 1.249507383452711,
+        "max_drawdown": 31.178571428574287,
+        "max_drawdown_pct": 0.31178571428574287,
+        "sharpe_ratio": 1.5808503599644133,
+        "recovery_factor": 0.4931500572737086,
+        "avg_hold_time": 13.325,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 6,
+        "final_balance": 10015.37571428571,
+        "return_pct": 0.15375714285710274
+      },
+      "passed": true
+    },
+    {
+      "symbol": "GBPNZD",
+      "base_currency": "GBP",
+      "quote_currency": "NZD",
+      "best_params": {
+        "trix": 10,
+        "aroon": 18,
+        "ema": 250,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 30,
+          "win_rate": 0.5666666666666667,
+          "total_pips": 8.224285714286463,
+          "wins": 17,
+          "losses": 13,
+          "avg_pips": 0.2741428571428821,
+          "total_profit": 8.224285714286463
+        },
+        "oos_metrics": {
+          "total_trades": 31,
+          "win_rate": 0.5161290322580645,
+          "total_pips": -6.367142857143458,
+          "wins": 16,
+          "losses": 15,
+          "avg_pips": -0.2053917050691438,
+          "total_profit": -6.367142857143458
+        },
+        "robustness_score": 0.9108159392789373,
+        "variation_pct": 0.08918406072106262,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 61,
+        "wins": 33,
+        "losses": 28,
+        "win_rate": 0.5409836065573771,
+        "total_pips": 1491.8428571428599,
+        "avg_pips": 24.45644028103049,
+        "edge_score": 0.08196721311475419,
+        "total_profit": 1.8571428571429998,
+        "gross_profit": 152.01714285714263,
+        "gross_loss": 150.15999999999963,
+        "profit_factor": 1.0123677601035097,
+        "max_drawdown": 38.27571428571355,
+        "max_drawdown_pct": 0.38275714285713547,
+        "sharpe_ratio": 0.08423921691354129,
+        "recovery_factor": 0.04852013585638506,
+        "avg_hold_time": 12.39344262295082,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 4,
+        "final_balance": 10001.857142857145,
+        "return_pct": 0.018571428571449358
+      },
+      "passed": true
+    },
+    {
+      "symbol": "AUDJPY",
+      "base_currency": "AUD",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 10,
+        "aroon": 18,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 34,
+          "win_rate": 0.6470588235294118,
+          "total_pips": 21.95214285714293,
+          "wins": 22,
+          "losses": 12,
+          "avg_pips": 0.6456512605042038,
+          "total_profit": 21.95214285714293
+        },
+        "oos_metrics": {
+          "total_trades": 43,
+          "win_rate": 0.5581395348837209,
+          "total_pips": 26.562857142856586,
+          "wins": 24,
+          "losses": 19,
+          "avg_pips": 0.6177408637873625,
+          "total_profit": 26.562857142856586
+        },
+        "robustness_score": 0.8625792811839323,
+        "variation_pct": 0.1374207188160677,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 77,
+        "wins": 46,
+        "losses": 31,
+        "win_rate": 0.5974025974025974,
+        "total_pips": 1688.4999999999968,
+        "avg_pips": 21.928571428571388,
+        "edge_score": 0.19480519480519476,
+        "total_profit": 48.51499999999952,
+        "gross_profit": 134.18500000000003,
+        "gross_loss": 85.6700000000005,
+        "profit_factor": 1.5663009221430986,
+        "max_drawdown": 12.465714285714057,
+        "max_drawdown_pct": 0.12465714285714057,
+        "sharpe_ratio": 3.18555334575457,
+        "recovery_factor": 3.8918748567499755,
+        "avg_hold_time": 13.636363636363637,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 3,
+        "final_balance": 10048.515000000005,
+        "return_pct": 0.4851500000000487
+      },
+      "passed": true
+    },
+    {
+      "symbol": "AUDCHF",
+      "base_currency": "AUD",
+      "quote_currency": "CHF",
+      "best_params": {
+        "trix": 18,
+        "aroon": 18,
+        "ema": 250,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 42,
+          "win_rate": 0.5714285714285714,
+          "total_pips": 2.5000000000000577,
+          "wins": 24,
+          "losses": 18,
+          "avg_pips": 0.0595238095238109,
+          "total_profit": 2.5000000000000577
+        },
+        "oos_metrics": {
+          "total_trades": 57,
+          "win_rate": 0.47368421052631576,
+          "total_pips": -5.843214285714549,
+          "wins": 27,
+          "losses": 30,
+          "avg_pips": -0.10251253132832541,
+          "total_profit": -5.843214285714549
+        },
+        "robustness_score": 0.8289473684210527,
+        "variation_pct": 0.17105263157894737,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 99,
+        "wins": 51,
+        "losses": 48,
+        "win_rate": 0.5151515151515151,
+        "total_pips": 301.27857142856817,
+        "avg_pips": 3.0432178932178604,
+        "edge_score": 0.030303030303030276,
+        "total_profit": -3.34321428571449,
+        "gross_profit": 33.47107142857131,
+        "gross_loss": 36.81428571428581,
+        "profit_factor": 0.9091870391928543,
+        "max_drawdown": 9.678571428570649,
+        "max_drawdown_pct": 0.09678571428570648,
+        "sharpe_ratio": -0.6531343511689,
+        "recovery_factor": -0.34542435424359136,
+        "avg_hold_time": 6.959595959595959,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 8,
+        "consecutive_losses": 4,
+        "final_balance": 9996.656785714284,
+        "return_pct": -0.03343214285716385
+      },
+      "passed": true
+    },
+    {
+      "symbol": "CADJPY",
+      "base_currency": "CAD",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 10,
+        "aroon": 14,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 25,
+          "win_rate": 0.68,
+          "total_pips": 25.071428571428456,
+          "wins": 17,
+          "losses": 8,
+          "avg_pips": 1.0028571428571382,
+          "total_profit": 25.071428571428456
+        },
+        "oos_metrics": {
+          "total_trades": 36,
+          "win_rate": 0.5833333333333334,
+          "total_pips": 39.21785714285683,
+          "wins": 21,
+          "losses": 15,
+          "avg_pips": 1.089384920634912,
+          "total_profit": 39.21785714285683
+        },
+        "robustness_score": 0.857843137254902,
+        "variation_pct": 0.14215686274509803,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 61,
+        "wins": 38,
+        "losses": 23,
+        "win_rate": 0.6229508196721312,
+        "total_pips": 1845.1714285714233,
+        "avg_pips": 30.248711943793825,
+        "edge_score": 0.24590163934426235,
+        "total_profit": 64.28928571428528,
+        "gross_profit": 123.90785714285713,
+        "gross_loss": 59.61857142857184,
+        "profit_factor": 2.078343277502202,
+        "max_drawdown": 12.564285714284779,
+        "max_drawdown_pct": 0.12564285714284779,
+        "sharpe_ratio": 5.14174092313279,
+        "recovery_factor": 5.116827743036162,
+        "avg_hold_time": 14.229508196721312,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 4,
+        "final_balance": 10064.289285714282,
+        "return_pct": 0.6428928571428151
+      },
+      "passed": true
+    },
+    {
+      "symbol": "CHFJPY",
+      "base_currency": "CHF",
+      "quote_currency": "JPY",
+      "best_params": {
+        "trix": 14,
+        "aroon": 18,
+        "ema": 150,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 35,
+          "win_rate": 0.6,
+          "total_pips": 28.166071428571655,
+          "wins": 21,
+          "losses": 14,
+          "avg_pips": 0.8047448979591901,
+          "total_profit": 28.166071428571655
+        },
+        "oos_metrics": {
+          "total_trades": 71,
+          "win_rate": 0.5211267605633803,
+          "total_pips": 15.1589285714293,
+          "wins": 37,
+          "losses": 34,
+          "avg_pips": 0.2135060362173141,
+          "total_profit": 15.1589285714293
+        },
+        "robustness_score": 0.8685446009389671,
+        "variation_pct": 0.13145539906103287,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 106,
+        "wins": 58,
+        "losses": 48,
+        "win_rate": 0.5471698113207547,
+        "total_pips": 1961.1071428571531,
+        "avg_pips": 18.501010781671255,
+        "edge_score": 0.09433962264150941,
+        "total_profit": 43.325000000000955,
+        "gross_profit": 155.6057142857142,
+        "gross_loss": 112.28071428571326,
+        "profit_factor": 1.3858632381849185,
+        "max_drawdown": 26.48785714285259,
+        "max_drawdown_pct": 0.2648785714285259,
+        "sharpe_ratio": 2.1256601769755084,
+        "recovery_factor": 1.6356551519567393,
+        "avg_hold_time": 7.754716981132075,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 6,
+        "consecutive_losses": 8,
+        "final_balance": 10043.324999999995,
+        "return_pct": 0.4332499999999527
+      },
+      "passed": true
+    },
+    {
+      "symbol": "CADCHF",
+      "base_currency": "CAD",
+      "quote_currency": "CHF",
+      "best_params": {
+        "trix": 18,
+        "aroon": 14,
+        "ema": 150,
+        "atr_mult": 1.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 29,
+          "win_rate": 0.6206896551724138,
+          "total_pips": 2.541428571428417,
+          "wins": 18,
+          "losses": 11,
+          "avg_pips": 0.08763546798029023,
+          "total_profit": 2.541428571428417
+        },
+        "oos_metrics": {
+          "total_trades": 52,
+          "win_rate": 0.5,
+          "total_pips": -0.1328571428572678,
+          "wins": 26,
+          "losses": 26,
+          "avg_pips": -0.0025549450549474575,
+          "total_profit": -0.1328571428572678
+        },
+        "robustness_score": 0.8055555555555556,
+        "variation_pct": 0.19444444444444448,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 81,
+        "wins": 44,
+        "losses": 37,
+        "win_rate": 0.5432098765432098,
+        "total_pips": 297.49285714285463,
+        "avg_pips": 3.672751322751292,
+        "edge_score": 0.08641975308641969,
+        "total_profit": 2.4085714285711535,
+        "gross_profit": 27.34071428571434,
+        "gross_loss": 24.932142857143184,
+        "profit_factor": 1.0966050709067348,
+        "max_drawdown": 6.862142857147774,
+        "max_drawdown_pct": 0.06862142857147774,
+        "sharpe_ratio": 0.578740717915706,
+        "recovery_factor": 0.35099406682598094,
+        "avg_hold_time": 7.135802469135802,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 5,
+        "consecutive_losses": 5,
+        "final_balance": 10002.40857142857,
+        "return_pct": 0.024085714285702123
+      },
+      "passed": true
+    },
+    {
+      "symbol": "NZDCHF",
+      "base_currency": "NZD",
+      "quote_currency": "CHF",
+      "best_params": {
+        "trix": 18,
+        "aroon": 18,
+        "ema": 150,
+        "atr_mult": 2.0
+      },
+      "metrics": {
+        "is_metrics": {
+          "total_trades": 19,
+          "win_rate": 0.5789473684210527,
+          "total_pips": 2.3628571428571394,
+          "wins": 11,
+          "losses": 8,
+          "avg_pips": 0.12436090225563892,
+          "total_profit": 2.3628571428571394
+        },
+        "oos_metrics": {
+          "total_trades": 32,
+          "win_rate": 0.46875,
+          "total_pips": -4.025714285714244,
+          "wins": 15,
+          "losses": 17,
+          "avg_pips": -0.12580357142857013,
+          "total_profit": -4.025714285714244
+        },
+        "robustness_score": 0.8096590909090908,
+        "variation_pct": 0.19034090909090912,
+        "passed": true
+      },
+      "raw_metrics": {
+        "total_trades": 51,
+        "wins": 26,
+        "losses": 25,
+        "win_rate": 0.5098039215686274,
+        "total_pips": 254.1571428571438,
+        "avg_pips": 4.983473389355761,
+        "edge_score": 0.019607843137254832,
+        "total_profit": -1.662857142857102,
+        "gross_profit": 28.348571428571475,
+        "gross_loss": 30.01142857142858,
+        "profit_factor": 0.9445925361766958,
+        "max_drawdown": 7.459285714285215,
+        "max_drawdown_pct": 0.07459285714285216,
+        "sharpe_ratio": -0.4158485907379848,
+        "recovery_factor": -0.22292444699799852,
+        "avg_hold_time": 12.823529411764707,
+        "max_hold_time": 20.0,
+        "consecutive_wins": 5,
+        "consecutive_losses": 3,
+        "final_balance": 9998.337142857144,
+        "return_pct": -0.016628571428555006
+      },
+      "passed": true
+    }
+  ]
+}

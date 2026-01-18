@@ -13,8 +13,7 @@ To provide a deterministic verification sequence that AI agents must execute to 
 **Goal:** Verify Python can talk to MT5 and MT5 is responding.
 - **Tool:** `DiscoveryEngine/health_check.py --mode connectivity`
 - **Success Criteria:** 
-    - `ZMQ HEARTBEAT: OK`
-    - `MT5 RESPONSE TIME: < 50ms`
+    - `MT5 TERMINAL: CONNECTED`
 
 ### Layer 2: Logic (The Brain)
 **Goal:** Ensure the NNFX signal detection and math are correct.
@@ -32,5 +31,5 @@ To provide a deterministic verification sequence that AI agents must execute to 
     - `database/candidates.json` is updated.
 
 ## 4. Required Tools for Agents
-- `pip install pzmq numpy pandas pytest`
+- `pip install MetaTrader5 numpy pandas pytest`
 - `MT5 terminal with Allowed DLLs enabled`

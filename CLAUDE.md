@@ -105,4 +105,6 @@ Environment: If imports fail, check requirements.txt.
 Stalled: If you are stuck, ask the human for a "Nudge".
 
 Current Context:
-(The user should inject the specific project status here, e.g., via a separate status.md file or context injection, rather than hardcoding it into this instruction set.)
+status.md 
+
+upddate status.md with the current project status

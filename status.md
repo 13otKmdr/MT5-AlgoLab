@@ -1,20 +1,29 @@
 # 🟢 STATUS
-**Focus**: Phase 7 - Portfolio Construction
-**Mode**: PLANNING
+**Focus**: VPS Deployment (Ready to Ship)
+**Mode**: DONE
 
 ## 📋 Queue
-- [ ] Create `Master Executor` to run EURGBP and USDJPY strategies in parallel.
-- [ ] Implement `Exposure Manager` (Max Risk per Currency).
-- [ ] Build Live Dashboard.
+- [ ] **Transfer**: Copy this entire folder to your VPS.
+- [ ] **Install**: Run `setup_vps.ps1` on the VPS.
+- [ ] **Run**: Execute `run_portfolio.ps1 -Live`.
 
 ## ✅ Done
-- [x] **Alpha Assembly**: Found 2 Robust Strategies.
-    - `EURGBP H1`: Robustness 0.81 (Stable, Low Profit).
-    - `USDJPY H1`: Robustness 0.92 (Stable, **Profitable**).
-- [x] **Discovery**: Validated "Split Exit" logic works across different market types.
+- [x] **Packaging**: Created deployment scripts (`setup_vps.ps1`, `requirements.txt`) and instructions (`DEPLOY_README.md`).
+- [x] **Executor**: Built & Verified 23-pair portfolio system.
+- [x] **Discovery**: Full parameter optimization complete.
 
-## 🧠 Context
-- `Portfolio`:
-    1. **EURGBP**: Trix(14)/Aroon(14)/EMA(250)/ATR(1.0x)
-    2. **USDJPY**: Trix(12)/Aroon(12)/EMA(150)/ATR(1.0x)
-- `Correlation`: Expected Low (Cross vs Major).
+## � Package Manifest
+Copy these key files/folders to VPS:
+- `execution/` (Source code)
+- `DiscoveryEngine/` (Dependencies)
+- `StrategyFactory/` (Dependencies)
+- `output/` (Contains `discovery_portfolio_*.json`)
+- `requirements.txt`
+- `setup_vps.ps1`
+- `run_portfolio.ps1`
+- `DEPLOY_README.md`
+
+## 📊 Performance Target
+- **Pairs**: 23 Active
+- **Est. Edge**: >1.20 per pair
+- **Risk**: 2% Max per Currency

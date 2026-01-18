@@ -1,7 +1,7 @@
 # Agent Directive: Python Discovery Core Developer
 
 ## Goal
-Build the **Python Logic Core** of the Discovery Engine. This component connects to MT5, requests data, and runs the "Stacking" validation logic.
+Build the **Python Logic Core** of the Discovery Engine. This component connects to MT5 using the native `MetaTrader5` package, requests data, and runs the "Stacking" validation logic.
 
 ## Context
 MT5 is just a data server. Python is the brain. You are building the Orchestrator.
@@ -13,18 +13,18 @@ Create this structure in `C:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab\Discove
 ```text
 DiscoveryEngine/
 ├── core/
-│   ├── bridge.py       # ZMQ Client
+│   ├── mt5_client.py   # MT5 Client Bridge
 │   └── logic.py        # Vectorized Validation
 ├── main.py             # Entry point
-└── requirements.txt    # pyzmq, pandas, numpy
+└── requirements.txt    # MetaTrader5, pandas, numpy
 ```
 
-### 2. Develop `bridge.py`
-*   **Lib**: Use `pyzmq`.
-*   **Socket**: `REQ` pattern (connect to localhost:5555).
+### 2. Develop `mt5_client.py`
+*   **Lib**: Use `MetaTrader5` official package.
+*   **Connection**: `mt5.initialize()`.
 *   **Methods**:
-    *   `get_buffer(indicator_path, params, buffer_idx, count)`: Returns Numpy Array.
-    *   `ping()`: Returns True if server alive.
+    *   `get_buffer(handle, buffer_idx, count)`: Returns Numpy Array.
+    *   `heartbeat()`: Returns True if connected to terminal.
 
 ### 3. Develop `logic.py` (The "Stacker")
 *   **Input**: Two Numpy Arrays (`trigger_buffer`, `confirm_buffer`, `price_data`).

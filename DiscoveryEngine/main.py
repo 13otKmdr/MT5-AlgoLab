@@ -93,51 +93,55 @@ class DiscoveryEngine:
                     continue
                 
                 close_prices = price_data['close'].values
+                high_prices = price_data['high'].values
+                low_prices = price_data['low'].values
                 
                 for trigger in triggers:
-                    # Create trigger handle
-                    t_handle = self.mt5_client.get_indicator_handle(
-                        indicator_type=trigger["name"],
+                    # Get trigger buffer using get_indicator_data (handles Python indicators)
+                    t_params = {}
+                    t_param_list = trigger.get("parameters", [])
+                    t_name = trigger["name"]
+                    
+                    # Map params list to dict based on indicator
+                    if t_name.upper() in ["RSI", "CCI", "TRIX", "MOMENTUM", "ROC"]:
+                        t_params = {"period": t_param_list[0]} if t_param_list else {"period": 14}
+                    elif t_name.upper() in ["IMPULSE_MACD", "MACD"]:
+                        t_params = {"fast": t_param_list[0], "slow": t_param_list[1], "signal": t_param_list[2]} if len(t_param_list) >= 3 else {}
+                    elif t_name.upper() == "STOCHASTIC":
+                        t_params = {"k_period": t_param_list[0]} if t_param_list else {"k_period": 14}
+                    
+                    t_buffer = self.mt5_client.get_indicator_data(
                         symbol=symbol,
                         timeframe=timeframe,
-                        params=trigger.get("parameters", [])
-                    )
-                    
-                    if t_handle is None or t_handle == -1:
-                        continue
-                    
-                    # Get trigger buffer
-                    t_buffer = self.mt5_client.get_indicator_buffer(
-                        handle=t_handle,
-                        buffer_index=trigger.get("buffer_index", 0),
+                        name=t_name,
+                        params=t_params,
                         count=data_count
                     )
                     
-                    if t_buffer is None:
-                        self.mt5_client.release_handle(t_handle)
+                    if t_buffer is None or len(t_buffer) == 0:
                         continue
                         
                     for confirmation in confirmations:
-                        # Create confirmation handle
-                        c_handle = self.mt5_client.get_indicator_handle(
-                            indicator_type=confirmation["name"],
+                        # Get confirmation buffer using get_indicator_data
+                        c_params = {}
+                        c_param_list = confirmation.get("parameters", [])
+                        c_name = confirmation["name"]
+                        
+                        # Map params list to dict based on indicator
+                        if c_name.upper() in ["RSI", "CCI", "MOMENTUM", "QQE", "AROON"]:
+                            c_params = {"period": c_param_list[0]} if c_param_list else {"period": 14}
+                        elif c_name.upper() == "STOCHASTIC":
+                            c_params = {"k_period": c_param_list[0]} if c_param_list else {"k_period": 14}
+                        
+                        c_buffer = self.mt5_client.get_indicator_data(
                             symbol=symbol,
                             timeframe=timeframe,
-                            params=confirmation.get("parameters", [])
-                        )
-                        
-                        if c_handle is None or c_handle == -1:
-                            continue
-                        
-                        # Get confirmation buffer
-                        c_buffer = self.mt5_client.get_indicator_buffer(
-                            handle=c_handle,
-                            buffer_index=confirmation.get("buffer_index", 0),
+                            name=c_name,
+                            params=c_params,
                             count=data_count
                         )
                         
-                        if c_buffer is None:
-                            self.mt5_client.release_handle(c_handle)
+                        if c_buffer is None or len(c_buffer) == 0:
                             continue
                         
                         logger.info(f"Testing: {trigger['name']} + {confirmation['name']} on {symbol}")
@@ -153,7 +157,7 @@ class DiscoveryEngine:
                         
                         if result:
                             # Calculate extended metrics
-                            metrics = self.calculator.calculate_metrics(result["pips_array"])
+                            metrics = self.calculator.calculate_all_metrics(result)
                             
                             # Merge results
                             full_metrics = {
@@ -174,9 +178,9 @@ class DiscoveryEngine:
                                 candidates.append(full_metrics)
                                 self._save_to_database(full_metrics)
                         
-                        self.mt5_client.release_handle(c_handle)
+                        pass  # No handles to release - using get_indicator_data
                     
-                    self.mt5_client.release_handle(t_handle)
+                    pass  # No handles to release
             
             if candidates:
                 self._save_candidates(candidates)
@@ -226,8 +230,14 @@ class DiscoveryEngine:
 
 def main():
     """Entry point"""
-    engine = DiscoveryEngine("config/strategies.json")
-    engine.run_discovery()
+    import argparse
+    parser = argparse.ArgumentParser(description="Discovery Engine")
+    parser.add_argument("--config", default="config/strategies.json", help="Path to config JSON")
+    parser.add_argument("--bars", type=int, default=1000, help="Number of bars to fetch")
+    args = parser.parse_args()
+    
+    engine = DiscoveryEngine(args.config)
+    engine.run_discovery(data_count=args.bars)
 
 
 if __name__ == "__main__":
