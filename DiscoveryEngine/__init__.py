@@ -1,6 +1,6 @@
 """
 Discovery Engine - High-speed NNFX Strategy Discovery System
-Python + ZeroMQ + MT5
+Python + MT5
 """
 __version__ = "1.0.0"
 

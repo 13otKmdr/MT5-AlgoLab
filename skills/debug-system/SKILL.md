@@ -15,14 +15,6 @@ python DiscoveryEngine/health_check.py --mode all
 
 ## 2. Common Scenarios & Fixes
 
-### Scenario A: `ZMQ HEARTBEAT: FAILED`
-**Symptoms:** `ConnectionRefusedError`, `Timeout`, or script hangs.
-**Diagnosis:** Python cannot reach MT5.
-**Fixes:**
-1. **Check MT5**: Is the terminal open?
-2. **Check EA**: Is `ZeroMQ_Server` attached to a chart? Look for the smiley face in top right.
-3. **Check DLLs**: Go to *Tools > Options > Expert Advisors* and ensure **"Allow DLL imports"** is checked.
-4. **Check Port**: Are both `strategies.json` and the EA using port 5555?
 
 ### Scenario B: `DATA FLOW: FAILED` (or Empty Results)
 **Symptoms:** Heartbeat OK, but `[0/n] strategies tested` or `No price data`.
@@ -39,14 +31,3 @@ python DiscoveryEngine/health_check.py --mode all
 1. **Run Unit Tests**: `python DiscoveryEngine/run_tests.py`
 2. **Inspect NANs**: Check if `validation.py` is dropping too many candles due to indicator lag.
 
-## 3. Advanced Diagnostics
-If standard checks pass but things still fail:
-1. **Enable Debug Config**: Set `"debug": true` in `strategies.json` (if supported) or check `ZeroMQ_Server` usage trace.
-2. **Direct ZMQ Test**:
-   ```python
-   # Run this in a fresh python shell to isolate the issue
-   from DiscoveryEngine.bridge.zmq_client import ZMQClient
-   c = ZMQClient()
-   c.connect()
-   print(c.get_price_buffer(count=10))
-   ```

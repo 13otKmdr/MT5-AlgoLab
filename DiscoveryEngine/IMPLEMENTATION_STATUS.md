@@ -4,17 +4,11 @@
 
 ### 1. Core Architecture
 - **Python Orchestrator**: Fully implemented
-- **ZeroMQ Bridge**: Client-side complete
+
 - **Vectorized Analysis**: Numpy/Pandas-based validation
 
 ### 2. Python Modules
 
-#### [bridge/zmq_client.py](DiscoveryEngine/bridge/zmq_client.py)
-- ✅ ZeroMQ REQ/REP socket implementation
-- ✅ Connection management with heartbeat
-- ✅ Command protocol (HEARTBEAT, LOAD_INDICATOR, GET_BUFFER, GET_PRICE, RESET_CHART)
-- ✅ Context manager support
-- ✅ Timeout and error handling
 
 #### [logic/validation.py](DiscoveryEngine/logic/validation.py)
 - ✅ Buffer alignment and NaN handling
@@ -47,23 +41,6 @@
 - ✅ [README.md](DiscoveryEngine/README.md) - Project overview
 - ✅ [example_usage.py](DiscoveryEngine/example_usage.py) - Usage examples
 
-## 🔄 Pending Implementation (MT5 Side)
-
-### MQL5 ZeroMQ Server
-The Python core is complete. Next step is implementing the MT5 server:
-
-**File**: `ZeroMQ_Server.mq5`
-
-Required features:
-1. ZeroMQ socket binding (REP mode)
-2. JSON message parsing
-3. Command router:
-   - HEARTBEAT → Return "OK"
-   - LOAD_INDICATOR → Call iCustom()
-   - GET_BUFFER → Call CopyBuffer()
-   - GET_PRICE → Call CopyClose/Open/High/Low()
-   - RESET_CHART → Clear indicators
-4. OnTimer() or OnTick() message polling
 
 ## 📊 Project Structure
 
@@ -76,7 +53,7 @@ DiscoveryEngine/
 ├── README.md                 ✅ Documentation
 ├── bridge/
 │   ├── __init__.py          ✅
-│   └── zmq_client.py        ✅ ZeroMQ client
+│   └── mt5_client.py        ✅ MT5 client
 ├── logic/
 │   ├── __init__.py          ✅
 │   ├── validation.py        ✅ NNFX validation logic
@@ -96,10 +73,6 @@ DiscoveryEngine/
    pip install -r requirements.txt
    ```
 
-2. **Implement MT5 ZeroMQ Server**:
-   - Create `ZeroMQ_Server.mq5` in MT5
-   - Include `mql4zmq.dll` or equivalent
-   - Implement command router as per directive
 
 3. **Configure Strategies**:
    - Edit `config/strategies.json`

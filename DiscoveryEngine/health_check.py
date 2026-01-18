@@ -1,6 +1,6 @@
 """
 Health Check Script for Discovery Engine
-Verifies ZMQ connectivity and MT5 data flow.
+Verifies MT5 connectivity and data flow using native MetaTrader5 package.
 """
 import sys
 import argparse
@@ -9,55 +9,73 @@ import logging
 from pathlib import Path
 
 # Add project root to path
-sys.path.append(str(Path(__file__).parent))
+# We need to go up two levels: DiscoveryEngine -> MT5-AlgoLab
+project_root = Path(__file__).parent.parent
+sys.path.append(str(project_root))
 
-from bridge.zmq_client import ZMQClient
+from bridge.mt5_client import MT5Client
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)
 
-def check_connectivity(host, port, timeout):
-    logger.info(f"Checking connectivity to {host}:{port}...")
+def check_connectivity():
+    logger.info(f"Checking connectivity to MT5...")
     start_time = time.time()
     
-    with ZMQClient(host=host, port=port, timeout=timeout) as client:
-        if client.heartbeat():
+    try:
+        client = MT5Client()
+        if client.connect():
             elapsed = (time.time() - start_time) * 1000
-            print(f"ZMQ HEARTBEAT: OK")
-            print(f"MT5 RESPONSE TIME: {elapsed:.2f}ms")
+            print(f"MT5 TERMINAL: CONNECTED")
+            print(f"CONNECT TIME: {elapsed:.2f}ms")
+            
+            if client.heartbeat():
+                print(f"HEARTBEAT: OK")
+            
             return True
         else:
-            print("ZMQ HEARTBEAT: FAILED")
+            print("MT5 TERMINAL: CONNECTION FAILED")
+            return False
+    except Exception as e:
+        print(f"MT5 TERMINAL: ERROR ({e})")
+        return False
+
+def check_data_flow(symbol="EURUSD", timeframe="H1"):
+    logger.info(f"Checking data flow for {symbol}...")
+    try:
+        client = MT5Client()
+        if not client.connect():
+            print("DATA FLOW: FAILED (Cannot connect)")
             return False
 
-def check_data_flow(host, port, timeout):
-    logger.info("Checking data flow (requesting dummy indicator)...")
-    with ZMQClient(host=host, port=port, timeout=timeout) as client:
-        # Request a common indicator buffer (e.g., Close price via dummy GET_PRICE)
-        prices = client.get_price_buffer(symbol=None, timeframe="H1", count=10)
-        if prices and len(prices) > 0:
-            print(f"DATA FLOW: OK ({len(prices)} bars received)")
+        # Request rates to verify data access
+        df = client.get_price_data(symbol, timeframe=timeframe, count=10)
+        
+        if df is not None and not df.empty:
+            print(f"DATA FLOW: OK ({len(df)} bars received)")
             return True
         else:
-            print("DATA FLOW: FAILED")
+            print("DATA FLOW: FAILED (No data returned)")
             return False
+
+    except Exception as e:
+        print(f"DATA FLOW: ERROR ({e})")
+        return False
 
 def main():
     parser = argparse.ArgumentParser(description="Discovery Engine Health Check")
     parser.add_argument("--mode", choices=["connectivity", "data", "all"], default="all")
-    parser.add_argument("--host", default="localhost")
-    parser.add_argument("--port", type=int, default=5555)
-    parser.add_argument("--timeout", type=int, default=5000)
+    parser.add_argument("--symbol", default="EURUSD")
     
     args = parser.parse_args()
     
     success = True
     if args.mode in ["connectivity", "all"]:
-        if not check_connectivity(args.host, args.port, args.timeout):
+        if not check_connectivity():
             success = False
             
     if success and args.mode in ["data", "all"]:
-        if not check_data_flow(args.host, args.port, args.timeout):
+        if not check_data_flow(args.symbol):
             success = False
             
     if not success:

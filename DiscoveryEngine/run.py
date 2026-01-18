@@ -6,6 +6,12 @@ Provides easy-to-use command-line interface
 
 import argparse
 import sys
+from pathlib import Path
+
+# Add project root to path to allow importing 'execution' module
+project_root = Path(__file__).parent.parent
+sys.path.append(str(project_root))
+
 from main import DiscoveryEngine
 
 
@@ -67,7 +73,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 70)
-    print("Discovery Engine - Python + ZeroMQ + MT5".center(70))
+    print("Discovery Engine - Python + MT5".center(70))
     print("=" * 70)
     print()
 
