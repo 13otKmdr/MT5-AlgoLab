@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import datetime
 
 class TestCoverageAnalyzer:
-    def __init__(self, root_dir="/home/user/MT5-AlgoLab"):
+    def __init__(self, root_dir="."):
         self.root = Path(root_dir)
         self.exclude_dirs = {
             'production_builds', '__pycache__', '.git', 'archive',
