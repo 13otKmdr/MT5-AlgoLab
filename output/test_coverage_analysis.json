@@ -1,0 +1,402 @@
+{
+  "timestamp": "2026-01-18T21:59:50.604099",
+  "statistics": {
+    "total_source_files": 48,
+    "total_test_files": 5,
+    "modules_with_tests": 3,
+    "modules_without_tests": 10,
+    "coverage_percentage": 23.076923076923077,
+    "critical_files_total": 7,
+    "critical_files_untested": 6
+  },
+  "covered_modules": [
+    {
+      "path": "DiscoveryEngine",
+      "source_count": 6,
+      "test_count": 1,
+      "has_tests": true,
+      "source_files": [
+        "run_tests.py",
+        "health_check.py",
+        "example_usage.py",
+        "main.py",
+        "run.py",
+        "main_nnfx.py"
+      ],
+      "test_files": [
+        "test_mt5_connection.py"
+      ]
+    },
+    {
+      "path": "DiscoveryEngine/logic",
+      "source_count": 3,
+      "test_count": 2,
+      "has_tests": true,
+      "source_files": [
+        "statistics.py",
+        "nnfx_validation.py",
+        "validation.py"
+      ],
+      "test_files": [
+        "test_statistics.py",
+        "test_validation.py"
+      ]
+    },
+    {
+      "path": "StrategyFactory",
+      "source_count": 6,
+      "test_count": 1,
+      "has_tests": true,
+      "source_files": [
+        "run_optimization.py",
+        "debug_run.py",
+        "run_portfolio_master.py",
+        "run_multi_symbol_validation.py",
+        "run_usdjpy_prototype.py",
+        "run_backtest.py"
+      ],
+      "test_files": [
+        "run_stress_test.py"
+      ]
+    }
+  ],
+  "uncovered_modules": [
+    {
+      "path": "live",
+      "source_count": 7,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "run_paper.py",
+        "execution_bridge.py",
+        "run_live_production.py",
+        "run_live_trading.py",
+        "compliance_manager.py",
+        "master_controller.py",
+        "state_manager.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "Analysis",
+      "source_count": 1,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "portfolio_simulator.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "execution",
+      "source_count": 13,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "show_discovery_results.py",
+        "run_discovery_10_indicators.py",
+        "show_10ind_results.py",
+        "analyze_42ind_results.py",
+        "run_confirmation_progressive.py",
+        "run_discovery_with_custom_indicators.py",
+        "run_discovery_42_indicators.py",
+        "run_baseline_volume_progressive.py",
+        "batch_28pair_discovery.py",
+        "indicators_library.py",
+        "analyze_test_coverage.py",
+        "portfolio_executor.py",
+        "show_42ind_final_summary.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "DiscoveryEngine/bridge",
+      "source_count": 2,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "socket_client.py",
+        "mt5_client.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "DiscoveryEngine/database",
+      "source_count": 1,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "results_db.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "deployment",
+      "source_count": 2,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "deploy.py",
+        "rollback.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "StrategyFactory/risk",
+      "source_count": 1,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "exposure_manager.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "StrategyFactory/strategies",
+      "source_count": 2,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "trix_aroon_ema.py",
+        "dynamic_strategy.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "StrategyFactory/money_management",
+      "source_count": 1,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "exposure_manager.py"
+      ],
+      "test_files": []
+    },
+    {
+      "path": "StrategyFactory/backtesting",
+      "source_count": 3,
+      "test_count": 0,
+      "has_tests": false,
+      "source_files": [
+        "position.py",
+        "engine.py",
+        "metrics.py"
+      ],
+      "test_files": []
+    }
+  ],
+  "critical_files": [
+    {
+      "file": "live/execution_bridge.py",
+      "pattern": "bridge",
+      "reason": "Bridges connect external systems",
+      "has_test": false,
+      "lines": 58
+    },
+    {
+      "file": "live/compliance_manager.py",
+      "pattern": "manager",
+      "reason": "Managers coordinate components",
+      "has_test": true,
+      "lines": 68
+    },
+    {
+      "file": "live/master_controller.py",
+      "pattern": "controller",
+      "reason": "Controllers orchestrate workflows",
+      "has_test": false,
+      "lines": 43
+    },
+    {
+      "file": "live/state_manager.py",
+      "pattern": "manager",
+      "reason": "Managers coordinate components",
+      "has_test": false,
+      "lines": 26
+    },
+    {
+      "file": "execution/portfolio_executor.py",
+      "pattern": "executor",
+      "reason": "Executors perform critical actions",
+      "has_test": false,
+      "lines": 68
+    },
+    {
+      "file": "StrategyFactory/risk/exposure_manager.py",
+      "pattern": "manager",
+      "reason": "Managers coordinate components",
+      "has_test": false,
+      "lines": 20
+    },
+    {
+      "file": "StrategyFactory/money_management/exposure_manager.py",
+      "pattern": "manager",
+      "reason": "Managers coordinate components",
+      "has_test": false,
+      "lines": 26
+    }
+  ],
+  "recommendations": [
+    {
+      "priority": "HIGH",
+      "category": "Critical Files Without Tests",
+      "count": 6,
+      "items": [
+        {
+          "file": "live/execution_bridge.py",
+          "pattern": "bridge",
+          "reason": "Bridges connect external systems",
+          "has_test": false,
+          "lines": 58
+        },
+        {
+          "file": "live/master_controller.py",
+          "pattern": "controller",
+          "reason": "Controllers orchestrate workflows",
+          "has_test": false,
+          "lines": 43
+        },
+        {
+          "file": "live/state_manager.py",
+          "pattern": "manager",
+          "reason": "Managers coordinate components",
+          "has_test": false,
+          "lines": 26
+        },
+        {
+          "file": "execution/portfolio_executor.py",
+          "pattern": "executor",
+          "reason": "Executors perform critical actions",
+          "has_test": false,
+          "lines": 68
+        },
+        {
+          "file": "StrategyFactory/risk/exposure_manager.py",
+          "pattern": "manager",
+          "reason": "Managers coordinate components",
+          "has_test": false,
+          "lines": 20
+        }
+      ],
+      "action": "Create unit tests for these critical components"
+    },
+    {
+      "priority": "MEDIUM",
+      "category": "Large Modules Without Tests",
+      "count": 3,
+      "items": [
+        {
+          "path": "live",
+          "source_count": 7,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "run_paper.py",
+            "execution_bridge.py",
+            "run_live_production.py",
+            "run_live_trading.py",
+            "compliance_manager.py",
+            "master_controller.py",
+            "state_manager.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "execution",
+          "source_count": 13,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "show_discovery_results.py",
+            "run_discovery_10_indicators.py",
+            "show_10ind_results.py",
+            "analyze_42ind_results.py",
+            "run_confirmation_progressive.py",
+            "run_discovery_with_custom_indicators.py",
+            "run_discovery_42_indicators.py",
+            "run_baseline_volume_progressive.py",
+            "batch_28pair_discovery.py",
+            "indicators_library.py",
+            "analyze_test_coverage.py",
+            "portfolio_executor.py",
+            "show_42ind_final_summary.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "StrategyFactory/backtesting",
+          "source_count": 3,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "position.py",
+            "engine.py",
+            "metrics.py"
+          ],
+          "test_files": []
+        }
+      ],
+      "action": "Add integration tests for these module groups"
+    },
+    {
+      "priority": "LOW",
+      "category": "Small Files Without Tests",
+      "count": 7,
+      "items": [
+        {
+          "path": "Analysis",
+          "source_count": 1,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "portfolio_simulator.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "DiscoveryEngine/bridge",
+          "source_count": 2,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "socket_client.py",
+            "mt5_client.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "DiscoveryEngine/database",
+          "source_count": 1,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "results_db.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "deployment",
+          "source_count": 2,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "deploy.py",
+            "rollback.py"
+          ],
+          "test_files": []
+        },
+        {
+          "path": "StrategyFactory/risk",
+          "source_count": 1,
+          "test_count": 0,
+          "has_tests": false,
+          "source_files": [
+            "exposure_manager.py"
+          ],
+          "test_files": []
+        }
+      ],
+      "action": "Quick wins - add basic tests for these files"
+    }
+  ]
+}
