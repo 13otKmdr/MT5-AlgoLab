@@ -1,0 +1,29 @@
+{
+  "copied_files": [
+    "portfolio\\executor.py",
+    "portfolio\\risk\\exposure_manager.py",
+    "portfolio\\strategies\\dynamic_strategy.py",
+    "portfolio\\indicators\\library.py",
+    "portfolio\\bridge\\mt5_client.py",
+    "config\\portfolio_config.json",
+    "run_portfolio.ps1",
+    "setup_vps.ps1",
+    "README_DEPLOY.md"
+  ],
+  "created_files": [
+    "requirements.txt",
+    "README.md",
+    "portfolio\\__init__.py",
+    "portfolio\\core\\__init__.py",
+    "portfolio\\bridge\\__init__.py",
+    "portfolio\\indicators\\__init__.py",
+    "portfolio\\risk\\__init__.py",
+    "portfolio\\strategies\\__init__.py"
+  ],
+  "dependencies": [
+    "MetaTrader5>=5.0.45",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "python-dotenv>=1.0.0"
+  ]
+}

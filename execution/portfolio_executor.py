@@ -170,6 +170,14 @@ class PortfolioExecutor:
         if not self.connect():
             return
             
+        if self.live_mode:
+            info = mt5.terminal_info()
+            if not info.trade_allowed:
+                logger.critical("🛑 CRITICAL: 'Algo Trading' is DISABLED in MT5 Terminal!")
+                logger.critical("   Please click the 'Algo Trading' button in MT5 toolbar (Green Play Button).")
+                logger.critical("   Exiting execution to prevent trade failures.")
+                return
+                
         try:
             while True:
                 self.run_cycle()

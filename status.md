@@ -1,27 +1,23 @@
 # 🟢 STATUS
-**Focus**: VPS Deployment (Ready to Ship)
+**Focus**: Deployment (Standalone Package)
 **Mode**: DONE
 
 ## 📋 Queue
-- [ ] **Transfer**: Copy this entire folder to your VPS.
-- [ ] **Install**: Run `setup_vps.ps1` on the VPS.
+- [ ] **Transfer**: Copy `production_builds/MT5-PortfolioStrategy` to your VPS.
+- [ ] **Install**: Run `setup_vps.ps1` inside that folder.
 - [ ] **Run**: Execute `run_portfolio.ps1 -Live`.
 
 ## ✅ Done
-- [x] **Packaging**: Created deployment scripts (`setup_vps.ps1`, `requirements.txt`) and instructions (`DEPLOY_README.md`).
-- [x] **Executor**: Built & Verified 23-pair portfolio system.
-- [x] **Discovery**: Full parameter optimization complete.
+- [x] **Extraction**: Created independently executable `MT5-PortfolioStrategy` repo.
+- [x] **Packaging**: Consolidated all dependencies (Indicators, Risk, Bridge).
+- [x] **Moved**: Placed in `production_builds/` for release management.
 
-## � Package Manifest
-Copy these key files/folders to VPS:
-- `execution/` (Source code)
-- `DiscoveryEngine/` (Dependencies)
-- `StrategyFactory/` (Dependencies)
-- `output/` (Contains `discovery_portfolio_*.json`)
-- `requirements.txt`
-- `setup_vps.ps1`
-- `run_portfolio.ps1`
-- `DEPLOY_README.md`
+## 📦 Standalone Package
+Located at: `production_builds/MT5-PortfolioStrategy`
+- `portfolio/` (Core logic)
+- `config/` (Strategies)
+- `requirements.txt` (Minimal deps)
+- `run_portfolio.ps1` (One-click launch)
 
 ## 📊 Performance Target
 - **Pairs**: 23 Active
