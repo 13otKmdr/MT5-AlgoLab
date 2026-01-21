@@ -1,0 +1,761 @@
+{
+  "portfolio_summary": {
+    "total_pairs": 23,
+    "profitable_pairs": 15,
+    "unprofitable_pairs": 8,
+    "total_trades": 2153,
+    "total_pips": 233308.4,
+    "avg_win_rate": 51.09,
+    "avg_edge_score": 1.225,
+    "avg_profit_factor": 1.225,
+    "risk_limit_per_currency": 0.02
+  },
+  "profitable_strategies": [
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.5517241379310345,
+        "edge_score": 2.635966234549334,
+        "profit_factor": 2.6359662345493344,
+        "total_trades": 29,
+        "total_pips": 43412.00000000037
+      }
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "base_currency": "CAD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.5161290322580645,
+        "edge_score": 2.3907907907908026,
+        "profit_factor": 2.390790790790803,
+        "total_trades": 31,
+        "total_pips": 27788.00000000011
+      }
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.6410256410256411,
+        "edge_score": 1.6566930398810817,
+        "profit_factor": 1.6566930398810813,
+        "total_trades": 39,
+        "total_pips": 32701.999999998498
+      }
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "AUD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.6091954022988506,
+        "edge_score": 1.5063826041024682,
+        "profit_factor": 1.506382604102468,
+        "total_trades": 87,
+        "total_pips": 575.1999999999944
+      }
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "base_currency": "CHF",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5675675675675675,
+        "edge_score": 1.4040659843129093,
+        "profit_factor": 1.4040659843129097,
+        "total_trades": 37,
+        "total_pips": 22976.00000000064
+      }
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5,
+        "edge_score": 1.318866709594307,
+        "profit_factor": 1.3188667095943072,
+        "total_trades": 50,
+        "total_pips": 24759.9999999982
+      }
+    },
+    {
+      "symbol": "NZDJPY",
+      "timeframe": "H1",
+      "base_currency": "NZD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "ROC",
+        "params": "[12]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5276073619631901,
+        "edge_score": 1.306603997531221,
+        "profit_factor": 1.3066039975312214,
+        "total_trades": 163,
+        "total_pips": 51664.0000000007
+      }
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5517241379310345,
+        "edge_score": 1.2602710527718115,
+        "profit_factor": 1.2602710527718117,
+        "total_trades": 87,
+        "total_pips": 29306.000000000364
+      }
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "NZD",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "STOCHASTIC",
+        "params": "[14, 3, 3]"
+      },
+      "metrics": {
+        "win_rate": 0.5333333333333333,
+        "edge_score": 1.2078189300411428,
+        "profit_factor": 1.207818930041143,
+        "total_trades": 45,
+        "total_pips": 70.69999999999581
+      }
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "CAD",
+      "trigger": {
+        "name": "CCI",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "QQE",
+        "params": "[5]"
+      },
+      "metrics": {
+        "win_rate": 0.5128205128205128,
+        "edge_score": 1.2023799030409754,
+        "profit_factor": 1.2023799030409759,
+        "total_trades": 117,
+        "total_pips": 229.59999999998624
+      }
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "AUD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.47191011235955055,
+        "edge_score": 1.105583126550861,
+        "profit_factor": 1.105583126550861,
+        "total_trades": 89,
+        "total_pips": 170.19999999998973
+      }
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "NZD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "QQE",
+        "params": "[5]"
+      },
+      "metrics": {
+        "win_rate": 0.45132743362831856,
+        "edge_score": 1.0719520676188918,
+        "profit_factor": 1.0719520676188916,
+        "total_trades": 113,
+        "total_pips": 134.49999999999466
+      }
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "ROC",
+        "params": "[12]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.4697986577181208,
+        "edge_score": 1.0427186654643705,
+        "profit_factor": 1.0427186654643705,
+        "total_trades": 149,
+        "total_pips": 75.79999999997983
+      }
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "ROC",
+        "params": "[12]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.49612403100775193,
+        "edge_score": 1.0258650821390976,
+        "profit_factor": 1.0258650821390976,
+        "total_trades": 129,
+        "total_pips": 29.599999999983396
+      }
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "CAD",
+      "trigger": {
+        "name": "CCI",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "STOCHASTIC",
+        "params": "[14, 3, 3]"
+      },
+      "metrics": {
+        "win_rate": 0.4764705882352941,
+        "edge_score": 1.0034484263826409,
+        "profit_factor": 1.003448426382641,
+        "total_trades": 170,
+        "total_pips": 7.899999999992119
+      }
+    }
+  ],
+  "unprofitable_strategies": [
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "CAD",
+      "trigger": {
+        "name": "ROC",
+        "params": "[12]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.5023923444976076,
+        "edge_score": 0.9574590730919957,
+        "profit_factor": 0.957459073091996,
+        "total_trades": 209,
+        "total_pips": -73.8000000000055
+      }
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "CHF",
+      "trigger": {
+        "name": "ROC",
+        "params": "[12]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5116279069767442,
+        "edge_score": 0.9538496342658843,
+        "profit_factor": 0.9538496342658842,
+        "total_trades": 172,
+        "total_pips": -61.200000000011336
+      }
+    },
+    {
+      "symbol": "GBPNZD",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "NZD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "STOCHASTIC",
+        "params": "[14, 3, 3]"
+      },
+      "metrics": {
+        "win_rate": 0.45394736842105265,
+        "edge_score": 0.9491063829787242,
+        "profit_factor": 0.9491063829787241,
+        "total_trades": 152,
+        "total_pips": -179.39999999999642
+      }
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "CAD",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": "[7]"
+      },
+      "metrics": {
+        "win_rate": 0.4878048780487805,
+        "edge_score": 0.9105280861082409,
+        "profit_factor": 0.9105280861082409,
+        "total_trades": 41,
+        "total_pips": -26.600000000021197
+      }
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "base_currency": "NZD",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.4954128440366973,
+        "edge_score": 0.9018288222384785,
+        "profit_factor": 0.9018288222384785,
+        "total_trades": 109,
+        "total_pips": -67.09999999999947
+      }
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.48936170212765956,
+        "edge_score": 0.8232462173314935,
+        "profit_factor": 0.8232462173314937,
+        "total_trades": 47,
+        "total_pips": -51.40000000000181
+      }
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "CHF",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.46875,
+        "edge_score": 0.7761989342806195,
+        "profit_factor": 0.7761989342806195,
+        "total_trades": 32,
+        "total_pips": -63.00000000000678
+      }
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "base_currency": "CAD",
+      "quote_currency": "CHF",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.4642857142857143,
+        "edge_score": 0.754946199236388,
+        "profit_factor": 0.7549461992363878,
+        "total_trades": 56,
+        "total_pips": -70.59999999999636
+      }
+    }
+  ],
+  "currency_exposure": {
+    "USD": {
+      "count": 7,
+      "total_pips": 43311.100000000304,
+      "avg_edge": 1.1848575345852712
+    },
+    "JPY": {
+      "count": 7,
+      "total_pips": 232607.9999999989,
+      "avg_edge": 1.7104654013473526
+    },
+    "CAD": {
+      "count": 6,
+      "total_pips": 27854.500000000065,
+      "avg_edge": 1.2032587464418405
+    },
+    "EUR": {
+      "count": 5,
+      "total_pips": 33670.89999999845,
+      "avg_edge": 1.292654539356503
+    },
+    "AUD": {
+      "count": 6,
+      "total_pips": 29996.900000000336,
+      "avg_edge": 1.143460167314962
+    },
+    "CHF": {
+      "count": 4,
+      "total_pips": 22781.200000000626,
+      "avg_edge": 0.9722651880239503
+    },
+    "GBP": {
+      "count": 6,
+      "total_pips": 24771.499999998156,
+      "avg_edge": 1.0326537075419207
+    },
+    "NZD": {
+      "count": 5,
+      "total_pips": 51622.700000000696,
+      "avg_edge": 1.0874620400816917
+    }
+  },
+  "top_performers": [
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.5517241379310345,
+        "edge_score": 2.635966234549334,
+        "profit_factor": 2.6359662345493344,
+        "total_trades": 29,
+        "total_pips": 43412.00000000037
+      }
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "base_currency": "CAD",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.5161290322580645,
+        "edge_score": 2.3907907907908026,
+        "profit_factor": 2.390790790790803,
+        "total_trades": 31,
+        "total_pips": 27788.00000000011
+      }
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.6410256410256411,
+        "edge_score": 1.6566930398810817,
+        "profit_factor": 1.6566930398810813,
+        "total_trades": 39,
+        "total_pips": 32701.999999998498
+      }
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "base_currency": "EUR",
+      "quote_currency": "AUD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.6091954022988506,
+        "edge_score": 1.5063826041024682,
+        "profit_factor": 1.506382604102468,
+        "total_trades": 87,
+        "total_pips": 575.1999999999944
+      }
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "base_currency": "CHF",
+      "quote_currency": "JPY",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": "[20]"
+      },
+      "metrics": {
+        "win_rate": 0.5675675675675675,
+        "edge_score": 1.4040659843129093,
+        "profit_factor": 1.4040659843129097,
+        "total_trades": 37,
+        "total_pips": 22976.00000000064
+      }
+    }
+  ],
+  "bottom_performers": [
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "base_currency": "CAD",
+      "quote_currency": "CHF",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.4642857142857143,
+        "edge_score": 0.754946199236388,
+        "profit_factor": 0.7549461992363878,
+        "total_trades": 56,
+        "total_pips": -70.59999999999636
+      }
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "base_currency": "GBP",
+      "quote_currency": "CHF",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "AROON",
+        "params": "[14]"
+      },
+      "metrics": {
+        "win_rate": 0.46875,
+        "edge_score": 0.7761989342806195,
+        "profit_factor": 0.7761989342806195,
+        "total_trades": 32,
+        "total_pips": -63.00000000000678
+      }
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "base_currency": "AUD",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.48936170212765956,
+        "edge_score": 0.8232462173314935,
+        "profit_factor": 0.8232462173314937,
+        "total_trades": 47,
+        "total_pips": -51.40000000000181
+      }
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "base_currency": "NZD",
+      "quote_currency": "USD",
+      "trigger": {
+        "name": "IMPULSE_MACD",
+        "params": "[12, 26, 9]"
+      },
+      "confirmation": {
+        "name": "MOMENTUM",
+        "params": "[10]"
+      },
+      "metrics": {
+        "win_rate": 0.4954128440366973,
+        "edge_score": 0.9018288222384785,
+        "profit_factor": 0.9018288222384785,
+        "total_trades": 109,
+        "total_pips": -67.09999999999947
+      }
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "base_currency": "USD",
+      "quote_currency": "CAD",
+      "trigger": {
+        "name": "TRIX",
+        "params": "[14]"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": "[7]"
+      },
+      "metrics": {
+        "win_rate": 0.4878048780487805,
+        "edge_score": 0.9105280861082409,
+        "profit_factor": 0.9105280861082409,
+        "total_trades": 41,
+        "total_pips": -26.600000000021197
+      }
+    }
+  ],
+  "metadata": {
+    "name": null,
+    "timestamp": null,
+    "discovery_method": null
+  }
+}
