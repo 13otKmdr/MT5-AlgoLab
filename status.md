@@ -1,16 +1,25 @@
-# 🟢 STATUS
-**Focus**: Deployment (Standalone Package)
-**Mode**: DONE
+# 🟡 STATUS
+**Focus**: Pre-Production Hardening (Critical Gaps Identified)
+**Mode**: PRE-PRODUCTION HARDENING
 
 ## 📋 Queue
-- [ ] **Transfer**: Copy `production_builds/MT5-PortfolioStrategy` to your VPS.
-- [ ] **Install**: Run `setup_vps.ps1` inside that folder.
+- [ ] **PRIORITY 1**: Implement tests for ExecutionBridge, MasterController, StateManager
+- [ ] **PRIORITY 2**: Add BacktestEngine validation tests
+- [ ] **Transfer**: Copy `production_builds/MT5-PortfolioStrategy` or entire project to your VPS.
+- [ ] **Install**: Run `setup_vps.ps1` on the VPS.
 - [ ] **Run**: Execute `run_portfolio.ps1 -Live`.
 
+## 🚨 CRITICAL: Test Coverage Analysis
+**Analysis Date**: 2026-01-18
+**Overall Coverage**: 23.1% of modules (3/13)
+**Action Required**: Implement critical tests before production deployment. See `output/test_coverage_analysis.json` and `output/test_recommendations.md`.
+
 ## ✅ Done
+- [x] **Test Coverage Analysis**: Comprehensive analysis complete - identified 6 critical untested components.
+- [x] **Packaging**: Created deployment scripts (`setup_vps.ps1`, `requirements.txt`) and instructions (`DEPLOY_README.md`).
+- [x] **Executor**: Built & Verified 23-pair portfolio system.
+- [x] **Discovery**: Full parameter optimization complete.
 - [x] **Extraction**: Created independently executable `MT5-PortfolioStrategy` repo.
-- [x] **Packaging**: Consolidated all dependencies (Indicators, Risk, Bridge).
-- [x] **Moved**: Placed in `production_builds/` for release management.
 
 ## 📦 Standalone Package
 Located at: `production_builds/MT5-PortfolioStrategy`

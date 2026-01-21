@@ -33,6 +33,8 @@ class DiscoveryEngine:
             min_edge_score=self.config.get("min_edge_score", 1.0)
         )
         self.db_path = Path("database/results.sqlite")
+        self.conn = None
+        self.cursor = None
         self._init_database()
     
     def _load_config(self) -> Dict:
@@ -43,10 +45,10 @@ class DiscoveryEngine:
     
     def _init_database(self):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-        cursor.execute("DROP TABLE IF EXISTS strategies")
-        cursor.execute("""CREATE TABLE IF NOT EXISTS strategies (
+        self.conn = sqlite3.connect(self.db_path)
+        self.cursor = self.conn.cursor()
+        self.cursor.execute("DROP TABLE IF EXISTS strategies")
+        self.cursor.execute("""CREATE TABLE IF NOT EXISTS strategies (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             symbol TEXT, timeframe TEXT,
             trigger_name TEXT, trigger_params TEXT,
@@ -59,9 +61,13 @@ class DiscoveryEngine:
             tested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(symbol, timeframe, trigger_name, trigger_params, confirmation_name, confirmation_params)
         )""")
-        conn.commit()
-        conn.close()
-    
+        self.conn.commit()
+
+    def close(self):
+        """Closes the database connection."""
+        if self.conn:
+            self.conn.close()
+
     def run_discovery(self, data_count: int = 1000):
         """Run discovery process using MT5 price data and built-in indicators"""
         logger.info("Starting Discovery Engine (MT5 Built-in Indicators)...")
@@ -194,13 +200,12 @@ class DiscoveryEngine:
             logger.error(traceback.format_exc())
         finally:
             self.mt5_client.disconnect()
+            self.close()
     
     def _save_to_database(self, metrics: Dict):
         """Save strategy metrics to SQLite database"""
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
         try:
-            cursor.execute("""INSERT OR REPLACE INTO strategies (
+            self.cursor.execute("""INSERT OR REPLACE INTO strategies (
                 symbol, timeframe,
                 trigger_name, trigger_params, confirmation_name, confirmation_params,
                 total_trades, wins, losses, win_rate, edge_score, profit_factor,
@@ -216,9 +221,9 @@ class DiscoveryEngine:
                 metrics["max_drawdown_pips"], metrics["total_pips"],
                 metrics["avg_win_pips"], metrics["avg_loss_pips"]
             ))
-            conn.commit()
-        finally:
-            conn.close()
+            self.conn.commit()
+        except sqlite3.Error as e:
+            logger.error(f"Database error: {e}")
     
     def _save_candidates(self, candidates: List[Dict]):
         """Export passing candidates to JSON"""
