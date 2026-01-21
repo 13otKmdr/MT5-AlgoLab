@@ -1,6 +1,7 @@
 {
   "name": "28-Pair Optimal Indicator Portfolio",
   "timestamp": "20260117_105553",
+  "symbol_suffix": ".sim",
   "risk_limit_per_currency": 0.02,
   "discovery_method": "Full Discovery Engine - Best Indicator Combo per Pair",
   "strategies": [

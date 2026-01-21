@@ -40,13 +40,24 @@ class PortfolioExecutor:
         self.strategies: Dict[str, DynamicNNFXStrategy] = {}
         self.exposure_manager = ExposureManager(max_risk_per_currency=0.02)
         self.mt5_client = MT5Client()
-        self.symbols = []
+        self.symbols = []  # Base symbols (e.g., EURUSD)
+        self.symbol_suffix = self.config.get('symbol_suffix', '')  # e.g., ".sim" for FTMO
         
         self._init_strategies()
         
     def _load_config(self, path: str) -> dict:
         with open(path, 'r') as f:
             return json.load(f)
+    
+    def get_broker_symbol(self, base_symbol: str) -> str:
+        """Convert base symbol to broker-specific symbol (e.g., EURUSD -> EURUSD.sim)"""
+        return f"{base_symbol}{self.symbol_suffix}"
+    
+    def get_base_symbol(self, broker_symbol: str) -> str:
+        """Convert broker symbol back to base symbol (e.g., EURUSD.sim -> EURUSD)"""
+        if self.symbol_suffix and broker_symbol.endswith(self.symbol_suffix):
+            return broker_symbol[:-len(self.symbol_suffix)]
+        return broker_symbol
             
     def _init_strategies(self):
         """Initialize strategy instances from config"""
@@ -76,9 +87,10 @@ class PortfolioExecutor:
         raw_lot = 0.01 
         
         # Normalize volume
-        symbol_info = mt5.symbol_info(symbol)
+        broker_symbol = self.get_broker_symbol(symbol)
+        symbol_info = mt5.symbol_info(broker_symbol)
         if not symbol_info:
-            logger.error(f"Symbol info not found for {symbol}")
+            logger.error(f"Symbol info not found for {broker_symbol}")
             return False
             
         step = symbol_info.volume_step
@@ -91,8 +103,8 @@ class PortfolioExecutor:
         lot = max(min_vol, lot)
         lot = round(lot, 2) # Safety round for float precision 
         
-        price = mt5.symbol_info_tick(symbol).ask if direction == 1 else mt5.symbol_info_tick(symbol).bid
-        point = mt5.symbol_info(symbol).point
+        price = mt5.symbol_info_tick(broker_symbol).ask if direction == 1 else mt5.symbol_info_tick(broker_symbol).bid
+        point = mt5.symbol_info(broker_symbol).point
         
         # SL/TP Calculation
         # Assuming SL pips passed from strategy (ATR based)
@@ -118,7 +130,7 @@ class PortfolioExecutor:
             
         request = {
             "action": mt5.TRADE_ACTION_DEAL,
-            "symbol": symbol,
+            "symbol": broker_symbol,
             "volume": lot,
             "type": mt5.ORDER_TYPE_BUY if direction == 1 else mt5.ORDER_TYPE_SELL,
             "price": price,
@@ -148,7 +160,10 @@ class PortfolioExecutor:
         pos_list = []
         if positions:
             for p in positions:
-                pos_list.append(p._asdict())
+                pos_dict = p._asdict()
+                # Convert broker symbol to base symbol for internal tracking
+                pos_dict['symbol'] = self.get_base_symbol(pos_dict['symbol'])
+                pos_list.append(pos_dict)
         
         self.exposure_manager.sync_from_mt5(pos_list)
 
@@ -162,7 +177,8 @@ class PortfolioExecutor:
         # 2. Iterate Strategies
         for symbol in self.symbols:
             # Enforce One Position Per Pair Rule
-            positions = mt5.positions_get(symbol=symbol)
+            broker_symbol = self.get_broker_symbol(symbol)
+            positions = mt5.positions_get(symbol=broker_symbol)
             if positions and len(positions) > 0:
                 continue
                 
@@ -170,7 +186,7 @@ class PortfolioExecutor:
             
             # Fetch Data
             # increased count for indicator warmup
-            df = self.mt5_client.get_price_data(symbol, timeframe="H1", count=500) 
+            df = self.mt5_client.get_price_data(broker_symbol, timeframe="H1", count=500) 
             if df is None:
                 logger.warning(f"No data for {symbol}")
                 continue
@@ -196,7 +212,7 @@ class PortfolioExecutor:
                     # Execute
                     # Get ATR for SL
                     atr_val = strategy.atr[len(df)-2]
-                    sl_pips = (atr_val * strategy.atr_mult) / mt5.symbol_info(symbol).point / 10
+                    sl_pips = (atr_val * strategy.atr_mult) / mt5.symbol_info(broker_symbol).point / 10
                     
                     self.execute_trade(symbol, signal, sl_pips)
                 else:

@@ -32,7 +32,7 @@ if (-not $LatestConfig) {
 Write-Host "🚀 Launching Portfolio Executor..." -ForegroundColor Cyan
 Write-Host "📂 Config: $($LatestConfig.Name)" -ForegroundColor Gray
 
-$Args = @("execution/portfolio_executor.py", "--config", $LatestConfig.FullName)
+$Args = @("portfolio/executor.py", "--config", $LatestConfig.FullName)
 
 if ($Live) {
     Write-Host "⚠️  LIVE TRADING ENABLED - REAL ORDERS WILL BE SENT ⚠️" -ForegroundColor Red
