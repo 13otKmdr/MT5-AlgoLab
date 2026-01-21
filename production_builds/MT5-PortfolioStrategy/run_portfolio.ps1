@@ -29,16 +29,17 @@ if (-not $LatestConfig) {
     exit 1
 }
 
-Write-Host "🚀 Launching Portfolio Executor..." -ForegroundColor Cyan
-Write-Host "📂 Config: $($LatestConfig.Name)" -ForegroundColor Gray
+Write-Host "[LAUNCH] Launching Portfolio Executor..." -ForegroundColor Cyan
+Write-Host "[CONFIG] Config: $($LatestConfig.Name)" -ForegroundColor Gray
 
 $Args = @("portfolio/executor.py", "--config", $LatestConfig.FullName)
 
 if ($Live) {
-    Write-Host "⚠️  LIVE TRADING ENABLED - REAL ORDERS WILL BE SENT ⚠️" -ForegroundColor Red
+    Write-Host "[WARNING] LIVE TRADING ENABLED - REAL ORDERS WILL BE SENT [WARNING]" -ForegroundColor Red
     $Args += "--live"
-} else {
-    Write-Host "📝 Dry-Run Mode (Paper Trading)" -ForegroundColor Green
+}
+else {
+    Write-Host "[INFO] Dry-Run Mode (Paper Trading)" -ForegroundColor Green
 }
 
 python @Args
