@@ -1,0 +1,127 @@
+{
+    "mt5_host": "localhost",
+    "mt5_port": 5555,
+    "timeout": 5000,
+    "lookforward_candles": 10,
+    "min_samples": 30,
+    "min_win_rate": 0.45,
+    "min_edge_score": 1.0,
+    "symbols": [
+        "GBPJPY",
+        "GBPCHF",
+        "GBPCAD",
+        "CHFJPY",
+        "CADJPY",
+        "AUDJPY",
+        "EURAUD",
+        "GBPAUD",
+        "AUDCHF",
+        "NZDJPY",
+        "EURJPY",
+        "EURNZD",
+        "GBPNZD",
+        "USDCAD",
+        "NZDCHF",
+        "EURCAD",
+        "AUDNZD",
+        "AUDCAD",
+        "AUDUSD",
+        "CADCHF",
+        "EURUSD",
+        "USDCHF",
+        "EURCHF",
+        "NZDCAD",
+        "XAUUSD",
+        "NZDUSD",
+        "EURGBP",
+        "GBPUSD",
+        "EURNOK",
+        "EURSEK",
+        "EURPLN",
+        "XAGUSD",
+        "EURTRY",
+        "USDSGD",
+        "XPTUSD",
+        "USDHKD",
+        "USDMXN",
+        "USDPLN",
+        "USDZAR",
+        "USDTRY"
+    ],
+    "timeframe": "H1",
+    "triggers": [
+        {
+            "name": "ALMA",
+            "parameters": [
+                9,
+                0.85,
+                6
+            ],
+            "buffer_index": 0,
+            "config": {
+                "signal_type": "direction",
+                "threshold": 0.0
+            }
+        },
+        {
+            "name": "ImpulseMACD",
+            "parameters": [
+                12,
+                26,
+                9
+            ],
+            "buffer_index": 0,
+            "config": {
+                "signal_type": "cross_zero",
+                "threshold": 0.0
+            }
+        }
+    ],
+    "confirmations": [
+        {
+            "name": "QQE",
+            "parameters": [
+                5
+            ],
+            "buffer_index": 0,
+            "config": {
+                "confirmation_type": "threshold",
+                "threshold": 50.0
+            }
+        },
+        {
+            "name": "JMA",
+            "parameters": [
+                14,
+                0
+            ],
+            "buffer_index": 0,
+            "config": {
+                "confirmation_type": "threshold",
+                "threshold": 0.0
+            }
+        },
+        {
+            "name": "Aroon",
+            "parameters": [
+                14
+            ],
+            "buffer_index": 0,
+            "config": {
+                "confirmation_type": "threshold",
+                "threshold": 70.0
+            }
+        },
+        {
+            "name": "RSI",
+            "parameters": [
+                14
+            ],
+            "buffer_index": 0,
+            "config": {
+                "confirmation_type": "threshold",
+                "threshold": 50.0
+            }
+        }
+    ]
+}

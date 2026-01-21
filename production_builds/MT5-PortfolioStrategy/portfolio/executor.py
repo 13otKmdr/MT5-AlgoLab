@@ -103,8 +103,12 @@ class PortfolioExecutor:
         lot = max(min_vol, lot)
         lot = round(lot, 2) # Safety round for float precision 
         
-        price = mt5.symbol_info_tick(broker_symbol).ask if direction == 1 else mt5.symbol_info_tick(broker_symbol).bid
-        point = mt5.symbol_info(broker_symbol).point
+        tick = mt5.symbol_info_tick(broker_symbol)
+        if tick is None:
+            logger.error(f"symbol_info_tick() failed for {broker_symbol}, aborting trade")
+            return False
+        price = tick.ask if direction == 1 else tick.bid
+        point = symbol_info.point
         
         # SL/TP Calculation
         # Assuming SL pips passed from strategy (ATR based)
@@ -153,17 +157,23 @@ class PortfolioExecutor:
         return True
 
     def sync_positions(self):
-        """Sync open positions to exposure manager"""
-        if not self.mt5_client.is_connected: return
+        """Sync open positions to exposure manager (Fail-Safe)"""
+        if not self.mt5_client.is_connected: 
+            logger.warning("sync_positions: MT5 client not connected, skipping")
+            return
         
         positions = mt5.positions_get()
+        if positions is None:
+            # API call failed - keep existing exposure state
+            logger.warning("positions_get() failed during sync, keeping existing exposure state")
+            return
+            
         pos_list = []
-        if positions:
-            for p in positions:
-                pos_dict = p._asdict()
-                # Convert broker symbol to base symbol for internal tracking
-                pos_dict['symbol'] = self.get_base_symbol(pos_dict['symbol'])
-                pos_list.append(pos_dict)
+        for p in positions:
+            pos_dict = p._asdict()
+            # Convert broker symbol to base symbol for internal tracking
+            pos_dict['symbol'] = self.get_base_symbol(pos_dict['symbol'])
+            pos_list.append(pos_dict)
         
         self.exposure_manager.sync_from_mt5(pos_list)
 
@@ -176,10 +186,16 @@ class PortfolioExecutor:
         
         # 2. Iterate Strategies
         for symbol in self.symbols:
-            # Enforce One Position Per Pair Rule
+            # Enforce One Position Per Pair Rule (Fail-Safe)
             broker_symbol = self.get_broker_symbol(symbol)
             positions = mt5.positions_get(symbol=broker_symbol)
-            if positions and len(positions) > 0:
+            
+            if positions is None:
+                # positions_get() failed - skip to prevent duplicate trades
+                logger.warning(f"positions_get() failed for {broker_symbol}, skipping to prevent duplicates")
+                continue
+            if len(positions) > 0:
+                logger.debug(f"Position already open for {symbol}, skipping")
                 continue
                 
             strategy = self.strategies[symbol]
@@ -210,9 +226,13 @@ class PortfolioExecutor:
                 # Check Risk
                 if self.exposure_manager.check_trade_allowed(symbol, risk_percent=0.01):
                     # Execute
-                    # Get ATR for SL
+                    # Get ATR for SL (with validation)
                     atr_val = strategy.atr[len(df)-2]
-                    sl_pips = (atr_val * strategy.atr_mult) / mt5.symbol_info(broker_symbol).point / 10
+                    sym_info = mt5.symbol_info(broker_symbol)
+                    if sym_info is None:
+                        logger.error(f"symbol_info() failed for {broker_symbol}, cannot calculate SL")
+                        continue
+                    sl_pips = (atr_val * strategy.atr_mult) / sym_info.point / 10
                     
                     self.execute_trade(symbol, signal, sl_pips)
                 else:
@@ -225,6 +245,9 @@ class PortfolioExecutor:
             
         if self.live_mode:
             info = mt5.terminal_info()
+            if info is None:
+                logger.critical("🛑 CRITICAL: Cannot retrieve MT5 terminal info. Exiting.")
+                return
             if not info.trade_allowed:
                 logger.critical("🛑 CRITICAL: 'Algo Trading' is DISABLED in MT5 Terminal!")
                 logger.critical("   Please click the 'Algo Trading' button in MT5 toolbar (Green Play Button).")

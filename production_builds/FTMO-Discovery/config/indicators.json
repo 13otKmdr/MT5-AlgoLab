@@ -1,0 +1,293 @@
+{
+    "indicators": {
+        "trend": [
+            {
+                "name": "EMA",
+                "params": {
+                    "period": [
+                        8,
+                        12,
+                        20,
+                        50,
+                        100,
+                        200
+                    ]
+                },
+                "description": "Exponential Moving Average"
+            },
+            {
+                "name": "SMA",
+                "params": {
+                    "period": [
+                        10,
+                        20,
+                        50,
+                        100,
+                        200
+                    ]
+                },
+                "description": "Simple Moving Average"
+            },
+            {
+                "name": "MACD",
+                "params": {
+                    "fast_period": [
+                        8,
+                        12
+                    ],
+                    "slow_period": [
+                        21,
+                        26
+                    ],
+                    "signal_period": [
+                        7,
+                        9
+                    ]
+                },
+                "description": "Moving Average Convergence Divergence"
+            },
+            {
+                "name": "ADX",
+                "params": {
+                    "period": [
+                        14,
+                        20,
+                        25
+                    ]
+                },
+                "description": "Average Directional Index"
+            },
+            {
+                "name": "Supertrend",
+                "params": {
+                    "period": [
+                        7,
+                        10,
+                        14
+                    ],
+                    "multiplier": [
+                        2.0,
+                        3.0,
+                        4.0
+                    ]
+                },
+                "description": "Supertrend Indicator"
+            },
+            {
+                "name": "Ichimoku",
+                "params": {
+                    "tenkan": [
+                        7,
+                        9
+                    ],
+                    "kijun": [
+                        22,
+                        26
+                    ],
+                    "senkou_b": [
+                        44,
+                        52
+                    ]
+                },
+                "description": "Ichimoku Cloud"
+            }
+        ],
+        "momentum": [
+            {
+                "name": "RSI",
+                "params": {
+                    "period": [
+                        7,
+                        14,
+                        21
+                    ],
+                    "oversold": [
+                        20,
+                        25,
+                        30
+                    ],
+                    "overbought": [
+                        70,
+                        75,
+                        80
+                    ]
+                },
+                "description": "Relative Strength Index"
+            },
+            {
+                "name": "Stochastic",
+                "params": {
+                    "k_period": [
+                        5,
+                        14,
+                        21
+                    ],
+                    "d_period": [
+                        3,
+                        5
+                    ],
+                    "slowing": [
+                        3,
+                        5
+                    ]
+                },
+                "description": "Stochastic Oscillator"
+            },
+            {
+                "name": "CCI",
+                "params": {
+                    "period": [
+                        14,
+                        20
+                    ],
+                    "level": [
+                        100,
+                        200
+                    ]
+                },
+                "description": "Commodity Channel Index"
+            },
+            {
+                "name": "Williams_R",
+                "params": {
+                    "period": [
+                        14,
+                        21
+                    ],
+                    "oversold": [
+                        -80,
+                        -90
+                    ],
+                    "overbought": [
+                        -10,
+                        -20
+                    ]
+                },
+                "description": "Williams Percent Range"
+            },
+            {
+                "name": "MFI",
+                "params": {
+                    "period": [
+                        14,
+                        20
+                    ],
+                    "oversold": [
+                        20,
+                        30
+                    ],
+                    "overbought": [
+                        70,
+                        80
+                    ]
+                },
+                "description": "Money Flow Index"
+            }
+        ],
+        "volatility": [
+            {
+                "name": "Bollinger_Bands",
+                "params": {
+                    "period": [
+                        14,
+                        20
+                    ],
+                    "deviation": [
+                        1.5,
+                        2.0,
+                        2.5
+                    ]
+                },
+                "description": "Bollinger Bands"
+            },
+            {
+                "name": "ATR",
+                "params": {
+                    "period": [
+                        7,
+                        14,
+                        20
+                    ]
+                },
+                "description": "Average True Range"
+            },
+            {
+                "name": "Keltner_Channel",
+                "params": {
+                    "ema_period": [
+                        20
+                    ],
+                    "atr_period": [
+                        10,
+                        14
+                    ],
+                    "multiplier": [
+                        1.5,
+                        2.0
+                    ]
+                },
+                "description": "Keltner Channel"
+            },
+            {
+                "name": "Donchian_Channel",
+                "params": {
+                    "period": [
+                        10,
+                        20,
+                        55
+                    ]
+                },
+                "description": "Donchian Channel"
+            }
+        ],
+        "volume": [
+            {
+                "name": "OBV",
+                "params": {},
+                "description": "On Balance Volume"
+            },
+            {
+                "name": "Volume_SMA",
+                "params": {
+                    "period": [
+                        10,
+                        20
+                    ]
+                },
+                "description": "Volume Simple Moving Average"
+            },
+            {
+                "name": "VWAP",
+                "params": {},
+                "description": "Volume Weighted Average Price"
+            }
+        ]
+    },
+    "combination_rules": {
+        "min_indicators": 2,
+        "max_indicators": 3,
+        "required_categories": [
+            "trend"
+        ],
+        "recommended_combos": [
+            [
+                "trend",
+                "momentum"
+            ],
+            [
+                "trend",
+                "momentum",
+                "volatility"
+            ]
+        ]
+    },
+    "timeframes": [
+        "M5",
+        "M15",
+        "M30",
+        "H1",
+        "H4",
+        "D1"
+    ],
+    "default_timeframe": "H1"
+}

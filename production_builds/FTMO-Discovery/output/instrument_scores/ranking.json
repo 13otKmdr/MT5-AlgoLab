@@ -1,0 +1,1500 @@
+{
+  "scoring_timestamp": "2026-01-21T12:22:01.301581",
+  "weights_used": {
+    "spread_weight": 0.3,
+    "volatility_weight": 0.25,
+    "liquidity_weight": 0.2,
+    "session_overlap_weight": 0.15,
+    "correlation_weight": 0.1
+  },
+  "rankings": [
+    {
+      "symbol": "GBPCHF",
+      "category": "forex_minors",
+      "composite_score": 69.68,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 3.55,
+        "liquidity_score": 81.73,
+        "session_score": 85.0,
+        "diversity_score": 96.98
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 1
+    },
+    {
+      "symbol": "GBPJPY",
+      "category": "forex_minors",
+      "composite_score": 69.67,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.57,
+        "liquidity_score": 83.6,
+        "session_score": 85.0,
+        "diversity_score": 95.62
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 2
+    },
+    {
+      "symbol": "GBPUSD",
+      "category": "forex_majors",
+      "composite_score": 69.61,
+      "components": {
+        "spread_score": 96.0,
+        "volatility_score": 2.95,
+        "liquidity_score": 78.61,
+        "session_score": 100.0,
+        "diversity_score": 93.46
+      },
+      "metadata": {
+        "spread_pips": 0.4,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 3
+    },
+    {
+      "symbol": "USDJPY",
+      "category": "forex_majors",
+      "composite_score": 69.54,
+      "components": {
+        "spread_score": 96.0,
+        "volatility_score": 2.62,
+        "liquidity_score": 80.25,
+        "session_score": 100.0,
+        "diversity_score": 90.34
+      },
+      "metadata": {
+        "spread_pips": 0.4,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 4
+    },
+    {
+      "symbol": "CHFJPY",
+      "category": "forex_minors",
+      "composite_score": 69.47,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.77,
+        "liquidity_score": 83.05,
+        "session_score": 85.0,
+        "diversity_score": 94.18
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 5
+    },
+    {
+      "symbol": "AUDJPY",
+      "category": "forex_minors",
+      "composite_score": 69.25,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.81,
+        "liquidity_score": 81.43,
+        "session_score": 85.0,
+        "diversity_score": 95.16
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 6
+    },
+    {
+      "symbol": "EURAUD",
+      "category": "forex_minors",
+      "composite_score": 69.15,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.71,
+        "liquidity_score": 80.87,
+        "session_score": 85.0,
+        "diversity_score": 95.46
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 7
+    },
+    {
+      "symbol": "GBPAUD",
+      "category": "forex_minors",
+      "composite_score": 69.15,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.73,
+        "liquidity_score": 81.42,
+        "session_score": 85.0,
+        "diversity_score": 94.29
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 8
+    },
+    {
+      "symbol": "CADJPY",
+      "category": "forex_minors",
+      "composite_score": 69.1,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.64,
+        "liquidity_score": 82.48,
+        "session_score": 85.0,
+        "diversity_score": 91.9
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 9
+    },
+    {
+      "symbol": "AUDCHF",
+      "category": "forex_minors",
+      "composite_score": 68.97,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.66,
+        "liquidity_score": 79.54,
+        "session_score": 85.0,
+        "diversity_score": 96.43
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 10
+    },
+    {
+      "symbol": "GBPCAD",
+      "category": "forex_minors",
+      "composite_score": 68.92,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.86,
+        "liquidity_score": 80.15,
+        "session_score": 85.0,
+        "diversity_score": 94.25
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 11
+    },
+    {
+      "symbol": "NZDJPY",
+      "category": "forex_minors",
+      "composite_score": 68.92,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.87,
+        "liquidity_score": 78.88,
+        "session_score": 85.0,
+        "diversity_score": 96.79
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.1
+      },
+      "rank": 12
+    },
+    {
+      "symbol": "EURJPY",
+      "category": "forex_minors",
+      "composite_score": 68.89,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 1.87,
+        "liquidity_score": 81.05,
+        "session_score": 85.0,
+        "diversity_score": 94.65
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 13
+    },
+    {
+      "symbol": "EURNZD",
+      "category": "forex_minors",
+      "composite_score": 68.89,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.92,
+        "liquidity_score": 80.62,
+        "session_score": 85.0,
+        "diversity_score": 92.89
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 14
+    },
+    {
+      "symbol": "GBPNZD",
+      "category": "forex_minors",
+      "composite_score": 68.87,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.72,
+        "liquidity_score": 80.89,
+        "session_score": 85.0,
+        "diversity_score": 92.64
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 15
+    },
+    {
+      "symbol": "USDCAD",
+      "category": "forex_majors",
+      "composite_score": 68.82,
+      "components": {
+        "spread_score": 96.0,
+        "volatility_score": 1.81,
+        "liquidity_score": 74.33,
+        "session_score": 100.0,
+        "diversity_score": 97.0
+      },
+      "metadata": {
+        "spread_pips": 0.4,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 16
+    },
+    {
+      "symbol": "NZDCHF",
+      "category": "forex_minors",
+      "composite_score": 68.81,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.53,
+        "liquidity_score": 79.04,
+        "session_score": 85.0,
+        "diversity_score": 96.22
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.1
+      },
+      "rank": 17
+    },
+    {
+      "symbol": "EURCAD",
+      "category": "forex_minors",
+      "composite_score": 68.61,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.41,
+        "liquidity_score": 78.7,
+        "session_score": 85.0,
+        "diversity_score": 95.2
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 18
+    },
+    {
+      "symbol": "AUDNZD",
+      "category": "forex_minors",
+      "composite_score": 68.48,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 1.84,
+        "liquidity_score": 80.07,
+        "session_score": 85.0,
+        "diversity_score": 92.58
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 19
+    },
+    {
+      "symbol": "AUDCAD",
+      "category": "forex_minors",
+      "composite_score": 68.36,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.25,
+        "liquidity_score": 78.67,
+        "session_score": 85.0,
+        "diversity_score": 93.18
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 20
+    },
+    {
+      "symbol": "AUDUSD",
+      "category": "forex_majors",
+      "composite_score": 68.26,
+      "components": {
+        "spread_score": 95.0,
+        "volatility_score": 2.48,
+        "liquidity_score": 74.73,
+        "session_score": 100.0,
+        "diversity_score": 91.96
+      },
+      "metadata": {
+        "spread_pips": 0.5,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 21
+    },
+    {
+      "symbol": "CADCHF",
+      "category": "forex_minors",
+      "composite_score": 68.25,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 3.63,
+        "liquidity_score": 74.74,
+        "session_score": 85.0,
+        "diversity_score": 96.4
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 22
+    },
+    {
+      "symbol": "EURUSD",
+      "category": "forex_majors",
+      "composite_score": 68.11,
+      "components": {
+        "spread_score": 98.0,
+        "volatility_score": 2.82,
+        "liquidity_score": 65.01,
+        "session_score": 100.0,
+        "diversity_score": 100.0
+      },
+      "metadata": {
+        "spread_pips": 0.2,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 23
+    },
+    {
+      "symbol": "USDCHF",
+      "category": "forex_majors",
+      "composite_score": 68.05,
+      "components": {
+        "spread_score": 90.0,
+        "volatility_score": 3.92,
+        "liquidity_score": 76.18,
+        "session_score": 100.0,
+        "diversity_score": 98.36
+      },
+      "metadata": {
+        "spread_pips": 1.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 24
+    },
+    {
+      "symbol": "EURCHF",
+      "category": "forex_minors",
+      "composite_score": 68.02,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 1.35,
+        "liquidity_score": 77.42,
+        "session_score": 85.0,
+        "diversity_score": 94.48
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 25
+    },
+    {
+      "symbol": "NZDCAD",
+      "category": "forex_minors",
+      "composite_score": 67.63,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.09,
+        "liquidity_score": 77.49,
+        "session_score": 85.0,
+        "diversity_score": 88.64
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.1
+      },
+      "rank": 26
+    },
+    {
+      "symbol": "XAUUSD",
+      "category": "commodities",
+      "composite_score": 67.5,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 5.07,
+        "liquidity_score": 77.71,
+        "session_score": 75.0,
+        "diversity_score": 94.38
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01
+      },
+      "rank": 27
+    },
+    {
+      "symbol": "NZDUSD",
+      "category": "forex_majors",
+      "composite_score": 66.44,
+      "components": {
+        "spread_score": 89.0,
+        "volatility_score": 2.83,
+        "liquidity_score": 75.66,
+        "session_score": 100.0,
+        "diversity_score": 89.04
+      },
+      "metadata": {
+        "spread_pips": 1.1,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 28
+    },
+    {
+      "symbol": "EURGBP",
+      "category": "forex_minors",
+      "composite_score": 64.35,
+      "components": {
+        "spread_score": 92.0,
+        "volatility_score": 2.14,
+        "liquidity_score": 76.72,
+        "session_score": 85.0,
+        "diversity_score": 81.17
+      },
+      "metadata": {
+        "spread_pips": 0.8,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 29
+    },
+    {
+      "symbol": "EURNOK",
+      "category": "forex_exotics",
+      "composite_score": 61.91,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 3.1,
+        "liquidity_score": 72.93,
+        "session_score": 50.0,
+        "diversity_score": 90.45
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 30
+    },
+    {
+      "symbol": "EURSEK",
+      "category": "forex_exotics",
+      "composite_score": 60.4,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 2.61,
+        "liquidity_score": 69.25,
+        "session_score": 50.0,
+        "diversity_score": 84.0
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 31
+    },
+    {
+      "symbol": "EURPLN",
+      "category": "forex_exotics",
+      "composite_score": 57.68,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 1.6,
+        "liquidity_score": 53.89,
+        "session_score": 50.0,
+        "diversity_score": 90.01
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 32
+    },
+    {
+      "symbol": "XAGUSD",
+      "category": "commodities",
+      "composite_score": 56.67,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 24.33,
+        "liquidity_score": 0,
+        "session_score": 75.0,
+        "diversity_score": 93.38
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 5000.0,
+        "min_lot": 0.01
+      },
+      "rank": 33
+    },
+    {
+      "symbol": "EURTRY",
+      "category": "forex_exotics",
+      "composite_score": 56.33,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 3.0,
+        "liquidity_score": 63.25,
+        "session_score": 50.0,
+        "diversity_score": 54.34
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 34
+    },
+    {
+      "symbol": "USDSGD",
+      "category": "forex_exotics",
+      "composite_score": 56.32,
+      "components": {
+        "spread_score": 94.0,
+        "volatility_score": 1.52,
+        "liquidity_score": 76.01,
+        "session_score": 50.0,
+        "diversity_score": 50.36
+      },
+      "metadata": {
+        "spread_pips": 0.6,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 35
+    },
+    {
+      "symbol": "XPTUSD",
+      "category": "commodities",
+      "composite_score": 54.25,
+      "components": {
+        "spread_score": 100.0,
+        "volatility_score": 29.19,
+        "liquidity_score": 0,
+        "session_score": 50.0,
+        "diversity_score": 94.54
+      },
+      "metadata": {
+        "spread_pips": 0.0,
+        "contract_size": 1.0,
+        "min_lot": 0.1
+      },
+      "rank": 36
+    },
+    {
+      "symbol": "USDHKD",
+      "category": "forex_exotics",
+      "composite_score": 38.97,
+      "components": {
+        "spread_score": 22.0,
+        "volatility_score": 0.28,
+        "liquidity_score": 78.17,
+        "session_score": 50.0,
+        "diversity_score": 91.66
+      },
+      "metadata": {
+        "spread_pips": 7.8,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 37
+    },
+    {
+      "symbol": "USDMXN",
+      "category": "forex_exotics",
+      "composite_score": 31.28,
+      "components": {
+        "spread_score": 0,
+        "volatility_score": 4.12,
+        "liquidity_score": 76.3,
+        "session_score": 50.0,
+        "diversity_score": 74.95
+      },
+      "metadata": {
+        "spread_pips": 19.6,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 38
+    },
+    {
+      "symbol": "USDPLN",
+      "category": "forex_exotics",
+      "composite_score": 30.83,
+      "components": {
+        "spread_score": 18.0,
+        "volatility_score": 3.21,
+        "liquidity_score": 61.62,
+        "session_score": 50.0,
+        "diversity_score": 48.05
+      },
+      "metadata": {
+        "spread_pips": 8.2,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 39
+    },
+    {
+      "symbol": "USDZAR",
+      "category": "forex_exotics",
+      "composite_score": 29.84,
+      "components": {
+        "spread_score": 0,
+        "volatility_score": 4.73,
+        "liquidity_score": 68.29,
+        "session_score": 50.0,
+        "diversity_score": 74.99
+      },
+      "metadata": {
+        "spread_pips": 262.3,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 40
+    },
+    {
+      "symbol": "USDTRY",
+      "category": "forex_exotics",
+      "composite_score": 28.99,
+      "components": {
+        "spread_score": 0,
+        "volatility_score": 0.69,
+        "liquidity_score": 59.69,
+        "session_score": 50.0,
+        "diversity_score": 93.81
+      },
+      "metadata": {
+        "spread_pips": 267.0,
+        "contract_size": 100000.0,
+        "min_lot": 0.01
+      },
+      "rank": 41
+    }
+  ],
+  "by_category": {
+    "forex_majors": [
+      {
+        "symbol": "GBPUSD",
+        "category": "forex_majors",
+        "composite_score": 69.61,
+        "components": {
+          "spread_score": 96.0,
+          "volatility_score": 2.95,
+          "liquidity_score": 78.61,
+          "session_score": 100.0,
+          "diversity_score": 93.46
+        },
+        "metadata": {
+          "spread_pips": 0.4,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 3
+      },
+      {
+        "symbol": "USDJPY",
+        "category": "forex_majors",
+        "composite_score": 69.54,
+        "components": {
+          "spread_score": 96.0,
+          "volatility_score": 2.62,
+          "liquidity_score": 80.25,
+          "session_score": 100.0,
+          "diversity_score": 90.34
+        },
+        "metadata": {
+          "spread_pips": 0.4,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 4
+      },
+      {
+        "symbol": "USDCAD",
+        "category": "forex_majors",
+        "composite_score": 68.82,
+        "components": {
+          "spread_score": 96.0,
+          "volatility_score": 1.81,
+          "liquidity_score": 74.33,
+          "session_score": 100.0,
+          "diversity_score": 97.0
+        },
+        "metadata": {
+          "spread_pips": 0.4,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 16
+      },
+      {
+        "symbol": "AUDUSD",
+        "category": "forex_majors",
+        "composite_score": 68.26,
+        "components": {
+          "spread_score": 95.0,
+          "volatility_score": 2.48,
+          "liquidity_score": 74.73,
+          "session_score": 100.0,
+          "diversity_score": 91.96
+        },
+        "metadata": {
+          "spread_pips": 0.5,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 21
+      },
+      {
+        "symbol": "EURUSD",
+        "category": "forex_majors",
+        "composite_score": 68.11,
+        "components": {
+          "spread_score": 98.0,
+          "volatility_score": 2.82,
+          "liquidity_score": 65.01,
+          "session_score": 100.0,
+          "diversity_score": 100.0
+        },
+        "metadata": {
+          "spread_pips": 0.2,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 23
+      },
+      {
+        "symbol": "USDCHF",
+        "category": "forex_majors",
+        "composite_score": 68.05,
+        "components": {
+          "spread_score": 90.0,
+          "volatility_score": 3.92,
+          "liquidity_score": 76.18,
+          "session_score": 100.0,
+          "diversity_score": 98.36
+        },
+        "metadata": {
+          "spread_pips": 1.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 24
+      },
+      {
+        "symbol": "NZDUSD",
+        "category": "forex_majors",
+        "composite_score": 66.44,
+        "components": {
+          "spread_score": 89.0,
+          "volatility_score": 2.83,
+          "liquidity_score": 75.66,
+          "session_score": 100.0,
+          "diversity_score": 89.04
+        },
+        "metadata": {
+          "spread_pips": 1.1,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 28
+      }
+    ],
+    "forex_minors": [
+      {
+        "symbol": "GBPCHF",
+        "category": "forex_minors",
+        "composite_score": 69.68,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 3.55,
+          "liquidity_score": 81.73,
+          "session_score": 85.0,
+          "diversity_score": 96.98
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 1
+      },
+      {
+        "symbol": "GBPJPY",
+        "category": "forex_minors",
+        "composite_score": 69.67,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.57,
+          "liquidity_score": 83.6,
+          "session_score": 85.0,
+          "diversity_score": 95.62
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 2
+      },
+      {
+        "symbol": "CHFJPY",
+        "category": "forex_minors",
+        "composite_score": 69.47,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.77,
+          "liquidity_score": 83.05,
+          "session_score": 85.0,
+          "diversity_score": 94.18
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 5
+      },
+      {
+        "symbol": "AUDJPY",
+        "category": "forex_minors",
+        "composite_score": 69.25,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.81,
+          "liquidity_score": 81.43,
+          "session_score": 85.0,
+          "diversity_score": 95.16
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 6
+      },
+      {
+        "symbol": "EURAUD",
+        "category": "forex_minors",
+        "composite_score": 69.15,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.71,
+          "liquidity_score": 80.87,
+          "session_score": 85.0,
+          "diversity_score": 95.46
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 7
+      },
+      {
+        "symbol": "GBPAUD",
+        "category": "forex_minors",
+        "composite_score": 69.15,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.73,
+          "liquidity_score": 81.42,
+          "session_score": 85.0,
+          "diversity_score": 94.29
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 8
+      },
+      {
+        "symbol": "CADJPY",
+        "category": "forex_minors",
+        "composite_score": 69.1,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.64,
+          "liquidity_score": 82.48,
+          "session_score": 85.0,
+          "diversity_score": 91.9
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 9
+      },
+      {
+        "symbol": "AUDCHF",
+        "category": "forex_minors",
+        "composite_score": 68.97,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.66,
+          "liquidity_score": 79.54,
+          "session_score": 85.0,
+          "diversity_score": 96.43
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 10
+      },
+      {
+        "symbol": "GBPCAD",
+        "category": "forex_minors",
+        "composite_score": 68.92,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.86,
+          "liquidity_score": 80.15,
+          "session_score": 85.0,
+          "diversity_score": 94.25
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 11
+      },
+      {
+        "symbol": "NZDJPY",
+        "category": "forex_minors",
+        "composite_score": 68.92,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.87,
+          "liquidity_score": 78.88,
+          "session_score": 85.0,
+          "diversity_score": 96.79
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.1
+        },
+        "rank": 12
+      },
+      {
+        "symbol": "EURJPY",
+        "category": "forex_minors",
+        "composite_score": 68.89,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 1.87,
+          "liquidity_score": 81.05,
+          "session_score": 85.0,
+          "diversity_score": 94.65
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 13
+      },
+      {
+        "symbol": "EURNZD",
+        "category": "forex_minors",
+        "composite_score": 68.89,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.92,
+          "liquidity_score": 80.62,
+          "session_score": 85.0,
+          "diversity_score": 92.89
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 14
+      },
+      {
+        "symbol": "GBPNZD",
+        "category": "forex_minors",
+        "composite_score": 68.87,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.72,
+          "liquidity_score": 80.89,
+          "session_score": 85.0,
+          "diversity_score": 92.64
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 15
+      },
+      {
+        "symbol": "NZDCHF",
+        "category": "forex_minors",
+        "composite_score": 68.81,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.53,
+          "liquidity_score": 79.04,
+          "session_score": 85.0,
+          "diversity_score": 96.22
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.1
+        },
+        "rank": 17
+      },
+      {
+        "symbol": "EURCAD",
+        "category": "forex_minors",
+        "composite_score": 68.61,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.41,
+          "liquidity_score": 78.7,
+          "session_score": 85.0,
+          "diversity_score": 95.2
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 18
+      },
+      {
+        "symbol": "AUDNZD",
+        "category": "forex_minors",
+        "composite_score": 68.48,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 1.84,
+          "liquidity_score": 80.07,
+          "session_score": 85.0,
+          "diversity_score": 92.58
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 19
+      },
+      {
+        "symbol": "AUDCAD",
+        "category": "forex_minors",
+        "composite_score": 68.36,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.25,
+          "liquidity_score": 78.67,
+          "session_score": 85.0,
+          "diversity_score": 93.18
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 20
+      },
+      {
+        "symbol": "CADCHF",
+        "category": "forex_minors",
+        "composite_score": 68.25,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 3.63,
+          "liquidity_score": 74.74,
+          "session_score": 85.0,
+          "diversity_score": 96.4
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 22
+      },
+      {
+        "symbol": "EURCHF",
+        "category": "forex_minors",
+        "composite_score": 68.02,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 1.35,
+          "liquidity_score": 77.42,
+          "session_score": 85.0,
+          "diversity_score": 94.48
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 25
+      },
+      {
+        "symbol": "NZDCAD",
+        "category": "forex_minors",
+        "composite_score": 67.63,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.09,
+          "liquidity_score": 77.49,
+          "session_score": 85.0,
+          "diversity_score": 88.64
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.1
+        },
+        "rank": 26
+      },
+      {
+        "symbol": "EURGBP",
+        "category": "forex_minors",
+        "composite_score": 64.35,
+        "components": {
+          "spread_score": 92.0,
+          "volatility_score": 2.14,
+          "liquidity_score": 76.72,
+          "session_score": 85.0,
+          "diversity_score": 81.17
+        },
+        "metadata": {
+          "spread_pips": 0.8,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 29
+      }
+    ],
+    "forex_exotics": [
+      {
+        "symbol": "EURNOK",
+        "category": "forex_exotics",
+        "composite_score": 61.91,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 3.1,
+          "liquidity_score": 72.93,
+          "session_score": 50.0,
+          "diversity_score": 90.45
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 30
+      },
+      {
+        "symbol": "EURSEK",
+        "category": "forex_exotics",
+        "composite_score": 60.4,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 2.61,
+          "liquidity_score": 69.25,
+          "session_score": 50.0,
+          "diversity_score": 84.0
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 31
+      },
+      {
+        "symbol": "EURPLN",
+        "category": "forex_exotics",
+        "composite_score": 57.68,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 1.6,
+          "liquidity_score": 53.89,
+          "session_score": 50.0,
+          "diversity_score": 90.01
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 32
+      },
+      {
+        "symbol": "EURTRY",
+        "category": "forex_exotics",
+        "composite_score": 56.33,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 3.0,
+          "liquidity_score": 63.25,
+          "session_score": 50.0,
+          "diversity_score": 54.34
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 34
+      },
+      {
+        "symbol": "USDSGD",
+        "category": "forex_exotics",
+        "composite_score": 56.32,
+        "components": {
+          "spread_score": 94.0,
+          "volatility_score": 1.52,
+          "liquidity_score": 76.01,
+          "session_score": 50.0,
+          "diversity_score": 50.36
+        },
+        "metadata": {
+          "spread_pips": 0.6,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 35
+      },
+      {
+        "symbol": "USDHKD",
+        "category": "forex_exotics",
+        "composite_score": 38.97,
+        "components": {
+          "spread_score": 22.0,
+          "volatility_score": 0.28,
+          "liquidity_score": 78.17,
+          "session_score": 50.0,
+          "diversity_score": 91.66
+        },
+        "metadata": {
+          "spread_pips": 7.8,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 37
+      },
+      {
+        "symbol": "USDMXN",
+        "category": "forex_exotics",
+        "composite_score": 31.28,
+        "components": {
+          "spread_score": 0,
+          "volatility_score": 4.12,
+          "liquidity_score": 76.3,
+          "session_score": 50.0,
+          "diversity_score": 74.95
+        },
+        "metadata": {
+          "spread_pips": 19.6,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 38
+      },
+      {
+        "symbol": "USDPLN",
+        "category": "forex_exotics",
+        "composite_score": 30.83,
+        "components": {
+          "spread_score": 18.0,
+          "volatility_score": 3.21,
+          "liquidity_score": 61.62,
+          "session_score": 50.0,
+          "diversity_score": 48.05
+        },
+        "metadata": {
+          "spread_pips": 8.2,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 39
+      },
+      {
+        "symbol": "USDZAR",
+        "category": "forex_exotics",
+        "composite_score": 29.84,
+        "components": {
+          "spread_score": 0,
+          "volatility_score": 4.73,
+          "liquidity_score": 68.29,
+          "session_score": 50.0,
+          "diversity_score": 74.99
+        },
+        "metadata": {
+          "spread_pips": 262.3,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 40
+      },
+      {
+        "symbol": "USDTRY",
+        "category": "forex_exotics",
+        "composite_score": 28.99,
+        "components": {
+          "spread_score": 0,
+          "volatility_score": 0.69,
+          "liquidity_score": 59.69,
+          "session_score": 50.0,
+          "diversity_score": 93.81
+        },
+        "metadata": {
+          "spread_pips": 267.0,
+          "contract_size": 100000.0,
+          "min_lot": 0.01
+        },
+        "rank": 41
+      }
+    ],
+    "indices": [],
+    "commodities": [
+      {
+        "symbol": "XAUUSD",
+        "category": "commodities",
+        "composite_score": 67.5,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 5.07,
+          "liquidity_score": 77.71,
+          "session_score": 75.0,
+          "diversity_score": 94.38
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 100.0,
+          "min_lot": 0.01
+        },
+        "rank": 27
+      },
+      {
+        "symbol": "XAGUSD",
+        "category": "commodities",
+        "composite_score": 56.67,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 24.33,
+          "liquidity_score": 0,
+          "session_score": 75.0,
+          "diversity_score": 93.38
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 5000.0,
+          "min_lot": 0.01
+        },
+        "rank": 33
+      },
+      {
+        "symbol": "XPTUSD",
+        "category": "commodities",
+        "composite_score": 54.25,
+        "components": {
+          "spread_score": 100.0,
+          "volatility_score": 29.19,
+          "liquidity_score": 0,
+          "session_score": 50.0,
+          "diversity_score": 94.54
+        },
+        "metadata": {
+          "spread_pips": 0.0,
+          "contract_size": 1.0,
+          "min_lot": 0.1
+        },
+        "rank": 36
+      }
+    ],
+    "crypto": []
+  }
+}

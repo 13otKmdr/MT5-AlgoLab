@@ -1,0 +1,69 @@
+{
+    "backtest": {
+        "start_date": "2024-01-01",
+        "end_date": "2025-12-31",
+        "initial_balance": 100000,
+        "risk_per_trade_pct": 1.0,
+        "max_positions": 1,
+        "slippage_pips": 1
+    },
+    "optimization": {
+        "method": "grid_search",
+        "walk_forward": {
+            "enabled": true,
+            "in_sample_pct": 70,
+            "out_sample_pct": 30,
+            "windows": 3
+        },
+        "monte_carlo": {
+            "enabled": true,
+            "simulations": 1000
+        }
+    },
+    "scoring": {
+        "metrics": [
+            {
+                "name": "profit_factor",
+                "weight": 0.25,
+                "min_threshold": 1.5
+            },
+            {
+                "name": "sharpe_ratio",
+                "weight": 0.25,
+                "min_threshold": 1.0
+            },
+            {
+                "name": "win_rate",
+                "weight": 0.15,
+                "min_threshold": 0.45
+            },
+            {
+                "name": "max_drawdown_pct",
+                "weight": 0.20,
+                "max_threshold": 10.0
+            },
+            {
+                "name": "trade_count",
+                "weight": 0.15,
+                "min_threshold": 50
+            }
+        ],
+        "ftmo_compliance": {
+            "max_daily_loss_pct": 5.0,
+            "max_total_loss_pct": 10.0,
+            "min_trading_days": 4,
+            "profit_target_pct": 10.0
+        }
+    },
+    "instrument_scoring": {
+        "spread_weight": 0.30,
+        "volatility_weight": 0.25,
+        "liquidity_weight": 0.20,
+        "session_overlap_weight": 0.15,
+        "correlation_weight": 0.10
+    },
+    "parallelization": {
+        "max_workers": 4,
+        "symbols_per_batch": 5
+    }
+}

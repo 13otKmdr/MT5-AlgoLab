@@ -1,0 +1,368 @@
+{
+    "forex_majors": [
+        {
+            "symbol": "EURUSD",
+            "description": "Euro vs US Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPUSD",
+            "description": "British Pound vs US Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDJPY",
+            "description": "US Dollar vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDCHF",
+            "description": "US Dollar vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDCAD",
+            "description": "US Dollar vs Canadian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "AUDUSD",
+            "description": "Australian Dollar vs US Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "NZDUSD",
+            "description": "New Zealand Dollar vs US Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        }
+    ],
+    "forex_minors": [
+        {
+            "symbol": "EURGBP",
+            "description": "Euro vs British Pound",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURJPY",
+            "description": "Euro vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURCHF",
+            "description": "Euro vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURAUD",
+            "description": "Euro vs Australian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURCAD",
+            "description": "Euro vs Canadian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURNZD",
+            "description": "Euro vs New Zealand Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPJPY",
+            "description": "British Pound vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPCHF",
+            "description": "British Pound vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPAUD",
+            "description": "British Pound vs Australian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPCAD",
+            "description": "British Pound vs Canadian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "GBPNZD",
+            "description": "British Pound vs New Zealand Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "AUDJPY",
+            "description": "Australian Dollar vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "AUDCHF",
+            "description": "Australian Dollar vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "AUDCAD",
+            "description": "Australian Dollar vs Canadian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "AUDNZD",
+            "description": "Australian Dollar vs New Zealand Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "NZDJPY",
+            "description": "New Zealand Dollar vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "NZDCHF",
+            "description": "New Zealand Dollar vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "NZDCAD",
+            "description": "New Zealand Dollar vs Canadian Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "CADJPY",
+            "description": "Canadian Dollar vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "CADCHF",
+            "description": "Canadian Dollar vs Swiss Franc",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "CHFJPY",
+            "description": "Swiss Franc vs Japanese Yen",
+            "leverage": 100,
+            "commission": 5.0
+        }
+    ],
+    "forex_exotics": [
+        {
+            "symbol": "USDTRY",
+            "description": "US Dollar vs Turkish Lira",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDMXN",
+            "description": "US Dollar vs Mexican Peso",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDZAR",
+            "description": "US Dollar vs South African Rand",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDSGD",
+            "description": "US Dollar vs Singapore Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDHKD",
+            "description": "US Dollar vs Hong Kong Dollar",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "USDPLN",
+            "description": "US Dollar vs Polish Zloty",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURSEK",
+            "description": "Euro vs Swedish Krona",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURNOK",
+            "description": "Euro vs Norwegian Krone",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURTRY",
+            "description": "Euro vs Turkish Lira",
+            "leverage": 100,
+            "commission": 5.0
+        },
+        {
+            "symbol": "EURPLN",
+            "description": "Euro vs Polish Zloty",
+            "leverage": 100,
+            "commission": 5.0
+        }
+    ],
+    "indices": [
+        {
+            "symbol": "US30.cash",
+            "description": "Dow Jones Industrial Average",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "US100.cash",
+            "description": "Nasdaq 100",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "US500.cash",
+            "description": "S&P 500",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "GER40.cash",
+            "description": "German DAX 40",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "UK100.cash",
+            "description": "FTSE 100",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "JP225.cash",
+            "description": "Nikkei 225",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "AUS200.cash",
+            "description": "ASX 200",
+            "leverage": 50,
+            "commission": 0
+        },
+        {
+            "symbol": "US2000.cash",
+            "description": "Russell 2000",
+            "leverage": 30,
+            "commission": 0
+        },
+        {
+            "symbol": "HK50.cash",
+            "description": "Hang Seng 50",
+            "leverage": 30,
+            "commission": 0
+        },
+        {
+            "symbol": "SPN35.cash",
+            "description": "Spain IBEX 35",
+            "leverage": 30,
+            "commission": 0
+        }
+    ],
+    "commodities": [
+        {
+            "symbol": "XAUUSD",
+            "description": "Gold vs US Dollar",
+            "leverage": 30,
+            "commission_pct": 0.0014
+        },
+        {
+            "symbol": "XAGUSD",
+            "description": "Silver vs US Dollar",
+            "leverage": 30,
+            "commission_pct": 0.0014
+        },
+        {
+            "symbol": "USOIL.cash",
+            "description": "WTI Crude Oil",
+            "leverage": 30,
+            "commission": 0
+        },
+        {
+            "symbol": "UKOIL.cash",
+            "description": "Brent Crude Oil",
+            "leverage": 30,
+            "commission": 0
+        },
+        {
+            "symbol": "XPTUSD",
+            "description": "Platinum vs US Dollar",
+            "leverage": 30,
+            "commission_pct": 0.0014
+        },
+        {
+            "symbol": "COPPER.c",
+            "description": "Copper",
+            "leverage": 30,
+            "commission": 0
+        },
+        {
+            "symbol": "NATGAS.c",
+            "description": "Natural Gas",
+            "leverage": 30,
+            "commission": 0
+        }
+    ],
+    "crypto": [
+        {
+            "symbol": "BTCUSD",
+            "description": "Bitcoin vs US Dollar",
+            "leverage": 3.33,
+            "commission_pct": 0.065
+        },
+        {
+            "symbol": "ETHUSD",
+            "description": "Ethereum vs US Dollar",
+            "leverage": 3.33,
+            "commission_pct": 0.065
+        },
+        {
+            "symbol": "LTCUSD",
+            "description": "Litecoin vs US Dollar",
+            "leverage": 3.33,
+            "commission_pct": 0.065
+        }
+    ],
+    "symbol_suffix": ".sim",
+    "metadata": {
+        "source": "FTMO Official Documentation",
+        "last_updated": "2026-01-21",
+        "note": "Symbol suffix may vary by account type. Check MT5 Market Watch for actual symbols."
+    }
+}
