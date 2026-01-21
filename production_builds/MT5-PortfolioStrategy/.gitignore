@@ -1,0 +1,12 @@
+# System
+.tmp/
+__pycache__/
+*.pyc
+
+# Logs
+logs/
+*.log
+portfolio_executor.log
+
+# Output
+output/

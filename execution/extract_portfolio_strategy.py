@@ -48,7 +48,10 @@ class PortfolioExtractor:
         # 7. Create __init__.py files
         self._create_init_files()
         
-        # 8. Save manifest
+        # 8. Create .gitignore
+        self._create_gitignore()
+        
+        # 9. Save manifest
         self._save_manifest()
         
         print(f"\n[OK] Extraction Complete!")
@@ -328,6 +331,26 @@ Proprietary - AlgoLab Trading System
             self.manifest["created_files"].append(str(init_file.relative_to(self.target)))
             
         print(f"[OK] Created: {len(init_files)} __init__.py files")
+        
+    def _create_gitignore(self):
+        """Create .gitignore file"""
+        gitignore = """# System
+.tmp/
+__pycache__/
+*.pyc
+
+# Logs
+logs/
+*.log
+portfolio_executor.log
+
+# Output
+output/
+"""
+        dst = self.target / ".gitignore"
+        dst.write_text(gitignore, encoding='utf-8')
+        self.manifest["created_files"].append(".gitignore")
+        print(f"[OK] Created: .gitignore")
         
     def _save_manifest(self):
         """Save extraction manifest"""

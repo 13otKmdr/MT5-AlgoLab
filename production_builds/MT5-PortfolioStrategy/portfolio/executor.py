@@ -20,11 +20,14 @@ from portfolio.strategies.dynamic_strategy import DynamicNNFXStrategy
 from portfolio.risk.exposure_manager import ExposureManager
 
 # Configure logging
+log_dir = Path("logs")
+log_dir.mkdir(exist_ok=True)
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler("portfolio_executor.log"),
+        logging.FileHandler(log_dir / "portfolio_executor.log"),
         logging.StreamHandler()
     ]
 )
@@ -97,6 +100,22 @@ class PortfolioExecutor:
         sl = price - sl_dist if direction == 1 else price + sl_dist
         tp = price + sl_dist # 1:1 RR for now, or use strategy params
         
+        # Determine filling mode
+        filling_type = mt5.ORDER_FILLING_FOK # Default
+        
+        # Check supported filling modes
+        # SYMBOL_FILLING_FOK = 1
+        # SYMBOL_FILLING_IOC = 2
+        
+        if symbol_info.filling_mode == 0:
+            # If 0, typically defaults to ORDER_FILLING_RETURN or FOK depending on broker
+            # Some brokers behave better with FOK (0) if mode is 0
+            filling_type = mt5.ORDER_FILLING_FOK
+        elif (symbol_info.filling_mode & 2) != 0: # Check bit 2 (IOC)
+            filling_type = mt5.ORDER_FILLING_IOC
+        elif (symbol_info.filling_mode & 1) != 0: # Check bit 1 (FOK)
+            filling_type = mt5.ORDER_FILLING_FOK
+            
         request = {
             "action": mt5.TRADE_ACTION_DEAL,
             "symbol": symbol,
@@ -109,7 +128,7 @@ class PortfolioExecutor:
             "magic": 232323,
             "comment": "Antigravity Portfolio",
             "type_time": mt5.ORDER_TIME_GTC,
-            "type_filling": mt5.ORDER_FILLING_IOC,
+            "type_filling": filling_type,
         }
         
         result = mt5.order_send(request)
@@ -142,6 +161,11 @@ class PortfolioExecutor:
         
         # 2. Iterate Strategies
         for symbol in self.symbols:
+            # Enforce One Position Per Pair Rule
+            positions = mt5.positions_get(symbol=symbol)
+            if positions and len(positions) > 0:
+                continue
+                
             strategy = self.strategies[symbol]
             
             # Fetch Data
