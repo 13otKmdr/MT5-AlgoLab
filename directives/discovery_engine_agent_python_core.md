@@ -1,3 +1,9 @@
+---
+title: Agent Directive: Python Discovery Core Developer
+description: Build the Python Logic Core of the Discovery Engine (MT5 Bridge & Stacking Logic).
+type: agent-directive
+---
+
 # Agent Directive: Python Discovery Core Developer
 
 ## Goal

@@ -1,8 +1,11 @@
-# Directive: [Mission Name]
+---
+title: Directive Template: Discovery Mission
+description: Template for new Discovery missions.
+type: template
+mission_type: Discovery
+---
 
-> **Type:** Discovery
-> **Pair:** [Symbol, e.g., EURUSD]
-> **Timeframe:** [Timeframe, e.g., H1]
+# Directive: [Mission Name]
 
 ## 1. Objective
 [Brief one-sentence description of the discovery goal. e.g., "Find a mean-reversion strategy for EURUSD H1 with Sharpe > 1.5"]

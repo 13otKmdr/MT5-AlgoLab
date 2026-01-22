@@ -1,7 +1,11 @@
-# Directive: Optimize [Strategy Name]
+---
+title: Directive Template: Optimization Mission
+description: Template for new Optimization missions.
+type: template
+mission_type: Optimization
+---
 
-> **Type:** Optimization
-> **Source:** [Discovery ID or Path]
+# Directive: Optimize [Strategy Name]
 
 ## 1. Objective
 Refine the raw discovery strategy to maximize stability and robustness. Avoid over-fitting.

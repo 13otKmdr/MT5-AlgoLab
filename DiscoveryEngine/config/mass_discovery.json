@@ -1,0 +1,111 @@
+{
+    "description": "Mass Discovery Configuration (28 Symbols, Multi-Timeframe)",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD",
+            "GBPUSD",
+            "USDJPY",
+            "USDCHF",
+            "AUDUSD",
+            "USDCAD",
+            "NZDUSD",
+            "EURGBP",
+            "EURJPY",
+            "EURCHF",
+            "EURAUD",
+            "EURCAD",
+            "EURNZD",
+            "GBPJPY",
+            "GBPCHF",
+            "GBPAUD",
+            "GBPCAD",
+            "GBPNZD",
+            "AUDJPY",
+            "AUDCHF",
+            "AUDCAD",
+            "AUDNZD",
+            "NZDJPY",
+            "CADJPY",
+            "CHFJPY",
+            "CADCHF",
+            "NZDCHF",
+            "NZDCAD"
+        ],
+        "timeframe": [
+            "M5",
+            "M15",
+            "M30",
+            "H1",
+            "H4",
+            "D1"
+        ],
+        "data_count": 5000
+    },
+    "risk_management": {
+        "atr_period": 14,
+        "sl_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+    },
+    "components": {
+        "triggers": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "RSI",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_level",
+                "threshold": 50.0
+            }
+        ],
+        "confirmations": [
+            {
+                "name": "Aroon",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "QQE",
+                "params": {
+                    "period": 5
+                },
+                "signal_type": "threshold",
+                "threshold": 50.0
+            }
+        ],
+        "baselines": [
+            {
+                "name": "EMA",
+                "params": {
+                    "period": 200
+                }
+            }
+        ],
+        "volumes": [
+            {
+                "name": "VolumeOscillator",
+                "params": {
+                    "fast": 5,
+                    "slow": 10
+                },
+                "threshold": 0
+            }
+        ],
+        "exits": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 7
+                }
+            }
+        ]
+    }
+}

@@ -46,6 +46,102 @@ class NNFXValidator:
         df = df.ffill().dropna() # Fixed deprecation
         return df
 
+    def apply_one_candle_rule(self, c1_signals: np.ndarray, c2_aligned: np.ndarray, 
+                               vol_aligned: np.ndarray, grace_period: int = 1) -> np.ndarray:
+        """
+        One-Candle Rule: If C1 signals but C2/Volume are not aligned,
+        wait up to grace_period candles for them to catch up.
+        
+        Args:
+            c1_signals: Primary confirmation signals (1=buy, -1=sell, 0=none)
+            c2_aligned: Boolean array - True if C2 agrees with C1 direction
+            vol_aligned: Boolean array - True if Volume indicator confirms
+            grace_period: Number of candles to wait for alignment (default: 1)
+        
+        Returns:
+            Filtered signals with delayed entries where applicable
+        """
+        final_signals = np.zeros_like(c1_signals)
+        used = np.zeros(len(c1_signals), dtype=bool)  # Track used candles
+        
+        for i in range(len(c1_signals)):
+            if c1_signals[i] != 0 and not used[i]:
+                # Check immediate alignment
+                if c2_aligned[i] and vol_aligned[i]:
+                    final_signals[i] = c1_signals[i]
+                    used[i] = True
+                else:
+                    # Check within grace period
+                    for j in range(1, grace_period + 1):
+                        if i + j < len(c1_signals):
+                            if c2_aligned[i + j] and vol_aligned[i + j]:
+                                final_signals[i + j] = c1_signals[i]  # Delayed entry
+                                used[i + j] = True
+                                break
+        
+        return final_signals
+
+    def detect_baseline_cross(self, price: np.ndarray, baseline: np.ndarray) -> np.ndarray:
+        """
+        Detect baseline crossover events.
+        
+        Returns:
+            Array with 1 (bullish cross), -1 (bearish cross), 0 (no cross)
+        """
+        crosses = np.zeros(len(price), dtype=int)
+        
+        for i in range(1, len(price)):
+            prev_above = price[i-1] > baseline[i-1]
+            curr_above = price[i] > baseline[i]
+            
+            if not prev_above and curr_above:
+                crosses[i] = 1  # Bullish cross
+            elif prev_above and not curr_above:
+                crosses[i] = -1  # Bearish cross
+        
+        return crosses
+
+    def apply_bridge_too_far(self, signals: np.ndarray, c1_buffer: np.ndarray,
+                             baseline_cross: np.ndarray, threshold: int = 7) -> np.ndarray:
+        """
+        Bridge Too Far Rule: Skip trade if C1 signaled 7+ candles before 
+        baseline cross and held that signal continuously.
+        
+        Only applies to baseline entry setups (where baseline cross triggers consideration).
+        
+        Args:
+            signals: Entry signals to filter
+            c1_buffer: Raw C1 indicator values (for direction check)
+            baseline_cross: Baseline cross events (1=bullish, -1=bearish, 0=none)
+            threshold: Number of candles for "stale" signal (default: 7)
+        
+        Returns:
+            Filtered signals with stale entries removed
+        """
+        filtered = signals.copy()
+        
+        for i in range(threshold, len(signals)):
+            if baseline_cross[i] != 0 and signals[i] != 0:
+                direction = baseline_cross[i]
+                
+                # Check if C1 was continuously signaling same direction for threshold candles
+                c1_continuous = True
+                for j in range(i - threshold, i):
+                    # C1 must have been agreeing with the direction throughout
+                    if direction == 1 and c1_buffer[j] <= 0:
+                        c1_continuous = False
+                        break
+                    elif direction == -1 and c1_buffer[j] >= 0:
+                        c1_continuous = False
+                        break
+                
+                if c1_continuous:
+                    # Signal is stale - C1 has been signaling too long before baseline agreed
+                    filtered[i] = 0
+                    logger.debug(f"Bridge Too Far: Skipped signal at index {i} (C1 held {threshold}+ candles)")
+        
+        return filtered
+
     def generate_signals(self, df: pd.DataFrame, config: Dict) -> np.ndarray:
         """Vectorized signal generation based on 5 components"""
         # 1. Trigger (Crossover or Threshold)

@@ -1,3 +1,9 @@
+---
+title: Agent Directive: Python Data Pipeline Developer
+description: Build Inbound/Outbound Pipelines for the Discovery Engine.
+type: agent-directive
+---
+
 # Agent Directive: Python Data Pipeline Developer
 
 ## Goal

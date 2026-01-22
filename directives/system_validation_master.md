@@ -1,3 +1,9 @@
+---
+title: SOP: Discovery Engine System Validation
+description: Deterministic verification sequence for system integrity.
+type: sop
+---
+
 # SOP: Discovery Engine System Validation
 
 **Version:** 1.0  

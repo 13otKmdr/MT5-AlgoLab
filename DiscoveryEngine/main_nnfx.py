@@ -28,6 +28,9 @@ class NNFXDiscoveryEngine:
         self.config = self._load_config(config_path)
         self.client = MT5Client()
         self.validator = NNFXValidator()
+        self.candidates_path = Path(__file__).parent / "database" / "nnfx_candidates.json"
+        self.candidates_path.parent.mkdir(parents=True, exist_ok=True)
+        self.candidates = []
         
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
@@ -91,10 +94,19 @@ class NNFXDiscoveryEngine:
             
             # Fetch components...
             components_data = {
-                'trigger': self._get_indicator(symbol, timeframe, trigger, count),
-                'confirm': self._get_indicator(symbol, timeframe, confirm, count),
-                'baseline': self._get_indicator(symbol, timeframe, base, count),
-                'volume': self._get_indicator(symbol, timeframe, vol, count),
+                'trigger': self._normalize_signal(
+                    self._get_indicator(symbol, timeframe, trigger, count),
+                    trigger
+                ),
+                'confirm': self._normalize_signal(
+                    self._get_indicator(symbol, timeframe, confirm, count),
+                    confirm
+                ),
+                'baseline': self._get_indicator(symbol, timeframe, base, count), # Baseline raw for price comparison
+                'volume': self._normalize_signal(
+                    self._get_indicator(symbol, timeframe, vol, count),
+                    vol
+                ),
                 'exit': self._get_indicator(symbol, timeframe, exit_ind, count)
             }
             
@@ -115,7 +127,6 @@ class NNFXDiscoveryEngine:
                 
             # Align (Pandas)
             df = self.validator.align_data(data_dict)
-            logger.info(f"  Data aligned: {len(df)} rows remain after dropna.")
             
             if len(df) < 50:
                 logger.warning("  Too few rows for reliable test. Skipping.")
@@ -124,8 +135,10 @@ class NNFXDiscoveryEngine:
             # Generate Signals
             signals = self.validator.generate_signals(df, {})
             sig_count = np.count_nonzero(signals)
-            logger.info(f"  Signals generated: {sig_count} entries found.")
             
+            if sig_count == 0:
+                continue
+
             # Simulate
             trades = self.validator.simulate_trades(
                 df, 
@@ -134,6 +147,9 @@ class NNFXDiscoveryEngine:
                 atr_multiplier_tp1=1.0
             )
             
+            if not trades:
+                continue
+
             metrics = self.validator.calculate_interleaved_metrics(trades)
             
             # Robustness Filter
@@ -148,17 +164,56 @@ class NNFXDiscoveryEngine:
             passed = metrics['passed']
             
             if passed: # Strict Pass
-                logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']}")
+                logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']} on {symbol} {timeframe}")
                 logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.1f}")
                 logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.1f}")
                 logger.info(f"    Robustness: {score:.2f} (Var: {variation:.1%})")
+                
+                candidate = {
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "trigger": trigger,
+                    "confirm": confirm,
+                    "baseline": base,
+                    "volume": vol,
+                    "exit": exit_ind,
+                    "metrics": metrics,
+                    "timestamp": pd.Timestamp.now().isoformat()
+                }
+                self.candidates.append(candidate)
+                self._save_candidates()
+
+    def _save_candidates(self):
+        """Persist candidates to JSON file"""
+        with open(self.candidates_path, 'w') as f:
+            json.dump(self.candidates, f, indent=2, default=str)
+
+    def _normalize_signal(self, data, config):
+        """Standardize indicator signals to 1 (bull), -1 (bear), 0 (none/neutral)"""
+        if data is None: return None
+        
+        sig_type = config.get('signal_type', 'cross_zero')
+        threshold = config.get('threshold', 0.0)
+        
+        signals = np.zeros_like(data)
+        if sig_type == 'cross_zero':
+            signals[data > threshold] = 1
+            signals[data < -threshold] = -1
+        elif sig_type == 'cross_level':
+            signals[data > threshold] = 1
+            signals[data < threshold] = -1 # Or neutral if preferred, but usually levels are binary
+        elif sig_type == 'direction':
+            diff = np.diff(data, prepend=data[0])
+            signals[diff > threshold] = 1
+            signals[diff < -threshold] = -1
+        elif sig_type == 'threshold': # For Volume (Vol > 0 is in market)
+            signals[data > threshold] = 1
+            signals[data <= threshold] = 0
+            
+        return signals
 
     def _get_indicator(self, symbol, time, conf, count):
         # Wrapper to fetch from MT5
-        # Handles named indicators
-        # TODO: Implement robust mapping or direct call
-        # For now, stubbing with 'close' to prevent crash if not implemented in MT5 Client
-        # Real implementation needs map_indicator_name in MT5Client
         return self.client.get_indicator_data(symbol, time, conf['name'], conf.get('params', {}), count)
 
     def _calculate_atr(self, df, period=14):

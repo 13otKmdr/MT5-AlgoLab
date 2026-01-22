@@ -3,9 +3,9 @@
     "mt5_port": 5555,
     "timeout": 5000,
     "lookforward_candles": 10,
-    "min_samples": 30,
-    "min_win_rate": 0.45,
-    "min_edge_score": 1.0,
+    "min_samples": 20,
+    "min_win_rate": 0.40,
+    "min_edge_score": 0.5,
     "symbols": [
         "GBPJPY",
         "GBPCHF",
@@ -51,20 +51,7 @@
     "timeframe": "H1",
     "triggers": [
         {
-            "name": "ALMA",
-            "parameters": [
-                9,
-                0.85,
-                6
-            ],
-            "buffer_index": 0,
-            "config": {
-                "signal_type": "direction",
-                "threshold": 0.0
-            }
-        },
-        {
-            "name": "ImpulseMACD",
+            "name": "MACD",
             "parameters": [
                 12,
                 26,
@@ -78,40 +65,6 @@
         }
     ],
     "confirmations": [
-        {
-            "name": "QQE",
-            "parameters": [
-                5
-            ],
-            "buffer_index": 0,
-            "config": {
-                "confirmation_type": "threshold",
-                "threshold": 50.0
-            }
-        },
-        {
-            "name": "JMA",
-            "parameters": [
-                14,
-                0
-            ],
-            "buffer_index": 0,
-            "config": {
-                "confirmation_type": "threshold",
-                "threshold": 0.0
-            }
-        },
-        {
-            "name": "Aroon",
-            "parameters": [
-                14
-            ],
-            "buffer_index": 0,
-            "config": {
-                "confirmation_type": "threshold",
-                "threshold": 70.0
-            }
-        },
         {
             "name": "RSI",
             "parameters": [

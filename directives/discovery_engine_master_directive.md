@@ -1,3 +1,9 @@
+---
+title: Directive: Discovery Engine (Python + MetaTrader5 Package)
+description: Master directive for building a high-speed Discovery Engine using Python and MT5.
+type: master-directive
+---
+
 # Directive: Discovery Engine (Python + MetaTrader5 Package)
 
 ## Goal Description
