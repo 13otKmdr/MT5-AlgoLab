@@ -1,0 +1,282 @@
+{
+    "description": "Mass Discovery - H1 Timeframe Only",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD",
+            "GBPUSD",
+            "USDJPY",
+            "USDCHF",
+            "AUDUSD",
+            "USDCAD",
+            "NZDUSD",
+            "EURGBP",
+            "EURJPY",
+            "EURCHF",
+            "EURAUD",
+            "EURCAD",
+            "EURNZD",
+            "GBPJPY",
+            "GBPCHF",
+            "GBPAUD",
+            "GBPCAD",
+            "GBPNZD",
+            "AUDJPY",
+            "AUDCHF",
+            "AUDCAD",
+            "AUDNZD",
+            "NZDJPY",
+            "CADJPY",
+            "CHFJPY",
+            "CADCHF",
+            "NZDCHF",
+            "NZDCAD"
+        ],
+        "timeframe": [
+            "H1"
+        ],
+        "data_count": 5000
+    },
+    "output_file": "nnfx_candidates_H1.json",
+    "risk_management": {
+        "atr_period": 14,
+        "sl_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+    },
+    "components": {
+        "triggers": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "RSI",
+                "params": {
+                    "period": 13
+                },
+                "signal_type": "cross_level",
+                "threshold": 50.0
+            },
+            {
+                "name": "CCI",
+                "params": {
+                    "period": 20
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "ImpulseMACD",
+                "params": {
+                    "fast": 12,
+                    "slow": 26,
+                    "signal": 9
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "FisherTransform",
+                "params": {
+                    "period": 10
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "AwesomeOscillator",
+                "params": {},
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "Momentum",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "ROC",
+                "params": {
+                    "period": 12
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "WilliamsR",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_level",
+                "threshold": -50.0
+            },
+            {
+                "name": "Stochastic",
+                "params": {
+                    "k_period": 14
+                },
+                "signal_type": "cross_level",
+                "threshold": 50.0
+            }
+        ],
+        "confirmations": [
+            {
+                "name": "Aroon",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "QQE",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "threshold",
+                "threshold": 50.0
+            },
+            {
+                "name": "SchaffTrendCycle",
+                "params": {
+                    "fast": 23,
+                    "slow": 50,
+                    "cycle": 10
+                },
+                "signal_type": "cross_level",
+                "threshold": 50.0
+            },
+            {
+                "name": "Vortex",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "ADX",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "threshold",
+                "threshold": 25.0
+            },
+            {
+                "name": "DMI",
+                "params": {
+                    "period": 14
+                },
+                "signal_type": "cross_zero"
+            },
+            {
+                "name": "Klinger",
+                "params": {},
+                "signal_type": "cross_zero"
+            }
+        ],
+        "baselines": [
+            {
+                "name": "SMA",
+                "params": {
+                    "period": 200
+                }
+            },
+            {
+                "name": "EMA",
+                "params": {
+                    "period": 100
+                }
+            },
+            {
+                "name": "HullMA",
+                "params": {
+                    "period": 50
+                }
+            },
+            {
+                "name": "KAMA",
+                "params": {
+                    "period": 14
+                }
+            },
+            {
+                "name": "ALMA",
+                "params": {
+                    "period": 20
+                }
+            },
+            {
+                "name": "ZLEMA",
+                "params": {
+                    "period": 50
+                }
+            },
+            {
+                "name": "T3",
+                "params": {
+                    "period": 10
+                }
+            }
+        ],
+        "volumes": [
+            {
+                "name": "VolumeOscillator",
+                "params": {
+                    "fast": 5,
+                    "slow": 10
+                },
+                "threshold": 0
+            },
+            {
+                "name": "CMF",
+                "params": {
+                    "period": 20
+                },
+                "threshold": 0
+            },
+            {
+                "name": "MFI",
+                "params": {
+                    "period": 14
+                },
+                "threshold": 50
+            },
+            {
+                "name": "WAE",
+                "params": {
+                    "sensitivity": 150
+                },
+                "threshold": 0
+            },
+            {
+                "name": "OBV",
+                "params": {},
+                "threshold": 0
+            }
+        ],
+        "exits": [
+            {
+                "name": "TRIX",
+                "params": {
+                    "period": 7
+                }
+            },
+            {
+                "name": "RSI",
+                "params": {
+                    "period": 7
+                }
+            },
+            {
+                "name": "CCI",
+                "params": {
+                    "period": 7
+                }
+            },
+            {
+                "name": "FisherTransform",
+                "params": {
+                    "period": 7
+                }
+            }
+        ]
+    }
+}

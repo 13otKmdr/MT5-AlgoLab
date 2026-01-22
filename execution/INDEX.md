@@ -11,9 +11,11 @@
 ## Discovery Engine
 | Script | Purpose | Usage Example |
 |--------|---------|---------------|
-| `run_discovery.py` | **Start here.** Main entry point for discovery. | `--symbol EURUSD --timeframe H1` |
-| `batch_28pair_discovery.py` | Run discovery on all 28 major pairs. | `--dry-run` |
-| `run_optimization.py` | Optimize a discovered strategy. | `--strategy ./path/to/strat.json` |
+| `run_mass_discovery.py` | **PARALLEL MODE.** Main entry for discovery. | `--config mass_discovery_H1` |
+| `merge_candidates.py` | Merge parallel results into one DB. | `python execution/merge_candidates.py` |
+| `generate_portfolios.py` | Create portfolio configs from candidates. | `python execution/generate_portfolios.py` |
+| `run_optimized_portfolio.py` | Execute the generated portfolios. | `python execution/run_optimized_portfolio.py` |
+| `preview_status.py` | Check scan progress/results. | `python execution/preview_status.py` |
 
 ## Analysis
 | Script | Purpose | Usage Example |
@@ -24,6 +26,8 @@
 ## Portfolio
 | Script | Purpose | Usage Example |
 |--------|---------|---------------|
+| `run_portfolio_parallel.py` | **PARALLEL MODE.** Run single TF backtest. | `--timeframe H1` |
+| `merge_portfolio_results.py` | Merge parallel backtest reports. | `python execution/merge_portfolio_results.py` |
 | `portfolio_executor.py` | Run the live portfolio execution logic. | `--live` |
 | `extract_portfolio_strategy.py` | Extract specific subset for deployment. | `--output ./deploy/` |
 

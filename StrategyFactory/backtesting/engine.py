@@ -12,8 +12,14 @@ from typing import List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "DiscoveryEngine"))
 
 from bridge.mt5_client import MT5Client
-from backtesting.position import Position
-from backtesting.metrics import PerformanceMetrics
+
+try:
+    from .position import Position
+    from .metrics import PerformanceMetrics
+except ImportError:
+    # Use full path if relative import fails (e.g. when running from execution/)
+    from StrategyFactory.backtesting.position import Position
+    from StrategyFactory.backtesting.metrics import PerformanceMetrics
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)

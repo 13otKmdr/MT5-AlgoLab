@@ -28,9 +28,22 @@ class NNFXDiscoveryEngine:
         self.config = self._load_config(config_path)
         self.client = MT5Client()
         self.validator = NNFXValidator()
-        self.candidates_path = Path(__file__).parent / "database" / "nnfx_candidates.json"
+        
+        # Support custom output file for parallel runs
+        output_filename = self.config.get('output_file', 'nnfx_candidates.json')
+        self.candidates_path = Path(__file__).parent / "database" / output_filename
         self.candidates_path.parent.mkdir(parents=True, exist_ok=True)
-        self.candidates = []
+        
+        # Load existing candidates to enable resume
+        if self.candidates_path.exists():
+            with open(self.candidates_path, 'r') as f:
+                try:
+                    self.candidates = json.load(f)
+                    logger.info(f"Loaded {len(self.candidates)} existing candidates.")
+                except json.JSONDecodeError:
+                    self.candidates = []
+        else:
+            self.candidates = []
         
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
@@ -66,11 +79,27 @@ class NNFXDiscoveryEngine:
             
             for symbol in symbols:
                 for tf in timeframes:
+                    # Resume Check
+                    if self._is_processed(symbol, tf):
+                        logger.info(f"Skipping {symbol} {tf} (Already Processed)")
+                        continue
+
                     logger.info(f"--- Scanning {symbol} on {tf} ---")
                     self._process_symbol(symbol, tf, count, combos)
                 
         finally:
             self.client.disconnect()
+
+    def _is_processed(self, symbol, timeframe):
+        """Check if we already have robust candidates for this pair"""
+        # If we have ANY candidate for this sym/tf, assume scanned.
+        # This prevents re-scanning. 
+        # Ideally we'd have a separate 'completed_jobs' log, but this works for finding robust strats.
+        # If a pair had 0 robust strats, this logic would re-scan it. That's acceptable (retry).
+        for c in self.candidates:
+            if c['symbol'] == symbol and c['timeframe'] == timeframe:
+                return True
+        return False
 
     def _process_symbol(self, symbol, timeframe, count, combos):
         logger.info(f"Processing {symbol}...")
@@ -165,8 +194,8 @@ class NNFXDiscoveryEngine:
             
             if passed: # Strict Pass
                 logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']} on {symbol} {timeframe}")
-                logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.1f}")
-                logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.1f}")
+                logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.5f}")
+                logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.5f}")
                 logger.info(f"    Robustness: {score:.2f} (Var: {variation:.1%})")
                 
                 candidate = {

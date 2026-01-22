@@ -1,36 +1,72 @@
 ---
-description: Automated workflow for running the Discovery Engine
+description: Automated workflow for running the Discovery Engine in parallel
 ---
 
-# Run Discovery Engine
+# Run Discovery Engine (Parallel Mode)
 
-This workflow updates the configuration and runs the Discovery Engine to find new strategy candidates.
+This workflow runs the Discovery Engine using **3 parallel sessions** for maximum speed.
 
-1. **Verify Environment**
-   Ensure MT5 is running and you have the necessary python dependencies.
-   ```powershell
-   python conversion/check_env.py # Optional health check
-   ```
+> [!IMPORTANT]
+> Always run Discovery in parallel by timeframe (H1, H4, D1) to achieve 3x speedup.
 
-2. **Configure Discovery**
-   Edit `DiscoveryEngine/config/strategies.json` to set your target symbols and timeframe.
-   // turbo
-   ```powershell
-   # You can create a specialized config here if needed
-   # For now, we assume the default config is providing the inputs
-   Write-Host "Using default strategy config..."
-   ```
+## 1. Verify Environment
+Ensure MT5 is running and dependencies are installed.
+```powershell
+python DiscoveryEngine/health_check.py
+```
 
-3. **Run Discovery Engine**
-   Execute the main discovery script.
-   // turbo
-   ```powershell
-   python DiscoveryEngine/main.py
-   ```
+## 2. Run 3 Parallel Sessions
+Open 3 terminals (or use this agent to launch all 3):
 
-4. **Review Results**
-   Check the database or JSON output for results.
-   // turbo
-   ```powershell
-   Get-Content DiscoveryEngine/database/candidates.json -ErrorAction SilentlyContinue
-   ```
+**Terminal 1 (H1):**
+// turbo
+```powershell
+cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
+python execution/run_mass_discovery.py --config mass_discovery_H1
+```
+
+**Terminal 2 (H4):**
+// turbo
+```powershell
+cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
+python execution/run_mass_discovery.py --config mass_discovery_H4
+```
+
+**Terminal 3 (D1):**
+// turbo
+```powershell
+cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
+python execution/run_mass_discovery.py --config mass_discovery_D1
+```
+
+## 3. Merge Results
+After all sessions complete, merge into unified database:
+// turbo
+```powershell
+python execution/merge_candidates.py
+```
+
+## 4. Generate Portfolios
+Create optimized portfolios per timeframe:
+// turbo
+```powershell
+python execution/generate_portfolios.py
+```
+
+## 5. Execute and Verify
+Run backtests on the generated portfolios:
+// turbo
+```powershell
+python execution/run_optimized_portfolio.py
+```
+
+## Config Files
+- `DiscoveryEngine/config/mass_discovery_H1.json` - H1 only
+- `DiscoveryEngine/config/mass_discovery_H4.json` - H4 only
+- `DiscoveryEngine/config/mass_discovery_D1.json` - D1 only
+
+## Output Files
+- `DiscoveryEngine/database/nnfx_candidates_H1.json`
+- `DiscoveryEngine/database/nnfx_candidates_H4.json`
+- `DiscoveryEngine/database/nnfx_candidates_D1.json`
+- `DiscoveryEngine/database/nnfx_candidates.json` (merged)

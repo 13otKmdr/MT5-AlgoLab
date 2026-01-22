@@ -73,3 +73,34 @@ Instead of backtesting, we use **Vectorized Buffer Analysis (Pandas/Numpy)**.
 - **Format**: `candidates.json`
 - **Content**: List of Strategy Objects that passed the filter (>50% Win Rate, >1.0 Edge Score).
 - **Destination**: The **Strategy Factory** (for deep backtesting with money management).
+
+## Component 4: Parallel Execution (Best Practice)
+
+> [!IMPORTANT]
+> **Always run Discovery in parallel by timeframe** for 3x speedup.
+
+### 4.1 Parallel Configuration
+Maintain separate config files per timeframe:
+- `config/mass_discovery_H1.json` → outputs `nnfx_candidates_H1.json`
+- `config/mass_discovery_H4.json` → outputs `nnfx_candidates_H4.json`
+- `config/mass_discovery_D1.json` → outputs `nnfx_candidates_D1.json`
+
+### 4.2 Execution Commands
+```powershell
+# Run simultaneously in 3 terminals:
+python execution/run_mass_discovery.py --config mass_discovery_H1
+python execution/run_mass_discovery.py --config mass_discovery_H4
+python execution/run_mass_discovery.py --config mass_discovery_D1
+```
+
+### 4.3 Merge Results
+After completion, merge databases:
+```powershell
+python execution/merge_candidates.py
+```
+
+### 4.4 Why Parallel?
+- MT5 Python binding is single-connection per process.
+- Each timeframe produces independent results.
+- No file conflicts (separate output JSONs).
+- ~3x wall-clock speedup.

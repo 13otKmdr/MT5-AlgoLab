@@ -33,6 +33,18 @@ TIMEFRAME_MINUTES = {
 }
 
 
+# Name mapping for PascalCase/Config names to snake_case library names
+NAME_MAPPING = {
+    "FISHERTRANSFORM": "fisher_transform",
+    "IMPULSEMACD": "impulse_macd",
+    "SCHAFFTRENDCYCLE": "schaff_trend",
+    "AWESOMEOSCILLATOR": "awesome_oscillator",
+    "HULLMA": "hull_ma",
+    "KLINGER": "klinger_oscillator",
+    "VOLUMEOSCILLATOR": "volume_oscillator",
+    "OBV": "obv"
+}
+
 class MT5Client:
     """MetaTrader5 Client using official Python package"""
 
@@ -196,10 +208,19 @@ class MT5Client:
         """
         itype = indicator_type.upper()
         
-        # 1. Check if it's in our Python IndicatorLibrary
-        # Most indicators are here now
-        if hasattr(IndicatorLibrary, itype.lower()) or itype in ["EMA", "SMA", "VOLUMEOSCILLATOR", "WAE"]:
-            return 0 # 0 signifies Python-calculated
+        # Check mapping
+        if itype in NAME_MAPPING:
+            mapped_name = NAME_MAPPING[itype]
+            if hasattr(IndicatorLibrary, mapped_name):
+                return 0
+
+        # Check direct lowercase match
+        if hasattr(IndicatorLibrary, itype.lower()):
+            return 0
+            
+        # Explicit List check (legacy fallback)
+        if itype in ["EMA", "SMA", "VOLUMEOSCILLATOR", "WAE", "TRIX", "RSI", "ATR", "CCI", "ADX"]:
+            return 0 
             
         # 2. Otherwise use SocketClient for custom indicators
         logger.info(f"Using LogicLink bridge for: {indicator_type}")
@@ -281,36 +302,37 @@ class MT5Client:
         """
         name_up = name.upper()
         
-        # 1. Check if it's in our Python IndicatorLibrary first (for custom NNFX logic)
-        # Or if it's explicitly named for Python calc
-        python_indicators = ["VOLUMEOSCILLATOR", "WAE", "ALMA", "JMA", "TRIX", "EMA", "SMA", "RSI", "ATR", "MACD"]
-        
-        if name_up in python_indicators:
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+        # 1. Resolve Python Name
+        python_name = None
+        if name_up in NAME_MAPPING:
+            python_name = NAME_MAPPING[name_up]
+        elif hasattr(IndicatorLibrary, name.lower()):
+            python_name = name.lower()
+            
+        if python_name:
+            return self._get_python_indicator(symbol, timeframe, python_name, params, count)
 
-        # 2. Otherwise try MT5 handles
+        # 2. Otherwise try MT5 handles (Bridge logic)
         p_list = []
         if isinstance(params, list):
             p_list = params
         elif isinstance(params, dict):
+            # Parameter extraction for Built-in MT5 indicators that NEED ordered lists
+            # This part is mostly legacy if we move everything to Python
             if name_up in ["RSI", "CCI", "ADX", "ATR", "TRIX", "WPR"]:
                 p_list = [params.get("period", 14)]
             elif name_up == "MACD":
                 p_list = [params.get("fast", 12), params.get("slow", 26), params.get("signal", 9)]
             elif name_up == "STOCHASTIC":
                 p_list = [params.get("k", 5), params.get("d", 3), params.get("slowing", 3)]
-            elif name_up == "BANDS":
-                p_list = [params.get("period", 20), params.get("deviation", 2.0)]
-            elif name_up == "MA":
-                p_list = [params.get("period", 14), params.get("method", 0)]
         
         handle = self.get_indicator_handle(name, symbol, timeframe, p_list)
         if handle is None: 
-            # Final fallback: maybe it's in the library but not in our explicit python_indicators list
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+            return None
         
         if handle == 0:
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
+            # Should have been caught above, but just in case
+            return self._get_python_indicator(symbol, timeframe, name.lower(), params, count)
             
         buffer_idx = params.get("buffer_index", 0) if isinstance(params, dict) else 0
         data = self.get_indicator_buffer(handle, buffer_idx, count)
@@ -321,46 +343,54 @@ class MT5Client:
         """Helper to call IndicatorLibrary with necessary price data"""
         try:
             # Fetch base data for calculations
-            df = self.get_price_data(symbol, timeframe, count + 100) # Get extra for warmup
+            df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
             if df is None: return None
             
             close = df['close'].values
             high = df['high'].values
             low = df['low'].values
-            volume = df['tick_volume'].values if 'tick_volume' in df else np.ones_like(close)
+            volume = df['tick_volume'].values # Ensure volume is reliable
             
             name_low = name.lower()
-            if name_low == "volumeoscillator":
-                data = IndicatorLibrary.volume_oscillator(volume, params.get("fast", 5), params.get("slow", 10))
-            elif name_low == "wae":
-                data = IndicatorLibrary.wae(high, low, close, **params)
-            elif name_low in ["aroon", "mass_index", "donchian_width", "chaikin_volatility"]:
-                # High/Low required
-                data = IndicatorLibrary.aroon(high, low, **params) if name_low == "aroon" else \
-                       getattr(IndicatorLibrary, name_low)(high, low, **params)
-            elif name_low in ["atr", "stochastic", "williams_r", "cci", "mfi", "vortex", "cmf", "fisher_transform", "ultimate_oscillator"]:
-                # High/Low/Close (+ Volume in some) required
-                if name_low in ["mfi", "cmf"]:
-                    data = getattr(IndicatorLibrary, name_low)(high, low, close, volume, **params)
-                elif name_low == "atr":
-                    data = IndicatorLibrary.atr(high, low, close, **params)
-                else:
-                    data = getattr(IndicatorLibrary, name_low)(high, low, close, **params)
-            elif name_low in ["elder_ray_bull", "elder_ray_bear"]:
-                 # High/Close or Low/Close
-                 buffer = high if "bull" in name_low else low
-                 data = getattr(IndicatorLibrary, name_low)(buffer, close, **params)
-            elif hasattr(IndicatorLibrary, name_low):
-                # Price only (SMA, EMA, TRIX, etc.)
+            if hasattr(IndicatorLibrary, name_low):
                 func = getattr(IndicatorLibrary, name_low)
-                data = func(close, **params) if isinstance(params, dict) else func(close)
+            elif name_low in NAME_MAPPING.values():
+                 # Reverse lookup safety
+                 func = getattr(IndicatorLibrary, name_low)
             else:
-                return None
+                 logger.error(f"Indicator not found in library: {name}")
+                 return None
+
+            # Dispatch based on required arguments
+            # We can inspect the function, but hardcoding common patterns is faster for now
+            
+            if name_low == "obv":
+                data = func(close, volume)
+            elif name_low == "klinger_oscillator":
+                data = func(high, low, close, volume)
+            elif name_low in ["mfi", "cmf", "vwma"]:
+                data = func(high, low, close, volume, **params) if name_low in ["mfi", "cmf"] else func(close, volume, **params)
+            elif name_low == "volume_oscillator":
+                 data = func(volume, **params)
+            elif name_low in ["aroon", "mass_index", "donchian_width", "chaikin_volatility", "awesome_oscillator"]:
+                data = func(high, low, **params) if name_low != "awesome_oscillator" else func(high, low)
+            elif name_low in ["atr", "stochastic", "williams_r", "cci", "vortex", "ultimate_oscillator", "wae", "adx", "dmi"]:
+                data = func(high, low, close, **params)
+            elif name_low == "fisher_transform":
+                 data = func(high, low, **params)
+            elif name_low in ["elder_ray_bull", "elder_ray_bear"]:
+                 buffer = high if "bull" in name_low else low
+                 data = func(buffer, close, **params)
+            else:
+                # Default: Price (Close) only
+                data = func(close, **params) if isinstance(params, dict) else func(close)
             
             # Return last 'count' values
             return data[-count:]
         except Exception as e:
             logger.error(f"Error in Python indicator {name}: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
             return None
 
     def __enter__(self):
