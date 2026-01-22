@@ -1,0 +1,244 @@
+"""
+Stage 3: Baseline Discovery Analyzer (FIXED)
+Finds the best baseline/trendline indicator given trigger + confirmation from Stages 1-2.
+
+Method:
+- Load Stage 2 results (trigger + confirmation per symbol)
+- Generate combined entry signals (trigger fires AND confirmation state agrees)
+- For each baseline indicator:
+  - Get current baseline value
+  - Filter signals: long only if price > baseline, short only if price < baseline
+  - Score filtered signals using 14-bar forward-looking analysis
+- ALWAYS save at least 1 result per symbol
+"""
+import json
+import logging
+import numpy as np
+import pandas as pd
+from pathlib import Path
+from typing import Dict, List
+from datetime import datetime
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from bridge.mt5_client import MT5Client
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger("BaselineAnalyzer")
+
+
+class BaselineAnalyzer:
+    """Analyzes baseline quality via trend alignment filtering"""
+    
+    def __init__(self, config_path: str = None):
+        if config_path is None:
+            config_path = str(Path(__file__).parent / "config" / "baseline_analyzer.json")
+        
+        self.config = self._load_config(config_path)
+        self.client = MT5Client()
+        
+        # Load Stage 2 results
+        stage2_file = self.config.get('confirmation_results_file', 'confirmation_analysis_H1.json')
+        stage2_path = str(Path(__file__).parent / "database" / stage2_file)
+        self.stage2_results = self._load_stage2_results(stage2_path)
+        
+        # Output
+        output_filename = self.config.get('output_file', 'baseline_analysis.json')
+        self.output_path = Path(__file__).parent / "database" / output_filename
+        self.results = []
+    
+    def _load_config(self, path: str) -> Dict:
+        with open(path, 'r') as f:
+            return json.load(f)
+    
+    def _load_stage2_results(self, path: str) -> Dict:
+        with open(path, 'r') as f:
+            all_results = json.load(f)
+        best = {}
+        for r in all_results:
+            sym = r['symbol']
+            if sym not in best or r['score']['average_score'] > best[sym]['score']['average_score']:
+                best[sym] = r
+        logger.info(f"Loaded {len(best)} results from Stage 2")
+        return best
+    
+    def run(self):
+        logger.info("=" * 60)
+        logger.info("Stage 3: Baseline Discovery Analyzer")
+        logger.info("=" * 60)
+        
+        if not self.client.connect():
+            logger.error("Failed to connect to MT5")
+            return
+        
+        try:
+            settings = self.config['symbol_settings']
+            symbols = settings['symbols']
+            timeframe = settings['timeframe']
+            count = settings['data_count']
+            forward_bars = settings.get('forward_bars', 14)
+            baselines = self.config['baselines']
+            
+            logger.info(f"Testing {len(baselines)} baselines on {len(symbols)} symbols")
+            
+            for symbol in symbols:
+                if symbol not in self.stage2_results:
+                    logger.warning(f"[{symbol}] No Stage 2 result, skipping")
+                    continue
+                logger.info(f"\n[{symbol}] Analyzing...")
+                self._analyze_symbol(symbol, timeframe, count, forward_bars, baselines)
+                
+        except Exception as e:
+            logger.error(f"Error: {e}", exc_info=True)
+        finally:
+            self.client.disconnect()
+            self._save_results()
+            logger.info(f"Complete. {len(self.results)} results saved.")
+    
+    def _analyze_symbol(self, symbol, timeframe, count, forward_bars, baselines):
+        s2 = self.stage2_results[symbol]
+        trigger = s2['trigger']
+        confirmation = s2['confirmation']
+        s2_score = s2['score']['average_score']
+        
+        price_data = self.client.get_price_data(symbol, timeframe, count)
+        if price_data is None:
+            return
+        
+        close = price_data['close'].values
+        high = price_data['high'].values
+        low = price_data['low'].values
+        
+        # Get trigger signals
+        trig_data = self.client.get_indicator_data(symbol, timeframe, trigger['name'], trigger['params'], count)
+        if trig_data is None:
+            return
+        trig_signals = self._detect_crossover(trig_data)
+        
+        # Get confirmation state
+        conf_data = self.client.get_indicator_data(symbol, timeframe, confirmation['name'], confirmation['params'], count)
+        if conf_data is None:
+            return
+        conf_state = self._get_state(conf_data, confirmation.get('config', {}))
+        
+        # Combined entry signals (trigger AND confirmation agree)
+        entry_signals = np.zeros_like(trig_signals)
+        for i in range(len(trig_signals)):
+            if trig_signals[i] != 0 and trig_signals[i] == conf_state[i]:
+                entry_signals[i] = trig_signals[i]
+        
+        entry_count = np.count_nonzero(entry_signals)
+        logger.info(f"  Entry signals: {entry_count}")
+        
+        best_result = None
+        best_score = float('-inf')
+        
+        for bl_config in baselines:
+            bl_name = bl_config['name']
+            param_sets = self._generate_params(bl_config.get('param_ranges', {}))
+            
+            for params in param_sets:
+                try:
+                    bl_data = self.client.get_indicator_data(symbol, timeframe, bl_name, params, count)
+                    if bl_data is None:
+                        continue
+                    
+                    # Filter by trend alignment
+                    filtered = np.zeros_like(entry_signals)
+                    for i in range(len(entry_signals)):
+                        if entry_signals[i] == 1 and close[i] > bl_data[i]:  # Long: price above baseline
+                            filtered[i] = 1
+                        elif entry_signals[i] == -1 and close[i] < bl_data[i]:  # Short: price below baseline
+                            filtered[i] = -1
+                    
+                    filt_count = np.count_nonzero(filtered)
+                    score = self._score_signals(filtered, close, high, low, forward_bars) if filt_count > 0 else {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+                    
+                    improvement = ((score['average_score'] - s2_score) / abs(s2_score)) * 100 if s2_score != 0 else 0
+                    
+                    result = {
+                        'symbol': symbol,
+                        'timeframe': timeframe,
+                        'trigger': trigger,
+                        'confirmation': confirmation,
+                        'baseline': {'name': bl_name, 'params': params},
+                        'combined_signal_count': filt_count,
+                        'score': score,
+                        'improvement_pct': improvement,
+                        'timestamp': datetime.now().isoformat()
+                    }
+                    
+                    if score['average_score'] > best_score:
+                        best_score = score['average_score']
+                        best_result = result
+                        
+                    if filt_count > 0:
+                        logger.info(f"    {bl_name} {params}: {filt_count} signals, Score: {score['average_score']:.3f}")
+                        
+                except Exception as e:
+                    logger.error(f"    Error: {e}")
+        
+        if best_result:
+            self.results.append(best_result)
+            logger.info(f"  BEST: {best_result['baseline']['name']} - Score: {best_result['score']['average_score']:.3f}")
+        else:
+            # Fallback: keep Stage 2 result with no baseline
+            self.results.append({
+                'symbol': symbol, 'timeframe': timeframe, 'trigger': trigger, 'confirmation': confirmation,
+                'baseline': {'name': 'NONE', 'params': {}}, 'combined_signal_count': entry_count,
+                'score': s2['score'], 'improvement_pct': 0, 'timestamp': datetime.now().isoformat()
+            })
+
+    def _detect_crossover(self, data):
+        signals = np.zeros_like(data)
+        for i in range(1, len(data)):
+            if data[i-1] <= 0 and data[i] > 0: signals[i] = 1
+            elif data[i-1] >= 0 and data[i] < 0: signals[i] = -1
+        return signals
+
+    def _get_state(self, data, config):
+        threshold = config.get('threshold', 0.0)
+        state = np.zeros_like(data)
+        state[data > threshold] = 1
+        state[data < -threshold if config.get('signal_type') == 'cross_zero' else data < threshold] = -1
+        return state
+
+    def _generate_params(self, ranges):
+        if not ranges: return [{}]
+        sets = []
+        for key, r in ranges.items():
+            if isinstance(r, list) and len(r) == 3:
+                for v in range(r[0], r[1]+1, r[2]): sets.append({key: v})
+        return sets if sets else [{}]
+
+    def _score_signals(self, signals, close, high, low, forward_bars):
+        scores = []
+        for i in range(len(signals) - forward_bars):
+            if signals[i] == 0: continue
+            d = signals[i]
+            fc, fh, fl = close[i+1:i+1+forward_bars], high[i+1:i+1+forward_bars], low[i+1:i+1+forward_bars]
+            ep = close[i]
+            mf = (np.max(fh) - ep) if d == 1 else (ep - np.min(fl))
+            ma = (ep - np.min(fl)) if d == 1 else (np.max(fh) - ep)
+            dur = sum(1 for c in fc if (c > ep if d == 1 else c < ep))
+            mag = ((mf - ma) / ep) * 100
+            scores.append({'s': mag * (1 + dur/forward_bars), 'm': mag, 'd': dur/forward_bars})
+        if not scores: return {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+        return {
+            'signal_count': len(scores),
+            'average_score': np.mean([s['s'] for s in scores]),
+            'win_rate': sum(1 for s in scores if s['s'] > 0) / len(scores)
+        }
+
+    def _save_results(self):
+        with open(self.output_path, 'w') as f:
+            json.dump(self.results, f, indent=2, default=str)
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--config', default='baseline_analyzer_H1')
+    args = parser.parse_args()
+    config_path = Path(__file__).parent / "config" / f"{args.config}.json"
+    BaselineAnalyzer(str(config_path)).run()

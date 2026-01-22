@@ -1,0 +1,45 @@
+{
+    "description": "Stage 5: Exit Discovery - H1 Timeframe",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 5000
+    },
+    "volume_results_file": "volume_analysis_H1.json",
+    "output_file": "exit_analysis_H1.json",
+    "top_n_per_symbol": 3,
+    "exits": [
+        {
+            "name": "TRIX",
+            "param_ranges": {
+                "period": [
+                    5,
+                    10,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "RSI",
+            "param_ranges": {
+                "period": [
+                    7,
+                    14,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "CCI",
+            "param_ranges": {
+                "period": [
+                    7,
+                    14,
+                    2
+                ]
+            }
+        }
+    ]
+}

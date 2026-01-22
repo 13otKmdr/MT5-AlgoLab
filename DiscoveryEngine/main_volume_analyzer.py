@@ -1,0 +1,254 @@
+"""
+Stage 4: Volume Discovery Analyzer (FIXED)
+Finds the best volume indicator given trigger + confirmation + baseline from Stages 1-3.
+
+Method:
+- Load Stage 3 results
+- Generate combined entry signals (all 3 components)
+- For each volume indicator:
+  - Filter signals: only keep when volume > threshold
+  - Score filtered signals using 14-bar forward-looking analysis
+- ALWAYS save at least 1 result per symbol
+"""
+import json
+import logging
+import numpy as np
+import pandas as pd
+from pathlib import Path
+from typing import Dict, List
+from datetime import datetime
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from bridge.mt5_client import MT5Client
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger("VolumeAnalyzer")
+
+
+class VolumeAnalyzer:
+    """Analyzes volume quality via volume-based filtering"""
+    
+    def __init__(self, config_path: str = None):
+        if config_path is None:
+            config_path = str(Path(__file__).parent / "config" / "volume_analyzer.json")
+        
+        self.config = self._load_config(config_path)
+        self.client = MT5Client()
+        
+        # Load Stage 3 results
+        stage3_file = self.config.get('baseline_results_file', 'baseline_analysis_H1.json')
+        stage3_path = str(Path(__file__).parent / "database" / stage3_file)
+        self.stage3_results = self._load_stage3_results(stage3_path)
+        
+        # Output
+        output_filename = self.config.get('output_file', 'volume_analysis.json')
+        self.output_path = Path(__file__).parent / "database" / output_filename
+        self.results = []
+    
+    def _load_config(self, path: str) -> Dict:
+        with open(path, 'r') as f:
+            return json.load(f)
+    
+    def _load_stage3_results(self, path: str) -> Dict:
+        with open(path, 'r') as f:
+            all_results = json.load(f)
+        best = {}
+        for r in all_results:
+            sym = r['symbol']
+            if sym not in best or r['score']['average_score'] > best[sym]['score']['average_score']:
+                best[sym] = r
+        logger.info(f"Loaded {len(best)} results from Stage 3")
+        return best
+    
+    def run(self):
+        logger.info("=" * 60)
+        logger.info("Stage 4: Volume Discovery Analyzer")
+        logger.info("=" * 60)
+        
+        if not self.client.connect():
+            logger.error("Failed to connect to MT5")
+            return
+        
+        try:
+            settings = self.config['symbol_settings']
+            symbols = settings['symbols']
+            timeframe = settings['timeframe']
+            count = settings['data_count']
+            forward_bars = settings.get('forward_bars', 14)
+            volumes = self.config['volumes']
+            
+            logger.info(f"Testing {len(volumes)} volume indicators on {len(symbols)} symbols")
+            
+            for symbol in symbols:
+                if symbol not in self.stage3_results:
+                    logger.warning(f"[{symbol}] No Stage 3 result, skipping")
+                    continue
+                logger.info(f"\n[{symbol}] Analyzing...")
+                self._analyze_symbol(symbol, timeframe, count, forward_bars, volumes)
+                
+        except Exception as e:
+            logger.error(f"Error: {e}", exc_info=True)
+        finally:
+            self.client.disconnect()
+            self._save_results()
+            logger.info(f"Complete. {len(self.results)} results saved.")
+    
+    def _analyze_symbol(self, symbol, timeframe, count, forward_bars, volumes):
+        s3 = self.stage3_results[symbol]
+        trigger = s3['trigger']
+        confirmation = s3['confirmation']
+        baseline = s3['baseline']
+        s3_score = s3['score']['average_score']
+        
+        price_data = self.client.get_price_data(symbol, timeframe, count)
+        if price_data is None:
+            return
+        
+        close = price_data['close'].values
+        high = price_data['high'].values
+        low = price_data['low'].values
+        
+        # Rebuild entry signals from Stage 3 components
+        trig_data = self.client.get_indicator_data(symbol, timeframe, trigger['name'], trigger['params'], count)
+        conf_data = self.client.get_indicator_data(symbol, timeframe, confirmation['name'], confirmation['params'], count)
+        
+        if trig_data is None or conf_data is None:
+            return
+            
+        trig_signals = self._detect_crossover(trig_data)
+        conf_state = self._get_state(conf_data, confirmation.get('config', {}))
+        
+        # Trig + Conf combined
+        entry_signals = np.zeros_like(trig_signals)
+        for i in range(len(trig_signals)):
+            if trig_signals[i] != 0 and trig_signals[i] == conf_state[i]:
+                entry_signals[i] = trig_signals[i]
+        
+        # Add baseline filter if not NONE
+        if baseline['name'] != 'NONE':
+            bl_data = self.client.get_indicator_data(symbol, timeframe, baseline['name'], baseline['params'], count)
+            if bl_data is not None:
+                for i in range(len(entry_signals)):
+                    if entry_signals[i] == 1 and close[i] <= bl_data[i]:
+                        entry_signals[i] = 0
+                    elif entry_signals[i] == -1 and close[i] >= bl_data[i]:
+                        entry_signals[i] = 0
+        
+        entry_count = np.count_nonzero(entry_signals)
+        logger.info(f"  Entry signals (Trig+Conf+Base): {entry_count}")
+        
+        best_result = None
+        best_score = float('-inf')
+        
+        for vol_config in volumes:
+            vol_name = vol_config['name']
+            vol_threshold = vol_config.get('threshold', 0)
+            param_sets = self._generate_params(vol_config.get('param_ranges', {}))
+            
+            for params in param_sets:
+                try:
+                    vol_data = self.client.get_indicator_data(symbol, timeframe, vol_name, params, count)
+                    if vol_data is None:
+                        continue
+                    
+                    # Filter by volume > threshold
+                    filtered = np.zeros_like(entry_signals)
+                    for i in range(len(entry_signals)):
+                        if entry_signals[i] != 0 and abs(vol_data[i]) > vol_threshold:
+                            filtered[i] = entry_signals[i]
+                    
+                    filt_count = np.count_nonzero(filtered)
+                    score = self._score_signals(filtered, close, high, low, forward_bars) if filt_count > 0 else {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+                    
+                    improvement = ((score['average_score'] - s3_score) / abs(s3_score)) * 100 if s3_score != 0 else 0
+                    
+                    result = {
+                        'symbol': symbol,
+                        'timeframe': timeframe,
+                        'trigger': trigger,
+                        'confirmation': confirmation,
+                        'baseline': baseline,
+                        'volume': {'name': vol_name, 'params': params, 'threshold': vol_threshold},
+                        'combined_signal_count': filt_count,
+                        'score': score,
+                        'improvement_pct': improvement,
+                        'timestamp': datetime.now().isoformat()
+                    }
+                    
+                    if score['average_score'] > best_score:
+                        best_score = score['average_score']
+                        best_result = result
+                        
+                    if filt_count > 0:
+                        logger.info(f"    {vol_name} {params}: {filt_count} signals, Score: {score['average_score']:.3f}")
+                        
+                except Exception as e:
+                    logger.error(f"    Error: {e}")
+        
+        if best_result:
+            self.results.append(best_result)
+            logger.info(f"  BEST: {best_result['volume']['name']} - Score: {best_result['score']['average_score']:.3f}")
+        else:
+            # Fallback: keep Stage 3 result with no volume filter
+            self.results.append({
+                'symbol': symbol, 'timeframe': timeframe, 'trigger': trigger, 
+                'confirmation': confirmation, 'baseline': baseline,
+                'volume': {'name': 'NONE', 'params': {}, 'threshold': 0}, 
+                'combined_signal_count': entry_count,
+                'score': s3['score'], 'improvement_pct': 0, 'timestamp': datetime.now().isoformat()
+            })
+
+    def _detect_crossover(self, data):
+        signals = np.zeros_like(data)
+        for i in range(1, len(data)):
+            if data[i-1] <= 0 and data[i] > 0: signals[i] = 1
+            elif data[i-1] >= 0 and data[i] < 0: signals[i] = -1
+        return signals
+
+    def _get_state(self, data, config):
+        threshold = config.get('threshold', 0.0)
+        state = np.zeros_like(data)
+        state[data > threshold] = 1
+        state[data < -threshold if config.get('signal_type') == 'cross_zero' else data < threshold] = -1
+        return state
+
+    def _generate_params(self, ranges):
+        if not ranges: return [{}]
+        sets = []
+        for key, r in ranges.items():
+            if isinstance(r, list) and len(r) == 3:
+                for v in range(r[0], r[1]+1, r[2]): sets.append({key: v})
+        return sets if sets else [{}]
+
+    def _score_signals(self, signals, close, high, low, forward_bars):
+        scores = []
+        for i in range(len(signals) - forward_bars):
+            if signals[i] == 0: continue
+            d = signals[i]
+            fc, fh, fl = close[i+1:i+1+forward_bars], high[i+1:i+1+forward_bars], low[i+1:i+1+forward_bars]
+            ep = close[i]
+            mf = (np.max(fh) - ep) if d == 1 else (ep - np.min(fl))
+            ma = (ep - np.min(fl)) if d == 1 else (np.max(fh) - ep)
+            dur = sum(1 for c in fc if (c > ep if d == 1 else c < ep))
+            mag = ((mf - ma) / ep) * 100
+            scores.append({'s': mag * (1 + dur/forward_bars), 'm': mag, 'd': dur/forward_bars})
+        if not scores: return {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+        return {
+            'signal_count': len(scores),
+            'average_score': np.mean([s['s'] for s in scores]),
+            'win_rate': sum(1 for s in scores if s['s'] > 0) / len(scores)
+        }
+
+    def _save_results(self):
+        with open(self.output_path, 'w') as f:
+            json.dump(self.results, f, indent=2, default=str)
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--config', default='volume_analyzer_H1')
+    args = parser.parse_args()
+    config_path = Path(__file__).parent / "config" / f"{args.config}.json"
+    VolumeAnalyzer(str(config_path)).run()

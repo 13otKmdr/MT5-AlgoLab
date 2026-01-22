@@ -1,6 +1,9 @@
 """
 NNFX Discovery Engine Runner
 Orchestrates the testing of 5-component strategies
+
+OPTIMIZATION: Pre-fetches and caches all indicators before the combination loop
+to avoid redundant MT5 calls. This reduces O(n^5 * indicators) to O(n * indicators).
 """
 import json
 import logging
@@ -92,10 +95,6 @@ class NNFXDiscoveryEngine:
 
     def _is_processed(self, symbol, timeframe):
         """Check if we already have robust candidates for this pair"""
-        # If we have ANY candidate for this sym/tf, assume scanned.
-        # This prevents re-scanning. 
-        # Ideally we'd have a separate 'completed_jobs' log, but this works for finding robust strats.
-        # If a pair had 0 robust strats, this logic would re-scan it. That's acceptable (retry).
         for c in self.candidates:
             if c['symbol'] == symbol and c['timeframe'] == timeframe:
                 return True
@@ -104,46 +103,81 @@ class NNFXDiscoveryEngine:
     def _process_symbol(self, symbol, timeframe, count, combos):
         logger.info(f"Processing {symbol}...")
         
-        # 1. Fetch Price Data (OHLC + ATR)
+        # 1. Fetch Price Data ONCE (OHLC + calculate ATR)
         price_data = self.client.get_price_data(symbol, timeframe, count)
         if price_data is None: 
+            logger.warning(f"Could not fetch price data for {symbol} {timeframe}")
             return
 
-        # Calculate ATR (if not from MT5, do it here. MT5 client returns OHLC)
-        # We need ATR for risk. Let's assume we fetch it or calc it.
-        # For efficiency, let's calculate ATR in python
         price_data['atr'] = self._calculate_atr(price_data, 14)
 
-        # 2. Iterate Combos
+        # 2. PRE-FETCH ALL UNIQUE INDICATORS (CACHING)
+        # This is the key optimization - fetch each indicator only ONCE per symbol/timeframe
+        comps = self.config['components']
+        indicator_cache = {}
+        
+        # Collect all unique indicator configs across all component types
+        all_indicators = []
+        for comp_list in [comps['triggers'], comps['confirmations'], comps['baselines'], comps['volumes'], comps['exits']]:
+            all_indicators.extend(comp_list)
+        
+        # Deduplicate by (name, params) tuple
+        unique_indicators = {}
+        for ind in all_indicators:
+            # Create a hashable key from name and params
+            params_key = json.dumps(ind.get('params', {}), sort_keys=True)
+            key = (ind['name'], params_key)
+            if key not in unique_indicators:
+                unique_indicators[key] = ind
+        
+        logger.info(f"  Pre-fetching {len(unique_indicators)} unique indicators...")
+        
+        for key, ind_config in unique_indicators.items():
+            raw_data = self._get_indicator(symbol, timeframe, ind_config, count)
+            if raw_data is not None:
+                indicator_cache[key] = raw_data
+            else:
+                logger.warning(f"  Failed to fetch: {ind_config['name']}")
+        
+        logger.info(f"  Cached {len(indicator_cache)} indicators. Starting {len(combos)} combo tests...")
+
+        # 3. Iterate Combos using CACHED data
+        tested = 0
+        found = 0
         for trigger, confirm, base, vol, exit_ind in combos:
+            tested += 1
+            if tested % 1000 == 0:
+                logger.info(f"  Progress: {tested}/{len(combos)} combos tested, {found} robust found")
             
-            # Fetch Indicators (Cached ideally)
-            # In a real engine, we'd cache these buffers so we don't fetch TRIX(14) 100 times.
-            # implementing simple fetch for now.
+            # Build cache keys
+            def get_cache_key(ind):
+                params_key = json.dumps(ind.get('params', {}), sort_keys=True)
+                return (ind['name'], params_key)
             
-            # Fetch components...
-            components_data = {
-                'trigger': self._normalize_signal(
-                    self._get_indicator(symbol, timeframe, trigger, count),
-                    trigger
-                ),
-                'confirm': self._normalize_signal(
-                    self._get_indicator(symbol, timeframe, confirm, count),
-                    confirm
-                ),
-                'baseline': self._get_indicator(symbol, timeframe, base, count), # Baseline raw for price comparison
-                'volume': self._normalize_signal(
-                    self._get_indicator(symbol, timeframe, vol, count),
-                    vol
-                ),
-                'exit': self._get_indicator(symbol, timeframe, exit_ind, count)
-            }
+            trigger_key = get_cache_key(trigger)
+            confirm_key = get_cache_key(confirm)
+            base_key = get_cache_key(base)
+            vol_key = get_cache_key(vol)
+            exit_key = get_cache_key(exit_ind)
             
-            # Check if any data missing and log which one
-            missing = [k for k, v in components_data.items() if v is None]
-            if missing:
-                logger.warning(f"  Missing components for combo: {missing}")
+            # Check if all required indicators are cached
+            missing_keys = []
+            for k, name in [(trigger_key, 'trigger'), (confirm_key, 'confirm'), 
+                            (base_key, 'baseline'), (vol_key, 'volume'), (exit_key, 'exit')]:
+                if k not in indicator_cache:
+                    missing_keys.append(name)
+            
+            if missing_keys:
                 continue
+            
+            # Fetch from cache and normalize
+            components_data = {
+                'trigger': self._normalize_signal(indicator_cache[trigger_key].copy(), trigger),
+                'confirm': self._normalize_signal(indicator_cache[confirm_key].copy(), confirm),
+                'baseline': indicator_cache[base_key].copy(),  # Baseline raw for price comparison
+                'volume': self._normalize_signal(indicator_cache[vol_key].copy(), vol),
+                'exit': indicator_cache[exit_key].copy()
+            }
                 
             data_dict = {
                 'close': price_data['close'].values,
@@ -158,7 +192,6 @@ class NNFXDiscoveryEngine:
             df = self.validator.align_data(data_dict)
             
             if len(df) < 50:
-                logger.warning("  Too few rows for reliable test. Skipping.")
                 continue
 
             # Generate Signals
@@ -182,17 +215,15 @@ class NNFXDiscoveryEngine:
             metrics = self.validator.calculate_interleaved_metrics(trades)
             
             # Robustness Filter
-            # 1. High Score (> 50%)
-            # 2. Passed Robustness Check (IS/OOS Variance < 20%)
-            
-            is_m = metrics['is_metrics']
-            oos_m = metrics['oos_metrics']
-            
-            score = metrics['robustness_score']
-            variation = metrics['variation_pct']
             passed = metrics['passed']
             
-            if passed: # Strict Pass
+            if passed:
+                found += 1
+                is_m = metrics['is_metrics']
+                oos_m = metrics['oos_metrics']
+                score = metrics['robustness_score']
+                variation = metrics['variation_pct']
+                
                 logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']} on {symbol} {timeframe}")
                 logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.5f}")
                 logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.5f}")
@@ -211,6 +242,8 @@ class NNFXDiscoveryEngine:
                 }
                 self.candidates.append(candidate)
                 self._save_candidates()
+        
+        logger.info(f"  Completed {symbol} {timeframe}: {found} robust strategies found")
 
     def _save_candidates(self):
         """Persist candidates to JSON file"""
@@ -230,12 +263,12 @@ class NNFXDiscoveryEngine:
             signals[data < -threshold] = -1
         elif sig_type == 'cross_level':
             signals[data > threshold] = 1
-            signals[data < threshold] = -1 # Or neutral if preferred, but usually levels are binary
+            signals[data < threshold] = -1
         elif sig_type == 'direction':
             diff = np.diff(data, prepend=data[0])
             signals[diff > threshold] = 1
             signals[diff < -threshold] = -1
-        elif sig_type == 'threshold': # For Volume (Vol > 0 is in market)
+        elif sig_type == 'threshold':  # For Volume (Vol > 0 is in market)
             signals[data > threshold] = 1
             signals[data <= threshold] = 0
             

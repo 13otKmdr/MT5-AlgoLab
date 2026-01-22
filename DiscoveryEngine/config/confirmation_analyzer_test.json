@@ -1,0 +1,85 @@
+{
+    "description":  "Stage 2: Confirmation Discovery - H1 Timeframe",
+    "symbol_settings":  {
+                            "symbols":  [
+                                            "EURUSD.sim"
+                                        ],
+                            "timeframe":  "H1",
+                            "data_count":  5000,
+                            "forward_bars":  14
+                        },
+    "trigger_results_file":  "trigger_analysis_H1.json",
+    "output_file":  "confirmation_analysis_H1.json",
+    "top_n_per_symbol":  3,
+    "confirmations":  [
+                          {
+                              "name":  "ADX",
+                              "signal_type":  "threshold",
+                              "threshold":  25.0,
+                              "param_ranges":  {
+                                                   "period":  [
+                                                                  12,
+                                                                  20,
+                                                                  2
+                                                              ]
+                                               }
+                          },
+                          {
+                              "name":  "DMI",
+                              "signal_type":  "cross_zero",
+                              "param_ranges":  {
+                                                   "period":  [
+                                                                  12,
+                                                                  18,
+                                                                  2
+                                                              ]
+                                               }
+                          },
+                          {
+                              "name":  "Vortex",
+                              "signal_type":  "cross_zero",
+                              "param_ranges":  {
+                                                   "period":  [
+                                                                  12,
+                                                                  18,
+                                                                  2
+                                                              ]
+                                               }
+                          },
+                          {
+                              "name":  "RSI",
+                              "signal_type":  "cross_level",
+                              "threshold":  50.0,
+                              "param_ranges":  {
+                                                   "period":  [
+                                                                  10,
+                                                                  18,
+                                                                  2
+                                                              ]
+                                               }
+                          },
+                          {
+                              "name":  "CCI",
+                              "signal_type":  "cross_zero",
+                              "param_ranges":  {
+                                                   "period":  [
+                                                                  16,
+                                                                  24,
+                                                                  2
+                                                              ]
+                                               }
+                          },
+                          {
+                              "name":  "Stochastic",
+                              "signal_type":  "cross_level",
+                              "threshold":  50.0,
+                              "param_ranges":  {
+                                                   "k_period":  [
+                                                                    12,
+                                                                    18,
+                                                                    2
+                                                                ]
+                                               }
+                          }
+                      ]
+}

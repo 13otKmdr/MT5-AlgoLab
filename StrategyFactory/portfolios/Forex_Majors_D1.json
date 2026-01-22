@@ -3,38 +3,39 @@
   "timeframe": "D1",
   "strategies": [
     {
-      "symbol": "EURUSD",
+      "symbol": "GBPUSD.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "RSI",
+          "name": "TRIX",
           "params": {
             "period": 14
           },
-          "signal_type": "cross_level",
-          "threshold": 50.0
+          "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "QQE",
+          "name": "ADX",
           "params": {
-            "period": 5
+            "period": 14
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
           "name": "TRIX",
@@ -48,126 +49,39 @@
       }
     },
     {
-      "symbol": "GBPUSD",
+      "symbol": "EURGBP.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
+          "name": "TRIX",
           "params": {
             "period": 14
           },
           "signal_type": "cross_zero"
         },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "USDJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
         "c2": {
-          "name": "Aroon",
+          "name": "ADX",
           "params": {
             "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "USDCHF",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
           "name": "TRIX",
@@ -181,38 +95,176 @@
       }
     },
     {
-      "symbol": "AUDUSD",
+      "symbol": "EURJPY.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 200
+          },
+          "note": "Fixed - not part of discovery"
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURCAD.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CCI",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 200
+          },
+          "note": "Fixed - not part of discovery"
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
+        },
+        "exit": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "GBPCAD.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 200
+          },
+          "note": "Fixed - not part of discovery"
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
+        },
+        "exit": {
+          "name": "AwesomeOscillator",
+          "params": {}
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "GBPNZD.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
           "name": "RSI",
           "params": {
-            "period": 14
+            "period": 13
           },
           "signal_type": "cross_level",
           "threshold": 50.0
         },
         "c2": {
-          "name": "QQE",
+          "name": "ADX",
           "params": {
-            "period": 5
+            "period": 14
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
           "name": "TRIX",
@@ -226,36 +278,41 @@
       }
     },
     {
-      "symbol": "USDCAD",
+      "symbol": "AUDJPY.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "TRIX",
+          "name": "ImpulseMACD",
           "params": {
-            "period": 14
+            "fast": 12,
+            "slow": 26,
+            "signal": 9
           },
           "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "Aroon",
+          "name": "ADX",
           "params": {
             "period": 14
           },
-          "signal_type": "cross_zero"
+          "signal_type": "threshold",
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
           "name": "TRIX",
@@ -269,129 +326,43 @@
       }
     },
     {
-      "symbol": "NZDUSD",
+      "symbol": "AUDNZD.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
           "name": "RSI",
           "params": {
-            "period": 14
+            "period": 13
           },
           "signal_type": "cross_level",
           "threshold": 50.0
         },
         "c2": {
-          "name": "Aroon",
+          "name": "ADX",
           "params": {
             "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "EURGBP",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "EURJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
-          "name": "TRIX",
+          "name": "Momentum",
           "params": {
             "period": 7
           }
@@ -402,43 +373,43 @@
       }
     },
     {
-      "symbol": "EURCHF",
+      "symbol": "NZDJPY.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "TRIX",
+          "name": "CCI",
           "params": {
-            "period": 14
+            "period": 20
           },
           "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "QQE",
+          "name": "ADX",
           "params": {
-            "period": 5
+            "period": 14
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
+          "name": "AwesomeOscillator",
+          "params": {}
         },
         "atr_period": 14,
         "atr_multiplier": 1.5,
@@ -446,7 +417,7 @@
       }
     },
     {
-      "symbol": "EURAUD",
+      "symbol": "CHFJPY.sim",
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
@@ -457,769 +428,31 @@
           "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "Aroon",
+          "name": "ADX",
           "params": {
             "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "EURCAD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
           },
           "signal_type": "threshold",
-          "threshold": 50.0
+          "threshold": 25.0,
+          "note": "Fixed - not part of discovery"
         },
         "baseline": {
           "name": "EMA",
           "params": {
             "period": 200
-          }
+          },
+          "note": "Fixed - not part of discovery"
         },
         "volume": {
-          "name": "VolumeOscillator",
+          "name": "WAE",
           "params": {
-            "fast": 5,
-            "slow": 10
+            "sensitivity": 150
           },
-          "threshold": 0
+          "threshold": 0,
+          "note": "Fixed - not part of discovery"
         },
         "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "EURNZD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "GBPJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "GBPCHF",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "GBPAUD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "GBPCAD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "GBPNZD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "AUDJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "AUDCHF",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
-          },
-          "signal_type": "threshold",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "AUDCAD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "AUDNZD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
-          },
-          "signal_type": "threshold",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "NZDJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
-          },
-          "signal_type": "threshold",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "CADJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "CHFJPY",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
-          },
-          "signal_type": "threshold",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "CADCHF",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "RSI",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "NZDCHF",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Aroon",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    },
-    {
-      "symbol": "NZDCAD",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "TRIX",
-          "params": {
-            "period": 14
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "QQE",
-          "params": {
-            "period": 5
-          },
-          "signal_type": "threshold",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 200
-          }
-        },
-        "volume": {
-          "name": "VolumeOscillator",
-          "params": {
-            "fast": 5,
-            "slow": 10
-          },
-          "threshold": 0
-        },
-        "exit": {
-          "name": "TRIX",
+          "name": "CCI",
           "params": {
             "period": 7
           }

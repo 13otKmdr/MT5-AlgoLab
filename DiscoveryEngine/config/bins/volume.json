@@ -1,0 +1,117 @@
+{
+    "description": "Volume Indicators - Volume and Money Flow Analysis",
+    "purpose": "Volume-based indicators for filtering trades based on market participation",
+    "indicators": [
+        {
+            "name": "VolumeOscillator",
+            "params": {
+                "fast": 5,
+                "slow": 10
+            },
+            "threshold": 0,
+            "category": "volume"
+        },
+        {
+            "name": "CMF",
+            "params": {
+                "period": 20
+            },
+            "threshold": 0,
+            "category": "volume"
+        },
+        {
+            "name": "MFI",
+            "params": {
+                "period": 14
+            },
+            "threshold": 50,
+            "category": "volume"
+        },
+        {
+            "name": "WAE",
+            "params": {
+                "sensitivity": 150
+            },
+            "threshold": 0,
+            "category": "volume"
+        },
+        {
+            "name": "OBV",
+            "params": {},
+            "threshold": 0,
+            "category": "volume"
+        },
+        {
+            "name": "Klinger",
+            "params": {},
+            "signal_type": "cross_zero",
+            "threshold": 0,
+            "category": "volume"
+        },
+        {
+            "name": "VWMA",
+            "params": {
+                "period": 14
+            },
+            "category": "volume_weighted"
+        },
+        {
+            "name": "ChaikinVolatility",
+            "params": {
+                "period": 10
+            },
+            "threshold": 0,
+            "category": "volatility"
+        },
+        {
+            "name": "ATR",
+            "params": {
+                "period": 14
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "BBWidth",
+            "params": {
+                "period": 20,
+                "std_dev": 2.0
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "KeltnerWidth",
+            "params": {
+                "period": 20
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "HistoricalVolatility",
+            "params": {
+                "period": 20
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "UlcerIndex",
+            "params": {
+                "period": 14
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "MassIndex",
+            "params": {
+                "period": 25
+            },
+            "category": "volatility"
+        },
+        {
+            "name": "DonchianWidth",
+            "params": {
+                "period": 20
+            },
+            "category": "volatility"
+        }
+    ]
+}
