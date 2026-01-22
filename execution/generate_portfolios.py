@@ -1,9 +1,11 @@
 """
 Portfolio Generator
 Reads Discovery Engine results and creates optimized portfolio configurations for Strategy Factory.
+Supports parallel execution via --timeframe argument.
 """
 import json
 import logging
+import argparse
 from pathlib import Path
 from collections import defaultdict
 
@@ -12,27 +14,48 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger("PortfolioGenerator")
 
 def main():
+    parser = argparse.ArgumentParser(description='Generate Optimized Portfolios')
+    parser.add_argument('--timeframe', type=str, help='Specific timeframe to process (H1, H4, D1)')
+    args = parser.parse_args()
+
     project_root = Path(__file__).parent.parent
-    candidates_path = project_root / "DiscoveryEngine" / "database" / "nnfx_candidates.json"
     output_dir = project_root / "StrategyFactory" / "portfolios"
     output_dir.mkdir(parents=True, exist_ok=True)
     
+    # Determine input file(s)
+    if args.timeframe:
+        candidates_path = project_root / "DiscoveryEngine" / "database" / f"nnfx_candidates_{args.timeframe}.json"
+        target_timeframes = [args.timeframe]
+        logger.info(f"Processing single timeframe: {args.timeframe}")
+    else:
+        candidates_path = project_root / "DiscoveryEngine" / "database" / "nnfx_candidates.json"
+        target_timeframes = None # Process all found in file
+        logger.info("Processing merged candidates file")
+
     if not candidates_path.exists():
         logger.error(f"Candidates file not found: {candidates_path}")
         return
 
     # Load candidates
-    with open(candidates_path, 'r') as f:
-        candidates = json.load(f)
+    try:
+        with open(candidates_path, 'r') as f:
+            candidates = json.load(f)
+    except json.JSONDecodeError:
+        logger.error(f"Error reading JSON from {candidates_path}")
+        return
     
-    logger.info(f"Loaded {len(candidates)} candidates.")
+    logger.info(f"Loaded {len(candidates)} candidates from {candidates_path.name}")
     
     # Organize by Timeframe -> Symbol -> Best Score
-    # Structure: portfolios[timeframe][symbol] = candidate
     portfolios = defaultdict(dict)
     
     for c in candidates:
         tf = c['timeframe']
+        
+        # Filter if specific TF requested
+        if target_timeframes and tf not in target_timeframes:
+            continue
+            
         sym = c['symbol']
         score = c['metrics']['robustness_score']
         
@@ -52,7 +75,6 @@ def main():
         }
         
         for sym, data in strategies.items():
-            # Convert candidate format to DynamicStrategy config format
             strategy_config = {
                 "symbol": sym,
                 "strategy": {
@@ -69,7 +91,6 @@ def main():
             }
             portfolio_config["strategies"].append(strategy_config)
             
-        # Save
         with open(filepath, 'w') as f:
             json.dump(portfolio_config, f, indent=2)
             
