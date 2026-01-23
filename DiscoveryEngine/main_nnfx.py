@@ -5,6 +5,7 @@ Orchestrates the testing of 5-component strategies
 OPTIMIZATION: Pre-fetches and caches all indicators before the combination loop
 to avoid redundant MT5 calls. This reduces O(n^5 * indicators) to O(n * indicators).
 """
+import argparse
 import json
 import logging
 import itertools
@@ -74,8 +75,7 @@ class NNFXDiscoveryEngine:
                 comps['triggers'],
                 comps['confirmations'],
                 comps['baselines'],
-                comps['volumes'],
-                comps['exits']
+                comps['volumes']
             ))
             
             logger.info(f"Generated {len(combos)} strategy combinations to test per symbol/timeframe.")
@@ -118,7 +118,7 @@ class NNFXDiscoveryEngine:
         
         # Collect all unique indicator configs across all component types
         all_indicators = []
-        for comp_list in [comps['triggers'], comps['confirmations'], comps['baselines'], comps['volumes'], comps['exits']]:
+        for comp_list in [comps['triggers'], comps['confirmations'], comps['baselines'], comps['volumes']]:
             all_indicators.extend(comp_list)
         
         # Deduplicate by (name, params) tuple
@@ -144,7 +144,7 @@ class NNFXDiscoveryEngine:
         # 3. Iterate Combos using CACHED data
         tested = 0
         found = 0
-        for trigger, confirm, base, vol, exit_ind in combos:
+        for trigger, confirm, base, vol in combos:
             tested += 1
             if tested % 1000 == 0:
                 logger.info(f"  Progress: {tested}/{len(combos)} combos tested, {found} robust found")
@@ -158,12 +158,11 @@ class NNFXDiscoveryEngine:
             confirm_key = get_cache_key(confirm)
             base_key = get_cache_key(base)
             vol_key = get_cache_key(vol)
-            exit_key = get_cache_key(exit_ind)
             
             # Check if all required indicators are cached
             missing_keys = []
             for k, name in [(trigger_key, 'trigger'), (confirm_key, 'confirm'), 
-                            (base_key, 'baseline'), (vol_key, 'volume'), (exit_key, 'exit')]:
+                            (base_key, 'baseline'), (vol_key, 'volume')]:
                 if k not in indicator_cache:
                     missing_keys.append(name)
             
@@ -175,8 +174,7 @@ class NNFXDiscoveryEngine:
                 'trigger': self._normalize_signal(indicator_cache[trigger_key].copy(), trigger),
                 'confirm': self._normalize_signal(indicator_cache[confirm_key].copy(), confirm),
                 'baseline': indicator_cache[base_key].copy(),  # Baseline raw for price comparison
-                'volume': self._normalize_signal(indicator_cache[vol_key].copy(), vol),
-                'exit': indicator_cache[exit_key].copy()
+                'volume': self._normalize_signal(indicator_cache[vol_key].copy(), vol)
             }
                 
             data_dict = {
@@ -184,7 +182,8 @@ class NNFXDiscoveryEngine:
                 'high': price_data['high'].values,
                 'low': price_data['low'].values,
                 'atr': price_data['atr'].values,
-                'time': price_data['time'].values
+                'time': price_data['time'].values,
+                'exit': np.zeros(len(price_data['close']), dtype=int) # Dummy exit for validator
             }
             data_dict.update(components_data)
                 
@@ -236,7 +235,7 @@ class NNFXDiscoveryEngine:
                     "confirm": confirm,
                     "baseline": base,
                     "volume": vol,
-                    "exit": exit_ind,
+                    "exit": None,
                     "metrics": metrics,
                     "timestamp": pd.Timestamp.now().isoformat()
                 }
@@ -286,5 +285,11 @@ class NNFXDiscoveryEngine:
         return tr.rolling(period).mean()
 
 if __name__ == "__main__":
-    Runner = NNFXDiscoveryEngine()
+    parser = argparse.ArgumentParser(description="Run NNFX Discovery Engine")
+    parser.add_argument("--config", help="Path to configuration JSON file")
+    args = parser.parse_args()
+
+    config_path = args.config if args.config else None
+    
+    Runner = NNFXDiscoveryEngine(config_path)
     Runner.run()

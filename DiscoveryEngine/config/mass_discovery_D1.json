@@ -2,34 +2,34 @@
     "description": "Mass Discovery - D1 Timeframe Only",
     "symbol_settings": {
         "symbols": [
-            "EURUSD.sim",
-            "GBPUSD.sim",
-            "USDJPY.sim",
-            "USDCHF.sim",
-            "AUDUSD.sim",
-            "USDCAD.sim",
-            "NZDUSD.sim",
-            "EURGBP.sim",
-            "EURJPY.sim",
-            "EURCHF.sim",
-            "EURAUD.sim",
-            "EURCAD.sim",
-            "EURNZD.sim",
-            "GBPJPY.sim",
-            "GBPCHF.sim",
-            "GBPAUD.sim",
-            "GBPCAD.sim",
-            "GBPNZD.sim",
-            "AUDJPY.sim",
-            "AUDCHF.sim",
-            "AUDCAD.sim",
-            "AUDNZD.sim",
-            "NZDJPY.sim",
-            "CADJPY.sim",
-            "CHFJPY.sim",
-            "CADCHF.sim",
-            "NZDCHF.sim",
-            "NZDCAD.sim"
+            "EURUSD",
+            "GBPUSD",
+            "USDJPY",
+            "USDCHF",
+            "AUDUSD",
+            "USDCAD",
+            "NZDUSD",
+            "EURGBP",
+            "EURJPY",
+            "EURCHF",
+            "EURAUD",
+            "EURCAD",
+            "EURNZD",
+            "GBPJPY",
+            "GBPCHF",
+            "GBPAUD",
+            "GBPCAD",
+            "GBPNZD",
+            "AUDJPY",
+            "AUDCHF",
+            "AUDCAD",
+            "AUDNZD",
+            "NZDJPY",
+            "CADJPY",
+            "CHFJPY",
+            "CADCHF",
+            "NZDCHF",
+            "NZDCAD"
         ],
         "timeframe": [
             "D1"
@@ -50,14 +50,6 @@
                     "period": 14
                 },
                 "signal_type": "cross_zero"
-            },
-            {
-                "name": "RSI",
-                "params": {
-                    "period": 13
-                },
-                "signal_type": "cross_level",
-                "threshold": 50.0
             },
             {
                 "name": "CCI",
@@ -250,32 +242,6 @@
                 "name": "OBV",
                 "params": {},
                 "threshold": 0
-            }
-        ],
-        "exits": [
-            {
-                "name": "TRIX",
-                "params": {
-                    "period": 7
-                }
-            },
-            {
-                "name": "RSI",
-                "params": {
-                    "period": 7
-                }
-            },
-            {
-                "name": "CCI",
-                "params": {
-                    "period": 7
-                }
-            },
-            {
-                "name": "FisherTransform",
-                "params": {
-                    "period": 7
-                }
             }
         ]
     }

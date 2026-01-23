@@ -40,7 +40,7 @@ def main():
     tf = args.timeframe
     
     # Step 1: Run Discovery Engine
-    discovery_cmd = f"python execution/run_mass_discovery.py --config mass_discovery_{tf}"
+    discovery_cmd = f"python execution/run_5stage_discovery.py --timeframe {tf}"
     if not run_command(discovery_cmd, f"Discovery Scan ({tf})"):
         return
 

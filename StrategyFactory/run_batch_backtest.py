@@ -41,6 +41,17 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
         logger.error("Failed to connect to MT5")
         return
     
+    # Load exit options
+    exit_options_path = Path(__file__).parent / "config" / "exit_options.json"
+    if exit_options_path.exists():
+        with open(exit_options_path, 'r') as f:
+            exit_options = json.load(f)['exits']
+    else:
+        logger.warning(f"Exit options not found at {exit_options_path}, using default TRIX")
+        exit_options = [{"name": "TRIX", "params": {"period": 7}, "signal_type": "cross_zero"}]
+        
+    logger.info(f"Loaded {len(exit_options)} exit options for optimization")
+
     results = []
     
     try:
@@ -48,54 +59,66 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
             symbol = strat_config['symbol']
             logger.info(f"\n[{i+1}/{len(strategies)}] {symbol} - {strat_config['trigger']['name']}")
             
-            try:
-                # Get price data
-                price_data = client.get_price_data(symbol, timeframe, bars)
-                if price_data is None:
-                    logger.warning(f"  Failed to get data for {symbol}")
-                    continue
-                
-                # Initialize dynamic strategy
-                strategy = DynamicNNFXStrategy(strat_config)
-                
-                # Run backtest
-                engine = BacktestEngine(
-                    strategy=strategy,
-                    initial_balance=10000,
-                    lot_size=0.01
-                )
-                
-                bt_result = engine.run(price_data)
-                
-                # Extract key metrics
-                metrics = bt_result['metrics']
-                
-                result = {
-                    'symbol': symbol,
-                    'timeframe': timeframe,
-                    'trigger': strat_config['trigger']['name'],
-                    'confirmation': strat_config['confirmation']['name'],
-                    'baseline': strat_config['baseline']['name'],
-                    'volume': strat_config['volume']['name'],
-                    'exit': strat_config['exit']['name'],
-                    'trades': metrics['total_trades'],
-                    'win_rate': metrics['win_rate'],
-                    'total_pips': metrics['total_pips'],
-                    'profit_factor': metrics['profit_factor'],
-                    'max_drawdown_pct': metrics['max_drawdown_pct'],
-                    'sharpe_ratio': metrics['sharpe_ratio'],
-                    'discovery_score': strat_config['discovery_score'],
-                    'discovery_win_rate': strat_config['discovery_win_rate']
-                }
-                
-                results.append(result)
-                
-                logger.info(f"  Trades: {metrics['total_trades']}, WR: {metrics['win_rate']:.1%}, Pips: {metrics['total_pips']:.1f}, PF: {metrics['profit_factor']:.2f}")
-                
-            except Exception as e:
-                logger.error(f"  Error: {e}")
+            # Get price data once per symbol
+            price_data = client.get_price_data(symbol, timeframe, bars)
+            if price_data is None:
+                logger.warning(f"  Failed to get data for {symbol}")
                 continue
-    
+            
+            best_result = None
+            best_pips = float('-inf')
+            
+            # Optimize Exit
+            for exit_opt in exit_options:
+                # Inject exit config
+                current_strat = strat_config.copy()
+                current_strat['exit'] = exit_opt
+                
+                try:
+                    # Initialize dynamic strategy
+                    strategy = DynamicNNFXStrategy(current_strat)
+                    
+                    # Run backtest
+                    engine = BacktestEngine(
+                        strategy=strategy,
+                        initial_balance=10000,
+                        lot_size=0.01
+                    )
+                    
+                    bt_result = engine.run(price_data)
+                    metrics = bt_result['metrics']
+                    
+                    if metrics['total_pips'] > best_pips:
+                        best_pips = metrics['total_pips']
+                        best_result = {
+                            'symbol': symbol,
+                            'timeframe': timeframe,
+                            'trigger': strat_config['trigger']['name'],
+                            'confirmation': strat_config['confirmation']['name'],
+                            'baseline': strat_config['baseline']['name'],
+                            'volume': strat_config['volume']['name'],
+                            'exit': exit_opt['name'], # Save name
+                            'exit_params': exit_opt['params'], # Save params
+                            'trades': metrics['total_trades'],
+                            'win_rate': metrics['win_rate'],
+                            'total_pips': metrics['total_pips'],
+                            'profit_factor': metrics['profit_factor'],
+                            'max_drawdown_pct': metrics['max_drawdown_pct'],
+                            'sharpe_ratio': metrics['sharpe_ratio'],
+                            'discovery_score': strat_config.get('discovery_score', 0),
+                            'discovery_win_rate': strat_config.get('discovery_win_rate', 0)
+                        }
+                        
+                except Exception as e:
+                    logger.error(f"  Error with exit {exit_opt['name']}: {e}")
+                    continue
+            
+            if best_result:
+                results.append(best_result)
+                logger.info(f"  Best Exit: {best_result['exit']} | Pips: {best_result['total_pips']:.1f} | WR: {best_result['win_rate']:.1%}")
+            else:
+                logger.warning(f"  No successful backtests for {symbol} strategy")
+
     finally:
         client.disconnect()
     
@@ -105,7 +128,7 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
         'source': str(candidates_file),
         'timeframe': timeframe,
         'total_strategies': len(strategies),
-        'successful_backtests': len(results),
+        'strategies_processed': len(results),
         'results': sorted(results, key=lambda x: x['total_pips'], reverse=True)
     }
     
@@ -114,15 +137,15 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
     
     # Summary
     logger.info("\n" + "=" * 80)
-    logger.info("BATCH BACKTEST COMPLETE")
+    logger.info("BATCH BACKTEST & EXIT OPTIMIZATION COMPLETE")
     logger.info("=" * 80)
-    logger.info(f"Strategies tested: {len(results)}/{len(strategies)}")
+    logger.info(f"Strategies optimized: {len(results)}/{len(strategies)}")
     
     if results:
         # Top 5
         logger.info("\nTop 5 by Total Pips:")
         for r in output['results'][:5]:
-            logger.info(f"  {r['symbol']}: {r['total_pips']:.1f} pips, WR: {r['win_rate']:.1%}, PF: {r['profit_factor']:.2f}")
+            logger.info(f"  {r['symbol']} ({r['trigger']}/{r['exit']}): {r['total_pips']:.1f} pips, PF: {r['profit_factor']:.2f}")
     
     logger.info(f"\nResults saved to: {output_file}")
     return output

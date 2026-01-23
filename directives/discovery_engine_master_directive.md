@@ -80,17 +80,17 @@ Instead of backtesting, we use **Vectorized Buffer Analysis (Pandas/Numpy)**.
 > **Always run Discovery in parallel by timeframe** for 3x speedup.
 
 ### 4.1 Parallel Configuration
-Maintain separate config files per timeframe:
-- `config/mass_discovery_H1.json` → outputs `nnfx_candidates_H1.json`
-- `config/mass_discovery_H4.json` → outputs `nnfx_candidates_H4.json`
-- `config/mass_discovery_D1.json` → outputs `nnfx_candidates_D1.json`
+Maintain separate config files per timeframe and stage:
+- `config/trigger_analyzer_H1.json` → stage-specific configs
+- `config/confirmation_analyzer_H1.json` → outputs to `nnfx_candidates_H1.json`
+- (Similar pattern for H4, D1 timeframes)
 
 ### 4.2 Execution Commands
 ```powershell
 # Run simultaneously in 3 terminals:
-python execution/run_mass_discovery.py --config mass_discovery_H1
-python execution/run_mass_discovery.py --config mass_discovery_H4
-python execution/run_mass_discovery.py --config mass_discovery_D1
+python execution/run_5stage_discovery.py --timeframe H1
+python execution/run_5stage_discovery.py --timeframe H4
+python execution/run_5stage_discovery.py --timeframe D1
 ```
 
 ### 4.3 Merge Results

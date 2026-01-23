@@ -22,21 +22,21 @@ Open 3 terminals (or use this agent to launch all 3):
 // turbo
 ```powershell
 cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_mass_discovery.py --config mass_discovery_H1
+python execution/run_5stage_discovery.py --timeframe H1
 ```
 
 **Terminal 2 (H4):**
 // turbo
 ```powershell
 cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_mass_discovery.py --config mass_discovery_H4
+python execution/run_5stage_discovery.py --timeframe H4
 ```
 
 **Terminal 3 (D1):**
 // turbo
 ```powershell
 cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_mass_discovery.py --config mass_discovery_D1
+python execution/run_5stage_discovery.py --timeframe D1
 ```
 
 ## 3. Merge Results
@@ -61,9 +61,9 @@ python execution/run_optimized_portfolio.py
 ```
 
 ## Config Files
-- `DiscoveryEngine/config/mass_discovery_H1.json` - H1 only
-- `DiscoveryEngine/config/mass_discovery_H4.json` - H4 only
-- `DiscoveryEngine/config/mass_discovery_D1.json` - D1 only
+- `DiscoveryEngine/config/trigger_analyzer_H1.json` - H1 trigger stage
+- `DiscoveryEngine/config/confirmation_analyzer_H1.json` - H1 confirmation stage
+- (Similar configs for H4, D1 timeframes)
 
 ## Output Files
 - `DiscoveryEngine/database/nnfx_candidates_H1.json`

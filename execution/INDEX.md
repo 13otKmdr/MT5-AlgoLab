@@ -12,7 +12,6 @@
 | Script | Purpose | Usage Example |
 |--------|---------|---------------|
 | `run_pipeline.py` | **FULL AUTOMATION.** Chains Discovery->Portfolio->Factory | `--timeframe H1` |
-| `run_mass_discovery.py` | **PARALLEL MODE.** Main entry for discovery. | `--config mass_discovery_H1` |
 | `merge_candidates.py` | Merge parallel results into one DB. | `python execution/merge_candidates.py` |
 | `generate_portfolios.py` | Create portfolio configs from candidates. | `python execution/generate_portfolios.py` |
 | `run_optimized_portfolio.py` | Execute the generated portfolios. | `python execution/run_optimized_portfolio.py` |

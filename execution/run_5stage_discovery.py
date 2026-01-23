@@ -1,6 +1,6 @@
 """
-5-Stage Discovery Pipeline Orchestrator
-Runs all 5 stages sequentially to build complete trading strategies
+4-Stage Discovery Pipeline Orchestrator
+Runs all 4 stages sequentially to build complete trading strategies
 
 Usage:
     python execution/run_5stage_discovery.py --timeframe H1
@@ -12,7 +12,7 @@ import logging
 from pathlib import Path
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger("5StageOrchestrator")
+logger = logging.getLogger("4StageOrchestrator")
 
 project_root = Path(__file__).parent.parent
 
@@ -44,17 +44,17 @@ def run_stage(stage_name, script_path, config_name, description):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run 5-Stage Discovery Pipeline')
+    parser = argparse.ArgumentParser(description='Run 4-Stage Discovery Pipeline')
     parser.add_argument('--timeframe', type=str, required=True, help='Timeframe (H1, H4, D1)')
-    parser.add_argument('--start-stage', type=int, default=1, help='Start from stage N (1-5)')
+    parser.add_argument('--start-stage', type=int, default=1, help='Start from stage N (1-4)')
     args = parser.parse_args()
-    
+
     tf = args.timeframe
-    
+
     logger.info(f"\n{'#'*60}")
-    logger.info(f"5-STAGE DISCOVERY PIPELINE - {tf}")
+    logger.info(f"4-STAGE DISCOVERY PIPELINE - {tf}")
     logger.info(f"{'#'*60}\n")
-    
+
     stages = [
         {
             'number': 1,
@@ -83,13 +83,6 @@ def main():
             'script': 'DiscoveryEngine/main_volume_analyzer.py',
             'config': f'volume_analyzer_{tf}',
             'description': 'Find best volume confirmation filters'
-        },
-        {
-            'number': 5,
-            'name': 'Exit Discovery',
-            'script': 'DiscoveryEngine/main_exit_analyzer.py',
-            'config': f'exit_analyzer_{tf}',
-            'description': 'Find best exit indicators for complete system'
         }
     ]
     
@@ -111,9 +104,9 @@ def main():
             sys.exit(1)
     
     logger.info(f"\n{'#'*60}")
-    logger.info(f"✅ 5-STAGE PIPELINE COMPLETE FOR {tf}")
+    logger.info(f"✅ 4-STAGE PIPELINE COMPLETE FOR {tf}")
     logger.info(f"{'#'*60}\n")
-    
+
     # Show output files
     logger.info("Output files:")
     db_path = project_root / "DiscoveryEngine" / "database"
@@ -123,8 +116,7 @@ def main():
             1: f"trigger_analysis_{tf}.json",
             2: f"confirmation_analysis_{tf}.json",
             3: f"baseline_analysis_{tf}.json",
-            4: f"volume_analysis_{tf}.json",
-            5: f"exit_analysis_{tf}.json"
+            4: f"volume_analysis_{tf}.json"
         }
         output_file = db_path / stage_files[stage_num]
         if output_file.exists():

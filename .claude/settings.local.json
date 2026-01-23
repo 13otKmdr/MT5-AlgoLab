@@ -6,7 +6,11 @@
       "Bash(findstr:*)",
       "Bash(dir:*)",
       "Bash(python:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(git fetch:*)",
+      "Bash(git log:*)",
+      "Bash(git merge:*)",
+      "Bash(ls:*)"
     ],
     "deny": [],
     "ask": []
