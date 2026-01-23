@@ -1,0 +1,149 @@
+{
+    "description": "Momentum/Oscillator Indicators - Trigger, Confirmation, and Exit Signals",
+    "purpose": "Indicators that oscillate around a center line (0 or 50) - best for entry timing and exits",
+    "indicators": [
+        {
+            "name": "TRIX",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "RSI",
+            "params": {
+                "period": 13
+            },
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "CCI",
+            "params": {
+                "period": 20
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "ImpulseMACD",
+            "params": {
+                "fast": 12,
+                "slow": 26,
+                "signal": 9
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "FisherTransform",
+            "params": {
+                "period": 10
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "AwesomeOscillator",
+            "params": {},
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "Momentum",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "ROC",
+            "params": {
+                "period": 12
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "WilliamsR",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_level",
+            "threshold": -50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "Stochastic",
+            "params": {
+                "k_period": 14
+            },
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "QQE",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "threshold",
+            "threshold": 50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "PPO",
+            "params": {
+                "fast": 12,
+                "slow": 26
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "UltimateOscillator",
+            "params": {},
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "Aroon",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "SchaffTrendCycle",
+            "params": {
+                "fast": 23,
+                "slow": 50,
+                "cycle": 10
+            },
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "category": "momentum"
+        },
+        {
+            "name": "ElderRayBull",
+            "params": {
+                "period": 13
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        },
+        {
+            "name": "ElderRayBear",
+            "params": {
+                "period": 13
+            },
+            "signal_type": "cross_zero",
+            "category": "momentum"
+        }
+    ]
+}

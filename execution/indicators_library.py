@@ -529,3 +529,56 @@ class IndicatorLibrary:
             else:
                 explosion[i] = 0
         return explosion
+
+    @staticmethod
+    def waddah_attar_explosion(close: np.ndarray, sensitivity: int = 150) -> np.ndarray:
+        """Alias for WAE using close only (simplified)"""
+        # Simple MACD-based explosion detection
+        fast = 20
+        slow = 40
+        ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
+        macd = ema_fast - ema_slow
+        trend = macd - np.roll(macd, 1)
+        trend[np.isnan(trend)] = 0
+        return trend * sensitivity
+
+    @staticmethod
+    def schaff_trend_cycle(close: np.ndarray, period: int = 10, fast: int = 23, slow: int = 50) -> np.ndarray:
+        """
+        Schaff Trend Cycle (STC) - Combines MACD with stochastic
+        Returns: Value between 0-100, above 50 bullish, below 50 bearish
+        """
+        # Calculate MACD
+        ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
+        macd = ema_fast - ema_slow
+        
+        # Stochastic of MACD
+        def stoch_rsi(data, period):
+            result = np.zeros_like(data)
+            for i in range(period, len(data)):
+                window = data[i-period+1:i+1]
+                min_val = np.min(window)
+                max_val = np.max(window)
+                if max_val - min_val != 0:
+                    result[i] = (data[i] - min_val) / (max_val - min_val) * 100
+                else:
+                    result[i] = 50
+            return result
+        
+        stc1 = stoch_rsi(macd, period)
+        
+        # Smooth with EMA
+        stc = pd.Series(stc1).ewm(span=3, adjust=False).mean().values
+        
+        # Second pass stochastic
+        stc2 = stoch_rsi(stc, period)
+        
+        # Final smoothing
+        result = pd.Series(stc2).ewm(span=3, adjust=False).mean().values
+        
+        # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
+        # For cross_zero normalization, shift to -50 to +50 range
+        return result - 50
+

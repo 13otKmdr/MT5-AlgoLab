@@ -24,9 +24,17 @@ def main():
     
     # Determine input file(s)
     if args.timeframe:
-        candidates_path = project_root / "DiscoveryEngine" / "database" / f"nnfx_candidates_{args.timeframe}.json"
+        # Check for new simplified format first
+        new_path = project_root / "DiscoveryEngine" / "database" / f"trigger_exit_candidates_{args.timeframe}.json"
+        old_path = project_root / "DiscoveryEngine" / "database" / f"nnfx_candidates_{args.timeframe}.json"
+        
+        if new_path.exists():
+            candidates_path = new_path
+        else:
+            candidates_path = old_path
+            
         target_timeframes = [args.timeframe]
-        logger.info(f"Processing single timeframe: {args.timeframe}")
+        logger.info(f"Processing single timeframe: {args.timeframe} (File: {candidates_path.name})")
     else:
         candidates_path = project_root / "DiscoveryEngine" / "database" / "nnfx_candidates.json"
         target_timeframes = None # Process all found in file
@@ -75,15 +83,31 @@ def main():
         }
         
         for sym, data in strategies.items():
+            # Handle new format vs old format
+            if 'fixed_components' in data:
+                # New format
+                trigger = data['trigger']
+                confirm = data['fixed_components']['confirmation']
+                baseline = data['fixed_components']['baseline']
+                volume = data['fixed_components']['volume']
+                exit_ind = data['exit']
+            else:
+                # Old format
+                trigger = data.get('trigger')
+                confirm = data.get('confirm')
+                baseline = data.get('baseline')
+                volume = data.get('volume')
+                exit_ind = data.get('exit')
+
             strategy_config = {
                 "symbol": sym,
                 "strategy": {
                     "name": "DynamicNNFX",
-                    "c1": data['trigger'],
-                    "c2": data['confirm'],
-                    "baseline": data['baseline'],
-                    "volume": data['volume'],
-                    "exit": data['exit'],
+                    "c1": trigger,
+                    "c2": confirm,
+                    "baseline": baseline,
+                    "volume": volume,
+                    "exit": exit_ind,
                     "atr_period": 14,
                     "atr_multiplier": 1.5,
                     "tp1_multiplier": 1.0

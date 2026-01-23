@@ -1,0 +1,73 @@
+{
+    "description":  "Stage 3: Baseline Discovery - H1 Timeframe",
+    "symbol_settings":  {
+                            "symbols":  [
+                                            "EURUSD.sim",
+                                            "GBPUSD.sim",
+                                            "USDJPY.sim",
+                                            "USDCHF.sim",
+                                            "AUDUSD.sim",
+                                            "USDCAD.sim",
+                                            "NZDUSD.sim",
+                                            "EURGBP.sim",
+                                            "EURJPY.sim",
+                                            "EURCHF.sim",
+                                            "EURAUD.sim",
+                                            "EURCAD.sim",
+                                            "EURNZD.sim",
+                                            "GBPJPY.sim",
+                                            "GBPCHF.sim",
+                                            "GBPAUD.sim",
+                                            "GBPCAD.sim",
+                                            "GBPNZD.sim",
+                                            "AUDJPY.sim",
+                                            "AUDCHF.sim",
+                                            "AUDCAD.sim",
+                                            "AUDNZD.sim",
+                                            "NZDJPY.sim",
+                                            "CADJPY.sim",
+                                            "CHFJPY.sim",
+                                            "CADCHF.sim",
+                                            "NZDCHF.sim",
+                                            "NZDCAD.sim"
+                                        ],
+                            "timeframe":  "H1",
+                            "data_count":  5000,
+                            "forward_bars":  14
+                        },
+    "confirmation_results_file":  "confirmation_analysis_H1.json",
+    "output_file":  "baseline_analysis_H1.json",
+    "top_n_per_symbol":  3,
+    "baselines":  [
+                      {
+                          "name":  "EMA",
+                          "param_ranges":  {
+                                               "period":  [
+                                                              50,
+                                                              200,
+                                                              50
+                                                          ]
+                                           }
+                      },
+                      {
+                          "name":  "HullMA",
+                          "param_ranges":  {
+                                               "period":  [
+                                                              20,
+                                                              100,
+                                                              20
+                                                          ]
+                                           }
+                      },
+                      {
+                          "name":  "SMA",
+                          "param_ranges":  {
+                                               "period":  [
+                                                              50,
+                                                              200,
+                                                              50
+                                                          ]
+                                           }
+                      }
+                  ]
+}

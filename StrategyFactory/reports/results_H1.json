@@ -1,0 +1,70 @@
+[
+  {
+    "strategy_info": {
+      "name": "DynamicNNFX_TRIX",
+      "c1": "TRIX",
+      "c2": "Aroon",
+      "baseline": "KAMA",
+      "volume": "CMF",
+      "exit": "FisherTransform"
+    },
+    "metrics": {
+      "total_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "avg_pips": 0.0,
+      "edge_score": 0.0,
+      "total_profit": 0.0,
+      "max_drawdown": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "profit_factor": 0.0
+    },
+    "positions": [],
+    "initial_balance": 10000,
+    "final_balance": 10000,
+    "data_info": {
+      "bars": 4203,
+      "split_type": "full"
+    },
+    "symbol": "EURUSD.sim",
+    "timeframe": "H1",
+    "strategy_name": "DynamicNNFX_TRIX"
+  },
+  {
+    "strategy_info": {
+      "name": "DynamicNNFX_TRIX",
+      "c1": "TRIX",
+      "c2": "Aroon",
+      "baseline": "KAMA",
+      "volume": "MFI",
+      "exit": "RSI"
+    },
+    "metrics": {
+      "total_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "avg_pips": 0.0,
+      "edge_score": 0.0,
+      "total_profit": 0.0,
+      "max_drawdown": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "profit_factor": 0.0
+    },
+    "positions": [],
+    "initial_balance": 10000,
+    "final_balance": 10000,
+    "data_info": {
+      "bars": 4203,
+      "split_type": "full"
+    },
+    "symbol": "GBPUSD.sim",
+    "timeframe": "H1",
+    "strategy_name": "DynamicNNFX_TRIX"
+  }
+]

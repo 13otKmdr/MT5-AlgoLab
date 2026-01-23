@@ -1,0 +1,46 @@
+{
+    "description": "Stage 5: Exit Discovery - H1 Timeframe",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD.sim", "GBPUSD.sim", "USDJPY.sim", "USDCHF.sim",
+            "AUDUSD.sim", "USDCAD.sim", "NZDUSD.sim", "EURGBP.sim",
+            "EURJPY.sim", "EURCHF.sim", "EURAUD.sim", "EURCAD.sim",
+            "EURNZD.sim", "GBPJPY.sim", "GBPCHF.sim", "GBPAUD.sim",
+            "GBPCAD.sim", "GBPNZD.sim", "AUDJPY.sim", "AUDCHF.sim",
+            "AUDCAD.sim", "AUDNZD.sim", "NZDJPY.sim", "CADJPY.sim",
+            "CHFJPY.sim", "CADCHF.sim", "NZDCHF.sim", "NZDCAD.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 5000
+    },
+    "volume_results_file": "volume_analysis_H1.json",
+    "output_file": "exit_analysis_H1.json",
+    "max_bars_to_exit": 50,
+    "adverse_threshold_pct": 5.0,
+    "exits": [
+        {
+            "name": "TRIX",
+            "param_ranges": {
+                "period": [5, 9, 2]
+            }
+        },
+        {
+            "name": "RSI",
+            "param_ranges": {
+                "period": [7, 13, 3]
+            }
+        },
+        {
+            "name": "CCI",
+            "param_ranges": {
+                "period": [7, 13, 3]
+            }
+        },
+        {
+            "name": "Momentum",
+            "param_ranges": {
+                "period": [5, 10, 2]
+            }
+        }
+    ]
+}

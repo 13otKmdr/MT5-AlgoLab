@@ -42,7 +42,20 @@ NAME_MAPPING = {
     "HULLMA": "hull_ma",
     "KLINGER": "klinger_oscillator",
     "VOLUMEOSCILLATOR": "volume_oscillator",
-    "OBV": "obv"
+    "OBV": "obv",
+    "WILLIAMSR": "williams_r",
+    "STOCHASTIC": "stochastic",
+    "MOVINGAVERAGE": "sma",
+    "ADX": "adx",
+    "CCI": "cci",
+    "RSI": "rsi",
+    "ATR": "atr",
+    "TRIX": "trix",
+    "MACD": "impulse_macd",
+    "MOMENTUM": "momentum",
+    "ROC": "roc",
+    "AROON": "aroon",
+    "VORTEX": "vortex"
 }
 
 class MT5Client:

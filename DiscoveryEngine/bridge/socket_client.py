@@ -18,17 +18,30 @@ class SocketClient:
         self.sock = None
 
     def connect(self) -> bool:
-        """Connect to the LogicLink server"""
-        try:
-            self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.sock.settimeout(5.0)
-            self.sock.connect((self.host, self.port))
-            logger.info(f"Connected to LogicLink at {self.host}:{self.port}")
-            return True
-        except Exception as e:
-            logger.error(f"Socket connection error: {e}")
-            self.sock = None
-            return False
+        """Connect to the LogicLink server with retries"""
+        import time
+        import random
+        
+        max_retries = 5
+        for attempt in range(max_retries):
+            try:
+                self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                self.sock.settimeout(10.0)  # Increased timeout
+                self.sock.connect((self.host, self.port))
+                logger.info(f"Connected to LogicLink at {self.host}:{self.port}")
+                return True
+            except ConnectionRefusedError:
+                delay = 1.0 + (attempt * 1.0) + random.uniform(0, 2.0)
+                logger.warning(f"Connection refused (attempt {attempt+1}/{max_retries}), retrying in {delay:.1f}s...")
+                time.sleep(delay)
+                self.sock = None
+            except Exception as e:
+                logger.error(f"Socket connection error: {e}")
+                self.sock = None
+                return False
+        
+        logger.error(f"Failed to connect after {max_retries} attempts")
+        return False
 
     def disconnect(self):
         """Disconnect from the LogicLink server"""

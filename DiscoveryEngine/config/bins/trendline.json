@@ -1,0 +1,108 @@
+{
+    "description": "Trend/Baseline Indicators - Trendline and Direction Filters",
+    "purpose": "Moving averages and trend indicators - best for determining market direction and baseline filtering",
+    "indicators": [
+        {
+            "name": "SMA",
+            "params": {
+                "period": 200
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "EMA",
+            "params": {
+                "period": 100
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "HullMA",
+            "params": {
+                "period": 50
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "KAMA",
+            "params": {
+                "period": 14
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "ALMA",
+            "params": {
+                "period": 20
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "ZLEMA",
+            "params": {
+                "period": 50
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "T3",
+            "params": {
+                "period": 10
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "TEMA",
+            "params": {
+                "period": 14
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "DEMA",
+            "params": {
+                "period": 14
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "JMA",
+            "params": {
+                "period": 14
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "SMMA",
+            "params": {
+                "period": 14
+            },
+            "category": "baseline"
+        },
+        {
+            "name": "ADX",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "category": "trend_strength"
+        },
+        {
+            "name": "DMI",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero",
+            "category": "trend_direction"
+        },
+        {
+            "name": "Vortex",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero",
+            "category": "trend_direction"
+        }
+    ]
+}

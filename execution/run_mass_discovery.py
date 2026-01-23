@@ -78,6 +78,7 @@ def main():
         logger.error(f"Scan failed with error: {e}")
         import traceback
         logger.error(traceback.format_exc())
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
