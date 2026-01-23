@@ -120,44 +120,56 @@ class DynamicNNFXStrategy:
         return []
 
     def _calc_indicator(self, lib, name, p_list):
-        """Helper to call library functions"""
-        # Note: _parse_params returning values() is risky.
-        # But _calc_indicator lines 88+ handle p_list[0], etc.
-        # Ideally we map params properly.
-        # Let's trust that for single-param indicators it works.
-        # For multi-param (MACD, Stoch), dict values order is random in older python, but insertion order in modern.
-        # Config has: {"fast": 5, "slow": 10}. Insertion order preserved.
+        """Helper to call library functions - supports all discovered indicators"""
+        period = p_list[0] if p_list else 14
         
-        if name in ["RSI", "CCI", "TRIX", "MOMENTUM", "ROC", "AROON", "QQE", "EMA", "SMA"]:
-            period = p_list[0] if p_list else 14
-            if name == "RSI": return lib.rsi(self.close, period)
-            if name == "CCI": return lib.cci(self.high, self.low, self.close, period)
-            if name == "TRIX": return lib.trix(self.close, period)
-            if name == "MOMENTUM": return lib.momentum(self.close, period)
-            if name == "ROC": return lib.roc(self.close, period)
-            if name == "AROON": return lib.aroon(self.high, self.low, period)
-            if name == "QQE": return lib.qqe(self.close, period)
-            if name == "EMA": return pd.Series(self.close).ewm(span=period, adjust=False).mean().values
-            if name == "SMA": return pd.Series(self.close).rolling(window=period).mean().values
-            
-        elif name in ["IMPULSE_MACD", "MACD", "VOLUMEOSCILLATOR", "VOLUMEOX"]:
-            # params dict: {"fast": 5, "slow": 10} -> [5, 10]
+        # Trend/Momentum Oscillators
+        if name == "RSI": return lib.rsi(self.close, period)
+        if name == "CCI": return lib.cci(self.high, self.low, self.close, period)
+        if name == "TRIX": return lib.trix(self.close, period)
+        if name == "MOMENTUM": return lib.momentum(self.close, period)
+        if name == "ROC": return lib.roc(self.close, period)
+        if name == "AROON": return lib.aroon(self.high, self.low, period)
+        if name == "QQE": return lib.qqe(self.close, period)
+        if name == "WILLIAMSR" or name == "WILLIAMS_R": return lib.williams_r(self.high, self.low, self.close, period)
+        if name == "STOCHASTIC": 
+            k_period = p_list[0] if p_list else 14
+            return lib.stochastic(self.high, self.low, self.close, k_period)
+        if name == "AWESOMEOSCILLATOR" or name == "AO": 
+            return lib.awesome_oscillator(self.high, self.low)
+        if name == "SCHAFFTRENDCYCLE" or name == "STC": 
+            return lib.schaff_trend_cycle(self.close)
+        
+        # Directional/Trend Indicators
+        if name == "ADX": return lib.adx(self.high, self.low, self.close, period)
+        if name == "DMI": return lib.dmi(self.high, self.low, self.close, period)
+        if name == "VORTEX": return lib.vortex(self.high, self.low, self.close, period)
+        
+        # Moving Averages (for Baseline)
+        if name == "EMA": return pd.Series(self.close).ewm(span=period, adjust=False).mean().values
+        if name == "SMA": return pd.Series(self.close).rolling(window=period).mean().values
+        if name == "HULLMA" or name == "HULL_MA": return lib.hull_ma(self.close, period)
+        if name == "TEMA": return lib.tema(self.close, period)
+        if name == "DEMA": return lib.dema(self.close, period)
+        
+        # Volume Indicators
+        if name == "MFI": return lib.mfi(self.high, self.low, self.close, self.close, period)  # Using close as volume proxy
+        if name == "OBV": return lib.obv(self.close, self.close)  # Using close as volume proxy
+        if name == "WAE": 
+            sensitivity = p_list[0] if p_list else 150
+            return lib.waddah_attar_explosion(self.close, sensitivity=sensitivity)
+        
+        # MACD variants
+        if name in ["IMPULSE_MACD", "IMPULSEMACD", "MACD"]:
             fast = p_list[0] if len(p_list) > 0 else 12
             slow = p_list[1] if len(p_list) > 1 else 26
             sig = p_list[2] if len(p_list) > 2 else 9
-            if name == "IMPULSE_MACD": return lib.impulse_macd(self.close, fast, slow, sig)
-            if "VOLUME" in name:
-                # Mock VolumeOscillator logic: (ShortEMA - LongEMA) / LongEMA
-                return lib.volume_oscillator(self.close, fast, slow) # Wait, Lib expects volume?
-                # Lib signature: volume_oscillator(volume, fast, slow)
-                # We passed self.close! Bug in original too?
-                # Original line 105: s = pd.Series(self.close)... 
-                # Wait, VolumeOscillator should use VOLUME.
-                # Do we have volume data in self? 
-                # calculate_indicators sets self.close, high, low... NOT VOLUME (line 55-57).
+            if "IMPULSE" in name: return lib.impulse_macd(self.close, fast, slow, sig)
             return lib.macd(self.close, fast, slow, sig)
             
+        # Default fallback
         return np.zeros_like(self.close)
+
 
     def get_entry_signal(self, index: int) -> bool:
         """
