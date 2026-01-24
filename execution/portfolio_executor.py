@@ -66,6 +66,68 @@ class PortfolioExecutor:
             logger.info(f"Connected to MT5. Account: {self.mt5_client.get_account_info().get('login')}")
             return True
         return False
+
+    def _calculate_lot_size(self, symbol: str, sl_pips: float, risk_percent: float = 0.02) -> float:
+        """Calculate dynamic lot size based on equity and SL distance"""
+        try:
+            account_info = self.mt5_client.get_account_info()
+            if not account_info:
+                logger.error("Could not get account info for lot sizing")
+                return 0.01
+
+            equity = account_info.get('equity', 0.0)
+            if equity <= 0:
+                return 0.01
+
+            symbol_info = mt5.symbol_info(symbol)
+            if not symbol_info:
+                return 0.01
+
+            # Data from symbol
+            tick_value = symbol_info.trade_tick_value
+            tick_size = symbol_info.trade_tick_size
+            min_vol = symbol_info.volume_min
+            step_vol = symbol_info.volume_step
+            point = symbol_info.point
+
+            if tick_value <= 0 or tick_size <= 0:
+                logger.warning(f"Invalid tick data for {symbol}. TV: {tick_value}, TS: {tick_size}")
+                return min_vol
+
+            # Risk calculation
+            risk_amount = equity * risk_percent
+
+            # SL Distance calculation
+            # 1 pip = 10 points usually.
+            sl_dist = sl_pips * point * 10
+
+            sl_ticks = sl_dist / tick_size
+            loss_per_lot = sl_ticks * tick_value
+
+            if loss_per_lot <= 0:
+                return min_vol
+
+            lots = risk_amount / loss_per_lot
+
+            # Round to step
+            if step_vol > 0:
+                steps = round(lots / step_vol)
+                lots = steps * step_vol
+
+            # Bounds check
+            if lots < min_vol:
+                logger.warning(f"Calculated lot {lots} < min {min_vol}. Using min.")
+                return min_vol
+
+            # Max volume check (optional but good practice)
+            if symbol_info.volume_max and lots > symbol_info.volume_max:
+                lots = symbol_info.volume_max
+
+            return float(f"{lots:.2f}")
+
+        except Exception as e:
+            logger.error(f"Error calculating lot size: {e}")
+            return 0.01
         
     def execute_trade(self, symbol: str, direction: int, sl_pips: float = 50.0):
         """Execute trade in MT5"""
@@ -74,12 +136,16 @@ class PortfolioExecutor:
             self.exposure_manager.register_trade(symbol, 0.01) # Register paper trade risk
             return True
 
-        # Calculate lot size (Simplified for now - 0.01 lots)
-        # TODO: Implement dynamic lot sizing based on account balance and SL
-        lot = 0.01 
+        # Calculate lot size
+        lot = self._calculate_lot_size(symbol, sl_pips, risk_percent=0.02)
         
+        symbol_info = mt5.symbol_info(symbol)
+        if not symbol_info:
+            logger.error(f"Symbol info not found for {symbol}")
+            return False
+
         price = mt5.symbol_info_tick(symbol).ask if direction == 1 else mt5.symbol_info_tick(symbol).bid
-        point = mt5.symbol_info(symbol).point
+        point = symbol_info.point
         
         # SL/TP Calculation
         # Assuming SL pips passed from strategy (ATR based)
