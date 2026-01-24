@@ -20,9 +20,9 @@ class StrategyValidator:
     def align_buffers(self, *buffers: List[float], fill_method: str = "ffill") -> Tuple[np.ndarray, ...]:
         df = pd.DataFrame({f"buffer_{i}": buf for i, buf in enumerate(buffers)})
         if fill_method == "ffill":
-            df = df.fillna(method="ffill")
+            df = df.ffill()
         elif fill_method == "bfill":
-            df = df.fillna(method="bfill")
+            df = df.bfill()
         elif fill_method == "zero":
             df = df.fillna(0)
         df = df.dropna()
