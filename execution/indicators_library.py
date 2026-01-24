@@ -184,27 +184,44 @@ class IndicatorLibrary:
     @staticmethod
     def stochastic(high: np.ndarray, low: np.ndarray, close: np.ndarray, k_period: int = 14) -> np.ndarray:
         """Stochastic %K"""
-        stoch_k = np.zeros(len(close))
-        for i in range(k_period - 1, len(close)):
-            highest_high = np.max(high[i - k_period + 1:i + 1])
-            lowest_low = np.min(low[i - k_period + 1:i + 1])
-            if highest_high != lowest_low:
-                stoch_k[i] = ((close[i] - lowest_low) / (highest_high - lowest_low)) * 100
-            else:
-                stoch_k[i] = 50
+        highest_high = pd.Series(high).rolling(window=k_period).max().values
+        lowest_low = pd.Series(low).rolling(window=k_period).min().values
+
+        # Calculate numerator and denominator
+        numerator = (close - lowest_low) * 100
+        denominator = highest_high - lowest_low
+
+        # Initialize with default value (50) for cases where denominator is 0
+        stoch_k = np.full_like(close, 50.0, dtype=np.float64)
+
+        # Perform division where safe
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        stoch_k[mask] = numerator[mask] / denominator[mask]
+
+        # Match original behavior: values before period are 0
+        stoch_k[:k_period-1] = 0.0
+
         return stoch_k
     
     @staticmethod
     def williams_r(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
         """Williams %R"""
-        williams = np.zeros(len(close))
-        for i in range(period - 1, len(close)):
-            highest_high = np.max(high[i - period + 1:i + 1])
-            lowest_low = np.min(low[i - period + 1:i + 1])
-            if highest_high != lowest_low:
-                williams[i] = ((highest_high - close[i]) / (highest_high - lowest_low)) * -100
-            else:
-                williams[i] = -50
+        highest_high = pd.Series(high).rolling(window=period).max().values
+        lowest_low = pd.Series(low).rolling(window=period).min().values
+
+        numerator = (highest_high - close) * -100
+        denominator = highest_high - lowest_low
+
+        # Initialize with default value (-50) for cases where denominator is 0
+        williams = np.full_like(close, -50.0, dtype=np.float64)
+
+        # Perform division where safe
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        williams[mask] = numerator[mask] / denominator[mask]
+
+        # Match original behavior: values before period are 0
+        williams[:period-1] = 0.0
+
         return williams
     
     @staticmethod
