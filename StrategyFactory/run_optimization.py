@@ -119,6 +119,13 @@ def run_optimization(config_path: str = None):
             
         logger.info(f"Data Loaded: {len(all_data)} bars")
         
+        # Pre-calculate timestamps for fast access
+        timestamps = []
+        if isinstance(all_data.index, pd.DatetimeIndex):
+            timestamps = all_data.index.tolist()
+        elif 'time' in all_data.columns:
+            timestamps = pd.to_datetime(all_data['time']).tolist()
+
         # Run Optimization
         logger.info("\nRunning Optimization (Interleaved Validation)...")
         
@@ -140,11 +147,8 @@ def run_optimization(config_path: str = None):
                     
                     # Safe timestamp lookup
                     entry_time = pd.Timestamp.now() # Fallback
-                    if idx < len(all_data):
-                        if isinstance(all_data.index, pd.DatetimeIndex):
-                            entry_time = all_data.index[idx]
-                        elif 'time' in all_data.columns:
-                            entry_time = pd.to_datetime(all_data['time'].iloc[idx])
+                    if idx < len(timestamps):
+                        entry_time = timestamps[idx]
                     
                     # Infer Direction if missing
                     # If SL < Entry -> Long (1). If SL > Entry -> Short (-1).
