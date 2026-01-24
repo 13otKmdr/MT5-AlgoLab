@@ -10,7 +10,20 @@
       "Bash(git fetch:*)",
       "Bash(git log:*)",
       "Bash(git merge:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(npm install:*)",
+      "Bash(opencode --version:*)",
+      "Bash(wmic os:*)",
+      "Bash(node:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(gh api:*)",
+      "Bash(curl:*)",
+      "Bash(wsl --status)",
+      "Bash(wsl -l:*)",
+      "Bash(wsl --install:*)",
+      "Bash(wsl:*)",
+      "Bash(MSYS_NO_PATHCONV=1 wsl:*)",
+      "Bash(powershell.exe -Command \"Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V | Select-Object State\")"
     ],
     "deny": [],
     "ask": []
