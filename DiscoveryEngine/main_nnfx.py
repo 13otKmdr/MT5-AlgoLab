@@ -281,7 +281,9 @@ class NNFXDiscoveryEngine:
         high = df['high']
         low = df['low']
         close = df['close'].shift(1)
-        tr = pd.concat([high-low, abs(high-close), abs(low-close)], axis=1).max(axis=1)
+        # Optimization: Use np.maximum which is significantly faster than pd.concat + max
+        # Note: Use np.fmax to ignore NaNs (matches pandas behavior)
+        tr = np.fmax(high - low, np.fmax((high - close).abs(), (low - close).abs()))
         return tr.rolling(period).mean()
 
 if __name__ == "__main__":
