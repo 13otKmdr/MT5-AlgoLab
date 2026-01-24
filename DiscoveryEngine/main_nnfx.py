@@ -187,14 +187,14 @@ class NNFXDiscoveryEngine:
             }
             data_dict.update(components_data)
                 
-            # Align (Pandas)
-            df = self.validator.align_data(data_dict)
+            # Align (Numpy)
+            aligned_data = self.validator.align_data_numpy(data_dict)
             
-            if len(df) < 50:
+            if len(aligned_data['close']) < 50:
                 continue
 
             # Generate Signals
-            signals = self.validator.generate_signals(df, {})
+            signals = self.validator.generate_signals(aligned_data, {})
             sig_count = np.count_nonzero(signals)
             
             if sig_count == 0:
@@ -202,7 +202,7 @@ class NNFXDiscoveryEngine:
 
             # Simulate
             trades = self.validator.simulate_trades(
-                df, 
+                aligned_data,
                 signals, 
                 atr_multiplier_sl=1.5,
                 atr_multiplier_tp1=1.0
