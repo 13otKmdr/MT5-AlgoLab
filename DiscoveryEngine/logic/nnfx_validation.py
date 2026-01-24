@@ -6,7 +6,7 @@ Implements strict NNFX rules:
 """
 import numpy as np
 import pandas as pd
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional, Union
 import logging
 from dataclasses import dataclass
 
@@ -32,6 +32,16 @@ class TradeResult:
     
     total_pips: float = 0.0
 
+def _ffill_numpy_1d(arr: np.ndarray) -> np.ndarray:
+    """Fast forward fill for 1D numpy array"""
+    mask = np.isnan(arr)
+    if mask.all():
+        return arr
+    idx = np.where(~mask, np.arange(mask.shape[0]), 0)
+    np.maximum.accumulate(idx, out=idx)
+    out = arr[idx]
+    return out
+
 class NNFXValidator:
     def __init__(self, min_samples: int = 30):
         self.min_samples = min_samples
@@ -45,6 +55,35 @@ class NNFXValidator:
             
         df = df.ffill().dropna() # Fixed deprecation
         return df
+
+    def align_data_numpy(self, data: Dict[str, Union[np.ndarray, pd.Series]]) -> Dict[str, np.ndarray]:
+        """Align data using optimized numpy operations (faster than pandas)"""
+        # 1. ffill float arrays
+        filled_data = {}
+        # Assume all arrays same length, checked by caller or implied
+        n = len(next(iter(data.values()))) if data else 0
+
+        for k, v in data.items():
+            # Ensure numpy array
+            v_arr = v.values if hasattr(v, 'values') else v
+            if not isinstance(v_arr, np.ndarray):
+                v_arr = np.array(v_arr)
+
+            if v_arr.dtype.kind == 'f': # Float
+                filled_data[k] = _ffill_numpy_1d(v_arr)
+            else:
+                filled_data[k] = v_arr
+
+        # 2. dropna (rows with any NaN in float columns)
+        valid_mask = np.ones(n, dtype=bool)
+
+        for v in filled_data.values():
+            if v.dtype.kind == 'f':
+                valid_mask &= ~np.isnan(v)
+
+        # Apply mask
+        final_data = {k: v[valid_mask] for k, v in filled_data.items()}
+        return final_data
 
     def apply_one_candle_rule(self, c1_signals: np.ndarray, c2_aligned: np.ndarray, 
                                vol_aligned: np.ndarray, grace_period: int = 1) -> np.ndarray:
@@ -142,19 +181,28 @@ class NNFXValidator:
         
         return filtered
 
-    def generate_signals(self, df: pd.DataFrame, config: Dict) -> np.ndarray:
+    def generate_signals(self, df_or_dict: Union[pd.DataFrame, Dict[str, np.ndarray]], config: Dict) -> np.ndarray:
         """Vectorized signal generation based on 5 components"""
+        # Helper to get values
+        def get_val(key):
+            if isinstance(df_or_dict, pd.DataFrame):
+                return df_or_dict[key].values
+            val = df_or_dict[key]
+            if hasattr(val, 'values'):
+                return val.values
+            return val
+
         # 1. Trigger (Crossover or Threshold)
         # Assumes normalized libraries returning comparable signals
         # For simplicity in this factory, we assume buffers are already signal-like or we have logic
         # Implementation depends on the specific indicator types
         
         # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close'
-        trigger = df['trigger'].values
-        confirm = df['confirm'].values
-        base = df['baseline'].values
-        vol = df['volume'].values
-        price = df['close'].values
+        trigger = get_val('trigger')
+        confirm = get_val('confirm')
+        base = get_val('baseline')
+        vol = get_val('volume')
+        price = get_val('close')
         
         # Logic:
         # Buy: Trigger > 0, Confirm > 0, Price > Baseline, Vol > MinVol
@@ -163,7 +211,7 @@ class NNFXValidator:
         buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0)
         sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0)
         
-        base_signals = np.zeros(len(df), dtype=int)
+        base_signals = np.zeros(len(price), dtype=int)
         base_signals[buy_sig] = 1
         base_signals[sell_sig] = -1
         
@@ -176,7 +224,7 @@ class NNFXValidator:
         return base_signals
 
     def simulate_trades(self, 
-                        df: pd.DataFrame, 
+                        df_or_dict: Union[pd.DataFrame, Dict[str, np.ndarray]],
                         signals: np.ndarray, 
                         atr_multiplier_sl: float = 1.5,
                         atr_multiplier_tp1: float = 1.0) -> List[TradeResult]:
@@ -186,13 +234,32 @@ class NNFXValidator:
         in_trade = False
         current_trade = None
         
-        high = df['high'].values
-        low = df['low'].values
-        close = df['close'].values
-        atr = df['atr'].values
-        exit_ind = df['exit'].values # Optional exit indicator
+        if isinstance(df_or_dict, pd.DataFrame):
+            df = df_or_dict
+            high = df['high'].values
+            low = df['low'].values
+            close = df['close'].values
+            atr = df['atr'].values
+            exit_ind = df['exit'].values # Optional exit indicator
+            get_time = lambda idx: df.index[idx]
+        else:
+            data = df_or_dict
+            def _get_arr(key):
+                val = data[key]
+                if hasattr(val, 'values'): return val.values
+                return val
+
+            high = _get_arr('high')
+            low = _get_arr('low')
+            close = _get_arr('close')
+            atr = _get_arr('atr')
+            exit_ind = _get_arr('exit')
+            time_arr = _get_arr('time')
+            get_time = lambda idx: pd.Timestamp(time_arr[idx])
+
+        n = len(close)
         
-        for i in range(1, len(df)):
+        for i in range(1, n):
             # Check Open Trade
             if in_trade:
                 t = current_trade
@@ -262,7 +329,7 @@ class NNFXValidator:
                 cur_atr = atr[i]
                 # Handle Time Index (Assumes df index is DatetimeIndex or 'time' column exists)
                 # If df was aligned by validator, index is usually the time.
-                entry_time = df.index[i]
+                entry_time = get_time(i)
                 
                 sl_dist = cur_atr * atr_multiplier_sl
                 tp1_dist = cur_atr * atr_multiplier_tp1
