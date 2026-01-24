@@ -171,10 +171,10 @@ class NNFXDiscoveryEngine:
             
             # Fetch from cache and normalize
             components_data = {
-                'trigger': self._normalize_signal(indicator_cache[trigger_key].copy(), trigger),
-                'confirm': self._normalize_signal(indicator_cache[confirm_key].copy(), confirm),
-                'baseline': indicator_cache[base_key].copy(),  # Baseline raw for price comparison
-                'volume': self._normalize_signal(indicator_cache[vol_key].copy(), vol)
+                'trigger': self._normalize_signal(indicator_cache[trigger_key], trigger),
+                'confirm': self._normalize_signal(indicator_cache[confirm_key], confirm),
+                'baseline': indicator_cache[base_key],  # Baseline raw for price comparison
+                'volume': self._normalize_signal(indicator_cache[vol_key], vol)
             }
                 
             data_dict = {
