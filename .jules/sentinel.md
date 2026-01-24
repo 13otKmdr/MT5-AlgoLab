@@ -1,10 +1,4 @@
-# Sentinel's Journal
-
-## 2024-05-22 - SQL Injection in ResultsDatabase
-**Vulnerability:** Found unvalidated user input (`order_by`) being interpolated directly into a SQL query in `DiscoveryEngine/database/results_db.py`. This allowed for potential SQL injection if the method were exposed to user input.
-**Learning:** Even internal helper classes for database access can become vulnerabilities if they assume trusted input. The Python `sqlite3` driver's inability to parameterize `ORDER BY` clauses necessitates explicit whitelisting.
-**Prevention:** Always whitelist dynamic column names in SQL queries. Never trust f-strings for query construction, even for "internal" tools.
-
-## 2024-05-22 - Test Environment Fragility
-**Vulnerability:** The test suite (`DiscoveryEngine/run_tests.py`) and module structure heavily rely on `MetaTrader5` being present, which breaks CI/CD in non-Windows environments. This makes security testing difficult.
-**Prevention:** Use `unittest.mock` aggressively for external, platform-specific dependencies in test setups.
+## 2026-01-24 - SQL Injection in Dynamic ORDER BY
+**Vulnerability:** Found `ORDER BY {order_by}` string interpolation in `DiscoveryEngine/database/results_db.py`. This allowed injection of subqueries or arbitrary SQL via the `order_by` parameter if exposed to user input.
+**Learning:** Python f-strings in SQL queries are always dangerous, even for clauses like ORDER BY that don't support standard placeholders (?).
+**Prevention:** Use a whitelist of allowed values (columns) for any dynamic part of a SQL query that cannot be parameterized. Always assume "internal" methods might be exposed later.

@@ -221,6 +221,19 @@ class ResultsDatabase:
         Returns:
             List of strategy dictionaries
         """
+        # Whitelist allowed columns to prevent SQL injection
+        allowed_columns = {
+            "total_trades", "winning_trades", "losing_trades", "win_rate",
+            "average_win", "average_loss", "profit_factor", "expectancy",
+            "edge_score", "sharpe_ratio", "max_drawdown", "max_drawdown_pct",
+            "max_consecutive_wins", "max_consecutive_losses", "total_pnl",
+            "created_at", "updated_at"
+        }
+
+        if order_by not in allowed_columns:
+            logger.warning(f"Invalid sort column '{order_by}', defaulting to 'edge_score'")
+            order_by = "edge_score"
+
         try:
             # Whitelist allowed columns for sorting to prevent SQL injection
             allowed_sort_columns = {
