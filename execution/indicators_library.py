@@ -599,6 +599,20 @@ class IndicatorLibrary:
             # Match original behavior: values before period are 0
             if len(result) > period:
                 result[:period] = 0.0
+            result = np.zeros_like(data, dtype=np.float64)
+
+            if len(data) > period:
+                # Default to 50.0 where calculation can't happen or denominator is 0
+                calc_slice = np.full(len(data) - period, 50.0, dtype=np.float64)
+
+                num_slice = numerator[period:]
+                denom_slice = denominator[period:]
+
+                valid = (denom_slice != 0) & (~np.isnan(denom_slice))
+
+                np.divide(num_slice, denom_slice, out=calc_slice, where=valid)
+
+                result[period:] = calc_slice
 
             return result
         
