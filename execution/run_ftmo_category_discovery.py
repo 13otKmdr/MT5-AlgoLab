@@ -185,8 +185,8 @@ def main():
         
         # Check data flow on a representative symbol if possible, or just connectivity
         # We'll use a standard symbol for data check or skip if unsure
-        if not health_check.check_data_flow("EURUSD.sim"): # Try with .sim first since we updated
-             logger.warning("⚠️ Health Check Warning: Data flow check failed on EURUSD.sim")
+        if not health_check.check_data_flow("EURUSD"): # Use symbol without .sim suffix
+             logger.warning("⚠️ Health Check Warning: Data flow check failed on EURUSD")
              # We might want to be strict here too, but let's see
              # User said: "Next time if the health checks fail, don't continue."
              logger.error("❌ Health Check Failed: Data flow verification failed.")

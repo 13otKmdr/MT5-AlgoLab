@@ -15,3 +15,8 @@
 **Vulnerability:** Found Protocol Injection in `DiscoveryEngine/bridge/socket_client.py`. The `request` string was constructed using f-string interpolation without sanitizing inputs (`symbol`, `indicator_name`, `params`). A malicious input containing `|` could alter the message structure, potentially confusing the receiver (LogicLink EA).
 **Learning:** When constructing text-based protocols with delimiters (like `|`), always validate that the data fields do not contain the delimiter.
 **Prevention:** Validate inputs against a whitelist of allowed characters or a blacklist of delimiters before string interpolation. Also ensure numeric types are strictly enforced.
+
+## 2026-01-25 - Non-Atomic State Persistence
+**Vulnerability:** `ComplianceManager` wrote critical financial state (initial balance) directly to a file. A crash during write could corrupt the file, causing the system to reset the "High Water Mark" upon restart and potentially allowing a compliance breach (ignoring previous losses).
+**Learning:** For systems where state determines financial risk limits, file I/O must be atomic to ensure integrity. The "Fail Securely" principle requires that state is either fully updated or not updated at all.
+**Prevention:** Implemented atomic write pattern: write to `.tmp`, `fsync`, then `os.replace`.
