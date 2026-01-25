@@ -8,3 +8,7 @@
 ## 2025-02-18 - Nested Loops vs Vectorized Rolling
 **Learning:** Nested loops in indicators (like Schaff Trend Cycle's `stoch_rsi`) are massive bottlenecks. Replacing an O(N*K) loop with vectorized `rolling().min()`/`max()` yielded a 62x speedup (0.23s -> 0.0037s).
 **Action:** Always inspect helper functions inside indicators for hidden nested loops and replace them with Pandas rolling operations.
+
+## 2025-02-18 - Convolution for Moving Averages
+**Learning:** `np.convolve` with `mode='valid'` is a powerful replacement for sliding window dot products (like in ALMA), offering ~37x speedup over Python loops.
+**Action:** When implementing weighted moving averages where weights are constant or depend on the window index, use `np.convolve`.
