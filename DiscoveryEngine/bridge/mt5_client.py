@@ -219,9 +219,9 @@ class MT5Client:
                 df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
                 if df is None: return None
                 
-                # Prepare kwargs
+                # Prepare kwargs (open_p to avoid Python built-in name conflict)
                 kwargs = {
-                    'open': df['open'].values,
+                    'open_p': df['open'].values,
                     'high': df['high'].values,
                     'low': df['low'].values,
                     'close': df['close'].values,

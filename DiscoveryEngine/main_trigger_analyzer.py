@@ -173,14 +173,23 @@ class TriggerAnalyzer:
                     logger.error(f"      Error testing {ind_name} with params {params}: {e}")
                     continue
         
-        # Keep top N per symbol
+        # Keep top N per symbol (or all if top_n <= 0)
         if symbol_results:
-            symbol_results.sort(key=lambda x: x['score']['average_score'], reverse=True)
-            top_n = self.config.get('top_n_per_symbol', 5)
-            self.results.extend(symbol_results[:top_n])
-            
-            logger.info(f"  Found {len(symbol_results)} valid configurations")
-            logger.info(f"  Top score: {symbol_results[0]['score']['average_score']:.3f} ({symbol_results[0]['indicator']} - {symbol_results[0]['params']})")
+            # Get ranking method from config (default: signal_weighted_score)
+            ranking_method = self.config.get('ranking_method', 'signal_weighted_score')
+            if ranking_method not in ['average_score', 'signal_weighted_score', 'opportunity_score', 'total_score']:
+                ranking_method = 'signal_weighted_score'
+
+            symbol_results.sort(key=lambda x: x['score'].get(ranking_method, x['score']['average_score']), reverse=True)
+
+            top_n = self.config.get('top_n_per_symbol', 0)
+            if top_n <= 0:
+                self.results.extend(symbol_results)
+            else:
+                self.results.extend(symbol_results[:top_n])
+
+            logger.info(f"  Found {len(symbol_results)} valid configurations (ranked by {ranking_method})")
+            logger.info(f"  Top {ranking_method}: {symbol_results[0]['score'].get(ranking_method, 0):.3f} ({symbol_results[0]['indicator']} - {symbol_results[0]['params']})")
         else:
             logger.warning(f"  No valid results found for {symbol}")
     
@@ -317,12 +326,23 @@ class TriggerAnalyzer:
         avg_duration = np.mean([s['duration_score'] for s in scores])
         avg_magnitude = np.mean([s['magnitude_pct'] for s in scores])
         
+        # Signal-weighted scores (favor indicators with more signals)
+        # log-weighted: balanced approach - rewards more signals but not linearly
+        signal_weighted_score = avg_score * np.log10(len(scores) + 1)
+        # opportunity_score: win_rate * signal_count - pure opportunity metric
+        opportunity_score = win_rate * len(scores)
+        # total_score: average_score * signal_count - total expected value
+        total_score = avg_score * len(scores)
+
         return {
             'signal_count': len(scores),
             'average_score': avg_score,
             'win_rate': win_rate,
             'avg_duration': avg_duration,
-            'avg_magnitude': avg_magnitude
+            'avg_magnitude': avg_magnitude,
+            'signal_weighted_score': signal_weighted_score,
+            'opportunity_score': opportunity_score,
+            'total_score': total_score
         }
     
     def _save_results(self):

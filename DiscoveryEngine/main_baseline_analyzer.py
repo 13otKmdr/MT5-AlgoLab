@@ -53,14 +53,28 @@ class BaselineAnalyzer:
             return json.load(f)
     
     def _load_stage2_results(self, path: str) -> Dict:
+        """Load best confirmation combo per symbol from Stage 2
+
+        Selection criteria: signal_weighted_score (favors more signals)
+        """
         with open(path, 'r') as f:
             all_results = json.load(f)
-        best = {}
+
+        # Group by symbol
+        by_symbol = {}
         for r in all_results:
             sym = r['symbol']
-            if sym not in best or r['score']['average_score'] > best[sym]['score']['average_score']:
-                best[sym] = r
-        logger.info(f"Loaded {len(best)} results from Stage 2")
+            if sym not in by_symbol:
+                by_symbol[sym] = []
+            by_symbol[sym].append(r)
+
+        # Select best per symbol by signal_weighted_score
+        best = {}
+        for sym, results in by_symbol.items():
+            results.sort(key=lambda x: x['score'].get('signal_weighted_score', x['score']['average_score']), reverse=True)
+            best[sym] = results[0]
+
+        logger.info(f"Loaded {len(best)} results from Stage 2 (ranked by signal_weighted_score)")
         return best
     
     def run(self):
@@ -131,9 +145,9 @@ class BaselineAnalyzer:
         entry_count = np.count_nonzero(entry_signals)
         logger.info(f"  Entry signals: {entry_count}")
         
-        best_result = None
-        best_score = float('-inf')
-        
+        # Track ALL results for this symbol
+        symbol_results = []
+
         for bl_config in baselines:
             bl_name = bl_config['name']
             param_sets = self._generate_params(bl_config.get('param_ranges', {}))
@@ -169,19 +183,31 @@ class BaselineAnalyzer:
                         'timestamp': datetime.now().isoformat()
                     }
                     
-                    if score['average_score'] > best_score:
-                        best_score = score['average_score']
-                        best_result = result
-                        
+                    # Add to results list (save ALL, not just best)
+                    symbol_results.append(result)
+
                     if filt_count > 0:
                         logger.info(f"    {bl_name} {params}: {filt_count} signals, Score: {score['average_score']:.3f}")
                         
                 except Exception as e:
                     logger.error(f"    Error: {e}")
         
-        if best_result:
-            self.results.append(best_result)
-            logger.info(f"  BEST: {best_result['baseline']['name']} - Score: {best_result['score']['average_score']:.3f}")
+        # Save results (all or top N per symbol)
+        if symbol_results:
+            # Use average_score for balanced ranking (neither penalizes nor favors signal count)
+            ranking_method = self.config.get('ranking_method', 'average_score')
+            symbol_results.sort(key=lambda x: x['score'].get(ranking_method, x['score']['average_score']), reverse=True)
+
+            top_n = self.config.get('top_n_per_symbol', 0)
+            if top_n <= 0:
+                self.results.extend(symbol_results)
+            else:
+                self.results.extend(symbol_results[:top_n])
+
+            logger.info(f"  Found {len(symbol_results)} configurations (ranked by {ranking_method})")
+            if symbol_results:
+                best = symbol_results[0]
+                logger.info(f"  BEST: {best['baseline']['name']} {best['baseline']['params']} - Score: {best['score']['average_score']:.3f}")
         else:
             # Fallback: keep Stage 2 result with no baseline
             self.results.append({
@@ -189,6 +215,7 @@ class BaselineAnalyzer:
                 'baseline': {'name': 'NONE', 'params': {}}, 'combined_signal_count': entry_count,
                 'score': s2['score'], 'improvement_pct': 0, 'timestamp': datetime.now().isoformat()
             })
+            logger.warning(f"  No baseline results found")
 
     def _detect_crossover(self, data):
         signals = np.zeros_like(data)
@@ -224,11 +251,21 @@ class BaselineAnalyzer:
             dur = sum(1 for c in fc if (c > ep if d == 1 else c < ep))
             mag = ((mf - ma) / ep) * 100
             scores.append({'s': mag * (1 + dur/forward_bars), 'm': mag, 'd': dur/forward_bars})
-        if not scores: return {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+        if not scores:
+            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
+
+        avg_score = np.mean([s['s'] for s in scores])
+        win_rate = sum(1 for s in scores if s['s'] > 0) / len(scores)
+
+        # Include all scoring metrics for completeness
         return {
             'signal_count': len(scores),
-            'average_score': np.mean([s['s'] for s in scores]),
-            'win_rate': sum(1 for s in scores if s['s'] > 0) / len(scores)
+            'average_score': avg_score,
+            'win_rate': win_rate,
+            'signal_weighted_score': avg_score * np.log10(len(scores) + 1),
+            'opportunity_score': win_rate * len(scores),
+            'total_score': avg_score * len(scores)
         }
 
     def _save_results(self):

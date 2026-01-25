@@ -2,9 +2,9 @@
     "description": "Stage 4: Volume Discovery - Indices H1",
     "symbol_settings": {
         "symbols": [
-            "US500H26.sim",
-            "US100H26.sim",
-            "US30H26.sim"
+            "US500H26",
+            "US100H26",
+            "US30H26"
         ],
         "timeframe": "H1",
         "data_count": 5000,
@@ -12,7 +12,8 @@
     },
     "baseline_results_file": "baseline_analysis_indices_H1.json",
     "output_file": "volume_analysis_indices_H1.json",
-    "top_n_per_symbol": 3,
+    "top_n_per_symbol": 0,
+    "ranking_method": "average_score",
     "volumes": [
         {
             "name": "WAE",

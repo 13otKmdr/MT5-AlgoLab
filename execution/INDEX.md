@@ -39,3 +39,9 @@
 |--------|---------|---------------|
 | `run_ftmo_category_discovery.py` | Run discovery for FTMO asset category | `--category crypto` |
 | `symbol_config.py` | Environment-based symbol suffix (.sim) | `from execution.symbol_config import get_symbol` |
+
+## Environment Management
+| Script | Purpose | Usage Example |
+|--------|---------|---------------|
+| `switch_environment.py` | Switch between Local/FTMO VPS symbol config | `--env local` or `--env ftmo_vps` |
+| `env_config.json` | Persistent environment configuration | (config file, not executable) |

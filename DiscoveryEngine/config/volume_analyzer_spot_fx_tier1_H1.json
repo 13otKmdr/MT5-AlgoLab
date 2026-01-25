@@ -25,7 +25,8 @@
     },
     "baseline_results_file": "baseline_analysis_spot_fx_tier1_H1.json",
     "output_file": "volume_analysis_spot_fx_tier1_H1.json",
-    "top_n_per_symbol": 3,
+    "top_n_per_symbol": 0,
+    "ranking_method": "average_score",
     "volumes": [
         {
             "name": "WAE",
