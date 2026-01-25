@@ -17,15 +17,14 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
-        result = np.zeros_like(prices)
+        result = np.zeros_like(prices, dtype=np.float64)
         weights = np.zeros(period)
         
         for i in range(period):
             weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(prices)):
-            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
+        result[period - 1:] = np.convolve(prices, weights[::-1], mode='valid')
         return result
     
     @staticmethod
@@ -256,18 +255,22 @@ class IndicatorLibrary:
     @staticmethod
     def roc(prices: np.ndarray, period: int = 12) -> np.ndarray:
         """Rate of Change"""
-        roc = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            if prices[i - period] != 0:
-                roc[i] = ((prices[i] - prices[i - period]) / prices[i - period]) * 100
+        roc = np.zeros_like(prices, dtype=np.float64)
+        prev = prices[:-period]
+        curr = prices[period:]
+        mask = prev != 0
+
+        # Calculate only where previous price is not zero
+        if np.any(mask):
+            roc[period:][mask] = ((curr[mask] - prev[mask]) / prev[mask]) * 100
+
         return roc
     
     @staticmethod
     def momentum(prices: np.ndarray, period: int = 10) -> np.ndarray:
         """Momentum"""
-        mom = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            mom[i] = prices[i] - prices[i - period]
+        mom = np.zeros_like(prices, dtype=np.float64)
+        mom[period:] = prices[period:] - prices[:-period]
         return mom
     
     @staticmethod
@@ -337,10 +340,15 @@ class IndicatorLibrary:
         """Chaikin Volatility"""
         hl_diff = high - low
         ema = pd.Series(hl_diff).ewm(span=period, adjust=False).mean().values
-        cv = np.zeros(len(high))
-        for i in range(period, len(high)):
-            if ema[i - period] != 0:
-                cv[i] = ((ema[i] - ema[i - period]) / ema[i - period]) * 100
+        cv = np.zeros_like(high, dtype=np.float64)
+
+        prev = ema[:-period]
+        curr = ema[period:]
+        mask = prev != 0
+
+        if np.any(mask):
+            cv[period:][mask] = ((curr[mask] - prev[mask]) / prev[mask]) * 100
+
         return cv
     
     @staticmethod

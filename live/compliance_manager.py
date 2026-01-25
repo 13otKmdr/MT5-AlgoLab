@@ -74,6 +74,24 @@ class ComplianceManager:
                 try:
                     os.remove(temp_name)
                 except Exception:
+        """Saves the initial account balance to state file using atomic write."""
+        tmp_file = f"{STATE_FILE}.tmp"
+        try:
+            # Write to temporary file first
+            with open(tmp_file, 'w') as f:
+                json.dump({"initial_balance": self.initial_balance}, f)
+                f.flush()
+                os.fsync(f.fileno())
+
+            # Atomic rename ensures data integrity
+            os.replace(tmp_file, STATE_FILE)
+        except Exception as e:
+            logger.error(f"Failed to save compliance state: {e}")
+            # Clean up temp file if it exists
+            if os.path.exists(tmp_file):
+                try:
+                    os.remove(tmp_file)
+                except OSError:
                     pass
 
     def check_safety(self) -> bool:
