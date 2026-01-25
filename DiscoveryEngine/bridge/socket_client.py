@@ -71,6 +71,37 @@ class SocketClient:
         """
         Request custom indicator buffer from LogicLink EA
         """
+        # Security Validation: Prevent Protocol Injection
+        forbidden_chars = ['|', '\n', '\r']
+
+        # 1. Validate Strings
+        for char in forbidden_chars:
+            if char in symbol:
+                logger.error(f"Security: Invalid character '{char}' in symbol")
+                raise ValueError(f"Invalid symbol: contains forbidden character '{char}'")
+            if char in indicator_name:
+                logger.error(f"Security: Invalid character '{char}' in indicator_name")
+                raise ValueError(f"Invalid indicator_name: contains forbidden character '{char}'")
+
+        # 2. Validate Integers
+        try:
+            timeframe_minutes = int(timeframe_minutes)
+            buffer_index = int(buffer_index)
+            count = int(count)
+        except ValueError:
+            logger.error("Security: Non-integer value for numeric field")
+            raise ValueError("timeframe_minutes, buffer_index, and count must be integers")
+
+        # 3. Validate Params
+        safe_params = []
+        for p in params:
+            p_str = str(p)
+            for char in forbidden_chars:
+                if char in p_str:
+                    logger.error(f"Security: Invalid character '{char}' in parameter")
+                    raise ValueError(f"Invalid parameter: contains forbidden character '{char}'")
+            safe_params.append(p_str)
+
         if not self.sock:
             if not self.connect():
                 return None
@@ -82,7 +113,7 @@ class SocketClient:
             self._validate_input(str(param), f"param[{i}]")
 
         # Format: GET_CUSTOM|SYMBOL|PERIOD|NAME|BUFFER|COUNT|PARAM1,PARAM2,...
-        params_str = ",".join(map(str, params))
+        params_str = ",".join(safe_params)
         request = f"GET_CUSTOM|{symbol}|{timeframe_minutes}|{indicator_name}|{buffer_index}|{count}|{params_str}"
         
         try:
