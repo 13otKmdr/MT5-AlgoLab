@@ -221,7 +221,7 @@ class MT5Client:
                 
                 # Prepare kwargs
                 kwargs = {
-                    'open_p': df['open'].values,
+                    'open': df['open'].values,
                     'high': df['high'].values,
                     'low': df['low'].values,
                     'close': df['close'].values,
