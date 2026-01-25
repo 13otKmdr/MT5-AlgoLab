@@ -8,8 +8,11 @@ import pandas as pd
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 import logging
-from bridge.socket_client import SocketClient
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.bridge.socket_client import SocketClient
+try:
+    from DiscoveryEngine.indicators.registry import IndicatorRegistry
+except ImportError:
+    from indicators.registry import IndicatorRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -33,31 +36,6 @@ TIMEFRAME_MINUTES = {
 }
 
 
-# Name mapping for PascalCase/Config names to snake_case library names
-NAME_MAPPING = {
-    "FISHERTRANSFORM": "fisher_transform",
-    "IMPULSEMACD": "impulse_macd",
-    "SCHAFFTRENDCYCLE": "schaff_trend",
-    "AWESOMEOSCILLATOR": "awesome_oscillator",
-    "HULLMA": "hull_ma",
-    "KLINGER": "klinger_oscillator",
-    "VOLUMEOSCILLATOR": "volume_oscillator",
-    "OBV": "obv",
-    "WILLIAMSR": "williams_r",
-    "STOCHASTIC": "stochastic",
-    "MOVINGAVERAGE": "sma",
-    "ADX": "adx",
-    "CCI": "cci",
-    "RSI": "rsi",
-    "ATR": "atr",
-    "TRIX": "trix",
-    "MACD": "impulse_macd",
-    "MOMENTUM": "momentum",
-    "ROC": "roc",
-    "AROON": "aroon",
-    "VORTEX": "vortex"
-}
-
 class MT5Client:
     """MetaTrader5 Client using official Python package"""
 
@@ -73,6 +51,13 @@ class MT5Client:
         self.socket_client = SocketClient()
         self.custom_handles = {} # id -> (name, symbol, timeframe, params)
         self._next_custom_id = -1
+        
+        # Load plugin registry on init
+        try:
+            IndicatorRegistry.load_all()
+            logger.info(f"Loaded {len(IndicatorRegistry.list_indicators())} indicators from plugins")
+        except Exception as e:
+            logger.error(f"Failed to load indicator plugins: {e}")
 
     def connect(self) -> bool:
         """
@@ -209,99 +194,6 @@ class MT5Client:
             return info._asdict()
         return None
 
-    def get_indicator_handle(
-        self,
-        indicator_type: str,
-        symbol: str,
-        timeframe: str,
-        params: List[Any]
-    ) -> Optional[int]:
-        """
-        Routes to Python IndicatorLibrary (Handle 0) or LogicLink Bridge (Negative handles)
-        """
-        itype = indicator_type.upper()
-        
-        # Check mapping
-        if itype in NAME_MAPPING:
-            mapped_name = NAME_MAPPING[itype]
-            if hasattr(IndicatorLibrary, mapped_name):
-                return 0
-
-        # Check direct lowercase match
-        if hasattr(IndicatorLibrary, itype.lower()):
-            return 0
-            
-        # Explicit List check (legacy fallback)
-        if itype in ["EMA", "SMA", "VOLUMEOSCILLATOR", "WAE", "TRIX", "RSI", "ATR", "CCI", "ADX"]:
-            return 0 
-            
-        # 2. Otherwise use SocketClient for custom indicators
-        logger.info(f"Using LogicLink bridge for: {indicator_type}")
-        custom_id = self._next_custom_id
-        self.custom_handles[custom_id] = (indicator_type, symbol, timeframe, params)
-        self._next_custom_id -= 1
-        return custom_id
-
-    def get_indicator_buffer(
-        self,
-        handle: int,
-        buffer_index: int = 0,
-        count: int = 1000,
-        start_pos: int = 0
-    ) -> Optional[np.ndarray]:
-        """
-        Get buffer data from an MT5 indicator handle
-
-        Args:
-            handle: Indicator handle from get_indicator_handle
-            buffer_index: Index of the buffer to copy
-            count: Number of values to copy
-            start_pos: Starting position
-
-        Returns:
-            NumPy array of values or None if failed
-        """
-        if not self._connected or handle is None:
-            return None
-
-        # Custom handles are negative
-        if handle < 0:
-            info = self.custom_handles.get(handle)
-            if not info:
-                return None
-            
-            name, symbol, tf_str, params = info
-            tf_mins = TIMEFRAME_MINUTES.get(tf_str.upper(), 60)
-            
-            return self.socket_client.get_custom_buffer(
-                symbol=symbol,
-                timeframe_minutes=tf_mins,
-                indicator_name=name,
-                buffer_index=buffer_index,
-                count=count,
-                params=params
-            )
-
-        try:
-            # copy_buffer returns a numpy array of float64
-            data = mt5.copy_buffer_from_pos(handle, buffer_index, start_pos, count)
-            if data is None or len(data) == 0:
-                error = mt5.last_error()
-                logger.error(f"Failed to copy buffer for handle {handle}: {error}")
-                return None
-            return data
-        except Exception as e:
-            logger.error(f"Error copying indicator buffer: {e}")
-            return None
-
-    def release_handle(self, handle: int):
-        """Release an indicator handle to free memory"""
-        if handle is not None and handle > 0:
-            mt5.indicator_release(handle)
-        elif handle is not None and handle < 0:
-            if handle in self.custom_handles:
-                del self.custom_handles[handle]
-
     def get_indicator_data(
         self,
         symbol: str,
@@ -311,99 +203,49 @@ class MT5Client:
         count: int
     ) -> Optional[np.ndarray]:
         """
-        Get indicator data. Routes to MT5 Built-ins OR local IndicatorLibrary.
+        Get indicator data using Plugin Architecture
         """
         name_up = name.upper()
         
-        # 1. Resolve Python Name
-        python_name = None
-        if name_up in NAME_MAPPING:
-            python_name = NAME_MAPPING[name_up]
-        elif hasattr(IndicatorLibrary, name.lower()):
-            python_name = name.lower()
-            
-        if python_name:
-            return self._get_python_indicator(symbol, timeframe, python_name, params, count)
-
-        # 2. Otherwise try MT5 handles (Bridge logic)
-        p_list = []
-        if isinstance(params, list):
-            p_list = params
-        elif isinstance(params, dict):
-            # Parameter extraction for Built-in MT5 indicators that NEED ordered lists
-            # This part is mostly legacy if we move everything to Python
-            if name_up in ["RSI", "CCI", "ADX", "ATR", "TRIX", "WPR"]:
-                p_list = [params.get("period", 14)]
-            elif name_up == "MACD":
-                p_list = [params.get("fast", 12), params.get("slow", 26), params.get("signal", 9)]
-            elif name_up == "STOCHASTIC":
-                p_list = [params.get("k", 5), params.get("d", 3), params.get("slowing", 3)]
+        # Look up plugin class
+        IndicatorClass = IndicatorRegistry.get_indicator(name_up)
         
-        handle = self.get_indicator_handle(name, symbol, timeframe, p_list)
-        if handle is None: 
-            return None
-        
-        if handle == 0:
-            # Should have been caught above, but just in case
-            return self._get_python_indicator(symbol, timeframe, name.lower(), params, count)
-            
-        buffer_idx = params.get("buffer_index", 0) if isinstance(params, dict) else 0
-        data = self.get_indicator_buffer(handle, buffer_idx, count)
-        self.release_handle(handle)
-        return data
-
-    def _get_python_indicator(self, symbol, timeframe, name, params, count):
-        """Helper to call IndicatorLibrary with necessary price data"""
-        try:
-            # Fetch base data for calculations
-            df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
-            if df is None: return None
-            
-            close = df['close'].values
-            high = df['high'].values
-            low = df['low'].values
-            volume = df['tick_volume'].values # Ensure volume is reliable
-            
-            name_low = name.lower()
-            if hasattr(IndicatorLibrary, name_low):
-                func = getattr(IndicatorLibrary, name_low)
-            elif name_low in NAME_MAPPING.values():
-                 # Reverse lookup safety
-                 func = getattr(IndicatorLibrary, name_low)
-            else:
-                 logger.error(f"Indicator not found in library: {name}")
-                 return None
-
-            # Dispatch based on required arguments
-            # We can inspect the function, but hardcoding common patterns is faster for now
-            
-            if name_low == "obv":
-                data = func(close, volume)
-            elif name_low == "klinger_oscillator":
-                data = func(high, low, close, volume)
-            elif name_low in ["mfi", "cmf", "vwma"]:
-                data = func(high, low, close, volume, **params) if name_low in ["mfi", "cmf"] else func(close, volume, **params)
-            elif name_low == "volume_oscillator":
-                 data = func(volume, **params)
-            elif name_low in ["aroon", "mass_index", "donchian_width", "chaikin_volatility", "awesome_oscillator"]:
-                data = func(high, low, **params) if name_low != "awesome_oscillator" else func(high, low)
-            elif name_low in ["atr", "stochastic", "williams_r", "cci", "vortex", "ultimate_oscillator", "wae", "adx", "dmi"]:
-                data = func(high, low, close, **params)
-            elif name_low == "fisher_transform":
-                 data = func(high, low, **params)
-            elif name_low in ["elder_ray_bull", "elder_ray_bear"]:
-                 buffer = high if "bull" in name_low else low
-                 data = func(buffer, close, **params)
-            else:
-                # Default: Price (Close) only
-                data = func(close, **params) if isinstance(params, dict) else func(close)
-            
-            # Return last 'count' values
-            return data[-count:]
-        except Exception as e:
-            logger.error(f"Error in Python indicator {name}: {e}")
-            import traceback
-            logger.error(traceback.format_exc())
+        if IndicatorClass:
+            try:
+                # Instantiate
+                indicator = IndicatorClass()
+                
+                # Fetch base data for calculations
+                df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
+                if df is None: return None
+                
+                # Prepare kwargs
+                kwargs = {
+                    'open_p': df['open'].values,
+                    'high': df['high'].values,
+                    'low': df['low'].values,
+                    'close': df['close'].values,
+                    'volume': df['tick_volume'].values,
+                }
+                
+                # Clean params if necessary
+                if isinstance(params, dict):
+                    kwargs.update(params)
+                
+                # Calculate
+                data = indicator.calculate(**kwargs)
+                
+                # Return last 'count' values
+                return data[-count:]
+                
+            except Exception as e:
+                logger.error(f"Error executing plugin {name}: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+                return None
+                
+        else:
+            logger.error(f"Indicator plugin {name_up} not found in registry")
             return None
 
     def __enter__(self):

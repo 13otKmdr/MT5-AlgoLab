@@ -1,0 +1,76 @@
+[
+  {
+    "strategy_info": {
+      "name": "DynamicNNFX_TRIX",
+      "c1": "TRIX",
+      "c2": "ADX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX"
+    },
+    "metrics": {
+      "total_trades": 2,
+      "wins": 1,
+      "losses": 1,
+      "win_rate": 0.5,
+      "total_pips": -32035.71428571304,
+      "avg_pips": -16017.85714285652,
+      "edge_score": 0.0,
+      "total_profit": -13708.928571428478,
+      "gross_profit": 10505.357142857174,
+      "gross_loss": 24214.285714285652,
+      "profit_factor": 0.4338495575221263,
+      "max_drawdown": 24214.285714285652,
+      "max_drawdown_pct": 242.1428571428565,
+      "sharpe_ratio": -6.267993462441828,
+      "recovery_factor": -0.5661504424778737,
+      "avg_hold_time": 6.5,
+      "max_hold_time": 10.0,
+      "consecutive_wins": 1,
+      "consecutive_losses": 1,
+      "final_balance": -3708.928571428478,
+      "return_pct": -137.08928571428478
+    },
+    "positions": [
+      {
+        "entry_index": 274,
+        "entry_price": 116015.0,
+        "exit_index": 284,
+        "exit_price": 113593.57142857143,
+        "exit_reason": "stop_loss",
+        "stop_loss": 113593.57142857143,
+        "take_profit": 118436.42857142857,
+        "lot_size": 0.01,
+        "pips": -242142.85714285652,
+        "profit": -24214.285714285652,
+        "hold_time": 10,
+        "is_winner": false,
+        "tp1_hit": false
+      },
+      {
+        "entry_index": 482,
+        "entry_price": 93485.0,
+        "exit_index": 485,
+        "exit_price": 93485.0,
+        "exit_reason": "stop_loss",
+        "stop_loss": 93485.0,
+        "take_profit": 0.0,
+        "lot_size": 0.01,
+        "pips": 210107.14285714348,
+        "profit": 10505.357142857174,
+        "hold_time": 3,
+        "is_winner": true,
+        "tp1_hit": true
+      }
+    ],
+    "initial_balance": 10000,
+    "final_balance": -3708.928571428478,
+    "data_info": {
+      "bars": 532,
+      "split_type": "full"
+    },
+    "symbol": "BTCF26.sim",
+    "timeframe": "H4",
+    "strategy_name": "DynamicNNFX_TRIX"
+  }
+]

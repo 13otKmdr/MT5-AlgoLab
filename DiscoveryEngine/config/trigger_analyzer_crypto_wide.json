@@ -1,0 +1,243 @@
+{
+    "description": "Wide Discovery Crypto Trigger Analyzer - H1 Timeframe (Broad Parameter Scan)",
+    "symbol_settings": {
+        "symbols": [
+            "BTCF26.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 5000,
+        "forward_bars": 14
+    },
+    "output_file": "trigger_analysis_crypto_wide.json",
+    "top_n_per_symbol": 10,
+    "min_win_rate": 0.45,
+    "min_edge_score": 0.8,
+    "use_one_candle_rule": true,
+    "use_bridge_too_far": true,
+    "indicators": [
+        {
+            "name": "ImpulseMACD",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "fast": [10, 100, 10],
+                "slow": [20, 200, 20],
+                "signal": [5, 50, 5]
+            }
+        },
+        {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "k_period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "ROC",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "Momentum",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "QQE",
+            "signal_type": "threshold",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "PPO",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "fast": [10, 50, 5],
+                "slow": [20, 100, 10]
+            }
+        },
+        {
+            "name": "UltimateOscillator",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period1": [5, 25, 5],
+                "period2": [10, 50, 10],
+                "period3": [15, 75, 15]
+            }
+        },
+        {
+            "name": "WilliamsR",
+            "signal_type": "cross_level",
+            "threshold": -50.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "KeltnerWidth",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [10, 100, 5],
+                "multiplier": [1.0, 3.0, 0.5]
+            }
+        },
+        {
+            "name": "ChaikinVolatility",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [10, 100, 5],
+                "roc_period": [10, 50, 10]
+            }
+        },
+        {
+            "name": "HistoricalVolatility",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "UlcerIndex",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "MassIndex",
+            "signal_type": "cross_level",
+            "threshold": 27.0,
+            "param_ranges": {
+                "period": [10, 50, 5],
+                "sum_period": [9, 25, 4]
+            }
+        },
+        {
+            "name": "ALMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5],
+                "offset": [0.5, 1.0, 0.1],
+                "sigma": [5, 20, 5]
+            }
+        },
+        {
+            "name": "JMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "TEMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "DEMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "KAMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "HullMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "ZLEMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "T3",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5],
+                "v_factor": [0.5, 1.0, 0.1]
+            }
+        },
+        {
+            "name": "VWMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "SMMA",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        },
+        {
+            "name": "VolumeOscillator",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "short_period": [10, 50, 5],
+                "long_period": [20, 100, 10]
+            }
+        },
+        {
+            "name": "WAE",
+            "signal_type": "cross_zero",
+            "param_ranges": {}
+        },
+        {
+            "name": "DonchianWidth",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [10, 100, 5]
+            }
+        }
+    ]
+}

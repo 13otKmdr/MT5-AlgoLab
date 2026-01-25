@@ -193,18 +193,28 @@ if __name__ == "__main__":
     parser.add_argument('--source', type=str, default='nnfx', choices=['nnfx', 'stage4'], 
                         help='Source format: nnfx (nnfx_candidates) or stage4 (volume_analysis)')
     parser.add_argument('--top-n', type=int, default=5, help='Top N strategies per symbol (nnfx only)')
+    parser.add_argument('--input', type=str, default=None, help='Specific input file path')
+    parser.add_argument('--output', type=str, default=None, help='Specific output file path')
     args = parser.parse_args()
     
     tf = args.timeframe
     base_path = Path(__file__).parent.parent
     
-    if args.source == 'nnfx':
+    if args.input:
+        input_file = Path(args.input)
+    elif args.source == 'nnfx':
         input_file = base_path / "DiscoveryEngine" / "database" / f"nnfx_candidates_{tf}.json"
-        output_file = base_path / "StrategyFactory" / "candidates" / f"discovery_candidates_{tf}.json"
-        output_file.parent.mkdir(parents=True, exist_ok=True)
-        convert_nnfx_candidates(str(input_file), str(output_file), tf, args.top_n)
     else:
         input_file = base_path / "DiscoveryEngine" / "database" / f"volume_analysis_{tf}.json"
+
+    if args.output:
+        output_file = Path(args.output)
+    else:
         output_file = base_path / "StrategyFactory" / "candidates" / f"discovery_candidates_{tf}.json"
-        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    
+    if args.source == 'nnfx':
+        convert_nnfx_candidates(str(input_file), str(output_file), tf, args.top_n)
+    else:
         convert_stage4(str(input_file), str(output_file), tf)

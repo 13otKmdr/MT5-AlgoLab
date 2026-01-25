@@ -1,0 +1,497 @@
+{
+    "description": "Crypto Deep Scan - Comprehensive Indicator Analysis (All 42 Indicators)",
+    "symbol_settings": {
+        "symbols": [
+            "BTCF26.sim"
+        ],
+        "timeframe": "H4",
+        "data_count": 5000,
+        "forward_bars": 14
+    },
+    "output_file": "trigger_analysis_crypto_deep.json",
+    "top_n_per_symbol": 50,
+    "indicators": [
+        "// MOMENTUM (12) ==================================================",
+        {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    5,
+                    50,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "RSI",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [
+                    5,
+                    40,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "k_period": [
+                    5,
+                    40,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "WilliamsR",
+            "signal_type": "cross_level",
+            "threshold": -50.0,
+            "param_ranges": {
+                "period": [
+                    5,
+                    40,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [
+                    5,
+                    40,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "ROC",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    5,
+                    50,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "Momentum",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    5,
+                    50,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "QQE",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [
+                    5,
+                    40,
+                    3
+                ]
+            }
+        },
+        {
+            "name": "ImpulseMACD",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "fast": [
+                    12,
+                    24,
+                    6
+                ],
+                "slow": [
+                    26,
+                    52,
+                    13
+                ],
+                "signal": [
+                    9,
+                    18,
+                    9
+                ]
+            }
+        },
+        {
+            "name": "PPO",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "fast": [
+                    12,
+                    24,
+                    6
+                ],
+                "slow": [
+                    26,
+                    52,
+                    13
+                ]
+            }
+        },
+        {
+            "name": "UltimateOscillator",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {}
+        },
+        "// TREND FOLLOWERS (12) ===========================================",
+        {
+            "name": "ALMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ],
+                "offset": [
+                    0.85,
+                    0.95,
+                    0.05
+                ],
+                "sigma": [
+                    6,
+                    6,
+                    1
+                ]
+            }
+        },
+        {
+            "name": "JMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ],
+                "phase": [
+                    -50,
+                    50,
+                    50
+                ]
+            }
+        },
+        {
+            "name": "KAMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "HullMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "ZLEMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "TEMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "DEMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "T3",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    5,
+                    50,
+                    5
+                ],
+                "vfactor": [
+                    0.6,
+                    0.8,
+                    0.1
+                ]
+            }
+        },
+        {
+            "name": "VWMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    10,
+                    100,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "SMMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    20,
+                    200,
+                    20
+                ]
+            }
+        },
+        {
+            "name": "EMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    20,
+                    200,
+                    20
+                ]
+            }
+        },
+        {
+            "name": "SMA",
+            "signal_type": "price_cross",
+            "param_ranges": {
+                "period": [
+                    20,
+                    200,
+                    20
+                ]
+            }
+        },
+        "// VOLATILITY & OTHERS (8) ========================================",
+        {
+            "name": "KeltnerWidth",
+            "signal_type": "slope",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "DonchianWidth",
+            "signal_type": "slope",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "BollingerWidth",
+            "signal_type": "slope",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "ChaikinVolatility",
+            "signal_type": "threshold",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [
+                    10,
+                    30,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "HistoricalVolatility",
+            "signal_type": "slope",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    10
+                ]
+            }
+        },
+        {
+            "name": "UlcerIndex",
+            "signal_type": "threshold",
+            "threshold": 5.0,
+            "param_ranges": {
+                "period": [
+                    14,
+                    28,
+                    7
+                ]
+            }
+        },
+        {
+            "name": "MassIndex",
+            "signal_type": "threshold",
+            "threshold": 26.5,
+            "param_ranges": {
+                "period": [
+                    25,
+                    25,
+                    1
+                ]
+            }
+        },
+        {
+            "name": "VolumeOscillator",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "fast": [
+                    5,
+                    10,
+                    5
+                ],
+                "slow": [
+                    10,
+                    20,
+                    5
+                ]
+            }
+        },
+        "// OSCILLATORS (8) ================================================",
+        {
+            "name": "Aroon",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "ADX",
+            "signal_type": "slope",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "Vortex",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    50,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    14,
+                    28,
+                    7
+                ]
+            }
+        },
+        {
+            "name": "FisherTransform",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    5,
+                    30,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "SchaffTrendCycle",
+            "signal_type": "cross_level",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [
+                    5,
+                    20,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "AwesomeOscillator",
+            "signal_type": "cross_zero",
+            "param_ranges": {}
+        }
+    ]
+}

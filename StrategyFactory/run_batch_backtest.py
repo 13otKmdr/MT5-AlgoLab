@@ -156,13 +156,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Batch backtest discovery candidates")
     parser.add_argument('--timeframe', type=str, required=True, help='H1, H4, or D1')
     parser.add_argument('--bars', type=int, default=5000, help='Number of bars to backtest')
+    parser.add_argument('--candidates', type=str, default=None, help='Specific candidates file path')
+    parser.add_argument('--output', type=str, default=None, help='Specific output report file path')
     args = parser.parse_args()
     
     tf = args.timeframe
     base_path = Path(__file__).parent
     
-    candidates_file = base_path / "candidates" / f"discovery_candidates_{tf}.json"
-    output_file = base_path / "reports" / f"backtest_results_{tf}.json"
+    if args.candidates:
+        candidates_file = Path(args.candidates)
+    else:
+        candidates_file = base_path / "candidates" / f"discovery_candidates_{tf}.json"
+
+    if args.output:
+        output_file = Path(args.output)
+    else:
+        output_file = base_path / "reports" / f"backtest_results_{tf}.json"
     
     output_file.parent.mkdir(parents=True, exist_ok=True)
     

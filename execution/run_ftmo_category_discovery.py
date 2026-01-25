@@ -101,7 +101,7 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     output_file.parent.mkdir(parents=True, exist_ok=True)
     
     # Use stage4 source since we have volume_analysis output
-    cmd = f"python execution/convert_discovery_to_strategies.py --timeframe {timeframe} --source stage4"
+    cmd = f"python execution/convert_discovery_to_strategies.py --timeframe {timeframe} --source stage4 --input {input_file} --output {output_file}"
     
     try:
         result = subprocess.run(
@@ -133,7 +133,8 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
         logger.error(f"No candidates file found for {category}/{timeframe}")
         return False
     
-    cmd = f"python StrategyFactory/run_batch_backtest.py --candidates {candidates_file}"
+    output_file = project_root / "StrategyFactory" / "reports" / f"backtest_results_{category}_{timeframe}.json"
+    cmd = f"python StrategyFactory/run_batch_backtest.py --timeframe {timeframe} --candidates {candidates_file} --output {output_file}"
     
     try:
         result = subprocess.run(

@@ -32,6 +32,8 @@ class DiscoveryEngine:
             min_win_rate=self.config.get("min_win_rate", 0.50),
             min_edge_score=self.config.get("min_edge_score", 1.0)
         )
+        self.use_one_candle_rule = self.config.get("use_one_candle_rule", False)
+        self.use_bridge_too_far = self.config.get("use_bridge_too_far", False)
         self.db_path = Path("database/results.sqlite")
         self.conn = None
         self.cursor = None
@@ -152,13 +154,29 @@ class DiscoveryEngine:
                         
                         logger.info(f"Testing: {trigger['name']} + {confirmation['name']} on {symbol}")
                         
-                        # Run validation
+# Get baseline buffer if Bridge Too Far rule is enabled
+                        baseline_buffer = None
+                        if self.use_bridge_too_far:
+                            # Use a simple moving average as baseline for this example
+                            baseline_params = {"period": 50}
+                            baseline_buffer = self.mt5_client.get_indicator_data(
+                                symbol=symbol,
+                                timeframe=timeframe,
+                                name="SMA",
+                                params=baseline_params,
+                                count=data_count
+                            )
+                        
+                        # Run validation with advanced NNFX rules
                         result = self.validator.test_strategy_combination(
                             trigger_buffer=t_buffer.tolist(),
                             confirmation_buffer=c_buffer.tolist(),
                             price_buffer=close_prices.tolist(),
                             trigger_config=trigger.get("config", {}),
-                            confirmation_config=confirmation.get("config", {})
+                            confirmation_config=confirmation.get("config", {}),
+                            baseline_buffer=baseline_buffer.tolist() if baseline_buffer is not None else None,
+                            use_one_candle_rule=self.use_one_candle_rule,
+                            use_bridge_too_far=self.use_bridge_too_far
                         )
                         
                         if result:

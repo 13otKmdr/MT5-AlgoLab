@@ -1,0 +1,51 @@
+{
+  "generated": "2026-01-25T08:14:14.772505",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_crypto_D1.json",
+  "timeframe": "D1",
+  "count": 1,
+  "strategies": [
+    {
+      "symbol": "BTCF26.sim",
+      "timeframe": "D1",
+      "trigger": {
+        "name": "CCI",
+        "params": {
+          "period": 28
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0,
+      "discovery_win_rate": 0,
+      "discovery_timestamp": "2026-01-25T08:14:14.509124"
+    }
+  ]
+}
