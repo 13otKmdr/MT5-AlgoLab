@@ -59,6 +59,12 @@ class SocketClient:
             self.sock = None
             logger.info("Disconnected from LogicLink")
 
+    def _validate_input(self, value: Any, field_name: str):
+        """Validates that input does not contain protocol delimiters."""
+        s_value = str(value)
+        if any(char in s_value for char in ['|', '\n', '\r']):
+            raise ValueError(f"Invalid characters in {field_name}: {s_value}")
+
     def get_custom_buffer(
         self,
         symbol: str,
@@ -71,6 +77,11 @@ class SocketClient:
         """
         Request custom indicator buffer from LogicLink EA
         """
+        # Validate inputs to prevent protocol injection
+        self._validate_input(symbol, "symbol")
+        self._validate_input(indicator_name, "indicator_name")
+        for p in params:
+            self._validate_input(p, "parameters")
         # Security Validation: Prevent Protocol Injection
         forbidden_chars = ['|', '\n', '\r']
 
