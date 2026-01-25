@@ -109,15 +109,21 @@ class StrategyValidator:
         # Find baseline crosses
         baseline_crosses = np.where(np.diff(np.signbit(baseline_buffer)))[0]
         
-        for cross_idx in baseline_crosses:
+        for idx, cross_idx in enumerate(baseline_crosses):
+            # Determine end of current interval
+            if idx < len(baseline_crosses) - 1:
+                next_cross = baseline_crosses[idx+1]
+            else:
+                next_cross = len(entry_signals)
+
             # Look for entry signals after this cross
-            for i in range(cross_idx + 1, min(cross_idx + max_candles + 1, len(entry_signals))):
+            for i in range(cross_idx + 1, min(cross_idx + max_candles + 1, next_cross)):
                 if abs(entry_signals[i]) > 0:
                     # This entry is within acceptable range
                     break
             else:
-                # No entry found within acceptable range, invalidate any later entries
-                for i in range(cross_idx + max_candles + 1, len(entry_signals)):
+                # No entry found within acceptable range, invalidate any later entries ONLY within this interval
+                for i in range(cross_idx + max_candles + 1, next_cross):
                     if abs(entry_signals[i]) > 0:
                         modified_signals[i] = 0
         

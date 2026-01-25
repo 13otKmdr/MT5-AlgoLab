@@ -105,8 +105,22 @@ class TriggerAnalyzer:
         symbol_results = []
         
         for indicator_config in indicators:
-            if isinstance(indicator_config, str):
+            # 1. Skip non-dict items (legacy comments as strings)
+            if not isinstance(indicator_config, dict):
                 continue
+                
+            # 2. Skip explicit comments
+            if indicator_config.get('type') == 'comment':
+                continue
+                
+            # 3. Check enabled flag (default True)
+            enabled = indicator_config.get('enabled', True)
+            if isinstance(enabled, str):
+                enabled = enabled.lower() == 'true'
+            
+            if not enabled:
+                continue
+
             ind_name = indicator_config['name']
             param_ranges = indicator_config.get('param_ranges', {})
             
