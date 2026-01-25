@@ -573,15 +573,28 @@ class IndicatorLibrary:
         
         # Stochastic of MACD
         def stoch_rsi(data, period):
-            result = np.zeros_like(data)
-            for i in range(period, len(data)):
-                window = data[i-period+1:i+1]
-                min_val = np.min(window)
-                max_val = np.max(window)
-                if max_val - min_val != 0:
-                    result[i] = (data[i] - min_val) / (max_val - min_val) * 100
-                else:
-                    result[i] = 50
+            s = pd.Series(data)
+            min_val = s.rolling(window=period).min().values
+            max_val = s.rolling(window=period).max().values
+
+            numerator = (data - min_val) * 100
+            denominator = max_val - min_val
+
+            result = np.zeros_like(data, dtype=np.float64)
+
+            if len(data) > period:
+                # Default to 50.0 where calculation can't happen or denominator is 0
+                calc_slice = np.full(len(data) - period, 50.0, dtype=np.float64)
+
+                num_slice = numerator[period:]
+                denom_slice = denominator[period:]
+
+                valid = (denom_slice != 0) & (~np.isnan(denom_slice))
+
+                np.divide(num_slice, denom_slice, out=calc_slice, where=valid)
+
+                result[period:] = calc_slice
+
             return result
         
         stc1 = stoch_rsi(macd, period)
