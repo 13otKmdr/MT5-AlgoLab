@@ -17,6 +17,15 @@ class SocketClient:
         self.port = port
         self.sock = None
 
+    def _validate_input(self, value: Any, field_name: str):
+        """Validates that input does not contain protocol delimiters"""
+        if not isinstance(value, str):
+            return
+
+        forbidden = ["|", "\n", "\r", ","]
+        if any(char in value for char in forbidden):
+            raise ValueError(f"Invalid characters in {field_name}: '{value}'")
+
     def connect(self) -> bool:
         """Connect to the LogicLink server with retries"""
         import time
@@ -107,6 +116,12 @@ class SocketClient:
         if not self.sock:
             if not self.connect():
                 return None
+
+        # Validate inputs to prevent protocol injection
+        self._validate_input(symbol, "symbol")
+        self._validate_input(indicator_name, "indicator_name")
+        for i, param in enumerate(params):
+            self._validate_input(str(param), f"param[{i}]")
 
         # Format: GET_CUSTOM|SYMBOL|PERIOD|NAME|BUFFER|COUNT|PARAM1,PARAM2,...
         params_str = ",".join(safe_params)
