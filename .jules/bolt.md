@@ -1,3 +1,7 @@
 ## 2025-02-18 - Vectorization Wins & Type Safety
 **Learning:** Replacing Python loops with Pandas rolling operations yielded ~20-50x speedups for `stochastic` and `williams_r`. However, `np.full_like` infers dtype from input; if input is int (e.g. test data), output becomes int, truncating results.
 **Action:** Always specify `dtype=np.float64` when using `np.full_like` for float calculations, especially when initializing with integer inputs or prototypes.
+
+## 2025-02-18 - STC Vectorization Success
+**Learning:** Vectorizing nested Python loops in `Schaff Trend Cycle` (nested stochastic) using `pandas.rolling` yielded a ~47x speedup (0.22s to 0.005s). Complex indicators often hide massive performance gains in their helper functions.
+**Action:** Always check helper functions inside indicators for nested loops that can be flattened with vectorized operations.

@@ -571,17 +571,27 @@ class IndicatorLibrary:
         ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
         macd = ema_fast - ema_slow
         
-        # Stochastic of MACD
+        # Stochastic of MACD (Vectorized)
         def stoch_rsi(data, period):
-            result = np.zeros_like(data)
-            for i in range(period, len(data)):
-                window = data[i-period+1:i+1]
-                min_val = np.min(window)
-                max_val = np.max(window)
-                if max_val - min_val != 0:
-                    result[i] = (data[i] - min_val) / (max_val - min_val) * 100
-                else:
-                    result[i] = 50
+            s = pd.Series(data)
+            min_val = s.rolling(window=period).min().values
+            max_val = s.rolling(window=period).max().values
+
+            numerator = (data - min_val) * 100
+            denominator = max_val - min_val
+
+            # Initialize with default value (50) for cases where denominator is 0
+            # Explicitly use float64 to prevent int type inference from input data
+            result = np.full_like(data, 50.0, dtype=np.float64)
+
+            # Perform division where safe
+            mask = (denominator != 0) & (~np.isnan(denominator))
+            result[mask] = numerator[mask] / denominator[mask]
+
+            # Match original behavior: values before period are 0
+            if len(result) > period:
+                result[:period] = 0.0
+
             return result
         
         stc1 = stoch_rsi(macd, period)
