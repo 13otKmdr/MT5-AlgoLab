@@ -1,0 +1,68 @@
+{
+  "description": "Stage 3: Baseline Discovery - Commodities D1",
+  "symbol_settings": {
+    "symbols": [
+      "XAUG26",
+      "XAUJ26",
+      "USOILH26"
+    ],
+    "timeframe": "D1",
+    "data_count": 2000,
+    "forward_bars": 14
+  },
+  "confirmation_results_file": "confirmation_analysis_commodities_D1.json",
+  "output_file": "baseline_analysis_commodities_D1.json",
+  "top_n_per_symbol": 5,
+  "baselines": [
+    {
+      "name": "EMA",
+      "param_ranges": {
+        "period": [
+          50,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "HullMA",
+      "param_ranges": {
+        "period": [
+          20,
+          100,
+          20
+        ]
+      }
+    },
+    {
+      "name": "SMA",
+      "param_ranges": {
+        "period": [
+          50,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "KAMA",
+      "param_ranges": {
+        "period": [
+          10,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "name": "ZLEMA",
+      "param_ranges": {
+        "period": [
+          20,
+          100,
+          20
+        ]
+      }
+    }
+  ]
+}

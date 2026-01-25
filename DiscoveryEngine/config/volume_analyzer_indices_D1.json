@@ -1,0 +1,56 @@
+{
+  "description": "Stage 4: Volume Discovery - Indices D1",
+  "symbol_settings": {
+    "symbols": [
+      "US500H26",
+      "US100H26",
+      "US30H26"
+    ],
+    "timeframe": "D1",
+    "data_count": 2000,
+    "forward_bars": 14
+  },
+  "baseline_results_file": "baseline_analysis_indices_D1.json",
+  "output_file": "volume_analysis_indices_D1.json",
+  "top_n_per_symbol": 3,
+  "volumes": [
+    {
+      "name": "WAE",
+      "threshold": 0.0,
+      "param_ranges": {
+        "sensitivity": [
+          100,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "MFI",
+      "threshold": 50.0,
+      "param_ranges": {
+        "period": [
+          10,
+          20,
+          5
+        ]
+      }
+    },
+    {
+      "name": "OBV",
+      "threshold": 0.0,
+      "param_ranges": {}
+    },
+    {
+      "name": "CMF",
+      "threshold": 0.0,
+      "param_ranges": {
+        "period": [
+          10,
+          20,
+          5
+        ]
+      }
+    }
+  ]
+}
