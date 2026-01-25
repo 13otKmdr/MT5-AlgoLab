@@ -1,0 +1,85 @@
+{
+  "description": "Stage 3: Baseline Discovery - Spot Fx Tier2 H1",
+  "symbol_settings": {
+    "symbols": [
+      "USDJPY",
+      "GBPUSD",
+      "EURJPY",
+      "GBPJPY",
+      "EURGBP",
+      "USDSGD",
+      "USDPLN",
+      "USDHUF",
+      "USDCZK",
+      "USDCNH",
+      "AUDJPY",
+      "AUDNZD",
+      "CADJPY",
+      "CHFJPY",
+      "EURCZK",
+      "EURHUF",
+      "EURPLN",
+      "GBPAUD",
+      "GBPCAD",
+      "GBPCHF"
+    ],
+    "timeframe": "H1",
+    "data_count": 5000,
+    "forward_bars": 14
+  },
+  "confirmation_results_file": "confirmation_analysis_spot_fx_tier2_H1.json",
+  "output_file": "baseline_analysis_spot_fx_tier2_H1.json",
+  "top_n_per_symbol": 5,
+  "baselines": [
+    {
+      "name": "EMA",
+      "param_ranges": {
+        "period": [
+          50,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "HullMA",
+      "param_ranges": {
+        "period": [
+          20,
+          100,
+          20
+        ]
+      }
+    },
+    {
+      "name": "SMA",
+      "param_ranges": {
+        "period": [
+          50,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "KAMA",
+      "param_ranges": {
+        "period": [
+          10,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "name": "ZLEMA",
+      "param_ranges": {
+        "period": [
+          20,
+          100,
+          20
+        ]
+      }
+    }
+  ]
+}

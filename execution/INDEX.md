@@ -32,4 +32,10 @@
 | `extract_portfolio_strategy.py` | Extract specific subset for deployment. | `--output ./deploy/` |
 
 ---
-*Last Updated: 2026-01-21*
+*Last Updated: 2026-01-24*
+
+## FTMO Category Discovery
+| Script | Purpose | Usage Example |
+|--------|---------|---------------|
+| `run_ftmo_category_discovery.py` | Run discovery for FTMO asset category | `--category crypto` |
+| `symbol_config.py` | Environment-based symbol suffix (.sim) | `from execution.symbol_config import get_symbol` |

@@ -1,0 +1,73 @@
+{
+  "description": "Stage 4: Volume Discovery - Spot Fx Tier2 H1",
+  "symbol_settings": {
+    "symbols": [
+      "USDJPY",
+      "GBPUSD",
+      "EURJPY",
+      "GBPJPY",
+      "EURGBP",
+      "USDSGD",
+      "USDPLN",
+      "USDHUF",
+      "USDCZK",
+      "USDCNH",
+      "AUDJPY",
+      "AUDNZD",
+      "CADJPY",
+      "CHFJPY",
+      "EURCZK",
+      "EURHUF",
+      "EURPLN",
+      "GBPAUD",
+      "GBPCAD",
+      "GBPCHF"
+    ],
+    "timeframe": "H1",
+    "data_count": 5000,
+    "forward_bars": 14
+  },
+  "baseline_results_file": "baseline_analysis_spot_fx_tier2_H1.json",
+  "output_file": "volume_analysis_spot_fx_tier2_H1.json",
+  "top_n_per_symbol": 3,
+  "volumes": [
+    {
+      "name": "WAE",
+      "threshold": 0.0,
+      "param_ranges": {
+        "sensitivity": [
+          100,
+          200,
+          50
+        ]
+      }
+    },
+    {
+      "name": "MFI",
+      "threshold": 50.0,
+      "param_ranges": {
+        "period": [
+          10,
+          20,
+          5
+        ]
+      }
+    },
+    {
+      "name": "OBV",
+      "threshold": 0.0,
+      "param_ranges": {}
+    },
+    {
+      "name": "CMF",
+      "threshold": 0.0,
+      "param_ranges": {
+        "period": [
+          10,
+          20,
+          5
+        ]
+      }
+    }
+  ]
+}
