@@ -26,6 +26,10 @@ logging.basicConfig(
 logger = logging.getLogger("FTMOCategoryDiscovery")
 
 project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(project_root / "DiscoveryEngine"))
+import health_check
+
 
 
 def run_discovery_stage(config_name: str, stage_script: str, description: str) -> bool:
@@ -159,6 +163,8 @@ def main():
                         help='Specific timeframe (default: all)')
     parser.add_argument('--skip-factory', action='store_true',
                         help='Skip Strategy Factory step')
+    parser.add_argument('--skip-health-check', action='store_true',
+                        help='Skip pre-run health check (NOT RECOMMENDED)')
     args = parser.parse_args()
     
     timeframes = [args.timeframe] if args.timeframe else ['H1', 'H4', 'D1']
@@ -168,6 +174,23 @@ def main():
     logger.info(f"Timeframes: {', '.join(timeframes)}")
     logger.info(f"{'#'*60}\n")
     
+    # Enforce Health Check
+    if not args.skip_health_check:
+        logger.info("Running system health check...")
+        if not health_check.check_connectivity():
+            logger.error("❌ Health Check Failed: MT5 connectivity issue.")
+            logger.error("Aborting discovery to prevent invalid results.")
+            sys.exit(1)
+        
+        # Check data flow on a representative symbol if possible, or just connectivity
+        # We'll use a standard symbol for data check or skip if unsure
+        if not health_check.check_data_flow("EURUSD.sim"): # Try with .sim first since we updated
+             logger.warning("⚠️ Health Check Warning: Data flow check failed on EURUSD.sim")
+             # We might want to be strict here too, but let's see
+             # User said: "Next time if the health checks fail, don't continue."
+             logger.error("❌ Health Check Failed: Data flow verification failed.")
+             sys.exit(1)
+             
     start_time = datetime.now()
     results = {}
     

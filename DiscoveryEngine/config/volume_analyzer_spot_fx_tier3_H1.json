@@ -1,56 +1,56 @@
 {
-  "description": "Stage 4: Volume Discovery - Spot Fx Tier3 H1",
-  "symbol_settings": {
-    "symbols": [
-      "EURNOK",
-      "USDZAR",
-      "USDNOK"
-    ],
-    "timeframe": "H1",
-    "data_count": 5000,
-    "forward_bars": 14
-  },
-  "baseline_results_file": "baseline_analysis_spot_fx_tier3_H1.json",
-  "output_file": "volume_analysis_spot_fx_tier3_H1.json",
-  "top_n_per_symbol": 3,
-  "volumes": [
-    {
-      "name": "WAE",
-      "threshold": 0.0,
-      "param_ranges": {
-        "sensitivity": [
-          100,
-          200,
-          50
-        ]
-      }
+    "description": "Stage 4: Volume Discovery - Spot Fx Tier3 H1",
+    "symbol_settings": {
+        "symbols": [
+            "EURNOK.sim",
+            "USDZAR.sim",
+            "USDNOK.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 5000,
+        "forward_bars": 14
     },
-    {
-      "name": "MFI",
-      "threshold": 50.0,
-      "param_ranges": {
-        "period": [
-          10,
-          20,
-          5
-        ]
-      }
-    },
-    {
-      "name": "OBV",
-      "threshold": 0.0,
-      "param_ranges": {}
-    },
-    {
-      "name": "CMF",
-      "threshold": 0.0,
-      "param_ranges": {
-        "period": [
-          10,
-          20,
-          5
-        ]
-      }
-    }
-  ]
+    "baseline_results_file": "baseline_analysis_spot_fx_tier3_H1.json",
+    "output_file": "volume_analysis_spot_fx_tier3_H1.json",
+    "top_n_per_symbol": 3,
+    "volumes": [
+        {
+            "name": "WAE",
+            "threshold": 0.0,
+            "param_ranges": {
+                "sensitivity": [
+                    100,
+                    200,
+                    50
+                ]
+            }
+        },
+        {
+            "name": "MFI",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [
+                    10,
+                    20,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "OBV",
+            "threshold": 0.0,
+            "param_ranges": {}
+        },
+        {
+            "name": "CMF",
+            "threshold": 0.0,
+            "param_ranges": {
+                "period": [
+                    10,
+                    20,
+                    5
+                ]
+            }
+        }
+    ]
 }

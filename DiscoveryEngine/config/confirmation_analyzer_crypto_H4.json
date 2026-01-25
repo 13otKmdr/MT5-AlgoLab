@@ -2,7 +2,7 @@
     "description": "Stage 2: Confirmation Discovery - Crypto H4",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "timeframe": "H4",
         "data_count": 5000,

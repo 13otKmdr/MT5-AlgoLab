@@ -10,10 +10,22 @@ from pathlib import Path
 
 # Add project root to path
 # We need to go up two levels: DiscoveryEngine -> MT5-AlgoLab
-project_root = Path(__file__).parent.parent
-sys.path.append(str(project_root))
+project_root = Path(__file__).resolve().parent.parent
+if str(project_root) not in sys.path:
+    sys.path.append(str(project_root))
 
-from bridge.mt5_client import MT5Client
+# Force add DiscoveryEngine to path to allow direct imports of bridge/logic
+discovery_dir = project_root / "DiscoveryEngine"
+if str(discovery_dir) not in sys.path:
+    sys.path.append(str(discovery_dir))
+
+try:
+    from bridge.mt5_client import MT5Client
+except ImportError:
+    # If that fails for some reason (e.g. name conflict), try DiscoveryEngine prefix but that triggers __init__
+    # So we prefer this way.
+    logger.error("Could not import bridge.mt5_client even with DiscoveryEngine in path")
+    raise
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)

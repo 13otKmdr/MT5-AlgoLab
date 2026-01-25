@@ -2,7 +2,7 @@
     "description": "Crypto Discovery - D1 Timeframe (BTC Futures)",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "symbol_suffix": "",
         "timeframe": [

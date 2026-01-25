@@ -9,3 +9,4 @@ output/
 production_builds/FTMO-Discovery/output/
 database/*.json
 DiscoveryEngine/database/*.json
+node_runtime/

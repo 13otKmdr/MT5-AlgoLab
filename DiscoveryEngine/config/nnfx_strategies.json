@@ -2,7 +2,7 @@
     "description": "NNFX Discovery Configuration (Quick Test)",
     "symbol_settings": {
         "symbols": [
-            "USDJPY"
+            "USDJPY.sim"
         ],
         "timeframe": [
             "M15",

@@ -2,7 +2,7 @@
     "description": "Stage 4: Volume Discovery - Crypto D1",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "timeframe": "D1",
         "data_count": 2000,

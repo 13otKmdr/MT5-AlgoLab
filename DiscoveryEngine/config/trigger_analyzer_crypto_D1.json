@@ -2,7 +2,7 @@
     "description": "Crypto Trigger Analyzer - D1 Timeframe (BTC Futures)",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "timeframe": "D1",
         "data_count": 2000,

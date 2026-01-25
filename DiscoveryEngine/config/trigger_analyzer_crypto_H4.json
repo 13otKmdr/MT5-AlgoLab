@@ -2,7 +2,7 @@
     "description": "Crypto Trigger Analyzer - H4 Timeframe (BTC Futures)",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "timeframe": "H4",
         "data_count": 5000,

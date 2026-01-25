@@ -2,7 +2,7 @@
     "description": "Stage 3: Baseline Discovery - Crypto H1",
     "symbol_settings": {
         "symbols": [
-            "BTCF26"
+            "BTCF26.sim"
         ],
         "timeframe": "H1",
         "data_count": 5000,
