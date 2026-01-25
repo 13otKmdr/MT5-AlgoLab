@@ -469,12 +469,20 @@ class IndicatorLibrary:
         """Schaff Trend Cycle"""
         macd = pd.Series(prices).ewm(span=fast).mean().values - pd.Series(prices).ewm(span=slow).mean().values
         
-        stoch_k = np.zeros(len(prices))
-        for i in range(cycle, len(prices)):
-            max_macd = np.max(macd[i-cycle:i])
-            min_macd = np.min(macd[i-cycle:i])
-            if max_macd != min_macd:
-                stoch_k[i] = ((macd[i] - min_macd) / (max_macd - min_macd)) * 100
+        # Vectorized implementation
+        s = pd.Series(macd)
+        # Shift by 1 because original loop used past 'cycle' values (excluding current)
+        min_macd = s.rolling(window=cycle).min().shift(1).values
+        max_macd = s.rolling(window=cycle).max().shift(1).values
+
+        numerator = (macd - min_macd) * 100
+        denominator = max_macd - min_macd
+
+        # Initialize with 0.0 to match original behavior (and handle start period)
+        stoch_k = np.full_like(macd, 0.0, dtype=np.float64)
+
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        stoch_k[mask] = numerator[mask] / denominator[mask]
         
         return pd.Series(stoch_k).ewm(span=3).mean().values
     
@@ -571,17 +579,41 @@ class IndicatorLibrary:
         ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
         macd = ema_fast - ema_slow
         
-        # Stochastic of MACD
+        # Stochastic of MACD (Vectorized)
         def stoch_rsi(data, period):
-            result = np.zeros_like(data)
-            for i in range(period, len(data)):
-                window = data[i-period+1:i+1]
-                min_val = np.min(window)
-                max_val = np.max(window)
-                if max_val - min_val != 0:
-                    result[i] = (data[i] - min_val) / (max_val - min_val) * 100
-                else:
-                    result[i] = 50
+            s = pd.Series(data)
+            min_val = s.rolling(window=period).min().values
+            max_val = s.rolling(window=period).max().values
+
+            numerator = (data - min_val) * 100
+            denominator = max_val - min_val
+
+            # Initialize with default value (50) for cases where denominator is 0
+            # Explicitly use float64 to prevent int type inference from input data
+            result = np.full_like(data, 50.0, dtype=np.float64)
+
+            # Perform division where safe
+            mask = (denominator != 0) & (~np.isnan(denominator))
+            result[mask] = numerator[mask] / denominator[mask]
+
+            # Match original behavior: values before period are 0
+            if len(result) > period:
+                result[:period] = 0.0
+            result = np.zeros_like(data, dtype=np.float64)
+
+            if len(data) > period:
+                # Default to 50.0 where calculation can't happen or denominator is 0
+                calc_slice = np.full(len(data) - period, 50.0, dtype=np.float64)
+
+                num_slice = numerator[period:]
+                denom_slice = denominator[period:]
+
+                valid = (denom_slice != 0) & (~np.isnan(denom_slice))
+
+                np.divide(num_slice, denom_slice, out=calc_slice, where=valid)
+
+                result[period:] = calc_slice
+
             return result
         
         stc1 = stoch_rsi(macd, period)
