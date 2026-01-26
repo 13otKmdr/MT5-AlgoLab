@@ -10,6 +10,8 @@ Automated trading strategy discovery and backtesting system for NNFX (No Nonsens
 
 **Critical Requirement:** MT5 terminal must be running for all discovery/backtesting operations.
 
+> **RSI EXCLUSION WARNING:** Do NOT use RSI as a Trigger or Exit indicator. It generates zero-trade strategies in the current implementation. See [directives/DO_NOT_USE_RSI.md](directives/DO_NOT_USE_RSI.md) for details.
+
 ### System Architecture
 
 ```
@@ -63,6 +65,18 @@ Each stage builds on previous results via progressive filtering. Note: Despite t
 | **Portfolio backtest** | `python execution/run_optimized_portfolio.py` |
 | **View results** | `python execution/show_discovery_results.py --days 7` |
 
+### FTMO Discovery (Asset Categories)
+
+Run discovery for specific FTMO asset categories:
+
+```bash
+# Supported categories: crypto, commodities, indices, spot_fx_tier1-4
+python execution/run_ftmo_category_discovery.py --category crypto
+python execution/run_ftmo_category_discovery.py --category commodities
+```
+
+Each category uses specialized configs with appropriate symbols and parameters.
+
 ### Parallel Execution (Multi-Timeframe)
 
 Run discovery in parallel terminals for each timeframe, then merge:
@@ -76,10 +90,13 @@ Run discovery in parallel terminals for each timeframe, then merge:
 
 ### Configuration System
 
-Configs are parameterized by timeframe and stage:
-- `DiscoveryEngine/config/trigger_analyzer_H1.json`
-- `DiscoveryEngine/config/confirmation_analyzer_H1.json`
-- Output: `database/nnfx_candidates_H1.json`
+Configs are parameterized by **stage**, **category**, and **timeframe**:
+- Basic forex: `DiscoveryEngine/config/trigger_analyzer_H1.json`
+- Asset-specific: `DiscoveryEngine/config/trigger_analyzer_crypto_H4.json`
+- Categories: `spot_fx_tier1-4`, `commodities`, `crypto`, `indices`
+- Output patterns: `database/nnfx_candidates_{timeframe}.json`
+
+The system automatically selects configs based on the discovery command arguments.
 
 ### Python Indicators Library
 
@@ -135,3 +152,4 @@ When scripts fail: Read error → Fix → Retry → Update directive to prevent 
 | `directives/system_validation_master.md` | Validation SOP |
 | `directives/DO_NOT_USE_RSI.md` | Critical RSI exclusion warning |
 | `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
+| `production_builds/` | Deployment-ready builds for specific environments |
