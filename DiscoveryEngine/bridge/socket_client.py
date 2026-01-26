@@ -11,7 +11,9 @@ logger = logging.getLogger(__name__)
 
 class SocketClient:
     """Socket client for MT5 LogicLink bridge"""
-    
+
+    FORBIDDEN_CHARS = ["|", "\n", "\r", ","]
+
     def __init__(self, host: str = "127.0.0.1", port: int = 5556):
         self.host = host
         self.port = port
@@ -23,8 +25,7 @@ class SocketClient:
         Strictly forbids '|', newline characters, and commas (as commas are used for param separation).
         """
         s_value = str(value)
-        forbidden = ["|", "\n", "\r", ","]
-        if any(char in s_value for char in forbidden):
+        if any(char in s_value for char in self.FORBIDDEN_CHARS):
             logger.error(f"Security: Invalid character found in {field_name}")
             raise ValueError(f"Invalid characters in {field_name}: '{s_value}'")
 
@@ -89,9 +90,8 @@ class SocketClient:
         # 3. Validate Params and prepare safe strings
         safe_params = []
         for i, p in enumerate(params):
-            s_p = str(p)
-            self._validate_input(s_p, f"param[{i}]")
-            safe_params.append(s_p)
+            self._validate_input(p, f"param[{i}]")
+            safe_params.append(str(p))
 
         if not self.sock:
             if not self.connect():

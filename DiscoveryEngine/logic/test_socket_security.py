@@ -1,5 +1,4 @@
 
-import pytest
 import unittest
 from DiscoveryEngine.bridge.socket_client import SocketClient
 
@@ -34,11 +33,8 @@ class TestSocketSecurity(unittest.TestCase):
     def test_valid_inputs(self):
         client = SocketClient()
         # Should not raise exception
-        try:
-            client._validate_input("valid_value", "test_field")
-            client._validate_input("123.45", "number_string")
-        except ValueError:
-            self.fail("_validate_input raised ValueError unexpectedly!")
+        client._validate_input("valid_value", "test_field")
+        client._validate_input("123.45", "number_string")
 
 if __name__ == '__main__':
     unittest.main()
