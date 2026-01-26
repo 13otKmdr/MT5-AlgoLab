@@ -1,0 +1,137 @@
+{
+  "generated": "2026-01-25T16:50:21.766065",
+  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H1.json",
+  "timeframe": "H1",
+  "count": 3,
+  "strategies": [
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.1158128799546511,
+      "discovery_win_rate": 0.45555555555555555,
+      "discovery_timestamp": "2026-01-25T16:40:31.347243"
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.3600024132339074,
+      "discovery_win_rate": 0.6266666666666667,
+      "discovery_timestamp": "2026-01-25T16:40:31.452113"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.5029206331318162,
+      "discovery_win_rate": 0.5833333333333334,
+      "discovery_timestamp": "2026-01-25T16:40:31.556310"
+    }
+  ]
+}

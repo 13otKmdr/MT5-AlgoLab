@@ -1,0 +1,335 @@
+{
+  "generated": "2026-01-25T16:35:38.899554",
+  "source": "StrategyFactory\\candidates\\spot_fx_tier1_H1.json",
+  "timeframe": "H1",
+  "total_strategies": 16,
+  "strategies_processed": 16,
+  "results": [
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "ADX",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 44,
+      "win_rate": 0.7272727272727273,
+      "total_pips": 410.3964285714202,
+      "profit_factor": 1.382548400582355,
+      "max_drawdown_pct": 0.06108750000001237,
+      "sharpe_ratio": 2.3254909928076355,
+      "discovery_score": 0.2849595862235329,
+      "discovery_win_rate": 0.6304347826086957
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": "Momentum",
+      "confirmation": "Stochastic",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 180,
+      "win_rate": 0.5444444444444444,
+      "total_pips": 253.7821428571396,
+      "profit_factor": 1.0569488083582321,
+      "max_drawdown_pct": 0.12622499999994033,
+      "sharpe_ratio": 0.37621173524657264,
+      "discovery_score": 0.29171608544757766,
+      "discovery_win_rate": 0.6276595744680851
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": "DMI",
+      "confirmation": "DMI",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 188,
+      "win_rate": 0.5212765957446809,
+      "total_pips": 28.717857142848114,
+      "profit_factor": 0.6188130248725908,
+      "max_drawdown_pct": 0.9455500000000757,
+      "sharpe_ratio": -3.3894923336951437,
+      "discovery_score": 0.14317652616238458,
+      "discovery_win_rate": 0.4672489082969432
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "ADX",
+      "baseline": "HullMA",
+      "volume": "WAE",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 124,
+      "win_rate": 0.5080645161290323,
+      "total_pips": 9.905392857142203,
+      "profit_factor": 0.5399970422829122,
+      "max_drawdown_pct": 0.06101541071424436,
+      "sharpe_ratio": -4.423649672765189,
+      "discovery_score": 0.12300569074480401,
+      "discovery_win_rate": 0.5030674846625767
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0,
+      "discovery_win_rate": 0
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": "PPO",
+      "confirmation": "DMI",
+      "baseline": "EMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.4152538399492787,
+      "discovery_win_rate": 0.5348837209302325
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.8434864104967161,
+      "discovery_win_rate": 1.0
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.3552076782952565,
+      "discovery_win_rate": 1.0
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 1,
+      "win_rate": 0.0,
+      "total_pips": -3.5999999999991594,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0036000000000058208,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 1.4957729367639996,
+      "discovery_win_rate": 1.0
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "OBV",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 1,
+      "win_rate": 0.0,
+      "total_pips": -11.303571428571413,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.011303571428579743,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.15082984150603568,
+      "discovery_win_rate": 0.5172413793103449
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 37,
+      "win_rate": 0.43243243243243246,
+      "total_pips": -51.38928571428725,
+      "profit_factor": 0.41662236537619507,
+      "max_drawdown_pct": 0.143866071428547,
+      "sharpe_ratio": -6.453327682210781,
+      "discovery_score": 0.20543211780888324,
+      "discovery_win_rate": 0.47560975609756095
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": "Momentum",
+      "confirmation": "DMI",
+      "baseline": "ZLEMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 71,
+      "win_rate": 0.4647887323943662,
+      "total_pips": -81.34285714285984,
+      "profit_factor": 0.4278839163686014,
+      "max_drawdown_pct": 0.23150357142865688,
+      "sharpe_ratio": -5.663224098517303,
+      "discovery_score": 0.24674164489816838,
+      "discovery_win_rate": 0.5327868852459017
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 50,
+      "win_rate": 0.42,
+      "total_pips": -97.7928571428599,
+      "profit_factor": 0.4124940838542218,
+      "max_drawdown_pct": 0.2796374999999716,
+      "sharpe_ratio": -6.492282193015046,
+      "discovery_score": 0.27991223367476803,
+      "discovery_win_rate": 0.6210526315789474
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": "Momentum",
+      "confirmation": "Stochastic",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 147,
+      "win_rate": 0.4897959183673469,
+      "total_pips": -133.09285714285457,
+      "profit_factor": 0.5949238236832974,
+      "max_drawdown_pct": 0.3018196428571537,
+      "sharpe_ratio": -3.339158429933667,
+      "discovery_score": 0.2793542722222988,
+      "discovery_win_rate": 0.5414364640883977
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": "Vortex",
+      "confirmation": "DMI",
+      "baseline": "ZLEMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 193,
+      "win_rate": 0.44559585492227977,
+      "total_pips": -181.36785714288254,
+      "profit_factor": 0.6139759481761754,
+      "max_drawdown_pct": 0.8128053571428426,
+      "sharpe_ratio": -3.0715531193002175,
+      "discovery_score": 0.1728822124523683,
+      "discovery_win_rate": 0.5225225225225225
+    },
+    {
+      "symbol": "USDSEK",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "Vortex",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 173,
+      "win_rate": 0.45664739884393063,
+      "total_pips": -1772.5321428571128,
+      "profit_factor": 0.7169081711015324,
+      "max_drawdown_pct": 4.237362500000109,
+      "sharpe_ratio": -2.042471734245538,
+      "discovery_score": 0.2419069860275838,
+      "discovery_win_rate": 0.5428571428571428
+    }
+  ]
+}

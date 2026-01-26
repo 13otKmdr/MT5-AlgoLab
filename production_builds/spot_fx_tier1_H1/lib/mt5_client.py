@@ -1,0 +1,259 @@
+"""
+MT5 Client Bridge for Discovery Engine
+Uses the official MetaTrader5 Python package
+"""
+import MetaTrader5 as mt5
+import numpy as np
+import pandas as pd
+from typing import Dict, List, Any, Optional, Tuple
+from datetime import datetime
+import logging
+
+
+
+logger = logging.getLogger(__name__)
+
+# Timeframe mapping
+TIMEFRAMES = {
+    "M1": mt5.TIMEFRAME_M1,
+    "M5": mt5.TIMEFRAME_M5,
+    "M15": mt5.TIMEFRAME_M15,
+    "M30": mt5.TIMEFRAME_M30,
+    "H1": mt5.TIMEFRAME_H1,
+    "H4": mt5.TIMEFRAME_H4,
+    "D1": mt5.TIMEFRAME_D1,
+    "W1": mt5.TIMEFRAME_W1,
+    "MN1": mt5.TIMEFRAME_MN1,
+}
+
+TIMEFRAME_MINUTES = {
+    "M1": 1, "M5": 5, "M15": 15, "M30": 30,
+    "H1": 60, "H4": 240, "D1": 1440,
+    "W1": 10080, "MN1": 43200
+}
+
+
+class MT5Client:
+    """MetaTrader5 Client using official Python package"""
+
+    def __init__(self, path: str = None):
+        """
+        Initialize MT5 Client
+
+        Args:
+            path: Optional path to MT5 terminal executable
+        """
+        self.path = path
+        self._connected = False
+        
+        self.custom_handles = {} # id -> (name, symbol, timeframe, params)
+        self._next_custom_id = -1
+        
+        # Load plugin registry on init
+        try:
+            pass
+            logger.info(f"Loaded {len(IndicatorRegistry.list_indicators())} indicators from plugins")
+        except Exception as e:
+            logger.error(f"Failed to load indicator plugins: {e}")
+
+    def connect(self) -> bool:
+        """
+        Initialize connection to MT5 terminal
+
+        Returns:
+            True if connection successful, False otherwise
+        """
+        try:
+            if self.path:
+                initialized = mt5.initialize(path=self.path)
+            else:
+                initialized = mt5.initialize()
+
+            if not initialized:
+                error = mt5.last_error()
+                logger.error(f"MT5 initialization failed: {error}")
+                return False
+
+            self._connected = True
+            terminal_info = mt5.terminal_info()
+            logger.info(f"Connected to MT5: {terminal_info.name} (Build {terminal_info.build})")
+            return True
+
+        except Exception as e:
+            logger.error(f"Connection error: {e}")
+            return False
+
+    def disconnect(self):
+        """Shutdown MT5 connection"""
+        mt5.shutdown()
+        
+        self._connected = False
+        logger.info("Disconnected from MT5")
+
+    @property
+    def is_connected(self) -> bool:
+        """Check if connected to MT5"""
+        return self._connected and mt5.terminal_info() is not None
+
+    def heartbeat(self) -> bool:
+        """
+        Check MT5 terminal health
+
+        Returns:
+            True if terminal is responsive
+        """
+        try:
+            info = mt5.terminal_info()
+            return info is not None
+        except Exception:
+            return False
+
+    def get_price_data(
+        self,
+        symbol: str,
+        timeframe: str = "H1",
+        count: int = 1000,
+        start_pos: int = 0
+    ) -> Optional[pd.DataFrame]:
+        """
+        Get OHLCV price data from MT5
+
+        Args:
+            symbol: Trading symbol (e.g., "EURUSD")
+            timeframe: Timeframe string (M1, M5, H1, D1, etc.)
+            count: Number of bars to retrieve
+            start_pos: Starting position (0 = current bar)
+
+        Returns:
+            DataFrame with columns: time, open, high, low, close, tick_volume, spread, real_volume
+        """
+        if not self._connected:
+            logger.error("Not connected to MT5")
+            return None
+
+        tf = TIMEFRAMES.get(timeframe.upper())
+        if tf is None:
+            logger.error(f"Invalid timeframe: {timeframe}")
+            return None
+
+        try:
+            rates = mt5.copy_rates_from_pos(symbol, tf, start_pos, count)
+            if rates is None or len(rates) == 0:
+                error = mt5.last_error()
+                logger.error(f"Failed to get rates for {symbol}: {error}")
+                return None
+
+            df = pd.DataFrame(rates)
+            df['time'] = pd.to_datetime(df['time'], unit='s')
+            return df
+
+        except Exception as e:
+            logger.error(f"Error getting price data: {e}")
+            return None
+
+    def get_close_prices(
+        self,
+        symbol: str,
+        timeframe: str = "H1",
+        count: int = 1000,
+        start_pos: int = 0
+    ) -> Optional[np.ndarray]:
+        """
+        Get close price array
+
+        Args:
+            symbol: Trading symbol
+            timeframe: Timeframe string
+            count: Number of values
+            start_pos: Starting position
+
+        Returns:
+            NumPy array of close prices
+        """
+        df = self.get_price_data(symbol, timeframe, count, start_pos)
+        if df is not None:
+            return df['close'].values
+        return None
+
+    def get_symbols(self) -> List[str]:
+        """Get list of available symbols"""
+        if not self._connected:
+            return []
+        symbols = mt5.symbols_get()
+        return [s.name for s in symbols] if symbols else []
+
+    def get_account_info(self) -> Optional[Dict]:
+        """Get account information"""
+        if not self._connected:
+            return None
+        info = mt5.account_info()
+        if info:
+            return info._asdict()
+        return None
+
+    def get_indicator_data(
+        self,
+        symbol: str,
+        timeframe: str,
+        name: str,
+        params: Any,
+        count: int
+    ) -> Optional[np.ndarray]:
+        """
+        Get indicator data using Plugin Architecture
+        """
+        name_up = name.upper()
+        
+        # Look up plugin class
+        IndicatorClass = IndicatorRegistry.get_indicator(name_up)
+        
+        if IndicatorClass:
+            try:
+                # Instantiate
+                indicator = IndicatorClass()
+                
+                # Fetch base data for calculations
+                df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
+                if df is None: return None
+                
+                # Prepare kwargs (open_p to avoid Python built-in name conflict)
+                kwargs = {
+                    'open_p': df['open'].values,
+                    'high': df['high'].values,
+                    'low': df['low'].values,
+                    'close': df['close'].values,
+                    'volume': df['tick_volume'].values,
+                }
+                
+                # Clean params if necessary
+                if isinstance(params, dict):
+                    kwargs.update(params)
+                
+                # Calculate
+                data = indicator.calculate(**kwargs)
+                
+                # Return last 'count' values
+                return data[-count:]
+                
+            except Exception as e:
+                logger.error(f"Error executing plugin {name}: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+                return None
+                
+        else:
+            logger.error(f"Indicator plugin {name_up} not found in registry")
+            return None
+
+    def __enter__(self):
+        """Context manager entry"""
+        self.connect()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Context manager exit"""
+        self.disconnect()
+
+
+# Backwards compatibility alias
+ZMQClient = MT5Client

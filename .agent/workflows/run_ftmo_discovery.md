@@ -4,7 +4,7 @@ description: Run FTMO 7-category discovery pipeline on VPS
 
 # FTMO Category Discovery Pipeline
 
-Run the complete NNFX discovery pipeline for all 7 FTMO asset categories.
+Run the complete NNFX discovery pipeline for all 7 FTMO asset categories across **H1, H4, and D1** timeframes.
 
 ## Prerequisites
 - MT5 terminal running with FTMO account logged in

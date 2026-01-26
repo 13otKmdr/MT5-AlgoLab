@@ -1,0 +1,421 @@
+{
+  "generated": "2026-01-25T16:02:43.912229",
+  "source": "StrategyFactory\\candidates\\spot_fx_tier2_H1.json",
+  "timeframe": "H1",
+  "total_strategies": 20,
+  "strategies_processed": 20,
+  "results": [
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "Stochastic",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 244,
+      "win_rate": 0.5040983606557377,
+      "total_pips": 429.86785714282973,
+      "profit_factor": 0.6281274189981167,
+      "max_drawdown_pct": 1.7599232142856271,
+      "sharpe_ratio": -3.45710172308552,
+      "discovery_score": 0.17784877959190748,
+      "discovery_win_rate": 0.5315315315315315
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "Vortex",
+      "baseline": "HullMA",
+      "volume": "WAE",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 109,
+      "win_rate": 0.5412844036697247,
+      "total_pips": 361.61785714285486,
+      "profit_factor": 0.6314648998945187,
+      "max_drawdown_pct": 0.6006321428571392,
+      "sharpe_ratio": -3.354617691140946,
+      "discovery_score": 0.3178289206930729,
+      "discovery_win_rate": 0.5407407407407407
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "DMI",
+      "baseline": "ZLEMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 94,
+      "win_rate": 0.5957446808510638,
+      "total_pips": 233.67499999999382,
+      "profit_factor": 0.8727351763860554,
+      "max_drawdown_pct": 0.1506017857142797,
+      "sharpe_ratio": -0.8946653777104263,
+      "discovery_score": 0.43269448050239795,
+      "discovery_win_rate": 0.5858585858585859
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "ADX",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 29,
+      "win_rate": 0.6206896551724138,
+      "total_pips": 232.68214285713782,
+      "profit_factor": 0.7832233495917946,
+      "max_drawdown_pct": 0.20113392857148937,
+      "sharpe_ratio": -1.7365992942120594,
+      "discovery_score": 0.35755828338310774,
+      "discovery_win_rate": 0.7307692307692307
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "ADX",
+      "baseline": "ZLEMA",
+      "volume": "OBV",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 29,
+      "win_rate": 0.5862068965517241,
+      "total_pips": 146.88214285714025,
+      "profit_factor": 0.6865170068027164,
+      "max_drawdown_pct": 0.18287678571428842,
+      "sharpe_ratio": -2.7238488124877174,
+      "discovery_score": 0.29693321132893813,
+      "discovery_win_rate": 0.625
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "ADX",
+      "baseline": "EMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 83,
+      "win_rate": 0.5783132530120482,
+      "total_pips": 141.27057142857177,
+      "profit_factor": 0.8339761188357562,
+      "max_drawdown_pct": 0.07480135714289646,
+      "sharpe_ratio": -1.2733249489022866,
+      "discovery_score": 0.2665894171738206,
+      "discovery_win_rate": 0.6071428571428571
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 132,
+      "win_rate": 0.5151515151515151,
+      "total_pips": 135.84999999999516,
+      "profit_factor": 0.6927544351073716,
+      "max_drawdown_pct": 0.2201714285714115,
+      "sharpe_ratio": -2.490769609053102,
+      "discovery_score": 0.10173406725463617,
+      "discovery_win_rate": 0.5175438596491229
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": "DMI",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 36,
+      "win_rate": 0.5555555555555556,
+      "total_pips": 78.57857142856693,
+      "profit_factor": 0.6617984468760929,
+      "max_drawdown_pct": 0.11025535714290528,
+      "sharpe_ratio": -2.972909859924155,
+      "discovery_score": 0.15003442203826514,
+      "discovery_win_rate": 0.6212121212121212
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "ADX",
+      "baseline": "ZLEMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 89,
+      "win_rate": 0.4943820224719101,
+      "total_pips": 64.69285714286181,
+      "profit_factor": 0.6672778368004454,
+      "max_drawdown_pct": 0.1345428571429693,
+      "sharpe_ratio": -2.7305603326011134,
+      "discovery_score": 0.19524616889301052,
+      "discovery_win_rate": 0.6268656716417911
+    },
+    {
+      "symbol": "EURHUF",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 1,
+      "win_rate": 1.0,
+      "total_pips": 6.899999999995998,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.7387244852073404,
+      "discovery_win_rate": 1.0
+    },
+    {
+      "symbol": "USDCNH",
+      "timeframe": "H1",
+      "trigger": "PPO",
+      "confirmation": "Vortex",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.12204012755124123,
+      "discovery_win_rate": 0.5357142857142857
+    },
+    {
+      "symbol": "EURCZK",
+      "timeframe": "H1",
+      "trigger": "WilliamsR",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 0,
+      "win_rate": 0.0,
+      "total_pips": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_ratio": 0.0,
+      "discovery_score": 0.004657052453494512,
+      "discovery_win_rate": 1.0
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "CCI",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 31,
+      "win_rate": 0.5161290322580645,
+      "total_pips": -4.385714285712101,
+      "profit_factor": 0.5634141869114081,
+      "max_drawdown_pct": 0.1974607142856803,
+      "sharpe_ratio": -4.165239331445597,
+      "discovery_score": 0.5430942681288424,
+      "discovery_win_rate": 0.6086956521739131
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "DMI",
+      "baseline": "HullMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 25,
+      "win_rate": 0.4,
+      "total_pips": -134.34642857142578,
+      "profit_factor": 0.293834265044395,
+      "max_drawdown_pct": 0.2514857142857545,
+      "sharpe_ratio": -9.018919728185187,
+      "discovery_score": 0.08816331026440737,
+      "discovery_win_rate": 0.4528301886792453
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "DMI",
+      "baseline": "ZLEMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 81,
+      "win_rate": 0.4691358024691358,
+      "total_pips": -207.95357142856744,
+      "profit_factor": 0.4225696549963312,
+      "max_drawdown_pct": 0.8156732142856526,
+      "sharpe_ratio": -6.34166348073138,
+      "discovery_score": 0.15006646519199646,
+      "discovery_win_rate": 0.5283018867924528
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "Stochastic",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 213,
+      "win_rate": 0.4788732394366197,
+      "total_pips": -381.1107142856916,
+      "profit_factor": 0.4925633938842597,
+      "max_drawdown_pct": 2.2396035714286517,
+      "sharpe_ratio": -5.253951747908459,
+      "discovery_score": 0.19727080777601377,
+      "discovery_win_rate": 0.5117370892018779
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "Stochastic",
+      "baseline": "ZLEMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 150,
+      "win_rate": 0.41333333333333333,
+      "total_pips": -572.6321428571566,
+      "profit_factor": 0.36079150807101074,
+      "max_drawdown_pct": 1.3426249999999345,
+      "sharpe_ratio": -7.625148342144844,
+      "discovery_score": 0.20886182328312836,
+      "discovery_win_rate": 0.562962962962963
+    },
+    {
+      "symbol": "USDPLN",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "DMI",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 140,
+      "win_rate": 0.4785714285714286,
+      "total_pips": -1194.34285714286,
+      "profit_factor": 0.6027086565366451,
+      "max_drawdown_pct": 2.255048214285762,
+      "sharpe_ratio": -3.053482242142778,
+      "discovery_score": 0.26259258716760076,
+      "discovery_win_rate": 0.5164835164835165
+    },
+    {
+      "symbol": "EURPLN",
+      "timeframe": "H1",
+      "trigger": "CCI",
+      "confirmation": "DMI",
+      "baseline": "ZLEMA",
+      "volume": "OBV",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 14
+      },
+      "trades": 118,
+      "win_rate": 0.3983050847457627,
+      "total_pips": -1292.8714285714984,
+      "profit_factor": 0.306947248864196,
+      "max_drawdown_pct": 1.9991267857143793,
+      "sharpe_ratio": -7.194856387465318,
+      "discovery_score": 0.09723991862495479,
+      "discovery_win_rate": 0.515748031496063
+    },
+    {
+      "symbol": "USDHUF",
+      "timeframe": "H1",
+      "trigger": "Momentum",
+      "confirmation": "DMI",
+      "baseline": "HullMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 149,
+      "win_rate": 0.46308724832214765,
+      "total_pips": -1369.4000000000017,
+      "profit_factor": 0.4731630295085272,
+      "max_drawdown_pct": 4.065571428571348,
+      "sharpe_ratio": -5.477850092741119,
+      "discovery_score": 0.21080102891336627,
+      "discovery_win_rate": 0.5378787878787878
+    }
+  ]
+}

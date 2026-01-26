@@ -1,0 +1,42 @@
+{
+    "exits": [
+        {
+            "name": "TRIX",
+            "params": {
+                "period": 7
+            },
+            "signal_type": "cross_zero"
+        },
+        {
+            "name": "TRIX",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "cross_zero"
+        },
+        {
+            "name": "ALMA",
+            "params": {
+                "period": 9,
+                "sigma": 6,
+                "offset": 0.85
+            },
+            "signal_type": "cross_price"
+        },
+        {
+            "name": "CCI",
+            "params": {
+                "period": 14
+            },
+            "signal_type": "threshold",
+            "threshold": 100
+        },
+        {
+            "name": "SSL",
+            "params": {
+                "period": 10
+            },
+            "signal_type": "cross_zero"
+        }
+    ]
+}

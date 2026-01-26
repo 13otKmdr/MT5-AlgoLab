@@ -1,0 +1,75 @@
+{
+    "description": "Stage 5: Exit Analyzer - H1 Timeframe",
+    "volume_results_file": "volume_analysis_H1.json",
+    "output_file": "nnfx_candidates_H1.json",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD",
+            "EURGBP", "EURJPY", "EURCHF", "EURAUD", "EURCAD", "EURNZD",
+            "GBPJPY", "GBPCHF", "GBPAUD", "GBPCAD", "GBPNZD",
+            "AUDJPY", "AUDCHF", "AUDCAD", "AUDNZD",
+            "NZDJPY", "CADJPY", "CHFJPY", "CADCHF", "NZDCHF", "NZDCAD"
+        ],
+        "timeframe": "H1",
+        "data_count": 5000
+    },
+    "risk_management": {
+        "atr_period": 14,
+        "sl_multiplier": 1.5,
+        "tp_multiplier": 1.0,
+        "max_hold_candles": 50
+    },
+    "exits": [
+        {
+            "name": "TRIX",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "RSI",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "CCI",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "Momentum",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "ROC",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "Stochastic",
+            "params": {"k_period": 7},
+            "param_ranges": {"k_period": [5, 14, 3]}
+        },
+        {
+            "name": "WilliamsR",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "Aroon",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "FisherTransform",
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 14, 3]}
+        },
+        {
+            "name": "AwesomeOscillator",
+            "params": {}
+        }
+    ],
+    "min_trades": 10,
+    "ranking_method": "composite"
+}
