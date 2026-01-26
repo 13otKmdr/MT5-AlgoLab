@@ -17,15 +17,14 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
-        result = np.zeros_like(prices)
+        result = np.zeros_like(prices, dtype=np.float64)
         weights = np.zeros(period)
         
         for i in range(period):
             weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(prices)):
-            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
+        result[period - 1:] = np.convolve(prices, weights[::-1], mode='valid')
         return result
     
     @staticmethod
@@ -184,27 +183,44 @@ class IndicatorLibrary:
     @staticmethod
     def stochastic(high: np.ndarray, low: np.ndarray, close: np.ndarray, k_period: int = 14) -> np.ndarray:
         """Stochastic %K"""
-        stoch_k = np.zeros(len(close))
-        for i in range(k_period - 1, len(close)):
-            highest_high = np.max(high[i - k_period + 1:i + 1])
-            lowest_low = np.min(low[i - k_period + 1:i + 1])
-            if highest_high != lowest_low:
-                stoch_k[i] = ((close[i] - lowest_low) / (highest_high - lowest_low)) * 100
-            else:
-                stoch_k[i] = 50
+        highest_high = pd.Series(high).rolling(window=k_period).max().values
+        lowest_low = pd.Series(low).rolling(window=k_period).min().values
+
+        # Calculate numerator and denominator
+        numerator = (close - lowest_low) * 100
+        denominator = highest_high - lowest_low
+
+        # Initialize with default value (50) for cases where denominator is 0
+        stoch_k = np.full_like(close, 50.0, dtype=np.float64)
+
+        # Perform division where safe
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        stoch_k[mask] = numerator[mask] / denominator[mask]
+
+        # Match original behavior: values before period are 0
+        stoch_k[:k_period-1] = 0.0
+
         return stoch_k
     
     @staticmethod
     def williams_r(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
         """Williams %R"""
-        williams = np.zeros(len(close))
-        for i in range(period - 1, len(close)):
-            highest_high = np.max(high[i - period + 1:i + 1])
-            lowest_low = np.min(low[i - period + 1:i + 1])
-            if highest_high != lowest_low:
-                williams[i] = ((highest_high - close[i]) / (highest_high - lowest_low)) * -100
-            else:
-                williams[i] = -50
+        highest_high = pd.Series(high).rolling(window=period).max().values
+        lowest_low = pd.Series(low).rolling(window=period).min().values
+
+        numerator = (highest_high - close) * -100
+        denominator = highest_high - lowest_low
+
+        # Initialize with default value (-50) for cases where denominator is 0
+        williams = np.full_like(close, -50.0, dtype=np.float64)
+
+        # Perform division where safe
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        williams[mask] = numerator[mask] / denominator[mask]
+
+        # Match original behavior: values before period are 0
+        williams[:period-1] = 0.0
+
         return williams
     
     @staticmethod
@@ -239,18 +255,22 @@ class IndicatorLibrary:
     @staticmethod
     def roc(prices: np.ndarray, period: int = 12) -> np.ndarray:
         """Rate of Change"""
-        roc = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            if prices[i - period] != 0:
-                roc[i] = ((prices[i] - prices[i - period]) / prices[i - period]) * 100
+        roc = np.zeros_like(prices, dtype=np.float64)
+        prev = prices[:-period]
+        curr = prices[period:]
+        mask = prev != 0
+
+        # Calculate only where previous price is not zero
+        if np.any(mask):
+            roc[period:][mask] = ((curr[mask] - prev[mask]) / prev[mask]) * 100
+
         return roc
     
     @staticmethod
     def momentum(prices: np.ndarray, period: int = 10) -> np.ndarray:
         """Momentum"""
-        mom = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            mom[i] = prices[i] - prices[i - period]
+        mom = np.zeros_like(prices, dtype=np.float64)
+        mom[period:] = prices[period:] - prices[:-period]
         return mom
     
     @staticmethod
@@ -320,10 +340,15 @@ class IndicatorLibrary:
         """Chaikin Volatility"""
         hl_diff = high - low
         ema = pd.Series(hl_diff).ewm(span=period, adjust=False).mean().values
-        cv = np.zeros(len(high))
-        for i in range(period, len(high)):
-            if ema[i - period] != 0:
-                cv[i] = ((ema[i] - ema[i - period]) / ema[i - period]) * 100
+        cv = np.zeros_like(high, dtype=np.float64)
+
+        prev = ema[:-period]
+        curr = ema[period:]
+        mask = prev != 0
+
+        if np.any(mask):
+            cv[period:][mask] = ((curr[mask] - prev[mask]) / prev[mask]) * 100
+
         return cv
     
     @staticmethod
@@ -452,12 +477,20 @@ class IndicatorLibrary:
         """Schaff Trend Cycle"""
         macd = pd.Series(prices).ewm(span=fast).mean().values - pd.Series(prices).ewm(span=slow).mean().values
         
-        stoch_k = np.zeros(len(prices))
-        for i in range(cycle, len(prices)):
-            max_macd = np.max(macd[i-cycle:i])
-            min_macd = np.min(macd[i-cycle:i])
-            if max_macd != min_macd:
-                stoch_k[i] = ((macd[i] - min_macd) / (max_macd - min_macd)) * 100
+        # Vectorized implementation
+        s = pd.Series(macd)
+        # Shift by 1 because original loop used past 'cycle' values (excluding current)
+        min_macd = s.rolling(window=cycle).min().shift(1).values
+        max_macd = s.rolling(window=cycle).max().shift(1).values
+
+        numerator = (macd - min_macd) * 100
+        denominator = max_macd - min_macd
+
+        # Initialize with 0.0 to match original behavior (and handle start period)
+        stoch_k = np.full_like(macd, 0.0, dtype=np.float64)
+
+        mask = (denominator != 0) & (~np.isnan(denominator))
+        stoch_k[mask] = numerator[mask] / denominator[mask]
         
         return pd.Series(stoch_k).ewm(span=3).mean().values
     
@@ -529,3 +562,80 @@ class IndicatorLibrary:
             else:
                 explosion[i] = 0
         return explosion
+
+    @staticmethod
+    def waddah_attar_explosion(close: np.ndarray, sensitivity: int = 150) -> np.ndarray:
+        """Alias for WAE using close only (simplified)"""
+        # Simple MACD-based explosion detection
+        fast = 20
+        slow = 40
+        ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
+        macd = ema_fast - ema_slow
+        trend = macd - np.roll(macd, 1)
+        trend[np.isnan(trend)] = 0
+        return trend * sensitivity
+
+    @staticmethod
+    def schaff_trend_cycle(close: np.ndarray, period: int = 10, fast: int = 23, slow: int = 50) -> np.ndarray:
+        """
+        Schaff Trend Cycle (STC) - Combines MACD with stochastic
+        Returns: Value between 0-100, above 50 bullish, below 50 bearish
+        """
+        # Calculate MACD
+        ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
+        ema_slow = pd.Series(close).ewm(span=slow, adjust=False).mean().values
+        macd = ema_fast - ema_slow
+        
+        # Stochastic of MACD (Vectorized)
+        def stoch_rsi(data, period):
+            s = pd.Series(data)
+            min_val = s.rolling(window=period).min().values
+            max_val = s.rolling(window=period).max().values
+
+            numerator = (data - min_val) * 100
+            denominator = max_val - min_val
+
+            # Initialize with default value (50) for cases where denominator is 0
+            # Explicitly use float64 to prevent int type inference from input data
+            result = np.full_like(data, 50.0, dtype=np.float64)
+
+            # Perform division where safe
+            mask = (denominator != 0) & (~np.isnan(denominator))
+            result[mask] = numerator[mask] / denominator[mask]
+
+            # Match original behavior: values before period are 0
+            if len(result) > period:
+                result[:period] = 0.0
+            result = np.zeros_like(data, dtype=np.float64)
+
+            if len(data) > period:
+                # Default to 50.0 where calculation can't happen or denominator is 0
+                calc_slice = np.full(len(data) - period, 50.0, dtype=np.float64)
+
+                num_slice = numerator[period:]
+                denom_slice = denominator[period:]
+
+                valid = (denom_slice != 0) & (~np.isnan(denom_slice))
+
+                np.divide(num_slice, denom_slice, out=calc_slice, where=valid)
+
+                result[period:] = calc_slice
+
+            return result
+        
+        stc1 = stoch_rsi(macd, period)
+        
+        # Smooth with EMA
+        stc = pd.Series(stc1).ewm(span=3, adjust=False).mean().values
+        
+        # Second pass stochastic
+        stc2 = stoch_rsi(stc, period)
+        
+        # Final smoothing
+        result = pd.Series(stc2).ewm(span=3, adjust=False).mean().values
+        
+        # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
+        # For cross_zero normalization, shift to -50 to +50 range
+        return result - 50
+

@@ -1,5 +1,5 @@
 {
-    "description": "Stage 4: Volume Discovery - Spot Fx Tier1 H4",
+    "description": "Stage 4: Volume Discovery - Spot Fx Tier1 H4 (auto-scaled from H1 base)",
     "symbol_settings": {
         "symbols": [
             "EURUSD",
@@ -25,28 +25,21 @@
     },
     "baseline_results_file": "baseline_analysis_spot_fx_tier1_H4.json",
     "output_file": "volume_analysis_spot_fx_tier1_H4.json",
-    "top_n_per_symbol": 3,
+    "top_n_per_symbol": 0,
+    "ranking_method": "average_score",
     "volumes": [
         {
             "name": "WAE",
             "threshold": 0.0,
             "param_ranges": {
-                "sensitivity": [
-                    100,
-                    200,
-                    50
-                ]
+                "sensitivity": [100, 200, 50]
             }
         },
         {
             "name": "MFI",
             "threshold": 50.0,
             "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    5
-                ]
+                "period": [10, 20, 5]
             }
         },
         {
@@ -58,11 +51,7 @@
             "name": "CMF",
             "threshold": 0.0,
             "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    5
-                ]
+                "period": [10, 20, 5]
             }
         }
     ]

@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from DiscoveryEngine.bridge.mt5_client import MT5Client
+from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("BaselineAnalyzer")
@@ -50,7 +51,9 @@ class BaselineAnalyzer:
     
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
-            return json.load(f)
+            config = json.load(f)
+        # Apply automatic timeframe scaling (H1 base -> target timeframe)
+        return apply_timeframe_scaling(config)
     
     def _load_stage2_results(self, path: str) -> Dict:
         """Load best confirmation combo per symbol from Stage 2

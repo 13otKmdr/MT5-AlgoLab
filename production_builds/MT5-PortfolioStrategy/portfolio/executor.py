@@ -40,24 +40,13 @@ class PortfolioExecutor:
         self.strategies: Dict[str, DynamicNNFXStrategy] = {}
         self.exposure_manager = ExposureManager(max_risk_per_currency=0.02)
         self.mt5_client = MT5Client()
-        self.symbols = []  # Base symbols (e.g., EURUSD)
-        self.symbol_suffix = self.config.get('symbol_suffix', '')  # e.g., ".sim" for FTMO
+        self.symbols = []
         
         self._init_strategies()
         
     def _load_config(self, path: str) -> dict:
         with open(path, 'r') as f:
             return json.load(f)
-    
-    def get_broker_symbol(self, base_symbol: str) -> str:
-        """Convert base symbol to broker-specific symbol (e.g., EURUSD -> EURUSD.sim)"""
-        return f"{base_symbol}{self.symbol_suffix}"
-    
-    def get_base_symbol(self, broker_symbol: str) -> str:
-        """Convert broker symbol back to base symbol (e.g., EURUSD.sim -> EURUSD)"""
-        if self.symbol_suffix and broker_symbol.endswith(self.symbol_suffix):
-            return broker_symbol[:-len(self.symbol_suffix)]
-        return broker_symbol
             
     def _init_strategies(self):
         """Initialize strategy instances from config"""
@@ -74,6 +63,68 @@ class PortfolioExecutor:
             logger.info(f"Connected to MT5. Account: {self.mt5_client.get_account_info().get('login')}")
             return True
         return False
+
+    def _calculate_lot_size(self, symbol: str, sl_pips: float, risk_percent: float = 0.02) -> float:
+        """Calculate dynamic lot size based on equity and SL distance"""
+        try:
+            account_info = self.mt5_client.get_account_info()
+            if not account_info:
+                logger.error("Could not get account info for lot sizing")
+                return 0.01
+
+            equity = account_info.get('equity', 0.0)
+            if equity <= 0:
+                return 0.01
+
+            symbol_info = mt5.symbol_info(symbol)
+            if not symbol_info:
+                return 0.01
+
+            # Data from symbol
+            tick_value = symbol_info.trade_tick_value
+            tick_size = symbol_info.trade_tick_size
+            min_vol = symbol_info.volume_min
+            step_vol = symbol_info.volume_step
+            point = symbol_info.point
+
+            if tick_value <= 0 or tick_size <= 0:
+                logger.warning(f"Invalid tick data for {symbol}. TV: {tick_value}, TS: {tick_size}")
+                return min_vol
+
+            # Risk calculation
+            risk_amount = equity * risk_percent
+
+            # SL Distance calculation
+            # 1 pip = 10 points usually.
+            sl_dist = sl_pips * point * 10
+
+            sl_ticks = sl_dist / tick_size
+            loss_per_lot = sl_ticks * tick_value
+
+            if loss_per_lot <= 0:
+                return min_vol
+
+            lots = risk_amount / loss_per_lot
+
+            # Round to step
+            if step_vol > 0:
+                steps = round(lots / step_vol)
+                lots = steps * step_vol
+
+            # Bounds check
+            if lots < min_vol:
+                logger.warning(f"Calculated lot {lots} < min {min_vol}. Using min.")
+                return min_vol
+
+            # Max volume check (optional but good practice)
+            if symbol_info.volume_max and lots > symbol_info.volume_max:
+                lots = symbol_info.volume_max
+
+            return float(f"{lots:.2f}")
+
+        except Exception as e:
+            logger.error(f"Error calculating lot size: {e}")
+            return 0.01
         
     def execute_trade(self, symbol: str, direction: int, sl_pips: float = 50.0):
         """Execute trade in MT5"""
@@ -82,32 +133,15 @@ class PortfolioExecutor:
             self.exposure_manager.register_trade(symbol, 0.01) # Register paper trade risk
             return True
 
-        # Calculate lot size (Simplified for now - 0.01 lots)
-        # TODO: Implement dynamic lot sizing based on account balance and SL
-        raw_lot = 0.01 
+        # Calculate lot size
+        lot = self._calculate_lot_size(symbol, sl_pips, risk_percent=0.02)
         
-        # Normalize volume
-        broker_symbol = self.get_broker_symbol(symbol)
-        symbol_info = mt5.symbol_info(broker_symbol)
+        symbol_info = mt5.symbol_info(symbol)
         if not symbol_info:
-            logger.error(f"Symbol info not found for {broker_symbol}")
+            logger.error(f"Symbol info not found for {symbol}")
             return False
-            
-        step = symbol_info.volume_step
-        min_vol = symbol_info.volume_min
-        
-        # Round to nearest step
-        import math
-        lot = round(raw_lot / step) * step
-        # Ensure it meets min requirements and generic rounding
-        lot = max(min_vol, lot)
-        lot = round(lot, 2) # Safety round for float precision 
-        
-        tick = mt5.symbol_info_tick(broker_symbol)
-        if tick is None:
-            logger.error(f"symbol_info_tick() failed for {broker_symbol}, aborting trade")
-            return False
-        price = tick.ask if direction == 1 else tick.bid
+
+        price = mt5.symbol_info_tick(symbol).ask if direction == 1 else mt5.symbol_info_tick(symbol).bid
         point = symbol_info.point
         
         # SL/TP Calculation
@@ -120,12 +154,7 @@ class PortfolioExecutor:
         filling_type = mt5.ORDER_FILLING_FOK # Default
         
         # Check supported filling modes
-        # SYMBOL_FILLING_FOK = 1
-        # SYMBOL_FILLING_IOC = 2
-        
         if symbol_info.filling_mode == 0:
-            # If 0, typically defaults to ORDER_FILLING_RETURN or FOK depending on broker
-            # Some brokers behave better with FOK (0) if mode is 0
             filling_type = mt5.ORDER_FILLING_FOK
         elif (symbol_info.filling_mode & 2) != 0: # Check bit 2 (IOC)
             filling_type = mt5.ORDER_FILLING_IOC
@@ -134,7 +163,7 @@ class PortfolioExecutor:
             
         request = {
             "action": mt5.TRADE_ACTION_DEAL,
-            "symbol": broker_symbol,
+            "symbol": symbol,
             "volume": lot,
             "type": mt5.ORDER_TYPE_BUY if direction == 1 else mt5.ORDER_TYPE_SELL,
             "price": price,
@@ -157,23 +186,14 @@ class PortfolioExecutor:
         return True
 
     def sync_positions(self):
-        """Sync open positions to exposure manager (Fail-Safe)"""
-        if not self.mt5_client.is_connected: 
-            logger.warning("sync_positions: MT5 client not connected, skipping")
-            return
+        """Sync open positions to exposure manager"""
+        if not self.mt5_client.is_connected: return
         
         positions = mt5.positions_get()
-        if positions is None:
-            # API call failed - keep existing exposure state
-            logger.warning("positions_get() failed during sync, keeping existing exposure state")
-            return
-            
         pos_list = []
-        for p in positions:
-            pos_dict = p._asdict()
-            # Convert broker symbol to base symbol for internal tracking
-            pos_dict['symbol'] = self.get_base_symbol(pos_dict['symbol'])
-            pos_list.append(pos_dict)
+        if positions:
+            for p in positions:
+                pos_list.append(p._asdict())
         
         self.exposure_manager.sync_from_mt5(pos_list)
 
@@ -186,23 +206,16 @@ class PortfolioExecutor:
         
         # 2. Iterate Strategies
         for symbol in self.symbols:
-            # Enforce One Position Per Pair Rule (Fail-Safe)
-            broker_symbol = self.get_broker_symbol(symbol)
-            positions = mt5.positions_get(symbol=broker_symbol)
-            
-            if positions is None:
-                # positions_get() failed - skip to prevent duplicate trades
-                logger.warning(f"positions_get() failed for {broker_symbol}, skipping to prevent duplicates")
-                continue
-            if len(positions) > 0:
-                logger.debug(f"Position already open for {symbol}, skipping")
+            # Enforce One Position Per Pair Rule
+            positions = mt5.positions_get(symbol=symbol)
+            if positions and len(positions) > 0:
                 continue
                 
             strategy = self.strategies[symbol]
             
             # Fetch Data
             # increased count for indicator warmup
-            df = self.mt5_client.get_price_data(broker_symbol, timeframe="H1", count=500) 
+            df = self.mt5_client.get_price_data(symbol, timeframe="H1", count=500) 
             if df is None:
                 logger.warning(f"No data for {symbol}")
                 continue
@@ -226,13 +239,9 @@ class PortfolioExecutor:
                 # Check Risk
                 if self.exposure_manager.check_trade_allowed(symbol, risk_percent=0.01):
                     # Execute
-                    # Get ATR for SL (with validation)
+                    # Get ATR for SL
                     atr_val = strategy.atr[len(df)-2]
-                    sym_info = mt5.symbol_info(broker_symbol)
-                    if sym_info is None:
-                        logger.error(f"symbol_info() failed for {broker_symbol}, cannot calculate SL")
-                        continue
-                    sl_pips = (atr_val * strategy.atr_mult) / sym_info.point / 10
+                    sl_pips = (atr_val * strategy.atr_mult) / mt5.symbol_info(symbol).point / 10
                     
                     self.execute_trade(symbol, signal, sl_pips)
                 else:
@@ -245,15 +254,12 @@ class PortfolioExecutor:
             
         if self.live_mode:
             info = mt5.terminal_info()
-            if info is None:
-                logger.critical("🛑 CRITICAL: Cannot retrieve MT5 terminal info. Exiting.")
-                return
             if not info.trade_allowed:
                 logger.critical("🛑 CRITICAL: 'Algo Trading' is DISABLED in MT5 Terminal!")
                 logger.critical("   Please click the 'Algo Trading' button in MT5 toolbar (Green Play Button).")
                 logger.critical("   Exiting execution to prevent trade failures.")
                 return
-
+                
         try:
             while True:
                 self.run_cycle()
