@@ -7,6 +7,7 @@ import json
 from typing import Dict, List, Optional
 from datetime import datetime
 import logging
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logger = logging.getLogger(__name__)
 
@@ -309,15 +310,15 @@ class ResultsDatabase:
                 strategies.append(strategy)
 
             # Write to file
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "total_candidates": len(strategies),
-                    "filters": {
-                        "min_win_rate": min_win_rate,
-                        "min_edge_score": min_edge_score
-                    },
-                    "strategies": strategies
-                }, f, indent=2)
+            data = {
+                "total_candidates": len(strategies),
+                "filters": {
+                    "min_win_rate": min_win_rate,
+                    "min_edge_score": min_edge_score
+                },
+                "strategies": strategies
+            }
+            atomic_write_json(output_file, data, indent=2)
 
             logger.info(f"Exported {len(strategies)} strategies to {output_file}")
             return True

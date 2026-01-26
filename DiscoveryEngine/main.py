@@ -12,6 +12,7 @@ import numpy as np
 from bridge.mt5_client import MT5Client
 from logic.validation import StrategyValidator
 from logic.statistics import PerformanceCalculator
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -246,9 +247,7 @@ class DiscoveryEngine:
     def _save_candidates(self, candidates: List[Dict]):
         """Export passing candidates to JSON"""
         output_path = Path("database/candidates.json")
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, 'w') as f:
-            json.dump(candidates, f, indent=2, default=str)
+        atomic_write_json(output_path, candidates, indent=2, default=str)
 
 
 def main():
