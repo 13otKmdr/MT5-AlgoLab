@@ -16,7 +16,7 @@
 **Learning:** When constructing text-based protocols with delimiters (like `|`), always validate that the data fields do not contain the delimiter.
 **Prevention:** Validate inputs against a whitelist of allowed characters or a blacklist of delimiters before string interpolation. Also ensure numeric types are strictly enforced.
 
-## 2026-01-25 - Non-Atomic State Persistence
-**Vulnerability:** `ComplianceManager` wrote critical financial state (initial balance) directly to a file. A crash during write could corrupt the file, causing the system to reset the "High Water Mark" upon restart and potentially allowing a compliance breach (ignoring previous losses).
-**Learning:** For systems where state determines financial risk limits, file I/O must be atomic to ensure integrity. The "Fail Securely" principle requires that state is either fully updated or not updated at all.
-**Prevention:** Implemented atomic write pattern: write to `.tmp`, `fsync`, then `os.replace`.
+## 2026-01-25 - Atomic Write for State Persistence
+**Vulnerability:** Found non-atomic file writing in `live/compliance_manager.py` (`open(..., 'w')`).
+**Learning:** In critical financial systems, state file corruption (due to crash during write) can lead to loss of safety baselines (e.g. initial balance for drawdown checks).
+**Prevention:** Implemented atomic write pattern: write to temporary file -> flush -> fsync -> atomic rename (`os.replace`).

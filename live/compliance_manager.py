@@ -6,6 +6,7 @@ import MetaTrader5 as mt5
 import logging
 import json
 import os
+import tempfile
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
@@ -48,24 +49,31 @@ class ComplianceManager:
                 logger.error(f"Failed to load compliance state: {e}")
 
     def _save_state(self):
-        """Saves the initial account balance to state file using atomic write."""
-        tmp_file = f"{STATE_FILE}.tmp"
+        """Saves the initial account balance to state file atomically."""
         try:
-            # Write to temporary file first
-            with open(tmp_file, 'w') as f:
+            # Atomic write pattern: write to temp file, then rename
+            dir_name = os.path.dirname(STATE_FILE) or "."
+            # Only create directory if it doesn't exist
+            if dir_name and not os.path.exists(dir_name):
+                os.makedirs(dir_name)
+
+            # Create temp file in same directory to ensure atomic rename
+            with tempfile.NamedTemporaryFile('w', dir=dir_name, delete=False, suffix='.tmp') as f:
                 json.dump({"initial_balance": self.initial_balance}, f)
                 f.flush()
-                os.fsync(f.fileno())
+                os.fsync(f.fileno()) # Ensure write to disk
+                temp_name = f.name
 
-            # Atomic rename ensures data integrity
-            os.replace(tmp_file, STATE_FILE)
+            # Atomic replacement
+            os.replace(temp_name, STATE_FILE)
+
         except Exception as e:
             logger.error(f"Failed to save compliance state: {e}")
-            # Clean up temp file if it exists
-            if os.path.exists(tmp_file):
+            # Attempt cleanup if temp file exists
+            if 'temp_name' in locals() and os.path.exists(temp_name):
                 try:
-                    os.remove(tmp_file)
-                except OSError:
+                    os.remove(temp_name)
+                except Exception:
                     pass
 
     def check_safety(self) -> bool:
