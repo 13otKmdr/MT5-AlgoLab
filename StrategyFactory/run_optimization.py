@@ -20,6 +20,7 @@ from bridge.mt5_client import MT5Client
 from strategies.trix_aroon_ema import TrixAroonEmaStrategy
 from backtesting.engine import BacktestEngine
 from logic.nnfx_validation import NNFXValidator, TradeResult 
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -219,8 +220,7 @@ def run_optimization(config_path: str = None):
         }
         
         out_path = output_dir / f"optimization_{timestamp}.json"
-        with open(out_path, 'w') as f:
-            json.dump(final_report, f, indent=2,  default=str)
+        atomic_write_json(out_path, final_report, indent=2, default=str)
             
         logger.info(f"\nSaved detailed report to: {out_path}")
             

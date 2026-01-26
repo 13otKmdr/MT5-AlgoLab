@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from bridge.mt5_client import MT5Client
 from logic.nnfx_validation import NNFXValidator
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -246,8 +247,7 @@ class NNFXDiscoveryEngine:
 
     def _save_candidates(self):
         """Persist candidates to JSON file"""
-        with open(self.candidates_path, 'w') as f:
-            json.dump(self.candidates, f, indent=2, default=str)
+        atomic_write_json(self.candidates_path, self.candidates, indent=2, default=str)
 
     def _normalize_signal(self, data, config):
         """Standardize indicator signals to 1 (bull), -1 (bear), 0 (none/neutral)"""
