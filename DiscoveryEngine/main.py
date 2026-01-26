@@ -12,10 +12,7 @@ import numpy as np
 from bridge.mt5_client import MT5Client
 from logic.validation import StrategyValidator
 from logic.statistics import PerformanceCalculator
-try:
-    from utils.atomic_file import atomic_write_json
-except ImportError:
-    from DiscoveryEngine.utils.atomic_file import atomic_write_json
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)

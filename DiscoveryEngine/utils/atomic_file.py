@@ -34,13 +34,12 @@ def atomic_write_json(filepath: Union[str, Path], data: Any, **kwargs):
     temp_name = None
     try:
         # Create temp file in same directory to ensure atomic rename (os.replace)
-        # delete=False is required to close the file before renaming on Windows (though we are on Linux, it's safer)
-        # We manually manage deletion/renaming.
+        # delete=False is required to close the file before renaming on Windows
         with tempfile.NamedTemporaryFile('w', dir=str(dir_name), delete=False, suffix='.tmp') as f:
+            temp_name = f.name  # Capture name immediately for cleanup
             json.dump(data, f, **kwargs)
             f.flush()
             os.fsync(f.fileno()) # Ensure write to disk
-            temp_name = f.name
 
         # Atomic replacement
         os.replace(temp_name, str(filepath))
