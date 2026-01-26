@@ -1,0 +1,554 @@
+{
+  "generated": "2026-01-25T18:43:36.956248",
+  "source_candidates": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\candidates\\spot_fx_all_tiers_H1.json",
+  "source_results": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\reports\\backtest_results_spot_fx_all_tiers_H1.json",
+  "count": 9,
+  "strategies": [
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.2849595862235329,
+      "discovery_win_rate": 0.6304347826086957,
+      "discovery_timestamp": "2026-01-25T15:53:08.864802",
+      "backtest_metrics": {
+        "total_pips": 410.3964285714202,
+        "profit_factor": 1.382548400582355,
+        "win_rate": 0.7272727272727273,
+        "trades": 44,
+        "sharpe_ratio": 2.3254909928076355,
+        "max_drawdown_pct": 0.06108750000001237,
+        "os_pips": 73.03928571428696,
+        "os_win_rate": 0.7777777777777778,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.001632556364834726
+      }
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "CCI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 14
+        },
+        "signal_type": "cross_level",
+        "threshold": 50.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.17784877959190748,
+      "discovery_win_rate": 0.5315315315315315,
+      "discovery_timestamp": "2026-01-25T15:58:53.742865",
+      "backtest_metrics": {
+        "total_pips": 404.36428571426006,
+        "profit_factor": 0.6320067470303994,
+        "win_rate": 0.5082644628099173,
+        "trades": 242,
+        "sharpe_ratio": -3.383588603358937,
+        "max_drawdown_pct": 1.731376785714201,
+        "os_pips": 14.482142857127684,
+        "os_win_rate": 0.5294117647058824,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.0260878800676302
+      }
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "CCI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.43269448050239795,
+      "discovery_win_rate": 0.5858585858585859,
+      "discovery_timestamp": "2026-01-25T15:58:57.574881",
+      "backtest_metrics": {
+        "total_pips": 233.67499999999382,
+        "profit_factor": 0.8727351763860554,
+        "win_rate": 0.5957446808510638,
+        "trades": 94,
+        "sharpe_ratio": -0.8946653777104263,
+        "max_drawdown_pct": 0.1506017857142797,
+        "os_pips": 12.149999999998332,
+        "os_win_rate": 0.5416666666666666,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.003668217052320381
+      }
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 7
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.35755828338310774,
+      "discovery_win_rate": 0.7307692307692307,
+      "discovery_timestamp": "2026-01-25T15:58:58.609248",
+      "backtest_metrics": {
+        "total_pips": 232.68214285713782,
+        "profit_factor": 0.7832233495917946,
+        "win_rate": 0.6206896551724138,
+        "trades": 29,
+        "sharpe_ratio": -1.7365992942120594,
+        "max_drawdown_pct": 0.20113392857148937,
+        "os_pips": 235.5749999999972,
+        "os_win_rate": 0.875,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.003981018199683698
+      }
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "cross_level",
+        "threshold": 50.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.29171608544757766,
+      "discovery_win_rate": 0.6276595744680851,
+      "discovery_timestamp": "2026-01-25T15:53:09.375052",
+      "backtest_metrics": {
+        "total_pips": 151.59642857143226,
+        "profit_factor": 0.6656583475519849,
+        "win_rate": 0.5365853658536586,
+        "trades": 123,
+        "sharpe_ratio": -2.9898212552438936,
+        "max_drawdown_pct": 0.3540160714285412,
+        "os_pips": 66.36428571428434,
+        "os_win_rate": 0.5806451612903226,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.00586685723599754
+      }
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.29693321132893813,
+      "discovery_win_rate": 0.625,
+      "discovery_timestamp": "2026-01-25T15:58:52.748764",
+      "backtest_metrics": {
+        "total_pips": 146.88214285714025,
+        "profit_factor": 0.6865170068027164,
+        "win_rate": 0.5862068965517241,
+        "trades": 29,
+        "sharpe_ratio": -2.7238488124877174,
+        "max_drawdown_pct": 0.18287678571428842,
+        "os_pips": 55.18928571428319,
+        "os_win_rate": 0.625,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.003907419343464924
+      }
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 7
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.2665894171738206,
+      "discovery_win_rate": 0.6071428571428571,
+      "discovery_timestamp": "2026-01-25T15:58:56.008661",
+      "backtest_metrics": {
+        "total_pips": 141.27057142857177,
+        "profit_factor": 0.8339761188357562,
+        "win_rate": 0.5783132530120482,
+        "trades": 83,
+        "sharpe_ratio": -1.2733249489022866,
+        "max_drawdown_pct": 0.07480135714289646,
+        "os_pips": 49.23592857142829,
+        "os_win_rate": 0.6,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.0013875200858318977
+      }
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.15003442203826514,
+      "discovery_win_rate": 0.6212121212121212,
+      "discovery_timestamp": "2026-01-25T15:58:53.986728",
+      "backtest_metrics": {
+        "total_pips": 78.57857142856693,
+        "profit_factor": 0.6617984468760929,
+        "win_rate": 0.5555555555555556,
+        "trades": 36,
+        "sharpe_ratio": -2.972909859924155,
+        "max_drawdown_pct": 0.11025535714290528,
+        "os_pips": 10.146428571431443,
+        "os_win_rate": 0.5555555555555556,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.0021306407609518784
+      }
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 7
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.19524616889301052,
+      "discovery_win_rate": 0.6268656716417911,
+      "discovery_timestamp": "2026-01-25T15:58:53.896165",
+      "backtest_metrics": {
+        "total_pips": 64.29285714286141,
+        "profit_factor": 0.6659983778288093,
+        "win_rate": 0.48314606741573035,
+        "trades": 89,
+        "sharpe_ratio": -2.741426408905324,
+        "max_drawdown_pct": 0.1345428571429693,
+        "os_pips": 43.196428571429244,
+        "os_win_rate": 0.5714285714285714,
+        "mc_risk_of_ruin": 0.0,
+        "mc_max_dd_95": 0.0022282293403236998
+      }
+    }
+  ]
+}

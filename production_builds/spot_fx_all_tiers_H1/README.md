@@ -30,9 +30,20 @@ pip install -r requirements.txt
 # Run in dry-run mode (no real trades)
 python main.py --dry-run
 
-# Or use the batch file
-run_bot.bat
+# Run in LIVE mode (executes real trades)
+python main.py
+
+# Run in LIVE mode with custom lot size
+python main.py --lot-size 0.1
 ```
+
+### Command Line Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--dry-run` | off | Run without executing real trades |
+| `--lot-size` | 0.01 | Lot size per trade |
+| `--config` | config/strategies.json | Path to strategy config |
 
 ## Requirements
 

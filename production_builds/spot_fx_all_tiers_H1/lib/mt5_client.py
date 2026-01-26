@@ -216,59 +216,101 @@ class MT5Client:
             return info._asdict()
         return None
 
-    def get_indicator_data(
+    def open_order(
         self,
         symbol: str,
-        timeframe: str,
-        name: str,
-        params: Any,
-        count: int
-    ) -> Optional[np.ndarray]:
+        direction: int,
+        volume: float = 0.01,
+        sl: float = None,
+        tp: float = None,
+        comment: str = "NNFX_Bot"
+    ) -> Optional[int]:
         """
-        Get indicator data using Plugin Architecture
+        Open a market order
+
+        Args:
+            symbol: Trading symbol (e.g., "EURUSD")
+            direction: 1 for BUY, -1 for SELL
+            volume: Lot size (default 0.01)
+            sl: Stop loss price
+            tp: Take profit price
+            comment: Order comment
+
+        Returns:
+            Order ticket number if successful, None otherwise
         """
-        name_up = name.upper()
-        
-        # Look up plugin class
-        IndicatorClass = IndicatorRegistry.get_indicator(name_up)
-        
-        if IndicatorClass:
-            try:
-                # Instantiate
-                indicator = IndicatorClass()
-                
-                # Fetch base data for calculations
-                df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
-                if df is None: return None
-                
-                # Prepare kwargs (open_p to avoid Python built-in name conflict)
-                kwargs = {
-                    'open_p': df['open'].values,
-                    'high': df['high'].values,
-                    'low': df['low'].values,
-                    'close': df['close'].values,
-                    'volume': df['tick_volume'].values,
-                }
-                
-                # Clean params if necessary
-                if isinstance(params, dict):
-                    kwargs.update(params)
-                
-                # Calculate
-                data = indicator.calculate(**kwargs)
-                
-                # Return last 'count' values
-                return data[-count:]
-                
-            except Exception as e:
-                logger.error(f"Error executing plugin {name}: {e}")
-                import traceback
-                logger.error(traceback.format_exc())
-                return None
-                
-        else:
-            logger.error(f"Indicator plugin {name_up} not found in registry")
+        if not self._connected:
+            logger.error("Not connected to MT5")
             return None
+
+        # Resolve symbol
+        actual_symbol = self.resolve_symbol(symbol)
+        if actual_symbol is None:
+            return None
+
+        # Get symbol info
+        symbol_info = mt5.symbol_info(actual_symbol)
+        if symbol_info is None:
+            logger.error(f"Symbol info not found for {actual_symbol}")
+            return None
+
+        if not symbol_info.visible:
+            if not mt5.symbol_select(actual_symbol, True):
+                logger.error(f"Failed to select symbol {actual_symbol}")
+                return None
+
+        # Get current price
+        tick = mt5.symbol_info_tick(actual_symbol)
+        if tick is None:
+            logger.error(f"Failed to get tick for {actual_symbol}")
+            return None
+
+        # Determine order type and price
+        if direction == 1:
+            order_type = mt5.ORDER_TYPE_BUY
+            price = tick.ask
+        elif direction == -1:
+            order_type = mt5.ORDER_TYPE_SELL
+            price = tick.bid
+        else:
+            logger.error(f"Invalid direction: {direction}")
+            return None
+
+        # Build request
+        request = {
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": actual_symbol,
+            "volume": volume,
+            "type": order_type,
+            "price": price,
+            "deviation": 20,
+            "magic": 123456,
+            "comment": comment,
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": mt5.ORDER_FILLING_IOC,
+        }
+
+        # Add SL/TP if provided
+        if sl is not None:
+            request["sl"] = sl
+        if tp is not None:
+            request["tp"] = tp
+
+        # Send order
+        result = mt5.order_send(request)
+
+        if result is None:
+            logger.error(f"Order send failed: {mt5.last_error()}")
+            return None
+
+        if result.retcode != mt5.TRADE_RETCODE_DONE:
+            logger.error(f"Order failed: {result.retcode} - {result.comment}")
+            return None
+
+        logger.info(f"Order executed: {actual_symbol} {'BUY' if direction == 1 else 'SELL'} "
+                   f"{volume} lots @ {result.price}, ticket: {result.order}")
+        return result.order
+
 
     def __enter__(self):
         """Context manager entry"""
