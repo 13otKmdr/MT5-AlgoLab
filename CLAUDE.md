@@ -151,5 +151,6 @@ When scripts fail: Read error → Fix → Retry → Update directive to prevent 
 | `directives/discovery_engine_master_directive.md` | Discovery workflow SOP |
 | `directives/system_validation_master.md` | Validation SOP |
 | `directives/DO_NOT_USE_RSI.md` | Critical RSI exclusion warning |
+| `directives/production_build_requirements.md` | Production build checklist & broker symbol resolution |
 | `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
 | `production_builds/` | Deployment-ready builds for specific environments |

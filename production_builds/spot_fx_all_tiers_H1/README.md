@@ -40,6 +40,16 @@ run_bot.bat
 - MetaTrader 5 Terminal (running)
 - Python 3.9+
 
+## Broker Compatibility
+
+The bot automatically detects your broker's symbol naming convention. Supports:
+- Standard: `EURUSD`
+- Simulated: `EURUSD.sim`
+- Micro: `EURUSDm`
+- ECN/Raw: `EURUSD.raw`, `EURUSD.pro`
+
+No config changes needed - symbols are resolved automatically on first run.
+
 ## Files
 
 ```

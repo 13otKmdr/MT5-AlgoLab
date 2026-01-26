@@ -45,16 +45,10 @@ class MT5Client:
         """
         self.path = path
         self._connected = False
-        
+
         self.custom_handles = {} # id -> (name, symbol, timeframe, params)
         self._next_custom_id = -1
-        
-        # Load plugin registry on init
-        try:
-            pass
-            logger.info(f"Loaded {len(IndicatorRegistry.list_indicators())} indicators from plugins")
-        except Exception as e:
-            logger.error(f"Failed to load indicator plugins: {e}")
+        self._symbol_cache = {}  # Maps requested symbol -> actual broker symbol
 
     def connect(self) -> bool:
         """
@@ -137,7 +131,12 @@ class MT5Client:
             return None
 
         try:
-            rates = mt5.copy_rates_from_pos(symbol, tf, start_pos, count)
+            # Resolve symbol to broker's actual name
+            actual_symbol = self.resolve_symbol(symbol)
+            if actual_symbol is None:
+                return None
+
+            rates = mt5.copy_rates_from_pos(actual_symbol, tf, start_pos, count)
             if rates is None or len(rates) == 0:
                 error = mt5.last_error()
                 logger.error(f"Failed to get rates for {symbol}: {error}")
@@ -181,6 +180,32 @@ class MT5Client:
             return []
         symbols = mt5.symbols_get()
         return [s.name for s in symbols] if symbols else []
+
+    def resolve_symbol(self, symbol: str) -> Optional[str]:
+        """
+        Resolve a symbol name to the broker's actual symbol.
+        Tries common suffixes like .sim, m, etc.
+        """
+        if symbol in self._symbol_cache:
+            return self._symbol_cache[symbol]
+
+        # Try exact match first
+        if mt5.symbol_select(symbol, True):
+            self._symbol_cache[symbol] = symbol
+            return symbol
+
+        # Try common broker suffixes
+        suffixes = ['.sim', 'm', '.a', '.i', '_SB', '.raw', '.pro']
+        for suffix in suffixes:
+            test_symbol = symbol + suffix
+            if mt5.symbol_select(test_symbol, True):
+                logger.info(f"Resolved {symbol} -> {test_symbol}")
+                self._symbol_cache[symbol] = test_symbol
+                return test_symbol
+
+        logger.error(f"Could not resolve symbol {symbol}")
+        self._symbol_cache[symbol] = None
+        return None
 
     def get_account_info(self) -> Optional[Dict]:
         """Get account information"""
