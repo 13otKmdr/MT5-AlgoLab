@@ -25,9 +25,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 class ProductionBot:
-    def __init__(self, config_path: str, dry_run: bool = False):
+    def __init__(self, config_path: str, dry_run: bool = False, lot_size: float = 0.01):
         self.config_path = Path(config_path)
         self.dry_run = dry_run
+        self.lot_size = lot_size
         self.strategies = []
         self.client = None
         self.active_strategies = {} # symbol -> strategy_instance
@@ -93,13 +94,13 @@ class ProductionBot:
                     # Standard MT5 copy_rates_from returns past bars. 
                     # Usually last row is valid closed candle if we ask for it correctly.
                     
-                    idx = len(data) - 1
+                    idx = len(data) - 2 # Check last CLOSED candle (NNFX rule)
                     
                     # Check Entry
                     signal = strategy.get_entry_signal(idx)
                     
                     if signal:
-                        logger.info(f"SIGNAL DETECTED: {symbol} - BUY/SELL Logic needed in Strategy")
+                        logger.info(f"SIGNAL DETECTED: {symbol} at index {idx}")
                         # get_entry_signal returns boolean. Direction is internal? 
                         # DynamicStrategy uses get_entry_signal -> True.
                         # We need to know Direction.
@@ -118,11 +119,22 @@ class ProductionBot:
                             sl, tp = strategy.get_exit_levels(entry_price, idx)
                             
                             logger.info(f"  >>> TRADE: {symbol} Dir: {direction} @ {entry_price} SL: {sl:.5f} TP: {tp:.5f}")
-                            
+
                             if not self.dry_run:
-                                # Execute Order
-                                # self.client.open_order(...)
-                                pass
+                                ticket = self.client.open_order(
+                                    symbol=symbol,
+                                    direction=direction,
+                                    volume=self.lot_size,
+                                    sl=sl,
+                                    tp=tp,
+                                    comment=f"NNFX_{symbol}"
+                                )
+                                if ticket:
+                                    logger.info(f"  >>> ORDER FILLED: Ticket #{ticket}")
+                                else:
+                                    logger.error(f"  >>> ORDER FAILED for {symbol}")
+                
+                logger.info(f"Scan Round Complete at {datetime.now().strftime('%H:%M:%S')}. {len(symbols)} pairs analyzed.")
                                 
                 # Sleep
                 time.sleep(10) # Simple loop
@@ -137,10 +149,11 @@ class ProductionBot:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="config/strategies.json")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--dry-run", action="store_true", help="Run without executing real trades")
+    parser.add_argument("--lot-size", type=float, default=0.01, help="Lot size per trade (default: 0.01)")
     args = parser.parse_args()
-    
-    bot = ProductionBot(args.config, args.dry_run)
+
+    bot = ProductionBot(args.config, args.dry_run, args.lot_size)
     bot.load_config()
     if bot.connect():
         bot.initialize_strategies()

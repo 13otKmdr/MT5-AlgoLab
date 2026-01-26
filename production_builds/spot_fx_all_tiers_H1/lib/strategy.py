@@ -110,13 +110,9 @@ class DynamicNNFXStrategy:
         """Helper to ensure params are list"""
         if isinstance(params, list): return params
         if isinstance(params, dict):
-            # Sort by keys to attempt consistent order, but list is preferred in config
-            # This is a fallback. ideally generate_portfolios ensures list.
-            # But wait, generated portfolios M5.json has dict params! e.g. {"period": 14}
-            # MT5Client expects specific order.
-            # DynamicNNFXStrategy._calc_indicator expects p_list.
-            # We must map dict to list correctly here or in _calc_indicator
-            return list(params.values()) # Very risky if order matters!
+            # Try to handle common param styles
+            if "period" in params: return [params["period"]]
+            return list(params.values()) 
         if isinstance(params, (int, float)): return [params]
         return []
 
@@ -158,7 +154,12 @@ class DynamicNNFXStrategy:
         if name == "OBV": return lib.obv(self.close, self.close)  # Using close as volume proxy
         if name == "WAE": 
             sensitivity = p_list[0] if p_list else 150
-            return lib.waddah_attar_explosion(self.close, sensitivity=sensitivity)
+            return lib.wae(self.high, self.low, self.close, sensitivity=sensitivity)
+        if name == "ALMA":
+            p = p_list[0] if p_list else 9
+            offset = p_list[1] if len(p_list) > 1 else 0.85
+            sigma = p_list[2] if len(p_list) > 2 else 6
+            return lib.alma(self.close, p, offset, sigma)
         
         # MACD variants
         if name in ["IMPULSE_MACD", "IMPULSEMACD", "MACD"]:

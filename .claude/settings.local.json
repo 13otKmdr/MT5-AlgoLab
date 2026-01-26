@@ -32,7 +32,16 @@
       "Bash(Get-ChildItem DiscoveryEngine/database/*spot_fx_tier1*.json)",
       "Bash(powershell -Command \"Get-ChildItem DiscoveryEngine/database/*spot_fx_tier1*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime\")",
       "Bash(powershell -Command:*)",
-      "Bash(powershell -Command \"Get-ChildItem DiscoveryEngine/database/*spot_fx_tier3*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime\")"
+      "Bash(powershell -Command \"Get-ChildItem DiscoveryEngine/database/*spot_fx_tier3*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime\")",
+      "Bash(cmd /c \"C:\\\\Users\\\\Administrator\\\\Documents\\\\spot_fx_all_tiers_H1\\\\run_bot.bat\")",
+      "Bash(cmd /c \"cd /d C:\\\\Users\\\\Administrator\\\\Documents\\\\spot_fx_all_tiers_H1 && python main.py --dry-run\")",
+      "Bash(timeout:*)",
+      "Bash(ping:*)",
+      "Bash(copy \"C:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\CLAUDE.md\" \"C:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\GEMINI.md\")",
+      "Bash(copy:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfix: Add broker symbol resolution and production build requirements\n\n- Fix mt5_client.py: Remove dead IndicatorRegistry code, add resolve_symbol\\(\\)\n  for automatic broker suffix detection \\(.sim, m, .raw, etc.\\)\n- Add directives/production_build_requirements.md with pre-deployment checklist\n- Create GEMINI.md and AGENTS.md as copies of CLAUDE.md for other AI assistants\n- Update spot_fx_all_tiers_H1 README with broker compatibility section\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
