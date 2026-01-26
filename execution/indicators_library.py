@@ -256,18 +256,22 @@ class IndicatorLibrary:
     @staticmethod
     def roc(prices: np.ndarray, period: int = 12) -> np.ndarray:
         """Rate of Change"""
-        roc = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            if prices[i - period] != 0:
-                roc[i] = ((prices[i] - prices[i - period]) / prices[i - period]) * 100
+        prev_prices = np.roll(prices, period)
+        roc = np.zeros_like(prices, dtype=np.float64)
+
+        # Safe division mask, excluding the first 'period' indices
+        mask = (prev_prices != 0) & (~np.isnan(prev_prices))
+        mask[:period] = False
+
+        roc[mask] = ((prices[mask] - prev_prices[mask]) / prev_prices[mask]) * 100
         return roc
     
     @staticmethod
     def momentum(prices: np.ndarray, period: int = 10) -> np.ndarray:
         """Momentum"""
-        mom = np.zeros(len(prices))
-        for i in range(period, len(prices)):
-            mom[i] = prices[i] - prices[i - period]
+        mom = np.zeros_like(prices, dtype=np.float64)
+        if len(prices) > period:
+            mom[period:] = prices[period:] - prices[:-period]
         return mom
     
     @staticmethod
@@ -337,10 +341,15 @@ class IndicatorLibrary:
         """Chaikin Volatility"""
         hl_diff = high - low
         ema = pd.Series(hl_diff).ewm(span=period, adjust=False).mean().values
-        cv = np.zeros(len(high))
-        for i in range(period, len(high)):
-            if ema[i - period] != 0:
-                cv[i] = ((ema[i] - ema[i - period]) / ema[i - period]) * 100
+
+        prev_ema = np.roll(ema, period)
+        cv = np.zeros_like(ema, dtype=np.float64)
+
+        # Safe division mask, excluding the first 'period' indices (where roll wraps around)
+        mask = (prev_ema != 0) & (~np.isnan(prev_ema))
+        mask[:period] = False
+
+        cv[mask] = ((ema[mask] - prev_ema[mask]) / prev_ema[mask]) * 100
         return cv
     
     @staticmethod

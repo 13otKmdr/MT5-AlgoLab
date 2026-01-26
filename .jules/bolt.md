@@ -8,3 +8,7 @@
 ## 2025-02-18 - Nested Loops vs Vectorized Rolling
 **Learning:** Nested loops in indicators (like Schaff Trend Cycle's `stoch_rsi`) are massive bottlenecks. Replacing an O(N*K) loop with vectorized `rolling().min()`/`max()` yielded a 62x speedup (0.23s -> 0.0037s).
 **Action:** Always inspect helper functions inside indicators for hidden nested loops and replace them with Pandas rolling operations.
+
+## 2025-02-18 - Shift-Based Vectorization
+**Learning:** Indicators like ROC, Momentum, and Chaikin Volatility that compare $t$ vs $t-n$ can be vectorized using `np.roll(arr, period)` and simple subtraction/division. This yields ~20-50x speedups. Critical: `np.roll` wraps around, so you MUST manually mask out the first `period` indices (`mask[:period] = False`) to prevent using wrapped data.
+**Action:** Use `np.roll` with explicit masking for lookback comparisons instead of Python loops.
