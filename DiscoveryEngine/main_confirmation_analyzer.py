@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from DiscoveryEngine.bridge.mt5_client import MT5Client
+from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("ConfirmationAnalyzer")
@@ -53,21 +54,33 @@ class ConfirmationAnalyzer:
     
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
-            return json.load(f)
+            config = json.load(f)
+        # Apply automatic timeframe scaling (H1 base -> target timeframe)
+        return apply_timeframe_scaling(config)
     
     def _load_trigger_results(self, path: str) -> Dict:
-        """Load best trigger per symbol from Stage 1"""
+        """Load best trigger per symbol from Stage 1
+
+        Selection criteria: signal_weighted_score (favors more signals)
+        """
         with open(path, 'r') as f:
             all_results = json.load(f)
-        
-        # Group by symbol and keep best
-        best_per_symbol = {}
+
+        # Group by symbol
+        by_symbol = {}
         for result in all_results:
             symbol = result['symbol']
-            if symbol not in best_per_symbol or result['score']['average_score'] > best_per_symbol[symbol]['score']['average_score']:
-                best_per_symbol[symbol] = result
-        
-        logger.info(f"Loaded {len(best_per_symbol)} best triggers from Stage 1")
+            if symbol not in by_symbol:
+                by_symbol[symbol] = []
+            by_symbol[symbol].append(result)
+
+        # Select best per symbol by signal_weighted_score
+        best_per_symbol = {}
+        for symbol, results in by_symbol.items():
+            results.sort(key=lambda x: x['score'].get('signal_weighted_score', x['score']['average_score']), reverse=True)
+            best_per_symbol[symbol] = results[0]
+
+        logger.info(f"Loaded {len(best_per_symbol)} best triggers from Stage 1 (ranked by signal_weighted_score)")
         return best_per_symbol
     
     def run(self):
@@ -143,10 +156,9 @@ class ConfirmationAnalyzer:
             logger.warning(f"  No trigger signals, skipping symbol")
             return
         
-        # Track best result for this symbol (ALWAYS save at least one)
-        best_result = None
-        best_score = float('-inf')
-        
+        # Track ALL results for this symbol
+        symbol_results = []
+
         for confirmation_config in confirmations:
             conf_name = confirmation_config['name']
             param_ranges = confirmation_config.get('param_ranges', {})
@@ -203,10 +215,9 @@ class ConfirmationAnalyzer:
                         'timestamp': datetime.now().isoformat()
                     }
                     
-                    if score['average_score'] > best_score:
-                        best_score = score['average_score']
-                        best_result = result
-                        
+                    # Add to results list (save ALL, not just best)
+                    symbol_results.append(result)
+
                     if combined_count > 0:
                         logger.info(f"    {conf_name} {params}: {combined_count} signals, Score: {score['average_score']:.3f} ({improvement:+.1f}%)")
                         
@@ -214,10 +225,26 @@ class ConfirmationAnalyzer:
                     logger.error(f"    Error testing {conf_name} {params}: {e}")
                     continue
         
-        # ALWAYS save the best result for this symbol
-        if best_result is not None:
-            self.results.append(best_result)
-            logger.info(f"  BEST: {best_result['confirmation']['name']} {best_result['confirmation']['params']} - Score: {best_result['score']['average_score']:.3f}")
+        # Save results (all or top N per symbol)
+        if symbol_results:
+            # Get ranking method from config (default: signal_weighted_score)
+            ranking_method = self.config.get('ranking_method', 'signal_weighted_score')
+            if ranking_method not in ['average_score', 'signal_weighted_score', 'opportunity_score', 'total_score']:
+                ranking_method = 'signal_weighted_score'
+
+            symbol_results.sort(key=lambda x: x['score'].get(ranking_method, x['score']['average_score']), reverse=True)
+
+            top_n = self.config.get('top_n_per_symbol', 0)
+            if top_n <= 0:
+                # Save ALL results
+                self.results.extend(symbol_results)
+            else:
+                self.results.extend(symbol_results[:top_n])
+
+            logger.info(f"  Found {len(symbol_results)} configurations (ranked by {ranking_method})")
+            if symbol_results:
+                best = symbol_results[0]
+                logger.info(f"  BEST: {best['confirmation']['name']} {best['confirmation']['params']} - Score: {best['score']['average_score']:.3f}")
         else:
             # Fallback: save trigger-only result
             fallback_score = self._score_signals(trigger_signals, close, high, low, forward_bars)
@@ -232,7 +259,7 @@ class ConfirmationAnalyzer:
                 'signal_retention_pct': 100,
                 'timestamp': datetime.now().isoformat()
             })
-            logger.warning(f"  No confirmation improved trigger, using trigger-only")
+            logger.warning(f"  No confirmation results found, using trigger-only")
 
     def _detect_crossover_signals(self, data: np.ndarray) -> np.ndarray:
         """Detect crossover events (zero-line cross)"""
@@ -330,14 +357,26 @@ class ConfirmationAnalyzer:
             })
         
         if not scores:
-            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0}
-        
+            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
+
+        avg_score = np.mean([s['signal_score'] for s in scores])
+        win_rate = sum(1 for s in scores if s['signal_score'] > 0) / len(scores)
+
+        # Signal-weighted scores (favor indicators with more signals)
+        signal_weighted_score = avg_score * np.log10(len(scores) + 1)
+        opportunity_score = win_rate * len(scores)
+        total_score = avg_score * len(scores)
+
         return {
             'signal_count': len(scores),
-            'average_score': np.mean([s['signal_score'] for s in scores]),
-            'win_rate': sum(1 for s in scores if s['signal_score'] > 0) / len(scores),
+            'average_score': avg_score,
+            'win_rate': win_rate,
             'avg_duration': np.mean([s['duration_score'] for s in scores]),
-            'avg_magnitude': np.mean([s['magnitude_pct'] for s in scores])
+            'avg_magnitude': np.mean([s['magnitude_pct'] for s in scores]),
+            'signal_weighted_score': signal_weighted_score,
+            'opportunity_score': opportunity_score,
+            'total_score': total_score
         }
     
     def _save_results(self):

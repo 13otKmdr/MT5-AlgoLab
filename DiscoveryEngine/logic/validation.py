@@ -83,24 +83,23 @@ class StrategyValidator:
         win_rate = num_wins / total_trades if total_trades > 0 else 0.0
         return {"total_trades": total_trades, "wins": num_wins, "losses": num_losses, "win_rate": win_rate, "total_pips": np.sum(pips), "avg_win_pips": np.mean(pips[wins]) if num_wins > 0 else 0.0, "avg_loss_pips": np.mean(pips[losses]) if num_losses > 0 else 0.0, "pips_array": pips}
 
-    def apply_one_candle_rule(self, entry_signals: np.ndarray, confirmation_buffer: np.ndarray, trigger_buffer: np.ndarray, trigger_config: Dict) -> np.ndarray:
+    def apply_one_candle_rule(self, entry_signals: np.ndarray, trigger_signals: np.ndarray, confirmation_buffer: np.ndarray) -> np.ndarray:
         """Allow slightly delayed entries if confluence aligns on the next candle"""
         modified_signals = entry_signals.copy()
-        
-        # Find trigger signals that occurred 1 bar ago
-        trigger_indices = np.where(entry_signals[:-1] == 0)[0]
-        
-        for i in trigger_indices:
-            if i + 1 < len(entry_signals):
-                # Check if there was a trigger signal 1 bar ago
-                if abs(entry_signals[i]) > 0 and abs(entry_signals[i+1]) == 0:
-                    # Check if confirmation becomes valid now
-                    trigger_direction = entry_signals[i]
-                    if trigger_direction == 1 and confirmation_buffer[i+1] > 0:
-                        modified_signals[i+1] = 1
-                    elif trigger_direction == -1 and confirmation_buffer[i+1] < 0:
-                        modified_signals[i+1] = -1
-        
+
+        # Find indices where a trigger occurred but was not confirmed (so entry_signal is 0)
+        potential_delayed_indices = np.where((trigger_signals != 0) & (entry_signals == 0))[0]
+
+        for i in potential_delayed_indices:
+            # Ensure we don't go out of bounds and that the next candle doesn't already have a signal
+            if i + 1 < len(modified_signals) and modified_signals[i+1] == 0:
+                trigger_direction = trigger_signals[i]
+                # Check if confirmation is now valid at the next candle
+                if trigger_direction == 1 and confirmation_buffer[i+1] > 0:
+                    modified_signals[i+1] = 1
+                elif trigger_direction == -1 and confirmation_buffer[i+1] < 0:
+                    modified_signals[i+1] = -1
+
         return modified_signals
 
     def apply_bridge_too_far(self, entry_signals: np.ndarray, baseline_buffer: np.ndarray, max_candles: int = 7) -> np.ndarray:
@@ -110,15 +109,21 @@ class StrategyValidator:
         # Find baseline crosses
         baseline_crosses = np.where(np.diff(np.signbit(baseline_buffer)))[0]
         
-        for cross_idx in baseline_crosses:
+        for idx, cross_idx in enumerate(baseline_crosses):
+            # Determine end of current interval
+            if idx < len(baseline_crosses) - 1:
+                next_cross = baseline_crosses[idx+1]
+            else:
+                next_cross = len(entry_signals)
+
             # Look for entry signals after this cross
-            for i in range(cross_idx + 1, min(cross_idx + max_candles + 1, len(entry_signals))):
+            for i in range(cross_idx + 1, min(cross_idx + max_candles + 1, next_cross)):
                 if abs(entry_signals[i]) > 0:
                     # This entry is within acceptable range
                     break
             else:
-                # No entry found within acceptable range, invalidate any later entries
-                for i in range(cross_idx + max_candles + 1, len(entry_signals)):
+                # No entry found within acceptable range, invalidate any later entries ONLY within this interval
+                for i in range(cross_idx + max_candles + 1, next_cross):
                     if abs(entry_signals[i]) > 0:
                         modified_signals[i] = 0
         

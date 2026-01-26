@@ -1,0 +1,71 @@
+{
+  "generated": "2026-01-25T16:50:23.683494",
+  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier3_H1.json",
+  "timeframe": "H1",
+  "total_strategies": 3,
+  "strategies_processed": 3,
+  "results": [
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "ADX",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 11,
+      "win_rate": 0.6363636363636364,
+      "total_pips": -11.085392857133769,
+      "profit_factor": 0.47674414248583546,
+      "max_drawdown_pct": 0.23412439285713846,
+      "sharpe_ratio": -2.378481853708773,
+      "discovery_score": 0.5029206331318162,
+      "discovery_win_rate": 0.5833333333333334
+    },
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": "Vortex",
+      "confirmation": "DMI",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "trades": 103,
+      "win_rate": 0.4854368932038835,
+      "total_pips": -14.880535714284981,
+      "profit_factor": 0.49971171575671863,
+      "max_drawdown_pct": 0.07382019642860542,
+      "sharpe_ratio": -5.031769411795739,
+      "discovery_score": 0.1158128799546511,
+      "discovery_win_rate": 0.45555555555555555
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": "Momentum",
+      "confirmation": "ADX",
+      "baseline": "EMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "trades": 31,
+      "win_rate": 0.3870967741935484,
+      "total_pips": -22.447928571430253,
+      "profit_factor": 0.38117729355455543,
+      "max_drawdown_pct": 0.04751766071429302,
+      "sharpe_ratio": -6.564285775714852,
+      "discovery_score": 0.3600024132339074,
+      "discovery_win_rate": 0.6266666666666667
+    }
+  ]
+}

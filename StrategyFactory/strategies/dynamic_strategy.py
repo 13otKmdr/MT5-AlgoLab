@@ -30,7 +30,9 @@ class DynamicNNFXStrategy:
         self.c1_cfg = config.get("trigger", config.get("c1", {})) # 'trigger' is C1 in Discovery
         self.c2_cfg = config.get("confirmation", config.get("c2", {})) # 'confirmation' is C2
         self.vol_cfg = config.get("volume", {"name": "VolumeOscillator", "params": [5, 10]})
-        self.exit_cfg = config.get("exit", {"name": "TRIX", "params": [14]})
+        # Handle exit being explicitly None (not yet discovered) vs missing
+        exit_val = config.get("exit")
+        self.exit_cfg = exit_val if exit_val else {"name": "TRIX", "params": [14]}
         
         # Indicator buffers
         self.baseline_data = None
@@ -49,6 +51,8 @@ class DynamicNNFXStrategy:
         self.atr_period = config.get("atr_period", 14)
         self.atr_mult = config.get("atr_multiplier", 1.5)
         self.max_hold_candles = config.get("max_hold", 50)
+        self.news_filter_enabled = config.get("news_filter", False)
+
         
     def calculate_indicators(self, price_data: pd.DataFrame):
         """Calculate all indicators"""
@@ -297,5 +301,7 @@ class DynamicNNFXStrategy:
             "c2": self.c2_cfg.get("name"),
             "baseline": self.baseline_cfg.get("name"),
             "volume": self.vol_cfg.get("name"),
-            "exit": self.exit_cfg.get("name")
+            "exit": self.exit_cfg.get("name") if self.exit_cfg else None,
+            "news_filter": self.news_filter_enabled
         }
+

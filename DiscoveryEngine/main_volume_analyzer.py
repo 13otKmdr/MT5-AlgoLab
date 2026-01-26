@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from DiscoveryEngine.bridge.mt5_client import MT5Client
+from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("VolumeAnalyzer")
@@ -49,17 +50,33 @@ class VolumeAnalyzer:
     
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
-            return json.load(f)
+            config = json.load(f)
+        # Apply automatic timeframe scaling (H1 base -> target timeframe)
+        return apply_timeframe_scaling(config)
     
     def _load_stage3_results(self, path: str) -> Dict:
+        """Load best baseline combo per symbol from Stage 3
+
+        Selection criteria: average_score (balanced - neither penalizes nor favors signal count)
+        """
         with open(path, 'r') as f:
             all_results = json.load(f)
-        best = {}
+
+        # Group by symbol
+        by_symbol = {}
         for r in all_results:
             sym = r['symbol']
-            if sym not in best or r['score']['average_score'] > best[sym]['score']['average_score']:
-                best[sym] = r
-        logger.info(f"Loaded {len(best)} results from Stage 3")
+            if sym not in by_symbol:
+                by_symbol[sym] = []
+            by_symbol[sym].append(r)
+
+        # Select best per symbol by average_score (balanced)
+        best = {}
+        for sym, results in by_symbol.items():
+            results.sort(key=lambda x: x['score']['average_score'], reverse=True)
+            best[sym] = results[0]
+
+        logger.info(f"Loaded {len(best)} results from Stage 3 (ranked by average_score)")
         return best
     
     def run(self):
@@ -139,9 +156,9 @@ class VolumeAnalyzer:
         entry_count = np.count_nonzero(entry_signals)
         logger.info(f"  Entry signals (Trig+Conf+Base): {entry_count}")
         
-        best_result = None
-        best_score = float('-inf')
-        
+        # Track ALL results for this symbol
+        symbol_results = []
+
         for vol_config in volumes:
             vol_name = vol_config['name']
             vol_threshold = vol_config.get('threshold', 0)
@@ -177,28 +194,41 @@ class VolumeAnalyzer:
                         'timestamp': datetime.now().isoformat()
                     }
                     
-                    if score['average_score'] > best_score:
-                        best_score = score['average_score']
-                        best_result = result
-                        
+                    # Add to results list (save ALL, not just best)
+                    symbol_results.append(result)
+
                     if filt_count > 0:
                         logger.info(f"    {vol_name} {params}: {filt_count} signals, Score: {score['average_score']:.3f}")
                         
                 except Exception as e:
                     logger.error(f"    Error: {e}")
         
-        if best_result:
-            self.results.append(best_result)
-            logger.info(f"  BEST: {best_result['volume']['name']} - Score: {best_result['score']['average_score']:.3f}")
+        # Save results (all or top N per symbol)
+        if symbol_results:
+            # Use average_score for balanced ranking (neither penalizes nor favors signal count)
+            ranking_method = self.config.get('ranking_method', 'average_score')
+            symbol_results.sort(key=lambda x: x['score'].get(ranking_method, x['score']['average_score']), reverse=True)
+
+            top_n = self.config.get('top_n_per_symbol', 0)
+            if top_n <= 0:
+                self.results.extend(symbol_results)
+            else:
+                self.results.extend(symbol_results[:top_n])
+
+            logger.info(f"  Found {len(symbol_results)} configurations (ranked by {ranking_method})")
+            if symbol_results:
+                best = symbol_results[0]
+                logger.info(f"  BEST: {best['volume']['name']} {best['volume']['params']} - Score: {best['score']['average_score']:.3f}")
         else:
             # Fallback: keep Stage 3 result with no volume filter
             self.results.append({
-                'symbol': symbol, 'timeframe': timeframe, 'trigger': trigger, 
+                'symbol': symbol, 'timeframe': timeframe, 'trigger': trigger,
                 'confirmation': confirmation, 'baseline': baseline,
-                'volume': {'name': 'NONE', 'params': {}, 'threshold': 0}, 
+                'volume': {'name': 'NONE', 'params': {}, 'threshold': 0},
                 'combined_signal_count': entry_count,
                 'score': s3['score'], 'improvement_pct': 0, 'timestamp': datetime.now().isoformat()
             })
+            logger.warning(f"  No volume results found")
 
     def _detect_crossover(self, data):
         signals = np.zeros_like(data)
@@ -234,11 +264,21 @@ class VolumeAnalyzer:
             dur = sum(1 for c in fc if (c > ep if d == 1 else c < ep))
             mag = ((mf - ma) / ep) * 100
             scores.append({'s': mag * (1 + dur/forward_bars), 'm': mag, 'd': dur/forward_bars})
-        if not scores: return {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
+        if not scores:
+            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
+
+        avg_score = np.mean([s['s'] for s in scores])
+        win_rate = sum(1 for s in scores if s['s'] > 0) / len(scores)
+
+        # Include all scoring metrics for completeness
         return {
             'signal_count': len(scores),
-            'average_score': np.mean([s['s'] for s in scores]),
-            'win_rate': sum(1 for s in scores if s['s'] > 0) / len(scores)
+            'average_score': avg_score,
+            'win_rate': win_rate,
+            'signal_weighted_score': avg_score * np.log10(len(scores) + 1),
+            'opportunity_score': win_rate * len(scores),
+            'total_score': avg_score * len(scores)
         }
 
     def _save_results(self):

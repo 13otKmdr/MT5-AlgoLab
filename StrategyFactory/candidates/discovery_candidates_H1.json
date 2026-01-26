@@ -1,16 +1,16 @@
 {
-  "generated": "2026-01-25T08:04:39.888636",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_H1.json",
+  "generated": "2026-01-25T17:22:22.787892",
+  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\DiscoveryEngine\\database\\nnfx_candidates_H1.json",
   "timeframe": "H1",
-  "count": 1,
+  "count": 185,
   "strategies": [
     {
-      "symbol": "BTCF26.sim",
+      "symbol": "EURUSD",
       "timeframe": "H1",
       "trigger": {
-        "name": "Momentum",
+        "name": "TRIX",
         "params": {
-          "period": 20
+          "period": 10
         },
         "signal_type": "cross_zero"
       },
@@ -20,12 +20,342 @@
           "period": 12
         },
         "signal_type": "threshold",
-        "threshold": 25.0
+        "threshold": 0.0
       },
       "baseline": {
-        "name": "SMA",
+        "name": "HullMA",
         "params": {
-          "period": 200
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:19.235306"
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.131052"
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.159295"
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.163964"
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:20.083072"
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.297549"
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.319564"
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.327666"
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 60
         }
       },
       "volume": {
@@ -43,9 +373,7439 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 1.6900814716702954,
-      "discovery_win_rate": 0.5454545454545454,
-      "discovery_timestamp": "2026-01-25T04:41:14.856907"
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.290996"
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:20.931926"
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.217695"
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.225236"
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.180689"
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "AwesomeOscillator",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:29.210826"
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:21.754986"
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.372084"
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.387133"
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.396045"
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.398519"
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:22.628845"
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.208804"
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.225113"
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.243328"
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.250626"
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:22.742797"
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.298284"
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.329770"
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.336964"
+    },
+    {
+      "symbol": "USDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.323474"
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 200
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:22.833002"
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.456105"
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.460763"
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.466124"
+    },
+    {
+      "symbol": "NZDUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.433536"
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:22.928878"
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.853273"
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.860510"
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.868440"
+    },
+    {
+      "symbol": "EURGBP",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.834993"
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:23.788595"
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.596842"
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.604448"
+    },
+    {
+      "symbol": "EURJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.551626"
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:23.877148"
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.719769"
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.737623"
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.749470"
+    },
+    {
+      "symbol": "EURCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.753619"
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "ImpulseMACD",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:23.935328"
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.710592"
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.729005"
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.740464"
+    },
+    {
+      "symbol": "EURAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.744488"
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 200
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:24.057296"
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.644832"
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.664647"
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.676681"
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.628642"
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 200
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:24.117439"
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.806372"
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.830587"
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.837663"
+    },
+    {
+      "symbol": "EURNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:25.811855"
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:24.199519"
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.682789"
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.728202"
+    },
+    {
+      "symbol": "GBPJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.734823"
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:25.127785"
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:38.869112"
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:38.878259"
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:38.845873"
+    },
+    {
+      "symbol": "GBPCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:38.839100"
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "CCI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:26.094085"
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.778721"
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.787560"
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.796791"
+    },
+    {
+      "symbol": "GBPAUD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.755441"
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 200
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:26.183851"
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:37.362681"
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:37.371690"
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:37.319464"
+    },
+    {
+      "symbol": "GBPCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:37.339870"
+    },
+    {
+      "symbol": "GBPNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:27.039651"
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:27.908027"
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.130141"
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.144562"
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.152451"
+    },
+    {
+      "symbol": "AUDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.093387"
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:28.007145"
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.537019"
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.567863"
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.572321"
+    },
+    {
+      "symbol": "AUDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.577737"
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:28.114174"
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.537391"
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.500722"
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.544186"
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:23.551933"
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:28.198404"
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.193258"
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.210098"
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.220793"
+    },
+    {
+      "symbol": "AUDNZD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.224614"
+    },
+    {
+      "symbol": "NZDJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:29.046465"
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:29.903128"
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.316847"
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.322483"
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.268450"
+    },
+    {
+      "symbol": "CADJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.299092"
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:29.954587"
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.419150"
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.430462"
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.437372"
+    },
+    {
+      "symbol": "CHFJPY",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.407059"
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:30.815383"
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.647359"
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.661893"
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.670617"
+    },
+    {
+      "symbol": "CADCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.624089"
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:30.900146"
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.719562"
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.732202"
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.740981"
+    },
+    {
+      "symbol": "NZDCHF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "ZLEMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.706451"
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "RSI",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-22T19:43:30.971753"
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.604384"
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.640442"
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.646278"
+    },
+    {
+      "symbol": "NZDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.630905"
+    },
+    {
+      "symbol": "USDSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.462932"
+    },
+    {
+      "symbol": "USDSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.469080"
+    },
+    {
+      "symbol": "USDSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.475373"
+    },
+    {
+      "symbol": "USDSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:24.446824"
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.520158"
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.551094"
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.556782"
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:38:27.563514"
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.938814"
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.986137"
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.993131"
+    },
+    {
+      "symbol": "USDSGD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:30.965567"
+    },
+    {
+      "symbol": "USDPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:32.188288"
+    },
+    {
+      "symbol": "USDPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:32.171129"
+    },
+    {
+      "symbol": "USDPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:32.193957"
+    },
+    {
+      "symbol": "USDPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 20
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:32.200188"
+    },
+    {
+      "symbol": "USDHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.435331"
+    },
+    {
+      "symbol": "USDHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.442696"
+    },
+    {
+      "symbol": "USDHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.450883"
+    },
+    {
+      "symbol": "USDHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 80
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.414893"
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.522168"
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.569587"
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.576668"
+    },
+    {
+      "symbol": "USDCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.555517"
+    },
+    {
+      "symbol": "USDCNH",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.639532"
+    },
+    {
+      "symbol": "USDCNH",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.617047"
+    },
+    {
+      "symbol": "USDCNH",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.655377"
+    },
+    {
+      "symbol": "USDCNH",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "PPO",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:33.661137"
+    },
+    {
+      "symbol": "EURCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.477070"
+    },
+    {
+      "symbol": "EURCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.499511"
+    },
+    {
+      "symbol": "EURCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.517540"
+    },
+    {
+      "symbol": "EURCZK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.522755"
+    },
+    {
+      "symbol": "EURHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.582953"
+    },
+    {
+      "symbol": "EURHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.559266"
+    },
+    {
+      "symbol": "EURHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.595732"
+    },
+    {
+      "symbol": "EURHUF",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.600206"
+    },
+    {
+      "symbol": "EURPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.634184"
+    },
+    {
+      "symbol": "EURPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.651720"
+    },
+    {
+      "symbol": "EURPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.661490"
+    },
+    {
+      "symbol": "EURPLN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "WilliamsR",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:39:35.664568"
+    },
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.347243"
+    },
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.362765"
+    },
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.371556"
+    },
+    {
+      "symbol": "EURNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.320647"
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.452113"
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.422233"
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.472849"
+    },
+    {
+      "symbol": "USDZAR",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.480584"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.556310"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 100
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.534984"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.573710"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 150
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:31.584985"
+    },
+    {
+      "symbol": "USDMXN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "ImpulseMACD",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:35.753123"
+    },
+    {
+      "symbol": "USDMXN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "ImpulseMACD",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:35.763345"
+    },
+    {
+      "symbol": "USDMXN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "ImpulseMACD",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "CMF",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:35.769149"
+    },
+    {
+      "symbol": "USDMXN",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "ImpulseMACD",
+        "params": {},
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 200
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.0,
+      "discovery_win_rate": 0.0,
+      "discovery_timestamp": "2026-01-25T16:40:35.743137"
     }
   ]
 }

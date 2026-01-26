@@ -7,7 +7,6 @@ from datetime import datetime, date
 
 # Mock MetaTrader5 before importing the module under test
 sys.modules['MetaTrader5'] = MagicMock()
-import MetaTrader5 as mt5
 
 # Adjust path to import live.compliance_manager
 sys.path.append(os.getcwd())
@@ -20,18 +19,18 @@ class TestComplianceManager(unittest.TestCase):
         if os.path.exists(self.test_state_file):
             os.remove(self.test_state_file)
 
-        # Mock MT5 account info
+        # Start patching mt5 in the module under test
+        self.mt5_patcher = patch('live.compliance_manager.mt5')
+        self.mock_mt5 = self.mt5_patcher.start()
+
+        # Configure the mock account
         self.mock_account = MagicMock()
         self.mock_account.balance = 100000.0
         self.mock_account.equity = 100000.0
-        mt5.account_info.return_value = self.mock_account
-
-        # We need to patch the file path in the class or instance to point to our test file
-        # Since I haven't implemented the class yet, I'll assume I can pass it or patch a class attribute.
-        # For now, I will subclass or patch the method that defines the filename if hardcoded.
-        # Better: I will implement the class to allow overriding the filename or just use a patch context.
+        self.mock_mt5.account_info.return_value = self.mock_account
 
     def tearDown(self):
+        self.mt5_patcher.stop()
         if os.path.exists(self.test_state_file):
             os.remove(self.test_state_file)
 
@@ -89,8 +88,6 @@ class TestComplianceManager(unittest.TestCase):
             result = cm.check_safety()
 
             self.assertFalse(result)
-            # Verify emergency shutdown called (mocked implicitly? No, need to check side effects or logs)
-            # but return False is key.
 
     def test_daily_loss_reset(self):
         """Test that day_start_balance updates on new day."""
@@ -104,7 +101,6 @@ class TestComplianceManager(unittest.TestCase):
 
             # Day 2
             # We need to simulate a date change.
-            # Since check_safety uses datetime.now(), we can patch datetime
             with patch('live.compliance_manager.datetime') as mock_datetime:
                 mock_datetime.now.return_value.date.return_value = date(2025, 1, 2)
 

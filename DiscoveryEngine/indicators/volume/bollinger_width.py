@@ -1,7 +1,8 @@
 from ..base import BaseIndicator
 import numpy as np
 import pandas as pd
-from ..library import IndicatorLibrary
+from .library import IndicatorLibrary
+
 
 class BollingerWidth(BaseIndicator):
     @property

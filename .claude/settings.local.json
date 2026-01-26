@@ -23,7 +23,16 @@
       "Bash(wsl --install:*)",
       "Bash(wsl:*)",
       "Bash(MSYS_NO_PATHCONV=1 wsl:*)",
-      "Bash(powershell.exe -Command \"Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V | Select-Object State\")"
+      "Bash(powershell.exe -Command \"Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V | Select-Object State\")",
+      "Bash(Get-ChildItem DiscoveryEngine/database/*spot_fx_tier4*.json)",
+      "Bash(Sort-Object LastWriteTime -Descending)",
+      "Bash(Select-Object Name, Length, LastWriteTime)",
+      "Bash(Get-ChildItem DiscoveryEngine/database/*spot_fx_tier3*.json)",
+      "Bash(Get-ChildItem DiscoveryEngine/database/*spot_fx_tier2*.json)",
+      "Bash(Get-ChildItem DiscoveryEngine/database/*spot_fx_tier1*.json)",
+      "Bash(powershell -Command \"Get-ChildItem DiscoveryEngine/database/*spot_fx_tier1*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime\")",
+      "Bash(powershell -Command:*)",
+      "Bash(powershell -Command \"Get-ChildItem DiscoveryEngine/database/*spot_fx_tier3*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime\")"
     ],
     "deny": [],
     "ask": []

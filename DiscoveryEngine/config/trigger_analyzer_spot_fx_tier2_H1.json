@@ -1,34 +1,35 @@
 {
-    "description": "Spot Fx Tier2 Trigger Analyzer - H1 Timeframe",
+    "description": "Stage 1: Trigger Discovery - Spot Fx Tier2 H1",
     "symbol_settings": {
         "symbols": [
-            "USDJPY.sim",
-            "GBPUSD.sim",
-            "EURJPY.sim",
-            "GBPJPY.sim",
-            "EURGBP.sim",
-            "USDSGD.sim",
-            "USDPLN.sim",
-            "USDHUF.sim",
-            "USDCZK.sim",
-            "USDCNH.sim",
-            "AUDJPY.sim",
-            "AUDNZD.sim",
-            "CADJPY.sim",
-            "CHFJPY.sim",
-            "EURCZK.sim",
-            "EURHUF.sim",
-            "EURPLN.sim",
-            "GBPAUD.sim",
-            "GBPCAD.sim",
-            "GBPCHF.sim"
+            "USDJPY",
+            "GBPUSD",
+            "EURJPY",
+            "GBPJPY",
+            "EURGBP",
+            "USDSGD",
+            "USDPLN",
+            "USDHUF",
+            "USDCZK",
+            "USDCNH",
+            "AUDJPY",
+            "AUDNZD",
+            "CADJPY",
+            "CHFJPY",
+            "EURCZK",
+            "EURHUF",
+            "EURPLN",
+            "GBPAUD",
+            "GBPCAD",
+            "GBPCHF"
         ],
         "timeframe": "H1",
         "data_count": 5000,
         "forward_bars": 14
     },
     "output_file": "trigger_analysis_spot_fx_tier2_H1.json",
-    "top_n_per_symbol": 10,
+    "top_n_per_symbol": 0,
+    "ranking_method": "signal_weighted_score",
     "indicators": [
         {
             "name": "CCI",
@@ -56,17 +57,6 @@
             "name": "ImpulseMACD",
             "signal_type": "cross_zero",
             "param_ranges": {}
-        },
-        {
-            "name": "FisherTransform",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    8,
-                    14,
-                    2
-                ]
-            }
         },
         {
             "name": "AwesomeOscillator",
@@ -120,18 +110,6 @@
             }
         },
         {
-            "name": "QQE",
-            "signal_type": "threshold",
-            "threshold": 50.0,
-            "param_ranges": {
-                "period": [
-                    10,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
             "name": "PPO",
             "signal_type": "cross_zero",
             "param_ranges": {}
@@ -139,24 +117,6 @@
         {
             "name": "Aroon",
             "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "SchaffTrendCycle",
-            "signal_type": "cross_level",
-            "threshold": 50.0,
-            "param_ranges": {}
-        },
-        {
-            "name": "ADX",
-            "signal_type": "threshold",
-            "threshold": 25.0,
             "param_ranges": {
                 "period": [
                     12,

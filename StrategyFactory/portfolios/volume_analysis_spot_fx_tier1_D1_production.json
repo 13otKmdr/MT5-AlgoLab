@@ -1,0 +1,195 @@
+{
+  "description": "volume_analysis_spot_fx_tier1_D1 - Production Portfolio",
+  "timeframe": "D1",
+  "generated": "2026-01-25T18:30:08.317759",
+  "filter_criteria": {
+    "min_trades": 20,
+    "min_win_rate": 0.48,
+    "min_sharpe": -4.0,
+    "max_loss": -100.0
+  },
+  "strategies": [
+    {
+      "symbol": "USDCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 79
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 79
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 294
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 49
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURNZD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CCI",
+          "params": {
+            "period": 129
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 108
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                78,
+                118,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 490
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "AUDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 69
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 89
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURSEK",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "AwesomeOscillator",
+          "params": {}
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 79
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 490
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 97
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

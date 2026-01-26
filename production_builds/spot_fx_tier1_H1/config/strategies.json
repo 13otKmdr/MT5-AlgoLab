@@ -1,0 +1,238 @@
+{
+  "generated": "2026-01-25T16:36:35.243171",
+  "source_candidates": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\candidates\\spot_fx_tier1_H1.json",
+  "source_results": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\reports\\backtest_results_spot_fx_tier1_H1.json",
+  "count": 4,
+  "strategies": [
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 10
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.2849595862235329,
+      "discovery_win_rate": 0.6304347826086957,
+      "discovery_timestamp": "2026-01-25T15:53:08.864802",
+      "backtest_metrics": {
+        "total_pips": 410.3964285714202,
+        "profit_factor": 1.382548400582355,
+        "win_rate": 0.7272727272727273,
+        "trades": 44,
+        "sharpe_ratio": 2.3254909928076355,
+        "max_drawdown_pct": 0.06108750000001237
+      }
+    },
+    {
+      "symbol": "AUDCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Momentum",
+        "params": {
+          "period": 18
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Stochastic",
+        "params": {
+          "k_period": 18
+        },
+        "signal_type": "cross_level",
+        "threshold": 50.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 50
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 20
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "TRIX",
+        "params": {
+          "period": 7
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.29171608544757766,
+      "discovery_win_rate": 0.6276595744680851,
+      "discovery_timestamp": "2026-01-25T15:53:09.375052",
+      "backtest_metrics": {
+        "total_pips": 253.7821428571396,
+        "profit_factor": 1.0569488083582321,
+        "win_rate": 0.5444444444444444,
+        "trades": 180,
+        "sharpe_ratio": 0.37621173524657264,
+        "max_drawdown_pct": 0.12622499999994033
+      }
+    },
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "DMI",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 40
+        }
+      },
+      "volume": {
+        "name": "MFI",
+        "params": {
+          "period": 15
+        },
+        "signal_type": "threshold",
+        "threshold": 50.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.14317652616238458,
+      "discovery_win_rate": 0.4672489082969432,
+      "discovery_timestamp": "2026-01-25T15:53:11.537309",
+      "backtest_metrics": {
+        "total_pips": 28.717857142848114,
+        "profit_factor": 0.6188130248725908,
+        "win_rate": 0.5212765957446809,
+        "trades": 188,
+        "sharpe_ratio": -3.3894923336951437,
+        "max_drawdown_pct": 0.9455500000000757
+      }
+    },
+    {
+      "symbol": "EURSEK",
+      "timeframe": "H1",
+      "trigger": {
+        "name": "Aroon",
+        "params": {
+          "period": 12
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 25.0
+      },
+      "baseline": {
+        "name": "HullMA",
+        "params": {
+          "period": 60
+        }
+      },
+      "volume": {
+        "name": "WAE",
+        "params": {
+          "sensitivity": 150
+        },
+        "signal_type": "threshold",
+        "threshold": 0.0
+      },
+      "exit": {
+        "name": "ALMA",
+        "params": {
+          "period": 9,
+          "sigma": 6,
+          "offset": 0.85
+        }
+      },
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.12300569074480401,
+      "discovery_win_rate": 0.5030674846625767,
+      "discovery_timestamp": "2026-01-25T15:53:12.686983",
+      "backtest_metrics": {
+        "total_pips": 9.905392857142203,
+        "profit_factor": 0.5399970422829122,
+        "win_rate": 0.5080645161290323,
+        "trades": 124,
+        "sharpe_ratio": -4.423649672765189,
+        "max_drawdown_pct": 0.06101541071424436
+      }
+    }
+  ]
+}

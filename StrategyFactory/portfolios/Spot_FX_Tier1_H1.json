@@ -1,0 +1,628 @@
+{
+  "description": "Spot FX Tier 1 Portfolio - H1",
+  "timeframe": "H1",
+  "generated": "2026-01-25T15:58:01.792914",
+  "source": "StrategyFactory/candidates/spot_fx_tier1_H1.json",
+  "strategies": [
+    {
+      "symbol": "EURUSD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 10
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 15
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "AUDUSD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 18
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 12
+          },
+          "signal_type": "cross_level",
+          "threshold": 50.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 16
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 150
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USDCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "NZDUSD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "PPO",
+          "params": {},
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "AUDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 18
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 18
+          },
+          "signal_type": "cross_level",
+          "threshold": 50.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USDSEK",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 10
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Vortex",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 40
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "AUDCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "CADCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 16
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURAUD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 40
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 15
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 20
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 18
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 150
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURNZD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 18
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 80
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 200
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURSEK",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 12
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 60
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "NZDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 10
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 16
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "NZDCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 10
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 18
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 40
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 15
+          },
+          "signal_type": "threshold",
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

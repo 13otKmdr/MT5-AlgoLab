@@ -1,4 +1,5 @@
-from ..base import BaseIndicator
+from .base import BaseIndicator
+
 import numpy as np
 import pandas as pd
 

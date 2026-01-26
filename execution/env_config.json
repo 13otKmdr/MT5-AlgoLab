@@ -1,0 +1,17 @@
+{
+    "current_environment": "local",
+    "environments": {
+        "local": {
+            "name": "Local Development",
+            "description": "Local MT5 instance without symbol suffix",
+            "symbol_suffix": "",
+            "mt5_terminal": "default"
+        },
+        "ftmo_vps": {
+            "name": "FTMO VPS",
+            "description": "FTMO MT5 instance with .sim suffix",
+            "symbol_suffix": ".sim",
+            "mt5_terminal": "FTMO"
+        }
+    }
+}

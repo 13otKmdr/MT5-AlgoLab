@@ -1,75 +1,60 @@
 {
-    "description": "Stage 2: Confirmation Discovery - Spot Fx Tier1 D1",
+    "description": "Stage 2: Confirmation Discovery - Spot Fx Tier1 D1 (auto-scaled from H1 base)",
     "symbol_settings": {
         "symbols": [
-            "EURUSD.sim",
-            "AUDUSD.sim",
-            "USDCAD.sim",
-            "USDCHF.sim",
-            "NZDUSD.sim",
-            "AUDCAD.sim",
-            "USDSEK.sim",
-            "AUDCHF.sim",
-            "CADCHF.sim",
-            "EURAUD.sim",
-            "EURCAD.sim",
-            "EURCHF.sim",
-            "EURNZD.sim",
-            "EURSEK.sim",
-            "NZDCAD.sim",
-            "NZDCHF.sim"
+            "EURUSD",
+            "AUDUSD",
+            "USDCAD",
+            "USDCHF",
+            "NZDUSD",
+            "AUDCAD",
+            "USDSEK",
+            "AUDCHF",
+            "CADCHF",
+            "EURAUD",
+            "EURCAD",
+            "EURCHF",
+            "EURNZD",
+            "EURSEK",
+            "NZDCAD",
+            "NZDCHF"
         ],
         "timeframe": "D1",
-        "data_count": 2000,
+        "data_count": 5000,
         "forward_bars": 14
     },
     "trigger_results_file": "trigger_analysis_spot_fx_tier1_D1.json",
     "output_file": "confirmation_analysis_spot_fx_tier1_D1.json",
-    "top_n_per_symbol": 5,
+    "top_n_per_symbol": 0,
+    "ranking_method": "signal_weighted_score",
     "confirmations": [
         {
             "name": "ADX",
             "signal_type": "threshold",
             "threshold": 25.0,
             "param_ranges": {
-                "period": [
-                    12,
-                    20,
-                    2
-                ]
+                "period": [12, 20, 2]
             }
         },
         {
             "name": "DMI",
             "signal_type": "cross_zero",
             "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
+                "period": [12, 18, 2]
             }
         },
         {
             "name": "Vortex",
             "signal_type": "cross_zero",
             "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
+                "period": [12, 18, 2]
             }
         },
         {
             "name": "CCI",
             "signal_type": "cross_zero",
             "param_ranges": {
-                "period": [
-                    16,
-                    24,
-                    2
-                ]
+                "period": [16, 24, 2]
             }
         },
         {
@@ -77,11 +62,7 @@
             "signal_type": "cross_level",
             "threshold": 50.0,
             "param_ranges": {
-                "k_period": [
-                    12,
-                    18,
-                    2
-                ]
+                "k_period": [12, 18, 2]
             }
         }
     ]
