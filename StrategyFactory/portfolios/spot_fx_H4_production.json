@@ -1,0 +1,381 @@
+{
+  "description": "spot_fx_H4 - Production Portfolio",
+  "timeframe": "H4",
+  "generated": "2026-01-25T18:29:05.231805",
+  "filter_criteria": {
+    "min_trades": 20,
+    "min_win_rate": 0.48,
+    "min_sharpe": -4.0,
+    "max_loss": -100.0
+  },
+  "strategies": [
+    {
+      "symbol": "NZDCHF",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 36
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 160
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 28
+          }
+        },
+        "c2": {
+          "name": "Vortex",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "Vortex",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURUSD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 20
+          }
+        },
+        "c2": {
+          "name": "Vortex",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "Vortex",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 300
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "AUDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 24
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 200
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "NZDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "AwesomeOscillator",
+          "params": {}
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 32
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 40
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURNZD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 32
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 80
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 40
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "EURAUD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 24
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 40
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                32,
+                48,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 30
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USDCAD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 44
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                32,
+                48,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 120
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 40
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}
