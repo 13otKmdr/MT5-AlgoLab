@@ -89,8 +89,9 @@ class SocketClient:
         # 3. Validate Params and prepare safe strings
         safe_params = []
         for i, p in enumerate(params):
-            self._validate_input(p, f"param[{i}]")
-            safe_params.append(str(p))
+            s_p = str(p)
+            self._validate_input(s_p, f"param[{i}]")
+            safe_params.append(s_p)
 
         if not self.sock:
             if not self.connect():
