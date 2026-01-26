@@ -18,7 +18,8 @@
     "portfolio\\bridge\\__init__.py",
     "portfolio\\indicators\\__init__.py",
     "portfolio\\risk\\__init__.py",
-    "portfolio\\strategies\\__init__.py"
+    "portfolio\\strategies\\__init__.py",
+    ".gitignore"
   ],
   "dependencies": [
     "MetaTrader5>=5.0.45",

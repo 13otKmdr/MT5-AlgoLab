@@ -51,6 +51,8 @@ class DynamicNNFXStrategy:
         self.atr_period = config.get("atr_period", 14)
         self.atr_mult = config.get("atr_multiplier", 1.5)
         self.max_hold_candles = config.get("max_hold", 50)
+        self.news_filter_enabled = config.get("news_filter", False)
+
         
     def calculate_indicators(self, price_data: pd.DataFrame):
         """Calculate all indicators"""
@@ -299,5 +301,7 @@ class DynamicNNFXStrategy:
             "c2": self.c2_cfg.get("name"),
             "baseline": self.baseline_cfg.get("name"),
             "volume": self.vol_cfg.get("name"),
-            "exit": self.exit_cfg.get("name") if self.exit_cfg else None
+            "exit": self.exit_cfg.get("name") if self.exit_cfg else None,
+            "news_filter": self.news_filter_enabled
         }
+

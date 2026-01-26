@@ -8,8 +8,11 @@ import pandas as pd
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 import logging
-# SocketClient removed - custom indicators not needed for portfolio executor
-from portfolio.indicators.library import IndicatorLibrary
+from DiscoveryEngine.bridge.socket_client import SocketClient
+try:
+    from DiscoveryEngine.indicators.registry import IndicatorRegistry
+except ImportError:
+    from indicators.registry import IndicatorRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +51,13 @@ class MT5Client:
         # self.socket_client = SocketClient()  # Not needed
         self.custom_handles = {} # id -> (name, symbol, timeframe, params)
         self._next_custom_id = -1
+        
+        # Load plugin registry on init
+        try:
+            IndicatorRegistry.load_all()
+            logger.info(f"Loaded {len(IndicatorRegistry.list_indicators())} indicators from plugins")
+        except Exception as e:
+            logger.error(f"Failed to load indicator plugins: {e}")
 
     def connect(self) -> bool:
         """
@@ -184,90 +194,6 @@ class MT5Client:
             return info._asdict()
         return None
 
-    def get_indicator_handle(
-        self,
-        indicator_type: str,
-        symbol: str,
-        timeframe: str,
-        params: List[Any]
-    ) -> Optional[int]:
-        """
-        Routes to Python IndicatorLibrary (Handle 0) or LogicLink Bridge (Negative handles)
-        """
-        itype = indicator_type.upper()
-        
-        # 1. Check if it's in our Python IndicatorLibrary
-        # Most indicators are here now
-        if hasattr(IndicatorLibrary, itype.lower()) or itype in ["EMA", "SMA", "VOLUMEOSCILLATOR", "WAE"]:
-            return 0 # 0 signifies Python-calculated
-            
-        # 2. Otherwise use SocketClient for custom indicators
-        logger.info(f"Using LogicLink bridge for: {indicator_type}")
-        custom_id = self._next_custom_id
-        self.custom_handles[custom_id] = (indicator_type, symbol, timeframe, params)
-        self._next_custom_id -= 1
-        return custom_id
-
-    def get_indicator_buffer(
-        self,
-        handle: int,
-        buffer_index: int = 0,
-        count: int = 1000,
-        start_pos: int = 0
-    ) -> Optional[np.ndarray]:
-        """
-        Get buffer data from an MT5 indicator handle
-
-        Args:
-            handle: Indicator handle from get_indicator_handle
-            buffer_index: Index of the buffer to copy
-            count: Number of values to copy
-            start_pos: Starting position
-
-        Returns:
-            NumPy array of values or None if failed
-        """
-        if not self._connected or handle is None:
-            return None
-
-        # Custom handles are negative
-        if handle < 0:
-            info = self.custom_handles.get(handle)
-            if not info:
-                return None
-            
-            name, symbol, tf_str, params = info
-            tf_mins = TIMEFRAME_MINUTES.get(tf_str.upper(), 60)
-            
-            return self.socket_client.get_custom_buffer(
-                symbol=symbol,
-                timeframe_minutes=tf_mins,
-                indicator_name=name,
-                buffer_index=buffer_index,
-                count=count,
-                params=params
-            )
-
-        try:
-            # copy_buffer returns a numpy array of float64
-            data = mt5.copy_buffer_from_pos(handle, buffer_index, start_pos, count)
-            if data is None or len(data) == 0:
-                error = mt5.last_error()
-                logger.error(f"Failed to copy buffer for handle {handle}: {error}")
-                return None
-            return data
-        except Exception as e:
-            logger.error(f"Error copying indicator buffer: {e}")
-            return None
-
-    def release_handle(self, handle: int):
-        """Release an indicator handle to free memory"""
-        if handle is not None and handle > 0:
-            mt5.indicator_release(handle)
-        elif handle is not None and handle < 0:
-            if handle in self.custom_handles:
-                del self.custom_handles[handle]
-
     def get_indicator_data(
         self,
         symbol: str,
@@ -277,90 +203,49 @@ class MT5Client:
         count: int
     ) -> Optional[np.ndarray]:
         """
-        Get indicator data. Routes to MT5 Built-ins OR local IndicatorLibrary.
+        Get indicator data using Plugin Architecture
         """
         name_up = name.upper()
         
-        # 1. Check if it's in our Python IndicatorLibrary first (for custom NNFX logic)
-        # Or if it's explicitly named for Python calc
-        python_indicators = ["VOLUMEOSCILLATOR", "WAE", "ALMA", "JMA", "TRIX", "EMA", "SMA", "RSI", "ATR", "MACD"]
+        # Look up plugin class
+        IndicatorClass = IndicatorRegistry.get_indicator(name_up)
         
-        if name_up in python_indicators:
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
-
-        # 2. Otherwise try MT5 handles
-        p_list = []
-        if isinstance(params, list):
-            p_list = params
-        elif isinstance(params, dict):
-            if name_up in ["RSI", "CCI", "ADX", "ATR", "TRIX", "WPR"]:
-                p_list = [params.get("period", 14)]
-            elif name_up == "MACD":
-                p_list = [params.get("fast", 12), params.get("slow", 26), params.get("signal", 9)]
-            elif name_up == "STOCHASTIC":
-                p_list = [params.get("k", 5), params.get("d", 3), params.get("slowing", 3)]
-            elif name_up == "BANDS":
-                p_list = [params.get("period", 20), params.get("deviation", 2.0)]
-            elif name_up == "MA":
-                p_list = [params.get("period", 14), params.get("method", 0)]
-        
-        handle = self.get_indicator_handle(name, symbol, timeframe, p_list)
-        if handle is None: 
-            # Final fallback: maybe it's in the library but not in our explicit python_indicators list
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
-        
-        if handle == 0:
-            return self._get_python_indicator(symbol, timeframe, name_up, params, count)
-            
-        buffer_idx = params.get("buffer_index", 0) if isinstance(params, dict) else 0
-        data = self.get_indicator_buffer(handle, buffer_idx, count)
-        self.release_handle(handle)
-        return data
-
-    def _get_python_indicator(self, symbol, timeframe, name, params, count):
-        """Helper to call IndicatorLibrary with necessary price data"""
-        try:
-            # Fetch base data for calculations
-            df = self.get_price_data(symbol, timeframe, count + 100) # Get extra for warmup
-            if df is None: return None
-            
-            close = df['close'].values
-            high = df['high'].values
-            low = df['low'].values
-            volume = df['tick_volume'].values if 'tick_volume' in df else np.ones_like(close)
-            
-            name_low = name.lower()
-            if name_low == "volumeoscillator":
-                data = IndicatorLibrary.volume_oscillator(volume, params.get("fast", 5), params.get("slow", 10))
-            elif name_low == "wae":
-                data = IndicatorLibrary.wae(high, low, close, **params)
-            elif name_low in ["aroon", "mass_index", "donchian_width", "chaikin_volatility"]:
-                # High/Low required
-                data = IndicatorLibrary.aroon(high, low, **params) if name_low == "aroon" else \
-                       getattr(IndicatorLibrary, name_low)(high, low, **params)
-            elif name_low in ["atr", "stochastic", "williams_r", "cci", "mfi", "vortex", "cmf", "fisher_transform", "ultimate_oscillator"]:
-                # High/Low/Close (+ Volume in some) required
-                if name_low in ["mfi", "cmf"]:
-                    data = getattr(IndicatorLibrary, name_low)(high, low, close, volume, **params)
-                elif name_low == "atr":
-                    data = IndicatorLibrary.atr(high, low, close, **params)
-                else:
-                    data = getattr(IndicatorLibrary, name_low)(high, low, close, **params)
-            elif name_low in ["elder_ray_bull", "elder_ray_bear"]:
-                 # High/Close or Low/Close
-                 buffer = high if "bull" in name_low else low
-                 data = getattr(IndicatorLibrary, name_low)(buffer, close, **params)
-            elif hasattr(IndicatorLibrary, name_low):
-                # Price only (SMA, EMA, TRIX, etc.)
-                func = getattr(IndicatorLibrary, name_low)
-                data = func(close, **params) if isinstance(params, dict) else func(close)
-            else:
+        if IndicatorClass:
+            try:
+                # Instantiate
+                indicator = IndicatorClass()
+                
+                # Fetch base data for calculations
+                df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
+                if df is None: return None
+                
+                # Prepare kwargs (open_p to avoid Python built-in name conflict)
+                kwargs = {
+                    'open_p': df['open'].values,
+                    'high': df['high'].values,
+                    'low': df['low'].values,
+                    'close': df['close'].values,
+                    'volume': df['tick_volume'].values,
+                }
+                
+                # Clean params if necessary
+                if isinstance(params, dict):
+                    kwargs.update(params)
+                
+                # Calculate
+                data = indicator.calculate(**kwargs)
+                
+                # Return last 'count' values
+                return data[-count:]
+                
+            except Exception as e:
+                logger.error(f"Error executing plugin {name}: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
                 return None
-            
-            # Return last 'count' values
-            return data[-count:]
-        except Exception as e:
-            logger.error(f"Error in Python indicator {name}: {e}")
+                
+        else:
+            logger.error(f"Indicator plugin {name_up} not found in registry")
             return None
 
     def __enter__(self):
