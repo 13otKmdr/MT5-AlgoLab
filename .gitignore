@@ -3,6 +3,16 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+
+# Windows reserved device names (prevent accidental creation via bash)
+nul
+NUL
+con
+CON
+aux
+AUX
+prn
+PRN
 live/compliance_state.json
 *.log
 output/
