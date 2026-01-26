@@ -1,12 +1,12 @@
 ---
-description: Run 4-stage NNFX discovery for Indices (US500H26, US100H26, US30H26)
+description: Run 4-stage NNFX discovery for Indices (US500H26, US100H26, US30H26) across H1, H4, and D1 timeframes.
 ---
 
 # Indices Discovery Pipeline
 
-Run the complete 4-stage NNFX discovery for Indices group on H1 timeframe.
+Run the comprehensive 4-stage NNFX discovery for Indices across **H1, H4, and D1** timeframes.
 
-**Symbols:** US500H26, US100H26, US30H26
+**Symbols (3):** US500H26, US100H26, US30H26
 
 ## Prerequisites
 - MT5 terminal running
@@ -14,45 +14,17 @@ Run the complete 4-stage NNFX discovery for Indices group on H1 timeframe.
 
 ## Steps
 
-// turbo
-1. Health check:
-```powershell
-python DiscoveryEngine/health_check.py
-```
-
-2. Stage 1 - Trigger Analysis:
-```powershell
-python DiscoveryEngine/main_trigger_analyzer.py --config trigger_analyzer_indices_H1
-```
-
-3. Stage 2 - Confirmation Analysis:
-```powershell
-python DiscoveryEngine/main_confirmation_analyzer.py --config confirmation_analyzer_indices_H1
-```
-
-4. Stage 3 - Baseline Analysis:
-```powershell
-python DiscoveryEngine/main_baseline_analyzer.py --config baseline_analyzer_indices_H1
-```
-
-5. Stage 4 - Volume Analysis:
-```powershell
-python DiscoveryEngine/main_volume_analyzer.py --config volume_analyzer_indices_H1
-```
+This workflow uses the automated category wrapper to run discovery sequentially for all timeframes.
 
 // turbo
-6. View results:
+1. Run Discovery (H1, H4, D1):
+```powershell
+python execution/run_ftmo_category_discovery.py --category indices --skip-factory
+```
+> **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
+
+// turbo
+2. View results:
 ```powershell
 Get-ChildItem DiscoveryEngine/database/*indices*.json | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime
 ```
-
-## Output Files
-- `trigger_analysis_indices_H1.json`
-- `confirmation_analysis_indices_H1.json`
-- `baseline_analysis_indices_H1.json`
-- `volume_analysis_indices_H1.json`
-
-## Scoring Configuration
-- Stage 1-2: `signal_weighted_score` (favors more signals)
-- Stage 3-4: `average_score` (balanced)
-- All results saved (`top_n_per_symbol: 0`)
