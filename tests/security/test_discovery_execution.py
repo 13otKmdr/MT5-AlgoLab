@@ -1,0 +1,89 @@
+import unittest
+from unittest.mock import MagicMock, patch
+import sys
+import os
+from pathlib import Path
+
+# Adjust path to import execution.run_discovery
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(current_dir, '../../'))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+# Mock modules
+sys.modules['DiscoveryEngine'] = MagicMock()
+sys.modules['DiscoveryEngine.health_check'] = MagicMock()
+
+from execution import run_discovery
+
+class TestDiscoveryExecution(unittest.TestCase):
+    def setUp(self):
+        self.patcher = patch('subprocess.run')
+        self.mock_run = self.patcher.start()
+
+        # Patch PROJECT_ROOT to simulate a path with spaces
+        self.original_root = run_discovery.PROJECT_ROOT
+        run_discovery.PROJECT_ROOT = Path("/tmp/Space Path/Project")
+
+    def tearDown(self):
+        self.patcher.stop()
+        run_discovery.PROJECT_ROOT = self.original_root
+
+    def test_run_stage_secure_execution(self):
+        """
+        Verify that run_stage uses shell=False (list args) and handles spaces in path.
+        """
+        config_path = "/tmp/Space Path/config.json"
+        script = "myscript.py"
+        description = "Test Stage"
+
+        run_discovery.run_stage(config_path, script, description)
+
+        args, kwargs = self.mock_run.call_args
+
+        # Verify shell is NOT True
+        self.assertFalse(kwargs.get('shell'), "Should NOT be using shell=True")
+
+        # Verify command is a list
+        cmd = args[0]
+        self.assertIsInstance(cmd, list)
+
+        # Verify arguments are preserved correctly even with spaces
+        self.assertIn(sys.executable, cmd)
+        self.assertIn(f"DiscoveryEngine/{script}", cmd)
+        self.assertIn("--config", cmd)
+        self.assertIn(str(config_path), cmd)
+
+    @patch('pathlib.Path.exists')
+    def test_convert_to_strategy_factory_secure_execution(self, mock_exists):
+        mock_exists.return_value = True
+        run_discovery.convert_to_strategy_factory("crypto", "H1")
+
+        args, kwargs = self.mock_run.call_args
+
+        self.assertFalse(kwargs.get('shell'), "Should NOT be using shell=True")
+        cmd = args[0]
+        self.assertIsInstance(cmd, list)
+
+        # Verify paths in args
+        # The logic in convert_to_strategy_factory constructs paths using PROJECT_ROOT
+        # We want to ensure that those paths (containing spaces) are passed as single elements
+        input_file_arg = [arg for arg in cmd if "volume_analysis_crypto_H1.json" in arg][0]
+        self.assertIn("/tmp/Space Path/Project", input_file_arg)
+
+    @patch('pathlib.Path.exists')
+    def test_run_strategy_factory_secure_execution(self, mock_exists):
+        mock_exists.return_value = True
+        run_discovery.run_strategy_factory("crypto", "H1")
+
+        args, kwargs = self.mock_run.call_args
+
+        self.assertFalse(kwargs.get('shell'), "Should NOT be using shell=True")
+        cmd = args[0]
+        self.assertIsInstance(cmd, list)
+
+        candidates_arg = [arg for arg in cmd if "discovery_candidates_crypto_H1.json" in arg][0]
+        self.assertIn("/tmp/Space Path/Project", candidates_arg)
+
+if __name__ == '__main__':
+    unittest.main()
