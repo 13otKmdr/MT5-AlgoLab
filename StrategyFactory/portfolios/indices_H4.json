@@ -1,0 +1,129 @@
+{
+  "description": "Optimized INDICES Portfolio - H4",
+  "timeframe": "H4",
+  "strategies": [
+    {
+      "symbol": "US500H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 28
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 42
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "US100H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "MFI",
+          "params": {
+            "period": 56
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 28
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "US30H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "MFI",
+          "params": {
+            "period": 48
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 28
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

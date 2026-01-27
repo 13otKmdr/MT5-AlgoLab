@@ -7,32 +7,30 @@
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "DMI",
+          "name": "TRIX",
           "params": {
-            "period": 36
+            "period": 22
           },
           "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "CCI",
+          "name": "WilliamsR",
           "params": {
-            "period": 44
+            "period": 28
           },
-          "signal_type": "cross_zero",
-          "threshold": 0.0
+          "signal_type": "cross_level",
+          "threshold": -50
         },
         "baseline": {
-          "name": "SMA",
+          "name": "ALMA",
           "params": {
-            "period": 100
+            "period": 200
           }
         },
         "volume": {
-          "name": "WAE",
-          "params": {
-            "sensitivity": 100
-          },
-          "threshold": 0.0
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
         },
         "exit": {
           "name": "TRIX",

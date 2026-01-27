@@ -16,6 +16,7 @@ from bridge.mt5_client import MT5Client
 from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
+from utils.param_generator import generate_param_combinations
 
 
 
@@ -52,7 +53,9 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
         logger.warning(f"Exit options not found at {exit_options_path}, using default TRIX")
         exit_options = [{"name": "TRIX", "params": {"period": 7}, "signal_type": "cross_zero"}]
         
-    logger.info(f"Loaded {len(exit_options)} exit options for optimization")
+    # Count total exit parameter combinations
+    total_exit_combos = sum(len(generate_param_combinations(e)) for e in exit_options)
+    logger.info(f"Loaded {len(exit_options)} exit indicators with {total_exit_combos} total parameter combinations")
 
     # Results storage
     results = []
@@ -81,34 +84,51 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
             
             best_is_result = None
             best_is_pips = float('-inf')
-            
-            # 1. Optimize Exit on IN-SAMPLE data
+            tested_count = 0
+
+            # 1. Optimize Exit on IN-SAMPLE data (with parameter ranges)
             for exit_opt in exit_options:
-                current_strat = strat_config.copy()
-                current_strat['exit'] = exit_opt
-                
-                try:
-                    strategy = DynamicNNFXStrategy(current_strat)
-                    engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01)
-                    bt_result = engine.run(is_data)
-                    metrics = bt_result['metrics']
-                    
-                    if metrics['total_pips'] > best_is_pips:
-                        best_is_pips = metrics['total_pips']
-                        best_is_result = {
-                            'config': current_strat,
-                            'metrics': metrics,
-                            'exit_opt': exit_opt
-                        }
-                except Exception as e:
-                    logger.debug(f"  Error with exit {exit_opt['name']} on IS: {e}")
+                param_sets = generate_param_combinations(exit_opt)
+
+                for params in param_sets:
+                    tested_count += 1
+                    # Build test exit config with specific params
+                    test_exit = {
+                        'name': exit_opt['name'],
+                        'params': params,
+                        'signal_type': exit_opt.get('signal_type', 'cross_zero'),
+                        'threshold': exit_opt.get('threshold', 0)
+                    }
+
+                    current_strat = strat_config.copy()
+                    current_strat['exit'] = test_exit
+
+                    try:
+                        strategy = DynamicNNFXStrategy(current_strat)
+                        engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01)
+                        bt_result = engine.run(is_data)
+                        metrics = bt_result['metrics']
+
+                        if metrics['total_pips'] > best_is_pips:
+                            best_is_pips = metrics['total_pips']
+                            best_is_result = {
+                                'config': current_strat,
+                                'metrics': metrics,
+                                'exit_opt': test_exit
+                            }
+                    except Exception as e:
+                        logger.debug(f"  Error with exit {exit_opt['name']}({params}) on IS: {e}")
+
+            logger.info(f"  Tested {tested_count} exit parameter combinations")
             
             if not best_is_result or best_is_result['metrics']['total_pips'] <= 0:
                 logger.warning(f"  No profitable exit found on In-Sample data for {symbol}")
                 continue
 
             # 2. Validate on OUT-OF-SAMPLE data
-            logger.info(f"  Validating {best_is_result['exit_opt']['name']} on OS data...")
+            best_exit = best_is_result['exit_opt']
+            logger.info(f"  Best IS exit: {best_exit['name']}({best_exit['params']}) = {best_is_pips:.1f} pips")
+            logger.info(f"  Validating on OS data...")
             try:
                 os_strategy = DynamicNNFXStrategy(best_is_result['config'])
                 os_engine = BacktestEngine(strategy=os_strategy, initial_balance=10000, lot_size=0.01)

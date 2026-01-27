@@ -29,3 +29,10 @@ This workflow runs the Discovery Engine in "Comprehensive Mode" to test all avai
 
 4.  **Save Candidates**
     - Copy promising configs to `StrategyFactory/candidates/` for optimization.
+
+5. Report Results:
+    // turbo
+    ```powershell
+    python execution/report_discovery_metrics.py --file DiscoveryEngine/database/nnfx_candidates.json
+    ```
+

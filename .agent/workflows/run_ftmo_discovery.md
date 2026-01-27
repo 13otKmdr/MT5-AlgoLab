@@ -61,9 +61,42 @@ python execution/run_ftmo_category_discovery.py --category spot_fx_tier4
 ```
 
 // turbo
-10. View results summary:
+10. Report Results:
 ```powershell
-Get-ChildItem DiscoveryEngine/database/*analysis*.json | Sort-Object LastWriteTime -Descending | Select-Object -First 20 Name, Length, LastWriteTime
+# Crypto
+python execution/report_discovery_metrics.py --category crypto --timeframe H1
+python execution/report_discovery_metrics.py --category crypto --timeframe H4
+python execution/report_discovery_metrics.py --category crypto --timeframe D1
+
+# Commodities
+python execution/report_discovery_metrics.py --category commodities --timeframe H1
+python execution/report_discovery_metrics.py --category commodities --timeframe H4
+python execution/report_discovery_metrics.py --category commodities --timeframe D1
+
+# Indices
+python execution/report_discovery_metrics.py --category indices --timeframe H1
+python execution/report_discovery_metrics.py --category indices --timeframe H4
+python execution/report_discovery_metrics.py --category indices --timeframe D1
+
+# Spot FX Tier 1
+python execution/report_discovery_metrics.py --category spot_fx_tier1 --timeframe H1
+python execution/report_discovery_metrics.py --category spot_fx_tier1 --timeframe H4
+python execution/report_discovery_metrics.py --category spot_fx_tier1 --timeframe D1
+
+# Spot FX Tier 2
+python execution/report_discovery_metrics.py --category spot_fx_tier2 --timeframe H1
+python execution/report_discovery_metrics.py --category spot_fx_tier2 --timeframe H4
+python execution/report_discovery_metrics.py --category spot_fx_tier2 --timeframe D1
+
+# Spot FX Tier 3
+python execution/report_discovery_metrics.py --category spot_fx_tier3 --timeframe H1
+python execution/report_discovery_metrics.py --category spot_fx_tier3 --timeframe H4
+python execution/report_discovery_metrics.py --category spot_fx_tier3 --timeframe D1
+
+# Spot FX Tier 4
+python execution/report_discovery_metrics.py --category spot_fx_tier4 --timeframe H1
+python execution/report_discovery_metrics.py --category spot_fx_tier4 --timeframe H4
+python execution/report_discovery_metrics.py --category spot_fx_tier4 --timeframe D1
 ```
 
 ## Parallel Execution (Faster)

@@ -1,0 +1,123 @@
+{
+  "description": "Optimized INDICES Portfolio - D1",
+  "timeframe": "D1",
+  "strategies": [
+    {
+      "symbol": "US500H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "KlingerOscillator",
+          "params": {},
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 129
+          },
+          "signal_type": "cross_level",
+          "threshold": 50
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "US100H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CMF",
+          "params": {
+            "period": 98
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ROC",
+          "params": {
+            "period": 44
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "ALMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "US30H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ImpulseMACD",
+          "params": {},
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "KlingerOscillator",
+          "params": {},
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "ALMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-26T07:57:07.078856",
+  "generated": "2026-01-27T11:59:09.864058",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H4.json",
   "timeframe": "H4",
   "count": 1,
@@ -8,33 +8,29 @@
       "symbol": "USDMXN.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "Vortex",
-        "params": {
-          "period": 28
-        },
+        "name": "PPO",
+        "params": {},
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "CCI",
+        "name": "DMI",
         "params": {
-          "period": 32
+          "period": 60
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "EMA",
+        "name": "SMA",
         "params": {
-          "period": 400
+          "period": 350
         }
       },
       "volume": {
         "name": "MFI",
-        "params": {
-          "period": 40
-        },
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 50.0
+        "threshold": 50
       },
       "exit": null,
       "risk": {
@@ -43,9 +39,11 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0.4954852685006121,
-      "discovery_win_rate": 0.75,
-      "discovery_timestamp": "2026-01-26T07:57:06.771944"
+      "discovery_score": 1.7724975792571152,
+      "discovery_win_rate": 1.0,
+      "discovery_trades": 4,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T11:59:09.439901"
     }
   ]
 }

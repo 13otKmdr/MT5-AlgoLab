@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-26T07:47:10.939902",
+  "generated": "2026-01-27T05:42:14.229645",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_indices_H4.json",
   "timeframe": "H4",
   "config": {
@@ -7,6 +7,30 @@
     "mc_iterations": 1000
   },
   "total_strategies": 3,
-  "strategies_passed": 0,
-  "results": []
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "US500H26.sim",
+      "timeframe": "H4",
+      "trigger": "DMI",
+      "confirmation": "TRIX",
+      "baseline": "SMA",
+      "volume": "WAE",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": true,
+      "trades": 16,
+      "win_rate": 0.625,
+      "total_pips": 9577.928571428583,
+      "profit_factor": 0.7462612019863423,
+      "max_drawdown_pct": 11.328535714285735,
+      "sharpe_ratio": -2.049794977647442,
+      "os_pips": 985.0000000000364,
+      "os_win_rate": 1.0,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.2770873439053895
+    }
+  ]
 }

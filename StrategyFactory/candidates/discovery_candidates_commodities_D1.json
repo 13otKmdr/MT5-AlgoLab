@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-27T03:47:01.313769",
+  "generated": "2026-01-27T05:33:43.281387",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_commodities_D1.json",
   "timeframe": "D1",
   "count": 3,
@@ -25,10 +25,10 @@
         }
       },
       "volume": {
-        "name": "ATR",
+        "name": "ADX",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0001
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -39,7 +39,7 @@
       },
       "discovery_score": 5.647281814941614,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T03:47:00.771091"
+      "discovery_timestamp": "2026-01-27T05:33:42.803096"
     },
     {
       "symbol": "XAUJ26.sim",
@@ -78,7 +78,7 @@
       },
       "discovery_score": 34.05875903553005,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T03:47:00.857908"
+      "discovery_timestamp": "2026-01-27T05:33:42.869089"
     },
     {
       "symbol": "USOILH26.sim",
@@ -105,10 +105,10 @@
         }
       },
       "volume": {
-        "name": "ATR",
+        "name": "WAE",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0001
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -119,7 +119,7 @@
       },
       "discovery_score": 15.671928388274154,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T03:47:00.911057"
+      "discovery_timestamp": "2026-01-27T05:33:42.945782"
     }
   ]
 }

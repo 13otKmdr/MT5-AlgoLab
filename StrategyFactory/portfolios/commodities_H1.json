@@ -1,5 +1,129 @@
 {
   "description": "Optimized COMMODITIES Portfolio - H1",
   "timeframe": "H1",
-  "strategies": []
+  "strategies": [
+    {
+      "symbol": "XAUG26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 23
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "QQE",
+          "params": {
+            "period": 16
+          },
+          "signal_type": "threshold",
+          "threshold": 50
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "XAUJ26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 24
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 15
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USOILH26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "SchaffTrendCycle",
+          "params": {},
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 22
+          },
+          "signal_type": "cross_level",
+          "threshold": 50
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "ALMA",
+          "params": {
+            "period": 9,
+            "sigma": 6,
+            "offset": 0.85
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
 }

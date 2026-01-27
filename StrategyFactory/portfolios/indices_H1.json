@@ -1,0 +1,88 @@
+{
+  "description": "Optimized INDICES Portfolio - H1",
+  "timeframe": "H1",
+  "strategies": [
+    {
+      "symbol": "US500H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 30
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "US100H26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 24
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 11
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {},
+          "threshold": 25
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

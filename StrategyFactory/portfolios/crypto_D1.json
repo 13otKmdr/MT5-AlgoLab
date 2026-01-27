@@ -1,49 +1,5 @@
 {
   "description": "Optimized CRYPTO Portfolio - D1",
   "timeframe": "D1",
-  "strategies": [
-    {
-      "symbol": "BTCF26.sim",
-      "strategy": {
-        "name": "DynamicNNFX",
-        "c1": {
-          "name": "WilliamsR",
-          "params": {
-            "period": 49
-          },
-          "signal_type": "cross_zero"
-        },
-        "c2": {
-          "name": "Stochastic",
-          "params": {
-            "k_period": 59
-          },
-          "signal_type": "cross_level",
-          "threshold": 50.0
-        },
-        "baseline": {
-          "name": "EMA",
-          "params": {
-            "period": 245
-          }
-        },
-        "volume": {
-          "name": "CMF",
-          "params": {
-            "period": 97
-          },
-          "threshold": 0.0
-        },
-        "exit": {
-          "name": "TRIX",
-          "params": {
-            "period": 7
-          }
-        },
-        "atr_period": 14,
-        "atr_multiplier": 1.5,
-        "tp1_multiplier": 1.0
-      }
-    }
-  ]
+  "strategies": []
 }

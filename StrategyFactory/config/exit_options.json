@@ -2,41 +2,35 @@
     "exits": [
         {
             "name": "TRIX",
-            "params": {
-                "period": 7
-            },
+            "params": {"period": 7},
+            "param_ranges": {"period": [5, 15, 2]},
             "signal_type": "cross_zero"
-        },
-        {
-            "name": "TRIX",
-            "params": {
-                "period": 14
-            },
-            "signal_type": "cross_zero"
-        },
-        {
-            "name": "ALMA",
-            "params": {
-                "period": 9,
-                "sigma": 6,
-                "offset": 0.85
-            },
-            "signal_type": "cross_price"
         },
         {
             "name": "CCI",
-            "params": {
-                "period": 14
-            },
+            "params": {"period": 14},
+            "param_ranges": {"period": [7, 21, 7]},
             "signal_type": "threshold",
             "threshold": 100
         },
         {
-            "name": "SSL",
-            "params": {
-                "period": 10
-            },
+            "name": "Momentum",
+            "params": {"period": 10},
+            "param_ranges": {"period": [8, 20, 4]},
             "signal_type": "cross_zero"
+        },
+        {
+            "name": "ROC",
+            "params": {"period": 12},
+            "param_ranges": {"period": [9, 21, 4]},
+            "signal_type": "cross_zero"
+        },
+        {
+            "name": "WilliamsR",
+            "params": {"period": 14},
+            "param_ranges": {"period": [10, 20, 5]},
+            "signal_type": "cross_level",
+            "threshold": -50
         }
     ]
 }

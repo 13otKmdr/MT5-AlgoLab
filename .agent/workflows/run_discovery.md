@@ -60,6 +60,15 @@ Run backtests on the generated portfolios:
 python execution/run_optimized_portfolio.py
 ```
 
+6. Report Results:
+// turbo
+```powershell
+python execution/report_discovery_metrics.py --file DiscoveryEngine/database/nnfx_candidates_H1.json --timeframe H1
+python execution/report_discovery_metrics.py --file DiscoveryEngine/database/nnfx_candidates_H4.json --timeframe H4
+python execution/report_discovery_metrics.py --file DiscoveryEngine/database/nnfx_candidates_D1.json --timeframe D1
+python execution/report_discovery_metrics.py --file DiscoveryEngine/database/nnfx_candidates.json --timeframe Combined
+```
+
 ## Config Files
 - `DiscoveryEngine/config/trigger_analyzer_H1.json` - H1 trigger stage
 - `DiscoveryEngine/config/confirmation_analyzer_H1.json` - H1 confirmation stage

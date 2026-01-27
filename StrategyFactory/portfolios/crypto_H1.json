@@ -1,5 +1,47 @@
 {
   "description": "Optimized CRYPTO Portfolio - H1",
   "timeframe": "H1",
-  "strategies": []
+  "strategies": [
+    {
+      "symbol": "BTCF26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 30
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 40
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
 }

@@ -36,7 +36,6 @@ MOMENTUM_INDICATORS = [
     {"name": "SchaffTrendCycle", "signal_type": "cross_level", "threshold": 0, "param_ranges": {"period": [10], "fast": [23], "slow": [50]}}, # Output is -50 to 50
 
     # Cross Level Types (Bound 0-100 or similar)
-    {"name": "RSI", "signal_type": "cross_level", "threshold": 50, "param_ranges": {"period": [7, 21, 2]}},
     {"name": "Stochastic", "signal_type": "cross_level", "threshold": 50, "param_ranges": {"k_period": [14, 30, 4]}},
     {"name": "WilliamsR", "signal_type": "cross_level", "threshold": -50, "param_ranges": {"period": [14, 28, 2]}},
     {"name": "QQE", "signal_type": "threshold", "threshold": 50, "param_ranges": {"period": [14, 28, 2]}}, # Using threshold logic 
@@ -102,7 +101,7 @@ CATEGORY_SYMBOLS = {
     # Add other tiers if needed
 }
 
-def generate_deep_config(stage: str, category: str, timeframe: str, symbol: str = None) -> str:
+def generate_deep_config(stage: str, category: str, timeframe: str, symbol: str = None, data_count: int = 500) -> str:
     """
     Generates a full 42-indicator config file for the specified stage.
     
@@ -111,6 +110,7 @@ def generate_deep_config(stage: str, category: str, timeframe: str, symbol: str 
         category: 'crypto', 'commodities', 'indices', 'spot_fx_tier1', etc.
         timeframe: 'H1', 'H4', 'D1'
         symbol: Optional specific symbol override. If None, uses category defaults.
+        data_count: Number of bars of history to test (default: 500)
         
     Returns:
         Path to the generated config file
@@ -134,9 +134,6 @@ def generate_deep_config(stage: str, category: str, timeframe: str, symbol: str 
         if not symbols:
              # Fallback or error?
              # If category is unknown and no symbol provided, maybe just use empty?
-             # But analyzers usually need a symbol.
-             # We will try to read from existing config if possible? No, we are replacing it.
-             # Assume user passes symbol if category is custom.
              if category == 'spot_fx_tier3':
                  symbols = ["EURNOK", "USDZAR", "USDNOK"]
              elif category == 'spot_fx_tier4':
@@ -163,7 +160,7 @@ def generate_deep_config(stage: str, category: str, timeframe: str, symbol: str 
         "symbol_settings": {
             "symbols": symbols,
             "timeframe": timeframe,
-            "data_count": 500,
+            "data_count": data_count,
             "forward_bars": 14
         },
         "output_file": f"{stage}_analysis_{category}_{timeframe}.json",

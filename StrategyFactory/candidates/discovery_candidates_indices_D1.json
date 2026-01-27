@@ -1,6 +1,6 @@
 {
-  "generated": "2026-01-26T07:47:23.846382",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_indices_D1.json",
+  "generated": "2026-01-27T05:45:19.924531",
+  "source": "DiscoveryEngine\\database\\volume_analysis_indices_D1.json",
   "timeframe": "D1",
   "count": 3,
   "strategies": [
@@ -8,19 +8,17 @@
       "symbol": "US500H26.sim",
       "timeframe": "D1",
       "trigger": {
-        "name": "TRIX",
-        "params": {
-          "period": 49
-        },
+        "name": "KlingerOscillator",
+        "params": {},
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "ADX",
+        "name": "Stochastic",
         "params": {
-          "period": 59
+          "k_period": 129
         },
-        "signal_type": "threshold",
-        "threshold": 25.0
+        "signal_type": "cross_level",
+        "threshold": 50
       },
       "baseline": {
         "name": "EMA",
@@ -29,12 +27,10 @@
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "name": "ADX",
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -43,41 +39,41 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0,
-      "discovery_win_rate": 0,
-      "discovery_timestamp": "2026-01-26T07:47:23.441791"
+      "discovery_score": 26.463792138051673,
+      "discovery_win_rate": 1.0,
+      "discovery_trades": 1,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T05:42:25.079649"
     },
     {
       "symbol": "US100H26.sim",
       "timeframe": "D1",
       "trigger": {
-        "name": "Momentum",
+        "name": "CMF",
         "params": {
-          "period": 89
+          "period": 98
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "Vortex",
+        "name": "ROC",
         "params": {
-          "period": 59
+          "period": 44
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "EMA",
+        "name": "ALMA",
         "params": {
           "period": 245
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "name": "ADX",
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -86,41 +82,37 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 9.911859873695233,
+      "discovery_score": 15.886764621517468,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-26T07:47:23.476595"
+      "discovery_trades": 1,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T05:42:25.144018"
     },
     {
       "symbol": "US30H26.sim",
       "timeframe": "D1",
       "trigger": {
-        "name": "TRIX",
-        "params": {
-          "period": 49
-        },
+        "name": "ImpulseMACD",
+        "params": {},
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "ADX",
-        "params": {
-          "period": 59
-        },
-        "signal_type": "threshold",
-        "threshold": 25.0
+        "name": "KlingerOscillator",
+        "params": {},
+        "signal_type": "cross_zero",
+        "threshold": 0.0
       },
       "baseline": {
-        "name": "EMA",
+        "name": "ALMA",
         "params": {
           "period": 245
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "name": "ADX",
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -129,9 +121,11 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0,
-      "discovery_win_rate": 0,
-      "discovery_timestamp": "2026-01-26T07:47:23.505916"
+      "discovery_score": 12.982473722880735,
+      "discovery_win_rate": 1.0,
+      "discovery_trades": 1,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T05:42:25.214008"
     }
   ]
 }

@@ -1,12 +1,61 @@
 {
-  "generated": "2026-01-27T03:46:34.288442",
+  "generated": "2026-01-27T05:33:17.361377",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_commodities_H1.json",
   "timeframe": "H1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 0,
-  "strategies_passed": 0,
-  "results": []
+  "total_strategies": 3,
+  "strategies_passed": 2,
+  "results": [
+    {
+      "symbol": "XAUG26.sim",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "QQE",
+      "baseline": "SMA",
+      "volume": "ADX",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": true,
+      "trades": 23,
+      "win_rate": 0.6086956521739131,
+      "total_pips": 21458.28571428565,
+      "profit_factor": 1.3189247687015044,
+      "max_drawdown_pct": 6.716750000000047,
+      "sharpe_ratio": 2.0310930283333364,
+      "os_pips": 4781.4642857141735,
+      "os_win_rate": 0.5,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.1096114029776991
+    },
+    {
+      "symbol": "USOILH26.sim",
+      "timeframe": "H1",
+      "trigger": "SchaffTrendCycle",
+      "confirmation": "MFI",
+      "baseline": "SMA",
+      "volume": "ADX",
+      "exit": "ALMA",
+      "exit_params": {
+        "period": 9,
+        "sigma": 6,
+        "offset": 0.85
+      },
+      "news_filter": true,
+      "trades": 46,
+      "win_rate": 0.5869565217391305,
+      "total_pips": 375.42857142856917,
+      "profit_factor": 0.8107688075918015,
+      "max_drawdown_pct": 0.2572660714285848,
+      "sharpe_ratio": -1.524354955829395,
+      "os_pips": 151.9928571428565,
+      "os_win_rate": 0.6666666666666666,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.005852948320583237
+    }
+  ]
 }

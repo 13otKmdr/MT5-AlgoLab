@@ -55,11 +55,12 @@ def run_discovery_stage(config_name: str, stage_script: str, description: str) -
 
 import deep_discovery_utils
 
-def run_4stage_pipeline(category: str, timeframe: str) -> bool:
+def run_4stage_pipeline(category: str, timeframe: str, bars_discovery: int = 500) -> bool:
     """Run complete 4-stage NNFX pipeline for category/timeframe with Deep Discovery"""
     
     logger.info(f"\n{'='*60}")
     logger.info(f"CATEGORY: {category.upper()} | TIMEFRAME: {timeframe} | MODE: DEEP DISCOVERY")
+    logger.info(f"DATA DEPTH: {bars_discovery} bars")
     logger.info(f"{'='*60}")
     
     # Stage definitions
@@ -75,7 +76,8 @@ def run_4stage_pipeline(category: str, timeframe: str) -> bool:
         config_path = deep_discovery_utils.generate_deep_config(
             stage=stage_name,
             category=category,
-            timeframe=timeframe
+            timeframe=timeframe,
+            data_count=bars_discovery
         )
         
         # We pass the Absolute Path to the generated config
@@ -194,6 +196,8 @@ def main():
                         help='Skip Strategy Factory step')
     parser.add_argument('--skip-health-check', action='store_true',
                         help='Skip pre-run health check (NOT RECOMMENDED)')
+    parser.add_argument('--bars-discovery', type=int, default=5000,
+                        help='Number of bars to use for Discovery screening (default: 5000)')
     args = parser.parse_args()
     
     timeframes = [args.timeframe] if args.timeframe else ['H1', 'H4', 'D1']
@@ -236,7 +240,7 @@ def main():
     
     for tf in timeframes:
         # Step 1: Run 4-stage discovery
-        discovery_ok = run_4stage_pipeline(args.category, tf)
+        discovery_ok = run_4stage_pipeline(args.category, tf, bars_discovery=args.bars_discovery)
         
         if discovery_ok and not args.skip_factory:
             # Step 2: Convert to Strategy Factory

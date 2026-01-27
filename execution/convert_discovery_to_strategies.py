@@ -52,6 +52,8 @@ def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
         },
         "discovery_score": metrics.get('robustness_score', 0.0),
         "discovery_win_rate": is_metrics.get('win_rate', 0.0),
+        "discovery_trades": is_metrics.get('total_trades', 0),
+        "discovery_pf": is_metrics.get('profit_factor', 0.0),
         "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
     
@@ -61,6 +63,7 @@ def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
 def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
     """Convert a single Stage 4 result to Strategy Factory format"""
     symbol = result['symbol']
+    score = result.get('score', {})
     
     # Map Discovery format to Strategy Factory format
     strategy_config = {
@@ -94,9 +97,11 @@ def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
             "atr_multiplier_tp": 1.0,
             "max_hold_candles": 50
         },
-        "discovery_score": result['score']['average_score'],
-        "discovery_win_rate": result['score']['win_rate'],
-        "discovery_timestamp": result['timestamp']
+        "discovery_score": score.get('average_score', 0.0),
+        "discovery_win_rate": score.get('win_rate', 0.0),
+        "discovery_trades": score.get('signal_count', 0),
+        "discovery_pf": score.get('profit_factor', 0.0), # If present in stage 4
+        "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
     
     return strategy_config

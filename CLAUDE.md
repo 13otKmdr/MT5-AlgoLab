@@ -15,88 +15,121 @@ Automated trading strategy discovery and backtesting system for NNFX (No Nonsens
 ### System Architecture
 
 ```
-DiscoveryEngine/           → Strategy discovery (Python + MT5 API)
+DiscoveryEngine/           → 4-Stage SIGNAL discovery (no trade simulation)
 ├── bridge/mt5_client.py   → MT5 terminal communication
 ├── logic/nnfx_validation.py → NNFX rules & robustness validation
-├── main_*.py              → Stage-specific analyzers (trigger, confirmation, etc.)
+├── main_trigger_analyzer.py    → Stage 1: Trigger discovery
+├── main_confirmation_analyzer.py → Stage 2: Confirmation discovery
+├── main_baseline_analyzer.py   → Stage 3: Baseline discovery
+├── main_volume_analyzer.py     → Stage 4: Volume discovery
 └── config/*.json          → Discovery configurations
 
-StrategyFactory/           → Deep backtesting with money management
-├── backtesting/engine.py  → Full position engine & metrics
-├── strategies/            → Strategy implementations (e.g., trix_aroon_ema.py)
+StrategyFactory/           → TRADE simulation + Exit optimization
+├── backtesting/engine.py  → Full position engine with 2-stage exit
+├── strategies/            → Strategy implementations
+├── utils/param_generator.py → Exit parameter optimization
 └── risk/exposure_manager.py → Currency exposure limits
 
 execution/                 → Orchestration scripts (see INDEX.md)
+├── run_discovery.py       → **UNIFIED DISCOVERY ENTRY POINT** (USE THIS!)
 ├── indicators_library.py  → 42 Python-native indicators
-├── run_5stage_discovery.py → 4-stage NNFX pipeline
-└── run_pipeline.py        → Full automation
+└── report_discovery_metrics.py → Metrics extraction
 
 output/                    → Generated reports and portfolios
 production_builds/         → Deployment-ready builds (FTMO, MT5-Portfolio, etc.)
 live/                      → Live trading components
 ```
 
-### NNFX 4-Stage Discovery Pipeline
+### Discovery vs Strategy Factory
 
-The primary discovery workflow follows NNFX methodology:
+| Component | Purpose | What It Does |
+|-----------|---------|--------------|
+| **DiscoveryEngine** | Signal discovery | Tests indicator combinations for valid SIGNALS only (no trades) |
+| **StrategyFactory** | Trade simulation | Simulates actual trades with exit indicator optimization |
+
+**Discovery Engine (4 Stages):**
+1. **Trigger** - Find momentum indicators that generate entry signals
+2. **Confirmation** - Find confirmation indicators that align with trigger
+3. **Baseline** - Find trend filters (moving averages)
+4. **Volume** - Find volume/volatility filters
+
+**Strategy Factory (Trade Simulation):**
+- Entry: 2% position size, SL at 1.5x ATR
+- Exit: 50% closed at TP1, SL moves to breakeven, remaining 50% via exit indicator or SL
+- Tests exit indicators with parameter ranges (configured in `StrategyFactory/config/exit_options.json`)
+- IS/OS validation + Monte Carlo stress testing
+
+---
+
+## ⚠️ CRITICAL: Discovery Workflow
+
+### ALWAYS USE `run_discovery.py`
+
+There is **ONE and ONLY ONE** script for running discovery workflows:
 
 ```bash
-# Run complete 4-stage pipeline for a timeframe
-python execution/run_5stage_discovery.py --timeframe H1
-
-# Stages run sequentially:
-# 1. Trigger      → Find entry signals (main_trigger_analyzer.py)
-# 2. Confirmation → Filter false signals (main_confirmation_analyzer.py)
-# 3. Baseline     → Trend alignment (main_baseline_analyzer.py)
-# 4. Volume       → Volatility confirmation (main_volume_analyzer.py)
+python execution/run_discovery.py --category <CATEGORY> [--timeframe <TF>] [--run-backtest]
 ```
 
-Each stage builds on previous results via progressive filtering. Note: Despite the script name `run_5stage_discovery.py`, this is a 4-stage pipeline.
+**DO NOT USE** any of these deprecated scripts (they have been archived):
+- ~~run_5stage_discovery.py~~ → DEPRECATED
+- ~~run_ftmo_category_discovery.py~~ → DEPRECATED
+- ~~run_pipeline.py~~ → DEPRECATED
+- ~~run_category_sequence.py~~ → DEPRECATED
+- ~~DiscoveryEngine/run.py~~ → DEPRECATED
+
+### Discovery Examples
+
+```bash
+# Full discovery for crypto (all timeframes: H1, H4, D1)
+python execution/run_discovery.py --category crypto
+
+# Specific timeframe only
+python execution/run_discovery.py --category crypto --timeframe H1
+
+# With Strategy Factory backtest validation
+python execution/run_discovery.py --category crypto --run-backtest
+
+# Single symbol (advanced)
+python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
+```
+
+### Available Categories
+
+| Category | Symbols |
+|----------|---------|
+| `crypto` | BTCF26 |
+| `commodities` | XAUG26, XAUJ26, USOILH26 |
+| `indices` | US500H26, US100H26, US30H26 |
+| `spot_fx_tier1` | EURUSD, AUDUSD, USDCAD, + 13 more |
+| `spot_fx_tier2` | GBPAUD, GBPCAD, GBPJPY, + 9 more |
+| `spot_fx_tier3` | EURNOK, USDZAR, USDNOK |
+| `spot_fx_tier4` | USDMXN |
+
+### Output
+
+The script automatically prints a **metrics summary** at the end including:
+- Total candidates, win rate, profit factor, trade count
+- Per-symbol breakdown
+- Backtest results (if `--run-backtest` used)
+
+**Output files:**
+- Discovery: `DiscoveryEngine/database/volume_analysis_{category}_{timeframe}.json`
+- Candidates: `StrategyFactory/candidates/discovery_candidates_{category}_{timeframe}.json`
+- Backtest: `StrategyFactory/reports/backtest_results_{category}_{timeframe}.json`
+
+---
 
 ### Common Commands
 
 | Task | Command |
 |------|---------|
 | **Health check** | `python DiscoveryEngine/health_check.py` |
-| **4-stage discovery** | `python execution/run_5stage_discovery.py --timeframe H1` |
-| **FTMO category discovery** | `python execution/run_ftmo_category_discovery.py --category crypto` |
-| **Single pair discovery** | `python DiscoveryEngine/run.py --symbol EURUSD --timeframe H1` |
-| **FTMO category discovery** | `python execution/run_ftmo_category_discovery.py --category crypto` |
+| **Discovery (any category)** | `python execution/run_discovery.py --category crypto` |
+| **Discovery + Backtest** | `python execution/run_discovery.py --category crypto --run-backtest` |
+| **Report metrics** | `python execution/report_discovery_metrics.py --category crypto --timeframe H1` |
 | **Portfolio backtest** | `python execution/run_optimized_portfolio.py` |
 | **View results** | `python execution/show_discovery_results.py --days 7` |
-
-### FTMO Discovery (Asset Categories)
-
-Run discovery for specific FTMO asset categories:
-
-```bash
-# Supported categories: crypto, commodities, indices, spot_fx_tier1-4
-python execution/run_ftmo_category_discovery.py --category crypto
-python execution/run_ftmo_category_discovery.py --category commodities
-```
-
-Each category uses specialized configs with appropriate symbols and parameters.
-
-### Parallel Execution (Multi-Timeframe)
-
-Run discovery in parallel terminals for each timeframe, then merge:
-
-```powershell
-# Terminal 1: python execution/run_5stage_discovery.py --timeframe H1
-# Terminal 2: python execution/run_5stage_discovery.py --timeframe H4
-# Terminal 3: python execution/run_5stage_discovery.py --timeframe D1
-# After: python execution/merge_candidates.py
-```
-
-### Configuration System
-
-Configs are parameterized by **stage**, **category**, and **timeframe**:
-- Basic forex: `DiscoveryEngine/config/trigger_analyzer_H1.json`
-- Asset-specific: `DiscoveryEngine/config/trigger_analyzer_crypto_H4.json`
-- Categories: `spot_fx_tier1-4`, `commodities`, `crypto`, `indices`
-- Output patterns: `database/nnfx_candidates_{timeframe}.json`
-
-The system automatically selects configs based on the discovery command arguments.
 
 ### Python Indicators Library
 
