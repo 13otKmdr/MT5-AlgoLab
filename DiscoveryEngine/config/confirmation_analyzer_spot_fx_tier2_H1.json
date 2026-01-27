@@ -24,7 +24,7 @@
             "GBPCHF"
         ],
         "timeframe": "H1",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "trigger_results_file": "trigger_analysis_spot_fx_tier2_H1.json",

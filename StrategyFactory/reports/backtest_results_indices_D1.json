@@ -1,0 +1,12 @@
+{
+  "generated": "2026-01-26T07:47:24.953741",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_indices_D1.json",
+  "timeframe": "D1",
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 3,
+  "strategies_passed": 0,
+  "results": []
+}

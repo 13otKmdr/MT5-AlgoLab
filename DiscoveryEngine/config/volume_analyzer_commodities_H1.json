@@ -1,57 +1,31 @@
 {
-    "description": "Stage 4: Volume Discovery - Commodities H1",
+    "description": "Stage 4: Volume Discovery - Commodities H1 (All volume/volatility indicators)",
     "symbol_settings": {
         "symbols": [
-            "XAUG26",
-            "XAUJ26",
-            "USOILH26"
+            "XAUG26.sim",
+            "XAUJ26.sim",
+            "USOILH26.sim"
         ],
         "timeframe": "H1",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "baseline_results_file": "baseline_analysis_commodities_H1.json",
     "output_file": "volume_analysis_commodities_H1.json",
-    "top_n_per_symbol": 0,
-    "ranking_method": "average_score",
+    "top_n_per_symbol": 3,
     "volumes": [
-        {
-            "name": "WAE",
-            "threshold": 0.0,
-            "param_ranges": {
-                "sensitivity": [
-                    100,
-                    200,
-                    50
-                ]
-            }
-        },
-        {
-            "name": "MFI",
-            "threshold": 50.0,
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    5
-                ]
-            }
-        },
-        {
-            "name": "OBV",
-            "threshold": 0.0,
-            "param_ranges": {}
-        },
-        {
-            "name": "CMF",
-            "threshold": 0.0,
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    5
-                ]
-            }
-        }
+        {"name": "WAE", "threshold": 0.0, "param_ranges": {"sensitivity": [100, 200, 50]}},
+        {"name": "BollingerWidth", "threshold": 0.0, "param_ranges": {"period": [14, 20, 2]}},
+        {"name": "DonchianWidth", "threshold": 0.0, "param_ranges": {"period": [14, 20, 2]}},
+        {"name": "VolumeOscillator", "threshold": 0.0, "param_ranges": {}},
+        {"name": "ChaikinVolatility", "threshold": 0.0, "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "HistoricalVolatility", "threshold": 0.0, "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "KeltnerWidth", "threshold": 0.0, "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "MFI", "threshold": 50.0, "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "OBV", "threshold": 0.0, "param_ranges": {}},
+        {"name": "CMF", "threshold": 0.0, "param_ranges": {"period": [14, 21, 2]}},
+        {"name": "KlingerOscillator", "threshold": 0.0, "param_ranges": {}},
+        {"name": "MassIndex", "threshold": 27.0, "param_ranges": {"period": [9, 25, 4]}},
+        {"name": "UlcerIndex", "threshold": 0.0, "param_ranges": {"period": [10, 20, 2]}}
     ]
 }

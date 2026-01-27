@@ -68,7 +68,7 @@ def create_configs():
             'symbol_settings': {
                 'symbols': symbols,
                 'timeframe': 'H1',
-                'data_count': 5000,
+                'data_count': 500,
                 'forward_bars': 14
             },
             'output_file': f'trigger_analysis_{group_name}_H1.json',
@@ -83,7 +83,7 @@ def create_configs():
             'symbol_settings': {
                 'symbols': symbols,
                 'timeframe': 'H1',
-                'data_count': 5000,
+                'data_count': 500,
                 'forward_bars': 14
             },
             'trigger_results_file': f'trigger_analysis_{group_name}_H1.json',
@@ -99,7 +99,7 @@ def create_configs():
             'symbol_settings': {
                 'symbols': symbols,
                 'timeframe': 'H1',
-                'data_count': 5000,
+                'data_count': 500,
                 'forward_bars': 14
             },
             'confirmation_results_file': f'confirmation_analysis_{group_name}_H1.json',
@@ -115,7 +115,7 @@ def create_configs():
             'symbol_settings': {
                 'symbols': symbols,
                 'timeframe': 'H1',
-                'data_count': 5000,
+                'data_count': 500,
                 'forward_bars': 14
             },
             'baseline_results_file': f'baseline_analysis_{group_name}_H1.json',

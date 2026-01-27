@@ -5,7 +5,7 @@
             "EURUSD.sim"
         ],
         "timeframe": "H1",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "baseline_results_file": "baseline_analysis_H1.json",
@@ -20,17 +20,6 @@
                     100,
                     200,
                     50
-                ]
-            }
-        },
-        {
-            "name": "ATR",
-            "threshold": 0.0001,
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    5
                 ]
             }
         }

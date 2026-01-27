@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-25T08:14:14.772505",
+  "generated": "2026-01-26T22:42:56.189502",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_crypto_D1.json",
   "timeframe": "D1",
   "count": 1,
@@ -8,24 +8,24 @@
       "symbol": "BTCF26.sim",
       "timeframe": "D1",
       "trigger": {
-        "name": "CCI",
+        "name": "WilliamsR",
         "params": {
-          "period": 28
+          "period": 49
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "ADX",
+        "name": "Stochastic",
         "params": {
-          "period": 20
+          "k_period": 59
         },
-        "signal_type": "threshold",
-        "threshold": 25.0
+        "signal_type": "cross_level",
+        "threshold": 50.0
       },
       "baseline": {
         "name": "EMA",
         "params": {
-          "period": 50
+          "period": 245
         }
       },
       "volume": {
@@ -45,7 +45,7 @@
       },
       "discovery_score": 0,
       "discovery_win_rate": 0,
-      "discovery_timestamp": "2026-01-25T08:14:14.509124"
+      "discovery_timestamp": "2026-01-26T22:42:55.824496"
     }
   ]
 }

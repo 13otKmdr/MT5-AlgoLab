@@ -1,0 +1,216 @@
+{
+  "generated": "2026-01-26T07:51:11.469539",
+  "input": "StrategyFactory\\candidates\\discovery_candidates_indices_D1.json",
+  "total_tested": 3,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_TRIX",
+        "c1": "TRIX",
+        "c2": "ADX",
+        "baseline": "EMA",
+        "volume": "WAE",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "total_pips": 0.0,
+        "avg_pips": 0.0,
+        "edge_score": 0.0,
+        "total_profit": 0.0,
+        "max_drawdown": 0.0,
+        "max_drawdown_pct": 0.0,
+        "sharpe_ratio": 0.0,
+        "profit_factor": 0.0
+      },
+      "positions": [],
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "data_info": {
+        "bars": 155,
+        "split_type": "full"
+      },
+      "symbol": "US500H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 49
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_Momentum",
+        "c1": "Momentum",
+        "c2": "Vortex",
+        "baseline": "EMA",
+        "volume": "WAE",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "total_pips": 0.0,
+        "avg_pips": 0.0,
+        "edge_score": 0.0,
+        "total_profit": 0.0,
+        "max_drawdown": 0.0,
+        "max_drawdown_pct": 0.0,
+        "sharpe_ratio": 0.0,
+        "profit_factor": 0.0
+      },
+      "positions": [],
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "data_info": {
+        "bars": 156,
+        "split_type": "full"
+      },
+      "symbol": "US100H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 89
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Vortex",
+          "params": {
+            "period": 59
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_TRIX",
+        "c1": "TRIX",
+        "c2": "ADX",
+        "baseline": "EMA",
+        "volume": "WAE",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "total_pips": 0.0,
+        "avg_pips": 0.0,
+        "edge_score": 0.0,
+        "total_profit": 0.0,
+        "max_drawdown": 0.0,
+        "max_drawdown_pct": 0.0,
+        "sharpe_ratio": 0.0,
+        "profit_factor": 0.0
+      },
+      "positions": [],
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "data_info": {
+        "bars": 156,
+        "split_type": "full"
+      },
+      "symbol": "US30H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 49
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

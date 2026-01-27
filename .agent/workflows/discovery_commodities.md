@@ -6,7 +6,7 @@ description: Run 4-stage NNFX discovery for Commodities (XAUG26, XAUJ26, USOILH2
 
 Run the comprehensive 4-stage NNFX discovery for Commodities across **H1, H4, and D1** timeframes.
 
-**Symbols (3):** XAUG26, XAUJ26, USOILH26
+**Symbols (3):** XAUG26.sim, XAUJ26.sim, USOILH26.sim
 
 ## Prerequisites
 - MT5 terminal running
@@ -19,7 +19,7 @@ This workflow uses the automated category wrapper to run discovery sequentially 
 // turbo
 1. Run Discovery (H1, H4, D1):
 ```powershell
-python execution/run_ftmo_category_discovery.py --category commodities --skip-factory
+python execution/run_ftmo_category_discovery.py --category commodities
 ```
 > **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
 

@@ -34,7 +34,7 @@
         "timeframe": [
             "H4"
         ],
-        "data_count": 5000
+        "data_count": 500
     },
     "output_file": "trigger_exit_candidates_H4.json",
     "risk_management": {

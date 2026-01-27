@@ -1,6 +1,6 @@
 {
     "strategy": {
-        "name": "TRIX_Aroon_EMA_Optimized",
+        "name": "TRIX_Aroon_EMA_Optimized_Update",
         "description": "Optimized parameters (In-Sample WR 54.7%, but Failed OOS Validation)",
         "trigger": {
             "name": "TRIX",
@@ -31,7 +31,7 @@
     "money_management": {
         "method": "fixed_lot",
         "lot_size": 0.01,
-        "risk_percent": 1.0,
+        "risk_percent": 2.0,
         "max_risk_per_trade": 100
     },
     "expected_performance": {

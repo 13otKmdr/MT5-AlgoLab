@@ -1,0 +1,694 @@
+{
+  "generated": "2026-01-26T07:50:57.761381",
+  "input": "StrategyFactory\\candidates\\discovery_candidates_indices_H4.json",
+  "total_tested": 3,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_CCI",
+        "c1": "CCI",
+        "c2": "DMI",
+        "baseline": "SMA",
+        "volume": "WAE",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 2,
+        "wins": 1,
+        "losses": 1,
+        "win_rate": 0.5,
+        "total_pips": -3005.714285714294,
+        "avg_pips": -1502.857142857147,
+        "edge_score": 0.0,
+        "total_profit": -300.5714285714294,
+        "gross_profit": 66.19999999999891,
+        "gross_loss": 366.7714285714283,
+        "profit_factor": 0.18049388486406195,
+        "max_drawdown": 366.77142857142826,
+        "max_drawdown_pct": 3.6677142857142826,
+        "sharpe_ratio": -11.020180992107559,
+        "recovery_factor": -0.8195061151359382,
+        "avg_hold_time": 6.0,
+        "max_hold_time": 10.0,
+        "consecutive_wins": 1,
+        "consecutive_losses": 1,
+        "final_balance": 9699.42857142857,
+        "return_pct": -3.0057142857142933
+      },
+      "positions": [
+        {
+          "entry_index": 880,
+          "entry_price": 6988.0,
+          "exit_index": 890,
+          "exit_price": 6951.322857142857,
+          "exit_reason": "stop_loss",
+          "stop_loss": 6951.322857142857,
+          "take_profit": 7024.677142857143,
+          "lot_size": 0.01,
+          "pips": -3667.714285714283,
+          "profit": -366.7714285714283,
+          "hold_time": 10,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 919,
+          "entry_price": 6929.78,
+          "exit_index": 921,
+          "exit_price": 6936.4,
+          "exit_reason": "end_of_data",
+          "stop_loss": 6878.880714285714,
+          "take_profit": 6980.6792857142855,
+          "lot_size": 0.01,
+          "pips": 661.9999999999891,
+          "profit": 66.19999999999891,
+          "hold_time": 2,
+          "is_winner": true,
+          "tp1_hit": false
+        }
+      ],
+      "initial_balance": 10000,
+      "final_balance": 9699.42857142857,
+      "data_info": {
+        "bars": 922,
+        "split_type": "full"
+      },
+      "symbol": "US500H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CCI",
+          "params": {
+            "period": 40
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_Vortex",
+        "c1": "Vortex",
+        "c2": "DMI",
+        "baseline": "SMA",
+        "volume": "OBV",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 18,
+        "wins": 7,
+        "losses": 11,
+        "win_rate": 0.3888888888888889,
+        "total_pips": -61504.857142857145,
+        "avg_pips": -3416.936507936508,
+        "edge_score": -0.2222222222222222,
+        "total_profit": -5224.482142857141,
+        "gross_profit": 7555.542857142809,
+        "gross_loss": 12780.02499999995,
+        "profit_factor": 0.5911993800593378,
+        "max_drawdown": 6673.40178571425,
+        "max_drawdown_pct": 66.7340178571425,
+        "sharpe_ratio": -3.371040703768853,
+        "recovery_factor": -0.7828814015126722,
+        "avg_hold_time": 5.277777777777778,
+        "max_hold_time": 17.0,
+        "consecutive_wins": 2,
+        "consecutive_losses": 4,
+        "final_balance": 4775.517857142859,
+        "return_pct": -52.244821428571406
+      },
+      "positions": [
+        {
+          "entry_index": 213,
+          "entry_price": 23553.28,
+          "exit_index": 217,
+          "exit_price": 23553.28,
+          "exit_reason": "stop_loss",
+          "stop_loss": 23553.28,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 17497.392857142768,
+          "profit": 874.8696428571384,
+          "hold_time": 4,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 257,
+          "entry_price": 23481.81,
+          "exit_index": 258,
+          "exit_price": 23470.0,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 23340.130714285715,
+          "take_profit": 23623.489285714288,
+          "lot_size": 0.01,
+          "pips": -1181.000000000131,
+          "profit": -118.1000000000131,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 258,
+          "entry_price": 23470.0,
+          "exit_index": 275,
+          "exit_price": 23470.0,
+          "exit_reason": "stop_loss",
+          "stop_loss": 23470.0,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": -14537.57142857139,
+          "profit": -726.8785714285694,
+          "hold_time": 17,
+          "is_winner": false,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 308,
+          "entry_price": 23427.28,
+          "exit_index": 313,
+          "exit_price": 23436.75,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 23278.246428571427,
+          "take_profit": 23576.31357142857,
+          "lot_size": 0.01,
+          "pips": 947.0000000001164,
+          "profit": 94.70000000001164,
+          "hold_time": 5,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 443,
+          "entry_price": 25059.75,
+          "exit_index": 459,
+          "exit_price": 25059.75,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25059.75,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 15088.071428571493,
+          "profit": 754.4035714285747,
+          "hold_time": 16,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 483,
+          "entry_price": 24657.75,
+          "exit_index": 484,
+          "exit_price": 24452.314285714285,
+          "exit_reason": "stop_loss",
+          "stop_loss": 24452.314285714285,
+          "take_profit": 24863.185714285715,
+          "lot_size": 0.01,
+          "pips": -20543.571428571522,
+          "profit": -2054.357142857152,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 484,
+          "entry_price": 24174.96,
+          "exit_index": 485,
+          "exit_price": 24437.38821428571,
+          "exit_reason": "stop_loss",
+          "stop_loss": 24437.38821428571,
+          "take_profit": 23912.531785714287,
+          "lot_size": 0.01,
+          "pips": 26242.821428571184,
+          "profit": 2624.2821428571183,
+          "hold_time": 1,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 516,
+          "entry_price": 25111.8,
+          "exit_index": 517,
+          "exit_price": 25073.72,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 24811.95642857143,
+          "take_profit": 25411.64357142857,
+          "lot_size": 0.01,
+          "pips": -3807.999999999811,
+          "profit": -380.7999999999811,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 623,
+          "entry_price": 25689.74,
+          "exit_index": 626,
+          "exit_price": 25503.54178571429,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25503.54178571429,
+          "take_profit": 25875.938214285714,
+          "lot_size": 0.01,
+          "pips": -18619.82142857123,
+          "profit": -1861.982142857123,
+          "hold_time": 3,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 637,
+          "entry_price": 25282.03,
+          "exit_index": 638,
+          "exit_price": 25076.69,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 24956.49142857143,
+          "take_profit": 25607.56857142857,
+          "lot_size": 0.01,
+          "pips": -20534.000000000015,
+          "profit": -2053.4000000000015,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 638,
+          "entry_price": 25076.69,
+          "exit_index": 653,
+          "exit_price": 25076.69,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25076.69,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": -34729.28571428565,
+          "profit": -1736.4642857142826,
+          "hold_time": 15,
+          "is_winner": false,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 673,
+          "entry_price": 24855.56,
+          "exit_index": 674,
+          "exit_price": 24882.06,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 24530.82285714286,
+          "take_profit": 25180.297142857144,
+          "lot_size": 0.01,
+          "pips": 2650.0,
+          "profit": 265.0,
+          "hold_time": 1,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 784,
+          "entry_price": 25672.44,
+          "exit_index": 800,
+          "exit_price": 25672.44,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25672.44,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 20279.46428571413,
+          "profit": 1013.9732142857065,
+          "hold_time": 16,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 842,
+          "entry_price": 25828.94,
+          "exit_index": 843,
+          "exit_price": 25814.94,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 25626.749642857143,
+          "take_profit": 26031.130357142854,
+          "lot_size": 0.01,
+          "pips": -1400.0,
+          "profit": -140.0,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 843,
+          "entry_price": 25814.94,
+          "exit_index": 844,
+          "exit_price": 25781.31,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 25663.472142857143,
+          "take_profit": 25966.407857142854,
+          "lot_size": 0.01,
+          "pips": -3362.999999999738,
+          "profit": -336.2999999999738,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 877,
+          "entry_price": 25448.19,
+          "exit_index": 878,
+          "exit_price": 25641.021428571425,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25641.021428571425,
+          "take_profit": 25255.358571428573,
+          "lot_size": 0.01,
+          "pips": 19283.142857142593,
+          "profit": 1928.3142857142593,
+          "hold_time": 1,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 890,
+          "entry_price": 25679.94,
+          "exit_index": 891,
+          "exit_price": 25453.356428571427,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25453.356428571427,
+          "take_profit": 25906.52357142857,
+          "lot_size": 0.01,
+          "pips": -22658.35714285713,
+          "profit": -2265.835714285713,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 891,
+          "entry_price": 25397.28,
+          "exit_index": 900,
+          "exit_price": 25397.28,
+          "exit_reason": "stop_loss",
+          "stop_loss": 25397.28,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": -22118.14285714281,
+          "profit": -1105.9071428571406,
+          "hold_time": 9,
+          "is_winner": false,
+          "tp1_hit": true
+        }
+      ],
+      "initial_balance": 10000,
+      "final_balance": 4775.517857142859,
+      "data_info": {
+        "bars": 923,
+        "split_type": "full"
+      },
+      "symbol": "US100H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "strategy_info": {
+        "name": "DynamicNNFX_DMI",
+        "c1": "DMI",
+        "c2": "ADX",
+        "baseline": "SMA",
+        "volume": "WAE",
+        "exit": "TRIX",
+        "news_filter": false
+      },
+      "metrics": {
+        "total_trades": 10,
+        "wins": 7,
+        "losses": 3,
+        "win_rate": 0.7,
+        "total_pips": 154897.50000000058,
+        "avg_pips": 15489.750000000058,
+        "edge_score": 0.3999999999999999,
+        "total_profit": 8488.125000000036,
+        "gross_profit": 9101.125000000065,
+        "gross_loss": 613.0000000000291,
+        "profit_factor": 14.846859706361554,
+        "max_drawdown": 332.00000000004366,
+        "max_drawdown_pct": 3.3200000000004364,
+        "sharpe_ratio": 17.610141000055982,
+        "recovery_factor": 25.566641566261808,
+        "avg_hold_time": 2.7,
+        "max_hold_time": 9.0,
+        "consecutive_wins": 5,
+        "consecutive_losses": 2,
+        "final_balance": 18488.125000000036,
+        "return_pct": 84.88125000000036
+      },
+      "positions": [
+        {
+          "entry_index": 217,
+          "entry_price": 44368.1,
+          "exit_index": 218,
+          "exit_price": 44346.0,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 44104.421428571426,
+          "take_profit": 44631.77857142857,
+          "lot_size": 0.01,
+          "pips": -2209.9999999998545,
+          "profit": -220.99999999998545,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 218,
+          "entry_price": 44346.0,
+          "exit_index": 219,
+          "exit_price": 44340.0,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 44087.59285714286,
+          "take_profit": 44604.40714285714,
+          "lot_size": 0.01,
+          "pips": -600.0,
+          "profit": -60.0,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 231,
+          "entry_price": 44646.0,
+          "exit_index": 234,
+          "exit_price": 44646.0,
+          "exit_reason": "stop_loss",
+          "stop_loss": 44646.0,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 22251.42857142855,
+          "profit": 1112.5714285714275,
+          "hold_time": 3,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 234,
+          "entry_price": 45011.3,
+          "exit_index": 243,
+          "exit_price": 45011.3,
+          "exit_reason": "stop_loss",
+          "stop_loss": 45011.3,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 26331.42857142884,
+          "profit": 1316.571428571442,
+          "hold_time": 9,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 517,
+          "entry_price": 46507.4,
+          "exit_index": 518,
+          "exit_price": 46474.2,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 46119.575,
+          "take_profit": 46895.225000000006,
+          "lot_size": 0.01,
+          "pips": -3320.0000000004366,
+          "profit": -332.00000000004366,
+          "hold_time": 1,
+          "is_winner": false,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 518,
+          "entry_price": 46474.2,
+          "exit_index": 519,
+          "exit_price": 46545.55,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 46086.53571428571,
+          "take_profit": 46861.864285714284,
+          "lot_size": 0.01,
+          "pips": 7135.000000000582,
+          "profit": 713.5000000000582,
+          "hold_time": 1,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 676,
+          "entry_price": 47054.65,
+          "exit_index": 677,
+          "exit_price": 47193.25,
+          "exit_reason": "exit_indicator",
+          "stop_loss": 46621.69642857143,
+          "take_profit": 47487.603571428575,
+          "lot_size": 0.01,
+          "pips": 13859.999999999856,
+          "profit": 1385.9999999999857,
+          "hold_time": 1,
+          "is_winner": true,
+          "tp1_hit": false
+        },
+        {
+          "entry_index": 677,
+          "entry_price": 47193.25,
+          "exit_index": 683,
+          "exit_price": 47193.25,
+          "exit_reason": "stop_loss",
+          "stop_loss": 47193.25,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 41934.1071428571,
+          "profit": 2096.705357142855,
+          "hold_time": 6,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 740,
+          "entry_price": 47820.55,
+          "exit_index": 742,
+          "exit_price": 47820.55,
+          "exit_reason": "stop_loss",
+          "stop_loss": 47820.55,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 22126.607142857392,
+          "profit": 1106.3303571428696,
+          "hold_time": 2,
+          "is_winner": true,
+          "tp1_hit": true
+        },
+        {
+          "entry_index": 745,
+          "entry_price": 48106.7,
+          "exit_index": 747,
+          "exit_price": 48106.7,
+          "exit_reason": "stop_loss",
+          "stop_loss": 48106.7,
+          "take_profit": 0.0,
+          "lot_size": 0.01,
+          "pips": 27388.92857142855,
+          "profit": 1369.4464285714275,
+          "hold_time": 2,
+          "is_winner": true,
+          "tp1_hit": true
+        }
+      ],
+      "initial_balance": 10000,
+      "final_balance": 18488.125000000036,
+      "data_info": {
+        "bars": 924,
+        "split_type": "full"
+      },
+      "symbol": "US30H26.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 40
+          },
+          "signal_type": "threshold",
+          "threshold": 25.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 400
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "signal_type": "threshold",
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

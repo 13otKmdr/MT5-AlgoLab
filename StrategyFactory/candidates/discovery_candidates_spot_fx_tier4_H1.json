@@ -1,49 +1,7 @@
 {
-  "generated": "2026-01-25T16:40:35.987574",
-  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H1.json",
+  "generated": "2026-01-26T07:56:58.190346",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H1.json",
   "timeframe": "H1",
-  "count": 1,
-  "strategies": [
-    {
-      "symbol": "USDMXN",
-      "timeframe": "H1",
-      "trigger": {
-        "name": "ImpulseMACD",
-        "params": {},
-        "signal_type": "cross_zero"
-      },
-      "confirmation": {
-        "name": "ADX",
-        "params": {
-          "period": 20
-        },
-        "signal_type": "threshold",
-        "threshold": 25.0
-      },
-      "baseline": {
-        "name": "HullMA",
-        "params": {
-          "period": 100
-        }
-      },
-      "volume": {
-        "name": "MFI",
-        "params": {
-          "period": 15
-        },
-        "signal_type": "threshold",
-        "threshold": 50.0
-      },
-      "exit": null,
-      "risk": {
-        "atr_period": 14,
-        "atr_multiplier_sl": 1.5,
-        "atr_multiplier_tp": 1.0,
-        "max_hold_candles": 50
-      },
-      "discovery_score": 0.3833503457121354,
-      "discovery_win_rate": 0.5434782608695652,
-      "discovery_timestamp": "2026-01-25T16:40:35.753123"
-    }
-  ]
+  "count": 0,
+  "strategies": []
 }

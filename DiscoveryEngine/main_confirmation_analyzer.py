@@ -132,12 +132,13 @@ class ConfirmationAnalyzer:
         
         logger.info(f"  Best Trigger: {trigger_indicator} {trigger_params} (Score: {trigger_baseline_score:.3f})")
         
-        # Get price data
-        price_data = self.client.get_price_data(symbol, timeframe, count)
+        # Get price data (extend with historical data if configured)
+        use_historical = self.config.get('symbol_settings', {}).get('use_historical_data', True)
+        price_data = self.client.get_price_data(symbol, timeframe, count, extend_with_historical=use_historical)
         if price_data is None:
             logger.warning(f"  Could not fetch price data for {symbol}")
             return
-        
+
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
@@ -393,7 +394,10 @@ if __name__ == "__main__":
     parser.add_argument('--trigger-results', type=str, help='Path to Stage 1 trigger results')
     args = parser.parse_args()
     
-    config_path = Path(__file__).parent / "config" / f"{args.config}.json"
+    if Path(args.config).exists():
+        config_path = Path(args.config)
+    else:
+        config_path = Path(__file__).parent / "config" / f"{args.config}.json"
     
     if not config_path.exists():
         print(f"Config not found: {config_path}")

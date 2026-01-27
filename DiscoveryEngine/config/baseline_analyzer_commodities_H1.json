@@ -1,59 +1,30 @@
 {
-    "description": "Stage 3: Baseline Discovery - Commodities H1",
+    "description": "Stage 3: Baseline Discovery - Commodities H1 (All 12 baseline indicators)",
     "symbol_settings": {
         "symbols": [
-            "XAUG26",
-            "XAUJ26",
-            "USOILH26"
+            "XAUG26.sim",
+            "XAUJ26.sim",
+            "USOILH26.sim"
         ],
         "timeframe": "H1",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "confirmation_results_file": "confirmation_analysis_commodities_H1.json",
     "output_file": "baseline_analysis_commodities_H1.json",
-    "top_n_per_symbol": 0,
-    "ranking_method": "average_score",
+    "top_n_per_symbol": 5,
     "baselines": [
-        {
-            "name": "SMA",
-            "param_ranges": {
-                "period": [
-                    50,
-                    150,
-                    50
-                ]
-            }
-        },
-        {
-            "name": "EMA",
-            "param_ranges": {
-                "period": [
-                    50,
-                    100,
-                    50
-                ]
-            }
-        },
-        {
-            "name": "HullMA",
-            "param_ranges": {
-                "period": [
-                    20,
-                    100,
-                    20
-                ]
-            }
-        },
-        {
-            "name": "ZLEMA",
-            "param_ranges": {
-                "period": [
-                    20,
-                    100,
-                    20
-                ]
-            }
-        }
+        {"name": "ALMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "DEMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "EMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "HullMA", "param_ranges": {"period": [20, 100, 20]}},
+        {"name": "JMA", "param_ranges": {"period": [20, 100, 20]}},
+        {"name": "KAMA", "param_ranges": {"period": [10, 30, 10]}},
+        {"name": "SMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "SMMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "T3", "param_ranges": {"period": [20, 100, 20]}},
+        {"name": "TEMA", "param_ranges": {"period": [50, 200, 50]}},
+        {"name": "VWMA", "param_ranges": {"period": [20, 100, 20]}},
+        {"name": "ZLEMA", "param_ranges": {"period": [20, 100, 20]}}
     ]
 }

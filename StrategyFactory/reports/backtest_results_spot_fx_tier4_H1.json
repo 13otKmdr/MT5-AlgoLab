@@ -1,29 +1,12 @@
 {
-  "generated": "2026-01-25T16:40:41.538277",
-  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_H1.json",
+  "generated": "2026-01-26T07:56:59.417030",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_H1.json",
   "timeframe": "H1",
-  "total_strategies": 1,
-  "strategies_processed": 1,
-  "results": [
-    {
-      "symbol": "USDMXN",
-      "timeframe": "H1",
-      "trigger": "ImpulseMACD",
-      "confirmation": "ADX",
-      "baseline": "HullMA",
-      "volume": "MFI",
-      "exit": "TRIX",
-      "exit_params": {
-        "period": 7
-      },
-      "trades": 25,
-      "win_rate": 0.52,
-      "total_pips": 1.1266428571431684,
-      "profit_factor": 0.5504143096167651,
-      "max_drawdown_pct": 0.024846607142826542,
-      "sharpe_ratio": -4.093433699277386,
-      "discovery_score": 0.3833503457121354,
-      "discovery_win_rate": 0.5434782608695652
-    }
-  ]
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 0,
+  "strategies_passed": 0,
+  "results": []
 }

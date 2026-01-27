@@ -1,29 +1,12 @@
 {
-  "generated": "2026-01-25T08:14:15.889840",
+  "generated": "2026-01-26T22:42:57.459866",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_crypto_D1.json",
   "timeframe": "D1",
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
   "total_strategies": 1,
-  "strategies_processed": 1,
-  "results": [
-    {
-      "symbol": "BTCF26.sim",
-      "timeframe": "D1",
-      "trigger": "CCI",
-      "confirmation": "ADX",
-      "baseline": "EMA",
-      "volume": "WAE",
-      "exit": "TRIX",
-      "exit_params": {
-        "period": 7
-      },
-      "trades": 0,
-      "win_rate": 0.0,
-      "total_pips": 0.0,
-      "profit_factor": 0.0,
-      "max_drawdown_pct": 0.0,
-      "sharpe_ratio": 0.0,
-      "discovery_score": 0,
-      "discovery_win_rate": 0
-    }
-  ]
+  "strategies_passed": 0,
+  "results": []
 }

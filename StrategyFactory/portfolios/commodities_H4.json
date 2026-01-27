@@ -1,0 +1,127 @@
+{
+  "description": "Optimized COMMODITIES Portfolio - H4",
+  "timeframe": "H4",
+  "strategies": [
+    {
+      "symbol": "XAUG26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 48
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "QQE",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "threshold",
+          "threshold": 50
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "XAUJ26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CCI",
+          "params": {
+            "period": 48
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Vortex",
+          "params": {
+            "period": 32
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "symbol": "USOILH26.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 42
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "SchaffTrendCycle",
+          "params": {},
+          "signal_type": "cross_level",
+          "threshold": 0
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 7
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

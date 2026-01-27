@@ -28,7 +28,8 @@ logger = logging.getLogger("FTMOCategoryDiscovery")
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 sys.path.insert(0, str(project_root / "DiscoveryEngine"))
-import health_check
+sys.path.insert(0, str(project_root / "execution"))
+from DiscoveryEngine import health_check
 
 
 
@@ -43,46 +44,51 @@ def run_discovery_stage(config_name: str, stage_script: str, description: str) -
             cmd,
             shell=True,
             check=True,
-            cwd=project_root,
-            capture_output=True,
-            text=True
+            cwd=project_root
         )
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
         logger.error(f"  ❌ {description} failed: {e.returncode}")
-        logger.error(f"  Error: {e.stderr[:500] if e.stderr else 'No error output'}")
         return False
 
 
+import deep_discovery_utils
+
 def run_4stage_pipeline(category: str, timeframe: str) -> bool:
-    """Run complete 4-stage NNFX pipeline for category/timeframe"""
+    """Run complete 4-stage NNFX pipeline for category/timeframe with Deep Discovery"""
     
     logger.info(f"\n{'='*60}")
-    logger.info(f"CATEGORY: {category.upper()} | TIMEFRAME: {timeframe}")
+    logger.info(f"CATEGORY: {category.upper()} | TIMEFRAME: {timeframe} | MODE: DEEP DISCOVERY")
     logger.info(f"{'='*60}")
     
-    # Stage configs are named: {stage}_analyzer_{category}_{timeframe}
+    # Stage definitions
     stages = [
-        ("main_trigger_analyzer.py", f"trigger_analyzer_{category}_{timeframe}", "Stage 1: Trigger Discovery"),
-        ("main_confirmation_analyzer.py", f"confirmation_analyzer_{category}_{timeframe}", "Stage 2: Confirmation Discovery"),
-        ("main_baseline_analyzer.py", f"baseline_analyzer_{category}_{timeframe}", "Stage 3: Baseline Discovery"),
-        ("main_volume_analyzer.py", f"volume_analyzer_{category}_{timeframe}", "Stage 4: Volume Discovery"),
+        ("main_trigger_analyzer.py", "trigger", "Stage 1: Trigger Discovery"),
+        ("main_confirmation_analyzer.py", "confirmation", "Stage 2: Confirmation Discovery"),
+        ("main_baseline_analyzer.py", "baseline", "Stage 3: Baseline Discovery"),
+        ("main_volume_analyzer.py", "volume", "Stage 4: Volume Discovery"),
     ]
     
-    for script, config, description in stages:
-        # Check config exists
-        config_path = project_root / "DiscoveryEngine" / "config" / f"{config}.json"
-        if not config_path.exists():
-            logger.error(f"  Config not found: {config_path}")
-            return False
+    for script, stage_name, description in stages:
+        # Generate DEEP config dynamically
+        config_path = deep_discovery_utils.generate_deep_config(
+            stage=stage_name,
+            category=category,
+            timeframe=timeframe
+        )
         
-        success = run_discovery_stage(config, script, description)
+        # We pass the Absolute Path to the generated config
+        # The run_discovery_stage function expects just the config filename IF it's in config/ dir,
+        # OR a full path. We should check how run_discovery_stage works.
+        # It calls: python DiscoveryEngine/{stage_script} --config {config_name}
+        
+        success = run_discovery_stage(config_path, script, description)
         if not success:
             logger.error(f"Pipeline failed at {description}")
             return False
     
-    logger.info(f"✅ 4-Stage Pipeline Complete for {category}/{timeframe}")
+    logger.info(f"✅ 4-Stage Deep Discovery Pipeline Complete for {category}/{timeframe}")
     return True
 
 
@@ -152,11 +158,33 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
         return False
 
 
+def run_portfolio_generator(category: str, timeframe: str) -> bool:
+    """Generate final portfolio JSON from backtest results"""
+    logger.info(f"\nGenerating Portfolio for {category}/{timeframe}...")
+    
+    cmd = f"python execution/generate_category_portfolio.py --category {category} --timeframe {timeframe}"
+    
+    try:
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            check=True,
+            cwd=project_root,
+            capture_output=True,
+            text=True
+        )
+        logger.info(f"✅ Portfolio generation complete")
+        return True
+    except subprocess.CalledProcessError as e:
+        logger.error(f"❌ Portfolio generation failed: {e.stderr[:500] if e.stderr else 'No error output'}")
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description='Run FTMO Category Discovery Pipeline')
     parser.add_argument('--category', type=str, required=True,
-                        choices=['crypto', 'commodities', 'indices', 
-                                 'spot_fx_tier1', 'spot_fx_tier2', 
+                        choices=['test', 'crypto', 'commodities', 'indices',
+                                 'spot_fx_tier1', 'spot_fx_tier2',
                                  'spot_fx_tier3', 'spot_fx_tier4'],
                         help='Asset category to run')
     parser.add_argument('--timeframe', type=str, default=None,
@@ -183,12 +211,23 @@ def main():
             logger.error("Aborting discovery to prevent invalid results.")
             sys.exit(1)
         
-        # Check data flow on a representative symbol if possible, or just connectivity
-        # We'll use a standard symbol for data check or skip if unsure
-        if not health_check.check_data_flow("EURUSD"): # Use symbol without .sim suffix
-             logger.warning("⚠️ Health Check Warning: Data flow check failed on EURUSD")
-             # We might want to be strict here too, but let's see
-             # User said: "Next time if the health checks fail, don't continue."
+        # Load suffix from env_config
+        suffix = ""
+        try:
+            env_config_path = project_root / "execution" / "env_config.json"
+            if env_config_path.exists():
+                with open(env_config_path, 'r') as f:
+                    cfg = json.load(f)
+                    curr = cfg.get("current_environment", "local")
+                    suffix = cfg.get("environments", {}).get(curr, {}).get("symbol_suffix", "")
+        except Exception as e:
+            logger.warning(f"Could not load environment suffix: {e}")
+
+        test_symbol = f"EURUSD{suffix}"
+        
+        # Check data flow on a representative symbol
+        if not health_check.check_data_flow(test_symbol): 
+             logger.warning(f"⚠️ Health Check Warning: Data flow check failed on {test_symbol}")
              logger.error("❌ Health Check Failed: Data flow verification failed.")
              sys.exit(1)
              
@@ -206,7 +245,13 @@ def main():
             if convert_ok:
                 # Step 3: Run Strategy Factory
                 factory_ok = run_strategy_factory(args.category, tf)
-                results[tf] = "✅ Complete" if factory_ok else "⚠️ Factory Failed"
+                
+                if factory_ok:
+                    # Step 4: Generate Portfolio
+                    portfolio_ok = run_portfolio_generator(args.category, tf)
+                    results[tf] = "✅ Complete (Portfolio Ready)" if portfolio_ok else "⚠️ Portfolio Failed"
+                else:
+                    results[tf] = "⚠️ Factory Failed"
             else:
                 results[tf] = "⚠️ Conversion Failed"
         elif discovery_ok:

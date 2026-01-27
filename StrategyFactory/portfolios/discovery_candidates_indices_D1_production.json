@@ -1,0 +1,12 @@
+{
+  "description": "discovery_candidates_indices_D1 - Production Portfolio",
+  "timeframe": "D1",
+  "generated": "2026-01-26T07:51:11.466540",
+  "filter_criteria": {
+    "min_trades": 20,
+    "min_win_rate": 0.48,
+    "min_sharpe": -4.0,
+    "max_loss": -100.0
+  },
+  "strategies": []
+}

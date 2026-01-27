@@ -11,7 +11,7 @@
             "NZDJPY", "CADJPY", "CHFJPY", "CADCHF", "NZDCHF", "NZDCAD"
         ],
         "timeframe": "H1",
-        "data_count": 5000
+        "data_count": 500
     },
     "risk_management": {
         "atr_period": 14,

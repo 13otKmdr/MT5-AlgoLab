@@ -7,19 +7,19 @@
       "strategy": {
         "name": "DynamicNNFX",
         "c1": {
-          "name": "TRIX",
+          "name": "DMI",
           "params": {
-            "period": 16
+            "period": 36
           },
           "signal_type": "cross_zero"
         },
         "c2": {
-          "name": "ADX",
+          "name": "CCI",
           "params": {
-            "period": 12
+            "period": 44
           },
-          "signal_type": "threshold",
-          "threshold": 25.0
+          "signal_type": "cross_zero",
+          "threshold": 0.0
         },
         "baseline": {
           "name": "SMA",

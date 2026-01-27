@@ -1,6 +1,6 @@
 {
     "strategy": {
-        "name": "USDJPY_Momentum_Prototype",
+        "name": "USDJPY_Momentum_Prototype_Update",
         "description": "Validated USDJPY Strategy. Sharpe 2.54. Return 57%.",
         "trigger": {
             "name": "TRIX",
@@ -31,7 +31,7 @@
     "money_management": {
         "method": "fixed_lot",
         "lot_size": 0.01,
-        "risk_percent": 1.0,
+        "risk_percent": 2.0,
         "max_risk_per_trade": 100
     },
     "expected_performance": {
