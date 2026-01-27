@@ -6,7 +6,7 @@ description: Run 4-stage NNFX discovery for Spot FX Tier 1 (16 major pairs) acro
 
 Run the comprehensive 4-stage NNFX discovery for Spot FX Tier 1 across **H1, H4, and D1** timeframes.
 
-**Symbols (16):** EURUSD, AUDUSD, USDCAD, USDCHF, NZDUSD, AUDCAD, USDSEK, AUDCHF, CADCHF, EURAUD, EURCAD, EURCHF, EURNZD, EURSEK, NZDCAD, NZDCHF
+**Symbols (16):** EURUSD.sim, AUDUSD.sim, USDCAD.sim, USDCHF.sim, NZDUSD.sim, AUDCAD.sim, USDSEK.sim, AUDCHF.sim, CADCHF.sim, EURAUD.sim, EURCAD.sim, EURCHF.sim, EURNZD.sim, EURSEK.sim, NZDCAD.sim, NZDCHF.sim
 
 ## Prerequisites
 - MT5 terminal running
@@ -20,7 +20,7 @@ This workflow uses the automated category wrapper to run discovery sequentially 
 // turbo
 1. Run Discovery (H1, H4, D1):
 ```powershell
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier1 --skip-factory
+python execution/run_ftmo_category_discovery.py --category spot_fx_tier1
 ```
 > **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
 

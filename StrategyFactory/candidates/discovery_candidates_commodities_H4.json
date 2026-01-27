@@ -1,0 +1,129 @@
+{
+  "generated": "2026-01-27T03:46:48.759245",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_commodities_H4.json",
+  "timeframe": "H4",
+  "count": 3,
+  "strategies": [
+    {
+      "symbol": "XAUG26.sim",
+      "timeframe": "H4",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 48
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "QQE",
+        "params": {
+          "period": 32
+        },
+        "signal_type": "threshold",
+        "threshold": 50
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "OBV",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 2.45943675755594,
+      "discovery_win_rate": 1.0,
+      "discovery_timestamp": "2026-01-27T03:46:48.238491"
+    },
+    {
+      "symbol": "XAUJ26.sim",
+      "timeframe": "H4",
+      "trigger": {
+        "name": "CCI",
+        "params": {
+          "period": 48
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Vortex",
+        "params": {
+          "period": 32
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "ADX",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 25
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 6.646520411552838,
+      "discovery_win_rate": 1.0,
+      "discovery_timestamp": "2026-01-27T03:46:48.318756"
+    },
+    {
+      "symbol": "USOILH26.sim",
+      "timeframe": "H4",
+      "trigger": {
+        "name": "TRIX",
+        "params": {
+          "period": 42
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "SchaffTrendCycle",
+        "params": {},
+        "signal_type": "cross_level",
+        "threshold": 0
+      },
+      "baseline": {
+        "name": "EMA",
+        "params": {
+          "period": 100
+        }
+      },
+      "volume": {
+        "name": "ATR",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 0.0001
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 3.047704320861071,
+      "discovery_win_rate": 0.6666666666666666,
+      "discovery_timestamp": "2026-01-27T03:46:48.382168"
+    }
+  ]
+}

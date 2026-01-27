@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-25T08:14:08.730897",
+  "generated": "2026-01-26T22:42:49.142252",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_crypto_H4.json",
   "timeframe": "H4",
   "count": 1,
@@ -8,19 +8,19 @@
       "symbol": "BTCF26.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "TRIX",
+        "name": "DMI",
         "params": {
-          "period": 16
+          "period": 36
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "ADX",
+        "name": "CCI",
         "params": {
-          "period": 12
+          "period": 44
         },
-        "signal_type": "threshold",
-        "threshold": 25.0
+        "signal_type": "cross_zero",
+        "threshold": 0.0
       },
       "baseline": {
         "name": "SMA",
@@ -29,12 +29,12 @@
         }
       },
       "volume": {
-        "name": "WAE",
+        "name": "MFI",
         "params": {
-          "sensitivity": 100
+          "period": 20
         },
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 50.0
       },
       "exit": null,
       "risk": {
@@ -43,9 +43,9 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 10.84428444156286,
+      "discovery_score": 7.604639218075308,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-25T08:14:08.388269"
+      "discovery_timestamp": "2026-01-26T22:42:48.869170"
     }
   ]
 }

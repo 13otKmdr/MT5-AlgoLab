@@ -34,7 +34,7 @@
         "timeframe": [
             "H1"
         ],
-        "data_count": 5000
+        "data_count": 500
     },
     "output_file": "nnfx_candidates_H1.json",
     "risk_management": {

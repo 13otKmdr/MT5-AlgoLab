@@ -41,7 +41,20 @@
       "Bash(copy:*)",
       "Bash(git add:*)",
       "Bash(git commit -m \"$\\(cat <<''EOF''\nfix: Add broker symbol resolution and production build requirements\n\n- Fix mt5_client.py: Remove dead IndicatorRegistry code, add resolve_symbol\\(\\)\n  for automatic broker suffix detection \\(.sim, m, .raw, etc.\\)\n- Add directives/production_build_requirements.md with pre-deployment checklist\n- Create GEMINI.md and AGENTS.md as copies of CLAUDE.md for other AI assistants\n- Update spot_fx_all_tiers_H1 README with broker compatibility section\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-crypto\")",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-commodities\")",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-indices\")",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-spot-fx-tier2\")",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-spot-fx-tier3\")",
+      "Bash(Remove-Item -Recurse -Force \"c:\\\\Users\\\\Administrator\\\\Documents\\\\MT5-AlgoLab\\\\skills\\\\discovery-spot-fx-tier4\")",
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(grep:*)",
+      "Bash(git mv:*)",
+      "Read(//c/**)",
+      "Bash(find:*)",
+      "Bash(/dev/null -exec rm -rf {} +)"
     ],
     "deny": [],
     "ask": []

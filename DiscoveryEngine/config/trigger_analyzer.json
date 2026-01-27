@@ -32,7 +32,7 @@
             "NZDCAD.sim"
         ],
         "timeframe": "H1",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "output_file": "trigger_analysis_H1.json",

@@ -119,10 +119,12 @@ class BaselineAnalyzer:
         confirmation = s2['confirmation']
         s2_score = s2['score']['average_score']
         
-        price_data = self.client.get_price_data(symbol, timeframe, count)
+        # Get price data (extend with historical data if configured)
+        use_historical = self.config.get('symbol_settings', {}).get('use_historical_data', True)
+        price_data = self.client.get_price_data(symbol, timeframe, count, extend_with_historical=use_historical)
         if price_data is None:
             return
-        
+
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
@@ -280,5 +282,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', default='baseline_analyzer_H1')
     args = parser.parse_args()
-    config_path = Path(__file__).parent / "config" / f"{args.config}.json"
+    if Path(args.config).exists():
+        config_path = Path(args.config)
+    else:
+        config_path = Path(__file__).parent / "config" / f"{args.config}.json"
     BaselineAnalyzer(str(config_path)).run()

@@ -53,5 +53,10 @@
 | `switch_environment.py` | Switch between Local/FTMO VPS symbol config | `--env local` or `--env ftmo_vps` |
 | `env_config.json` | Persistent environment configuration | (config file, not executable) |
 
+## Historical Data
+| Script | Purpose | Usage Example |
+|--------|---------|---------------|
+| `resample_m1_to_higher.py` | Resample M1 CSV data to H1/H4/D1 | `--input data/raw/EURUSD_M1.csv --timeframe H1` |
+
 ---
-*Last Updated: 2026-01-25*
+*Last Updated: 2026-01-27*

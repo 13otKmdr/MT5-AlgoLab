@@ -72,7 +72,7 @@ VOLUMES = [
 
 def create_trigger_config(category: str, symbols: list, timeframe: str, config_dir: Path):
     """Create trigger analyzer config"""
-    data_count = 2000 if timeframe == "D1" else 5000
+    data_count = 500  # Historical extension provides depth
     
     config = {
         "description": f"{category.replace('_', ' ').title()} Trigger Analyzer - {timeframe} Timeframe",
@@ -96,7 +96,7 @@ def create_trigger_config(category: str, symbols: list, timeframe: str, config_d
 
 def create_confirmation_config(category: str, symbols: list, timeframe: str, config_dir: Path):
     """Create confirmation analyzer config"""
-    data_count = 2000 if timeframe == "D1" else 5000
+    data_count = 500  # Historical extension provides depth
     
     config = {
         "description": f"Stage 2: Confirmation Discovery - {category.replace('_', ' ').title()} {timeframe}",
@@ -120,7 +120,7 @@ def create_confirmation_config(category: str, symbols: list, timeframe: str, con
 
 def create_baseline_config(category: str, symbols: list, timeframe: str, config_dir: Path):
     """Create baseline analyzer config"""
-    data_count = 2000 if timeframe == "D1" else 5000
+    data_count = 500  # Historical extension provides depth
     
     config = {
         "description": f"Stage 3: Baseline Discovery - {category.replace('_', ' ').title()} {timeframe}",
@@ -144,7 +144,7 @@ def create_baseline_config(category: str, symbols: list, timeframe: str, config_
 
 def create_volume_config(category: str, symbols: list, timeframe: str, config_dir: Path):
     """Create volume analyzer config"""
-    data_count = 2000 if timeframe == "D1" else 5000
+    data_count = 500  # Historical extension provides depth
     
     config = {
         "description": f"Stage 4: Volume Discovery - {category.replace('_', ' ').title()} {timeframe}",

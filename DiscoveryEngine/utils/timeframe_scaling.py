@@ -210,7 +210,7 @@ def scale_config_for_timeframe(config: Dict, target_timeframe: Optional[str] = N
 
         # Update data_count
         if target_timeframe in DATA_COUNT_MAP:
-            old_dc = settings.get('data_count', 5000)
+            old_dc = settings.get('data_count', 500)
             settings['data_count'] = DATA_COUNT_MAP[target_timeframe]
             logger.debug(f"  data_count: {old_dc} -> {settings['data_count']}")
 

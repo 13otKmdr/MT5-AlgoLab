@@ -1,5 +1,5 @@
 {
-    "description": "Commodities Trigger Analyzer - D1 Timeframe",
+    "description": "Stage 1: Trigger Discovery - Commodities D1 (19 momentum/trend indicators)",
     "symbol_settings": {
         "symbols": [
             "XAUG26.sim",
@@ -11,164 +11,26 @@
         "forward_bars": 14
     },
     "output_file": "trigger_analysis_commodities_D1.json",
-    "top_n_per_symbol": 10,
+    "top_n_per_symbol": 5,
     "indicators": [
-        {
-            "name": "CCI",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    14,
-                    28,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "TRIX",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "ImpulseMACD",
-            "signal_type": "cross_zero",
-            "param_ranges": {}
-        },
-        {
-            "name": "FisherTransform",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    8,
-                    14,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "AwesomeOscillator",
-            "signal_type": "cross_zero",
-            "param_ranges": {}
-        },
-        {
-            "name": "Momentum",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "ROC",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    10,
-                    16,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "WilliamsR",
-            "signal_type": "cross_level",
-            "threshold": -50.0,
-            "param_ranges": {
-                "period": [
-                    10,
-                    20,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "Stochastic",
-            "signal_type": "cross_level",
-            "threshold": 50.0,
-            "param_ranges": {
-                "k_period": [
-                    10,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "QQE",
-            "signal_type": "threshold",
-            "threshold": 50.0,
-            "param_ranges": {
-                "period": [
-                    10,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "PPO",
-            "signal_type": "cross_zero",
-            "param_ranges": {}
-        },
-        {
-            "name": "Aroon",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "SchaffTrendCycle",
-            "signal_type": "cross_level",
-            "threshold": 50.0,
-            "param_ranges": {}
-        },
-        {
-            "name": "ADX",
-            "signal_type": "threshold",
-            "threshold": 25.0,
-            "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "DMI",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
-            }
-        },
-        {
-            "name": "Vortex",
-            "signal_type": "cross_zero",
-            "param_ranges": {
-                "period": [
-                    12,
-                    18,
-                    2
-                ]
-            }
-        }
+        {"name": "ADX", "signal_type": "threshold", "threshold": 25.0, "param_ranges": {"period": [12, 18, 2]}},
+        {"name": "Aroon", "signal_type": "cross_zero", "param_ranges": {"period": [12, 18, 2]}},
+        {"name": "AwesomeOscillator", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "CCI", "signal_type": "cross_zero", "param_ranges": {"period": [14, 28, 2]}},
+        {"name": "DMI", "signal_type": "cross_zero", "param_ranges": {"period": [12, 18, 2]}},
+        {"name": "ElderRayBear", "signal_type": "cross_zero", "param_ranges": {"period": [10, 18, 2]}},
+        {"name": "ElderRayBull", "signal_type": "cross_zero", "param_ranges": {"period": [10, 18, 2]}},
+        {"name": "FisherTransform", "signal_type": "cross_zero", "param_ranges": {"period": [8, 14, 2]}},
+        {"name": "ImpulseMACD", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "Momentum", "signal_type": "cross_zero", "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "PPO", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "QQE", "signal_type": "threshold", "threshold": 50.0, "param_ranges": {"period": [10, 18, 2]}},
+        {"name": "ROC", "signal_type": "cross_zero", "param_ranges": {"period": [10, 16, 2]}},
+        {"name": "SchaffTrendCycle", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {}},
+        {"name": "Stochastic", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {"k_period": [10, 18, 2]}},
+        {"name": "TRIX", "signal_type": "cross_zero", "param_ranges": {"period": [10, 20, 2]}},
+        {"name": "UltimateOscillator", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {}},
+        {"name": "Vortex", "signal_type": "cross_zero", "param_ranges": {"period": [12, 18, 2]}},
+        {"name": "WilliamsR", "signal_type": "cross_level", "threshold": -50.0, "param_ranges": {"period": [10, 20, 2]}}
     ]
 }

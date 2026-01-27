@@ -6,7 +6,7 @@ description: Run 4-stage NNFX discovery for Spot FX Tier 2 (20 pairs with JPY/GB
 
 Run the comprehensive 4-stage NNFX discovery for Spot FX Tier 2 across **H1, H4, and D1** timeframes.
 
-**Symbols (20):** AUDJPY, CADJPY, CHFJPY, EURGBP, EURJPY, GBPJPY, NZDJPY, USDJPY, GBPAUD, GBPCAD, GBPCHF, GBPNZD, AUDNZD, EUREUR, GBPUSD, EURGBP, EURJPY, GBPJPY, NZDJPY, USDJPY
+**Symbols (20):** AUDJPY.sim, CADJPY.sim, CHFJPY.sim, EURGBP.sim, EURJPY.sim, GBPJPY.sim, NZDJPY.sim, USDJPY.sim, GBPAUD.sim, GBPCAD.sim, GBPCHF.sim, GBPNZD.sim, AUDNZD.sim, EUREUR.sim, GBPUSD.sim, EURGBP.sim, EURJPY.sim, GBPJPY.sim, NZDJPY.sim, USDJPY.sim
 
 ## Prerequisites
 - MT5 terminal running
@@ -19,7 +19,7 @@ This workflow uses the automated category wrapper to run discovery sequentially 
 // turbo
 1. Run Discovery (H1, H4, D1):
 ```powershell
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier2 --skip-factory
+python execution/run_ftmo_category_discovery.py --category spot_fx_tier2
 ```
 > **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
 

@@ -1,8 +1,12 @@
 {
-  "generated": "2026-01-25T16:50:25.366118",
-  "source": "C:\\Users\\jaredking\\dev.win\\AlgoLab\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier3_H4.json",
+  "generated": "2026-01-26T07:56:39.688991",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier3_H4.json",
   "timeframe": "H4",
-  "total_strategies": 0,
-  "strategies_processed": 0,
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 3,
+  "strategies_passed": 0,
   "results": []
 }

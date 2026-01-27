@@ -24,7 +24,7 @@
             "GBPCHF.sim"
         ],
         "timeframe": "H4",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "baseline_results_file": "baseline_analysis_spot_fx_tier2_H4.json",

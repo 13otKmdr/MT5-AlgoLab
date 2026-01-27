@@ -64,13 +64,6 @@
             "category": "volatility"
         },
         {
-            "name": "ATR",
-            "params": {
-                "period": 14
-            },
-            "category": "volatility"
-        },
-        {
             "name": "BBWidth",
             "params": {
                 "period": 20,

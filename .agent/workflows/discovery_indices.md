@@ -6,7 +6,7 @@ description: Run 4-stage NNFX discovery for Indices (US500H26, US100H26, US30H26
 
 Run the comprehensive 4-stage NNFX discovery for Indices across **H1, H4, and D1** timeframes.
 
-**Symbols (3):** US500H26, US100H26, US30H26
+**Symbols (3):** US500H26.sim, US100H26.sim, US30H26.sim
 
 ## Prerequisites
 - MT5 terminal running
@@ -19,7 +19,7 @@ This workflow uses the automated category wrapper to run discovery sequentially 
 // turbo
 1. Run Discovery (H1, H4, D1):
 ```powershell
-python execution/run_ftmo_category_discovery.py --category indices --skip-factory
+python execution/run_ftmo_category_discovery.py --category indices
 ```
 > **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
 

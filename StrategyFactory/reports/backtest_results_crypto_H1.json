@@ -1,29 +1,12 @@
 {
-  "generated": "2026-01-25T08:14:02.749914",
+  "generated": "2026-01-26T22:42:43.256558",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_crypto_H1.json",
   "timeframe": "H1",
-  "total_strategies": 1,
-  "strategies_processed": 1,
-  "results": [
-    {
-      "symbol": "BTCF26.sim",
-      "timeframe": "H1",
-      "trigger": "Momentum",
-      "confirmation": "ADX",
-      "baseline": "SMA",
-      "volume": "WAE",
-      "exit": "TRIX",
-      "exit_params": {
-        "period": 7
-      },
-      "trades": 27,
-      "win_rate": 0.4074074074074074,
-      "total_pips": -279267.857142858,
-      "profit_factor": 0.4014896796488275,
-      "max_drawdown_pct": 779.1160714285718,
-      "sharpe_ratio": -6.304292402742158,
-      "discovery_score": 1.6900814716702954,
-      "discovery_win_rate": 0.5454545454545454
-    }
-  ]
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 0,
+  "strategies_passed": 0,
+  "results": []
 }

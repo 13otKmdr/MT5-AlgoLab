@@ -6,7 +6,7 @@ description: Run 4-stage NNFX discovery for Spot FX Tier 4 (USDMXN) across H1, H
 
 Run the comprehensive 4-stage NNFX discovery for Spot FX Tier 4 across **H1, H4, and D1** timeframes.
 
-**Symbols (1):** USDMXN
+**Symbols (1):** USDMXN.sim
 
 ## Prerequisites
 - MT5 terminal running
@@ -19,7 +19,7 @@ This workflow uses the automated category wrapper to run discovery sequentially 
 // turbo
 1. Run Discovery (H1, H4, D1):
 ```powershell
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier4 --skip-factory
+python execution/run_ftmo_category_discovery.py --category spot_fx_tier4
 ```
 > **Note:** The `--skip-factory` flag restricts this to Discovery only. Remove it to automatically proceed to Strategy Factory generation.
 

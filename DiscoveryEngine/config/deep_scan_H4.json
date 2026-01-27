@@ -5,7 +5,7 @@
             "BTCF26.sim"
         ],
         "timeframe": "H4",
-        "data_count": 5000,
+        "data_count": 500,
         "forward_bars": 14
     },
     "output_file": "trigger_analysis_crypto_deep.json",

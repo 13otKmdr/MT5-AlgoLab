@@ -1,6 +1,9 @@
 """
 MT5 Client Bridge for Discovery Engine
 Uses the official MetaTrader5 Python package
+
+Supports extending MT5 data with historical CSV sources for deeper backtests.
+See historical_data_loader.py for data source setup.
 """
 import MetaTrader5 as mt5
 import numpy as np
@@ -13,6 +16,11 @@ try:
     from DiscoveryEngine.indicators.registry import IndicatorRegistry
 except ImportError:
     from indicators.registry import IndicatorRegistry
+
+try:
+    from DiscoveryEngine.bridge.historical_data_loader import HistoricalDataLoader
+except ImportError:
+    HistoricalDataLoader = None
 
 logger = logging.getLogger(__name__)
 
@@ -39,19 +47,27 @@ TIMEFRAME_MINUTES = {
 class MT5Client:
     """MetaTrader5 Client using official Python package"""
 
-    def __init__(self, path: str = None):
+    def __init__(self, path: str = None, historical_data_dir: str = None):
         """
         Initialize MT5 Client
 
         Args:
             path: Optional path to MT5 terminal executable
+            historical_data_dir: Optional path to historical CSV data folder
+                                 for extending MT5 data (default: data/historical)
         """
         self.path = path
         self._connected = False
         self.socket_client = SocketClient()
         self.custom_handles = {} # id -> (name, symbol, timeframe, params)
         self._next_custom_id = -1
-        
+
+        # Initialize historical data loader if available
+        self._historical_loader = None
+        if HistoricalDataLoader is not None:
+            data_dir = historical_data_dir or "data/historical"
+            self._historical_loader = HistoricalDataLoader(data_dir)
+
         # Load plugin registry on init
         try:
             IndicatorRegistry.load_all()
@@ -116,7 +132,8 @@ class MT5Client:
         symbol: str,
         timeframe: str = "H1",
         count: int = 1000,
-        start_pos: int = 0
+        start_pos: int = 0,
+        extend_with_historical: bool = False
     ) -> Optional[pd.DataFrame]:
         """
         Get OHLCV price data from MT5
@@ -126,6 +143,8 @@ class MT5Client:
             timeframe: Timeframe string (M1, M5, H1, D1, etc.)
             count: Number of bars to retrieve
             start_pos: Starting position (0 = current bar)
+            extend_with_historical: If True, prepend historical CSV data
+                                    before MT5's earliest available date
 
         Returns:
             DataFrame with columns: time, open, high, low, close, tick_volume, spread, real_volume
@@ -148,11 +167,44 @@ class MT5Client:
 
             df = pd.DataFrame(rates)
             df['time'] = pd.to_datetime(df['time'], unit='s')
+
+            # Extend with historical data if requested
+            if extend_with_historical and self._historical_loader is not None:
+                df = self._historical_loader.extend_mt5_data(df, symbol, timeframe)
+
             return df
 
         except Exception as e:
             logger.error(f"Error getting price data: {e}")
             return None
+
+    def get_historical_only(
+        self,
+        symbol: str,
+        timeframe: str = "H1",
+        start_date: datetime = None,
+        end_date: datetime = None
+    ) -> Optional[pd.DataFrame]:
+        """
+        Get data from historical CSV only (no MT5 connection needed)
+
+        Useful for deep backtests on historical data when MT5 doesn't
+        have sufficient history.
+
+        Args:
+            symbol: Trading symbol (e.g., "EURUSD")
+            timeframe: Timeframe string
+            start_date: Optional start date filter
+            end_date: Optional end date filter
+
+        Returns:
+            DataFrame matching MT5 format or None if no CSV data
+        """
+        if self._historical_loader is None:
+            logger.error("Historical data loader not available")
+            return None
+
+        return self._historical_loader.load_csv(symbol, timeframe, start_date, end_date)
 
     def get_close_prices(
         self,
