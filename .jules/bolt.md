@@ -12,3 +12,7 @@
 ## 2025-02-18 - Shift-Based Vectorization
 **Learning:** Indicators like ROC, Momentum, and Chaikin Volatility that compare $t$ vs $t-n$ can be vectorized using `np.roll(arr, period)` and simple subtraction/division. This yields ~20-50x speedups. Critical: `np.roll` wraps around, so you MUST manually mask out the first `period` indices (`mask[:period] = False`) to prevent using wrapped data.
 **Action:** Use `np.roll` with explicit masking for lookback comparisons instead of Python loops.
+
+## 2025-02-18 - Conditional Vectorization with np.where
+**Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
+**Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
