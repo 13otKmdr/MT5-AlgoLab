@@ -25,3 +25,8 @@
 **Vulnerability:** The `SocketClient` class contained two definitions of `_validate_input`. The second definition (which did NOT check for commas) silently overwrote the first (which DID check for commas). This re-introduced a Parameter Injection vulnerability where commas could be used to inject extra parameters.
 **Learning:** Duplicate method definitions in Python are not syntax errors; the last one wins. This can silently revert security fixes or introduce subtle bugs.
 **Prevention:** Use linters (flake8, pylint) which detect method redefinitions. Ensure security validation logic is centralized and not duplicated.
+
+## 2026-01-27 - Command Injection in Discovery Execution
+**Vulnerability:** Found `subprocess.run(cmd, shell=True)` usage in `execution/run_discovery.py` where `cmd` was constructed using f-strings. This allowed potential command injection if parameters were influenced by user input.
+**Learning:** Even when inputs seem controlled (e.g. from argparse choices), using `shell=True` is a dangerous pattern that can be exploited if the input validation layer changes or is bypassed.
+**Prevention:** Replaced `shell=True` with `shell=False` and passed arguments as a list. This ensures the command is executed directly without shell interpretation.

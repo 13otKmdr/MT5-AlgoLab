@@ -212,10 +212,10 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     """Run a single discovery stage."""
     logger.info(f"  Running: {description}")
 
-    cmd = f"python DiscoveryEngine/{script} --config {config_path}"
+    cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT)
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
@@ -268,10 +268,17 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     output_file = PROJECT_ROOT / "StrategyFactory" / "candidates" / f"discovery_candidates_{category}_{timeframe}.json"
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = f"python execution/convert_discovery_to_strategies.py --timeframe {timeframe} --source stage4 --input {input_file} --output {output_file}"
+    cmd = [
+        sys.executable,
+        "execution/convert_discovery_to_strategies.py",
+        "--timeframe", timeframe,
+        "--source", "stage4",
+        "--input", str(input_file),
+        "--output", str(output_file)
+    ]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Converted to Strategy Factory format")
         return True
     except subprocess.CalledProcessError as e:
@@ -290,10 +297,17 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
         return False
 
     output_file = PROJECT_ROOT / "StrategyFactory" / "reports" / f"backtest_results_{category}_{timeframe}.json"
-    cmd = f"python StrategyFactory/run_batch_backtest.py --timeframe {timeframe} --candidates {candidates_file} --output {output_file}"
+
+    cmd = [
+        sys.executable,
+        "StrategyFactory/run_batch_backtest.py",
+        "--timeframe", timeframe,
+        "--candidates", str(candidates_file),
+        "--output", str(output_file)
+    ]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Strategy Factory backtest complete")
         return True
     except subprocess.CalledProcessError as e:
