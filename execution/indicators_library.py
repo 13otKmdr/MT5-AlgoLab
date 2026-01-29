@@ -560,8 +560,7 @@ class IndicatorLibrary:
 
         # Use np.where for vectorization
         # Condition: abs(trend * sensitivity) > dead_zone
-        # Handle potential NaNs in dead_zone (from rolling std) by treating them as False
-        mask = (np.abs(explosion_val) > dead_zone) & (~np.isnan(dead_zone))
+        mask = np.abs(explosion_val) > dead_zone
         explosion = np.where(mask, explosion_val, 0.0)
 
         # Match original behavior: index 0 is always 0 (loop started at 1)
