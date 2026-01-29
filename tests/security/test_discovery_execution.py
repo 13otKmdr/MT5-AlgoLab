@@ -49,10 +49,13 @@ class TestDiscoveryExecution(unittest.TestCase):
         self.assertIsInstance(cmd, list)
 
         # Verify arguments are preserved correctly even with spaces
-        self.assertIn(sys.executable, cmd)
-        self.assertIn(f"DiscoveryEngine/{script}", cmd)
-        self.assertIn("--config", cmd)
-        self.assertIn(str(config_path), cmd)
+        expected_cmd = [
+            sys.executable,
+            f"DiscoveryEngine/{script}",
+            "--config",
+            str(config_path),
+        ]
+        self.assertEqual(cmd, expected_cmd)
 
     @patch('pathlib.Path.exists')
     def test_convert_to_strategy_factory_secure_execution(self, mock_exists):
