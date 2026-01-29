@@ -58,6 +58,9 @@ class TestRunDiscoverySecurity(unittest.TestCase):
             self.assertIsInstance(command_arg, list, f"Command should be a list. Got: {command_arg}")
             self.assertFalse(kwargs.get('shell', False), "shell=True should not be used")
             self.assertEqual(command_arg[0], sys.executable)
+            self.assertEqual(command_arg[1], "execution/convert_discovery_to_strategies.py")
+            self.assertIn("--timeframe", command_arg)
+            self.assertIn("H1", command_arg)
 
     @patch('execution.run_discovery.subprocess.run')
     def test_run_strategy_factory_security(self, mock_run):
