@@ -10,10 +10,14 @@ sys.path.insert(0, str(PROJECT_ROOT))
 # Mock dependencies to avoid side effects during import
 sys.modules['DiscoveryEngine'] = MagicMock()
 sys.modules['DiscoveryEngine.health_check'] = MagicMock()
-sys.modules['pandas'] = MagicMock()
+# sys.modules['pandas'] = MagicMock() # pandas is available in environment
 
 # Import the module under test
 from execution.run_discovery import run_stage, convert_to_strategy_factory, run_strategy_factory
+
+# Cleanup DiscoveryEngine mock to prevent polluting other tests (like test_atomic_json.py)
+if 'DiscoveryEngine' in sys.modules:
+    del sys.modules['DiscoveryEngine']
 
 class TestRunDiscoverySecurity(unittest.TestCase):
 
