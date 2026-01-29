@@ -63,7 +63,7 @@ def test_convert_to_strategy_factory_uses_list_args():
 
         assert isinstance(cmd, list)
         assert cmd[0] == sys.executable
-        assert "execution/convert_discovery_to_strategies.py" in str(cmd[1])
+        assert cmd[1] == "execution/convert_discovery_to_strategies.py"
 
 def test_run_strategy_factory_uses_list_args():
     """Verify run_strategy_factory uses list args"""
