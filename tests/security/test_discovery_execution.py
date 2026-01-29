@@ -68,11 +68,22 @@ class TestDiscoveryExecution(unittest.TestCase):
         cmd = args[0]
         self.assertIsInstance(cmd, list)
 
-        # Verify paths in args
-        # The logic in convert_to_strategy_factory constructs paths using PROJECT_ROOT
-        # We want to ensure that those paths (containing spaces) are passed as single elements
-        input_file_arg = [arg for arg in cmd if "volume_analysis_crypto_H1.json" in arg][0]
-        self.assertIn("/tmp/Space Path/Project", input_file_arg)
+        # Reconstruct expected paths to assert the exact command list
+        category = "crypto"
+        timeframe = "H1"
+        # The tested function uses the patched PROJECT_ROOT
+        expected_input_file = run_discovery.PROJECT_ROOT / "DiscoveryEngine" / "database" / f"volume_analysis_{category}_{timeframe}.json"
+        expected_output_file = run_discovery.PROJECT_ROOT / "StrategyFactory" / "candidates" / f"discovery_candidates_{category}_{timeframe}.json"
+
+        expected_cmd = [
+            sys.executable,
+            "execution/convert_discovery_to_strategies.py",
+            "--timeframe", timeframe,
+            "--source", "stage4",
+            "--input", str(expected_input_file),
+            "--output", str(expected_output_file),
+        ]
+        self.assertEqual(cmd, expected_cmd)
 
     @patch('pathlib.Path.exists')
     def test_run_strategy_factory_secure_execution(self, mock_exists):
