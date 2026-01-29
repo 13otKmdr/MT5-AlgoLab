@@ -8,9 +8,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 # Mock dependencies to avoid side effects during import
-sys.modules['DiscoveryEngine'] = MagicMock()
-sys.modules['DiscoveryEngine.health_check'] = MagicMock()
+# We must mock MetaTrader5 to allow DiscoveryEngine imports to succeed
+sys.modules['MetaTrader5'] = MagicMock()
 sys.modules['pandas'] = MagicMock()
+# Mock health_check specifically if needed, but DO NOT mock the entire DiscoveryEngine package
+# as it breaks other tests (like test_atomic_json) that rely on DiscoveryEngine.utils
+sys.modules['DiscoveryEngine.health_check'] = MagicMock()
 
 # Import the module under test
 from execution.run_discovery import run_stage, convert_to_strategy_factory, run_strategy_factory

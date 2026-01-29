@@ -11,7 +11,9 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 # Mock modules
-sys.modules['DiscoveryEngine'] = MagicMock()
+# Mock MetaTrader5 so DiscoveryEngine imports don't fail
+sys.modules['MetaTrader5'] = MagicMock()
+# Mock health_check but NOT the entire DiscoveryEngine package
 sys.modules['DiscoveryEngine.health_check'] = MagicMock()
 
 from execution import run_discovery

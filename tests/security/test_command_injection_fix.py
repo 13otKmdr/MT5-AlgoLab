@@ -9,9 +9,8 @@ sys.modules["DiscoveryEngine.bridge.mt5_client"] = MagicMock()
 # But run_discovery imports health_check directly
 health_check_mock = MagicMock()
 sys.modules["DiscoveryEngine.health_check"] = health_check_mock
-# And DiscoveryEngine itself
-sys.modules["DiscoveryEngine"] = MagicMock()
-sys.modules["DiscoveryEngine"].health_check = health_check_mock
+# DO NOT mock DiscoveryEngine itself as it breaks other tests
+# sys.modules["DiscoveryEngine"] = MagicMock()
 
 # Now we can import run_discovery
 # We need to make sure PROJECT_ROOT is handled correctly or mocked
