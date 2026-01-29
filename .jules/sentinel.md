@@ -30,3 +30,8 @@
 **Vulnerability:** The `execution/run_discovery.py` script used `subprocess.run(cmd_string, shell=True)` to execute Python scripts. This creates a risk of command injection if inputs are not strictly controlled, and causes failures if paths (like `PROJECT_ROOT`) contain spaces.
 **Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
 **Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
+
+## 2026-01-27 - Fail-Open Compliance System
+**Vulnerability:** The `ComplianceManager` detected critical account drawdowns but failed to execute defensive actions (closing positions), merely logging the intent. This is a "Fail-Open" vulnerability in a safety-critical system.
+**Learning:** Logging is not enforcement. Safety systems must have direct, verifiable control over the execution layer to enforce limits, otherwise they are just monitors.
+**Prevention:** Ensure safety controllers have dependency-injected access to execution bridges and verify the "kill switch" functionality with tests that mock the execution layer.
