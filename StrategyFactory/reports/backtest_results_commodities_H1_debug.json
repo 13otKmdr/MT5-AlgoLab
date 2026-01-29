@@ -1,0 +1,36 @@
+{
+  "generated": "2026-01-27T12:44:05.530455",
+  "source": "StrategyFactory\\candidates\\discovery_candidates_commodities_H1.json",
+  "timeframe": "H1",
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 3,
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "XAUJ26.sim",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "TRIX",
+      "baseline": "VWMA",
+      "volume": "OBV",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 21
+      },
+      "news_filter": true,
+      "trades": 27,
+      "win_rate": 0.48148148148148145,
+      "total_pips": 4167.964285714379,
+      "profit_factor": 0.6302897084134947,
+      "max_drawdown_pct": 16.233839285714186,
+      "sharpe_ratio": -3.4327579399582726,
+      "os_pips": 1348.928571428678,
+      "os_win_rate": 0.46153846153846156,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.28203691115707025
+    }
+  ]
+}
