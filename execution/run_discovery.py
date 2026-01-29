@@ -215,7 +215,7 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
 
     try:
-        subprocess.run(cmd, shell=False, check=True, cwd=PROJECT_ROOT)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT)
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
@@ -271,14 +271,14 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     cmd = [
         sys.executable,
         "execution/convert_discovery_to_strategies.py",
-        "--timeframe", str(timeframe),
+        "--timeframe", timeframe,
         "--source", "stage4",
         "--input", str(input_file),
         "--output", str(output_file)
     ]
 
     try:
-        subprocess.run(cmd, shell=False, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Converted to Strategy Factory format")
         return True
     except subprocess.CalledProcessError as e:
@@ -300,13 +300,13 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
     cmd = [
         sys.executable,
         "StrategyFactory/run_batch_backtest.py",
-        "--timeframe", str(timeframe),
+        "--timeframe", timeframe,
         "--candidates", str(candidates_file),
         "--output", str(output_file)
     ]
 
     try:
-        subprocess.run(cmd, shell=False, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Strategy Factory backtest complete")
         return True
     except subprocess.CalledProcessError as e:

@@ -26,7 +26,7 @@
 **Learning:** Duplicate method definitions in Python are not syntax errors; the last one wins. This can silently revert security fixes or introduce subtle bugs.
 **Prevention:** Use linters (flake8, pylint) which detect method redefinitions. Ensure security validation logic is centralized and not duplicated.
 
-## 2026-01-27 - Command Injection in Discovery Execution
-**Vulnerability:** Found `subprocess.run(cmd, shell=True)` usage in `execution/run_discovery.py` where `cmd` was constructed using f-strings. This allowed potential command injection if parameters were influenced by user input.
-**Learning:** Even when inputs seem controlled (e.g. from argparse choices), using `shell=True` is a dangerous pattern that can be exploited if the input validation layer changes or is bypassed.
-**Prevention:** Replaced `shell=True` with `shell=False` and passed arguments as a list. This ensures the command is executed directly without shell interpretation.
+## 2026-01-27 - Command Injection Risk in Subprocess
+**Vulnerability:** The `execution/run_discovery.py` script used `subprocess.run(cmd_string, shell=True)` to execute Python scripts. This creates a risk of command injection if inputs are not strictly controlled, and causes failures if paths (like `PROJECT_ROOT`) contain spaces.
+**Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
+**Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
