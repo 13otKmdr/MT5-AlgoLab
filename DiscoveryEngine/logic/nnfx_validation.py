@@ -85,39 +85,28 @@ class NNFXValidator:
         final_data = {k: v[valid_mask] for k, v in filled_data.items()}
         return final_data
 
-    def apply_one_candle_rule(self, c1_signals: np.ndarray, c2_aligned: np.ndarray, 
+    def apply_alignment_filter(self, c1_signals: np.ndarray, c2_aligned: np.ndarray,
                                vol_aligned: np.ndarray, grace_period: int = 1) -> np.ndarray:
         """
-        One-Candle Rule: If C1 signals but C2/Volume are not aligned,
-        wait up to grace_period candles for them to catch up.
-        
+        Alignment Filter: Signal is valid when C1, C2, and Volume are all aligned.
+        No requirement for the trigger to have "just flipped" - only current alignment matters.
+
         Args:
             c1_signals: Primary confirmation signals (1=buy, -1=sell, 0=none)
             c2_aligned: Boolean array - True if C2 agrees with C1 direction
             vol_aligned: Boolean array - True if Volume indicator confirms
-            grace_period: Number of candles to wait for alignment (default: 1)
-        
+            grace_period: Deprecated, kept for API compatibility
+
         Returns:
-            Filtered signals with delayed entries where applicable
+            Filtered signals where all components are aligned
         """
-        final_signals = np.zeros_like(c1_signals)
-        used = np.zeros(len(c1_signals), dtype=bool)  # Track used candles
-        
-        for i in range(len(c1_signals)):
-            if c1_signals[i] != 0 and not used[i]:
-                # Check immediate alignment
-                if c2_aligned[i] and vol_aligned[i]:
-                    final_signals[i] = c1_signals[i]
-                    used[i] = True
-                else:
-                    # Check within grace period
-                    for j in range(1, grace_period + 1):
-                        if i + j < len(c1_signals):
-                            if c2_aligned[i + j] and vol_aligned[i + j]:
-                                final_signals[i + j] = c1_signals[i]  # Delayed entry
-                                used[i + j] = True
-                                break
-        
+        # Vectorized: Signal is valid when C1 has a direction AND C2+Volume agree
+        final_signals = np.where(
+            (c1_signals != 0) & c2_aligned & vol_aligned,
+            c1_signals,
+            0
+        )
+
         return final_signals
 
     def detect_baseline_cross(self, price: np.ndarray, baseline: np.ndarray) -> np.ndarray:

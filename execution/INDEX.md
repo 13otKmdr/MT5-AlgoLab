@@ -54,6 +54,13 @@
 | `health_check.py` | Verify system health (NET, MT5, Files) | `python execution/health_check.py` |
 | `logger.py` | Standard logging module (Import only) | `from execution.logger import setup_logger` |
 
+## Validation & Reporting
+
+| Script | Purpose | Usage Example |
+|--------|---------|---------------|
+| `generate_workflow_report.py` | Generate workflow-compliant JSON report from discovery + backtest | `--category crypto --timeframe H1` |
+| `validate_workflow_output.py` | Validate report against workflow schema | `--file output/workflow_reports/discovery_report_crypto_H1.json` |
+
 ## Historical Data
 
 | Script | Purpose | Usage Example |
@@ -78,4 +85,4 @@ The following scripts have been moved to `archive/deprecated_discovery/`. Use `r
 | `deep_discovery_utils.py` | Logic absorbed into `run_discovery.py` |
 
 ---
-*Last Updated: 2026-01-27*
+*Last Updated: 2026-01-28*

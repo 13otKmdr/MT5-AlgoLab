@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-27T05:33:32.775531",
+  "generated": "2026-01-27T13:49:16.220466",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_commodities_H4.json",
   "timeframe": "H4",
   "config": {
@@ -7,6 +7,30 @@
     "mc_iterations": 1000
   },
   "total_strategies": 3,
-  "strategies_passed": 0,
-  "results": []
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "XAUG26.sim",
+      "timeframe": "H4",
+      "trigger": "Vortex",
+      "confirmation": "QQE",
+      "baseline": "SMA",
+      "volume": "OBV",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": true,
+      "trades": 7,
+      "win_rate": 0.8571428571428571,
+      "total_pips": 16831.67857142853,
+      "profit_factor": 5.249667648749804,
+      "max_drawdown_pct": 1.98799999999992,
+      "sharpe_ratio": 13.311606858752636,
+      "os_pips": 7043.607142857127,
+      "os_win_rate": 0.75,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.03897587499487823
+    }
+  ]
 }

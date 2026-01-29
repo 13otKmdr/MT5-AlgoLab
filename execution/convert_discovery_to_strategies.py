@@ -50,13 +50,14 @@ def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
             "atr_multiplier_tp": 1.0,
             "max_hold_candles": 50
         },
+        "discovery_bars_tested": result.get('bars_tested', 0),
         "discovery_score": metrics.get('robustness_score', 0.0),
-        "discovery_win_rate": is_metrics.get('win_rate', 0.0),
-        "discovery_trades": is_metrics.get('total_trades', 0),
+        "discovery_favorable_rate": is_metrics.get('favorable_rate', is_metrics.get('win_rate', 0.0)),  # Use new name, fallback to old
+        "discovery_signals": is_metrics.get('total_trades', 0),  # This is backtest trades, not discovery signals
         "discovery_pf": is_metrics.get('profit_factor', 0.0),
         "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
-    
+
     return strategy_config
 
 
@@ -72,7 +73,7 @@ def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
         "trigger": {
             "name": result['trigger']['name'],
             "params": result['trigger']['params'],
-            "signal_type": "cross_zero"  # Default for triggers
+            "signal_type": result['trigger'].get('signal_type', 'cross_zero')
         },
         "confirmation": {
             "name": result['confirmation']['name'],
@@ -97,13 +98,14 @@ def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
             "atr_multiplier_tp": 1.0,
             "max_hold_candles": 50
         },
+        "discovery_bars_tested": result.get('bars_tested', 0),
         "discovery_score": score.get('average_score', 0.0),
-        "discovery_win_rate": score.get('win_rate', 0.0),
-        "discovery_trades": score.get('signal_count', 0),
+        "discovery_favorable_rate": score.get('favorable_rate', score.get('win_rate', 0.0)),  # Use new name, fallback to old
+        "discovery_signals": score.get('signal_count', 0),  # Correctly named now
         "discovery_pf": score.get('profit_factor', 0.0), # If present in stage 4
         "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
-    
+
     return strategy_config
 
 
@@ -121,8 +123,9 @@ def convert_nnfx_candidates(input_file: str, output_file: str, timeframe: str, t
         metrics = r.get('metrics', {})
         is_metrics = metrics.get('is_metrics', {})
         
-        # Score = robustness * win_rate (higher is better)
-        score = metrics.get('robustness_score', 0) * is_metrics.get('win_rate', 0)
+        # Score = robustness * favorable_rate (higher is better)
+        favorable_rate = is_metrics.get('favorable_rate', is_metrics.get('win_rate', 0))  # Use new name, fallback to old
+        score = metrics.get('robustness_score', 0) * favorable_rate
         
         if sym not in best_per_symbol:
             best_per_symbol[sym] = []

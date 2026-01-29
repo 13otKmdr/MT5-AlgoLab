@@ -178,74 +178,34 @@ class DynamicNNFXStrategy:
     def get_entry_signal(self, index: int) -> bool:
         """
         Check for entry signal at index (NNFX logic)
-        Supports One-Candle Rule and Bridge Too Far.
+        Entry is valid when all indicators are aligned - no requirement for trigger to "just flip".
         """
-        if index < 200: return False # Warmup
-        
-        # 1. Detect C1 trigger using Normalized Signal
-        trig_now = self.c1_data[index]
-        trig_prev = self.c1_data[index - 1]
-        
-        # Detection: Since it's normalized, we just look for 1 (Buy) or -1 (Sell)
-        # BUT, standard NNFX is "Flip" or "Cross"?
-        # If signal is 1, it means it IS above threshold.
-        # We want the CROSS. i.e. it wasn't 1 before, now it is 1.
-        
-        c1_direction = 0
-        is_delayed = False
-        
-        # Check for NEW signal
-        if trig_now == 1 and trig_prev != 1:
-            c1_direction = 1
-        elif trig_now == -1 and trig_prev != -1:
-            c1_direction = -1
-            
-        # One-Candle Rule (Delayed Entry)
-        # If we had a signal last candle, but skipped it (e.g. invalid confirmation), do we enter now?
-        # NNFX standard: If C1 fired 1 candle ago, check if valid NOW.
+        if index < 200: return False  # Warmup
+
+        # 1. Get C1 (Trigger) direction - just check current state, no flip requirement
+        c1_direction = int(self.c1_data[index])
         if c1_direction == 0:
-            if trig_prev == 1 and self.c1_data[index-2] != 1:
-                c1_direction = 1
-                is_delayed = True
-            elif trig_prev == -1 and self.c1_data[index-2] != -1:
-                c1_direction = -1
-                is_delayed = True
-                
-        if c1_direction == 0: return False
-        
-        # 2. Check Confirmation 2 and Volume (MUST align now)
-        # Normalized: C2 should be same sign as C1. Volume should be 1.
+            return False
+
+        # 2. Check Confirmation 2 and Volume alignment
         c2_val = self.c2_data[index]
         vol_val = self.vol_data[index]
-        
+
         c2_ok = (c1_direction == 1 and c2_val == 1) or (c1_direction == -1 and c2_val == -1)
         vol_ok = (vol_val == 1)
-        
-        if not (c2_ok and vol_ok): return False
-        
+
+        if not (c2_ok and vol_ok):
+            return False
+
         # 3. Baseline Filter
         price = self.close[index]
         base = self.baseline_data[index]
         # Buy: Price > Baseline. Sell: Price < Baseline.
-        if c1_direction == 1 and price <= base: return False
-        if c1_direction == -1 and price >= base: return False
-        
-        # 4. Bridge Too Far Rule
-        # If C1 signaled 7+ candles before baseline cross...
-        # Here we verify if we JUST crossed, or if we are far from C1.
-        # Logic: We are taking the trade NOW (at index).
-        # We need to know when the Baseline condition was met?
-        # Or specifically: "Don't take trade if C1 is stale?"
-        # Standard: If C1 happened X candles ago, invalid.
-        # We only check C1 now or 1 candle ago. So C1 is fresh.
-        # BTF usually applies if we wait for Baseline Cross.
-        # But here we demand Baseline is ALREADY met.
-        # So if C1 fires and Baseline is met -> Valid.
-        # So "Bridge Too Far" is implicitly handled by only accepting C1 within 1 candle.
-        # UNLESS we treat Baseline Cross as the trigger?
-        # Standard NNFX: Trigger is C1.
-        # So we are good.
-                
+        if c1_direction == 1 and price <= base:
+            return False
+        if c1_direction == -1 and price >= base:
+            return False
+
         return True
 
     def _get_trig_dir(self, index: int) -> int:
@@ -261,37 +221,46 @@ class DynamicNNFXStrategy:
         tp = entry_price + (direction * self.atr_mult * atr) # TP1 is 1xATR? Default 1.0 multiplier
         return sl, tp
 
-    def check_exit(self, entry_index: int, current_index: int, 
-                   entry_price: float, stop_loss: float, take_profit: float) -> Tuple[bool, Optional[float], Optional[str]]:
-        """Check for exit indicator flip or hard levels"""
+    def check_exit(self, entry_index: int, current_index: int,
+                   entry_price: float, stop_loss: float, take_profit: float,
+                   runner_mode: bool = False) -> Tuple[bool, Optional[float], Optional[str]]:
+        """Check for exit conditions (trailing stop in runner mode, or exit indicator)"""
         direction = 1 if (take_profit and take_profit > entry_price) or (stop_loss and stop_loss < entry_price) else -1
-        
+
         # 1. Max Hold
         if current_index - entry_index >= self.max_hold_candles:
             return True, self.close[current_index], "max_hold"
-            
-        # 2. Hard Stop Loss
-        if direction == 1 and self.low[current_index] <= stop_loss:
-            return True, stop_loss, "stop_loss"
-        if direction == -1 and self.high[current_index] >= stop_loss:
-            return True, stop_loss, "stop_loss"
-            
-        # 3. Take Profit
+
+        # 2. Trailing Stop (runner mode) or Hard Stop Loss
+        if runner_mode:
+            # In runner mode, stop_loss is the trailing stop level
+            if direction == 1 and self.low[current_index] <= stop_loss:
+                return True, stop_loss, "trailing_stop"
+            if direction == -1 and self.high[current_index] >= stop_loss:
+                return True, stop_loss, "trailing_stop"
+        else:
+            # Regular stop loss check
+            if direction == 1 and self.low[current_index] <= stop_loss:
+                return True, stop_loss, "stop_loss"
+            if direction == -1 and self.high[current_index] >= stop_loss:
+                return True, stop_loss, "stop_loss"
+
+        # 3. Take Profit (only before TP1 hit)
         if take_profit:
             if direction == 1 and self.high[current_index] >= take_profit:
                 return True, take_profit, "take_profit"
             if direction == -1 and self.low[current_index] <= take_profit:
                 return True, take_profit, "take_profit"
-                
-        # 4. Exit Indicator (Flipped opposite)
-        # Normalized Exit: -1 for Bear, 1 for Bull.
-        # If Long (Dir 1), Exit if ExitInd == -1
-        exit_val = self.exit_data[current_index]
-        if direction == 1 and exit_val == -1:
-            return True, self.close[current_index], "exit_indicator"
-        if direction == -1 and exit_val == 1:
-            return True, self.close[current_index], "exit_indicator"
-            
+
+        # 4. Exit Indicator (only when NOT in runner mode)
+        # In runner mode, trailing stop handles the exit
+        if not runner_mode:
+            exit_val = self.exit_data[current_index]
+            if direction == 1 and exit_val == -1:
+                return True, self.close[current_index], "exit_indicator"
+            if direction == -1 and exit_val == 1:
+                return True, self.close[current_index], "exit_indicator"
+
         return False, None, None
 
     def get_strategy_info(self) -> dict:

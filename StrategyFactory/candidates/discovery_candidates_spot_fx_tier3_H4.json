@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-26T07:56:38.713193",
+  "generated": "2026-01-28T06:14:40.836248",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H4.json",
   "timeframe": "H4",
   "count": 3,
@@ -8,9 +8,9 @@
       "symbol": "EURNOK.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "Momentum",
+        "name": "Aroon",
         "params": {
-          "period": 40
+          "period": 34
         },
         "signal_type": "cross_zero"
       },
@@ -29,12 +29,10 @@
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "name": "MFI",
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 50
       },
       "exit": null,
       "risk": {
@@ -43,82 +41,86 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0.3551725920403192,
-      "discovery_win_rate": 0.7,
-      "discovery_timestamp": "2026-01-26T07:56:38.407724"
+      "discovery_bars_tested": 3153,
+      "discovery_score": 0.7009339235805384,
+      "discovery_win_rate": 1.0,
+      "discovery_trades": 2,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-28T06:14:40.180002"
     },
     {
       "symbol": "USDZAR.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "Stochastic",
+        "name": "CCI",
         "params": {
-          "k_period": 28
+          "period": 32
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "DMI",
+        "name": "WilliamsR",
         "params": {
-          "period": 28
+          "period": 48
+        },
+        "signal_type": "cross_level",
+        "threshold": -50
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 400
+        }
+      },
+      "volume": {
+        "name": "ADX",
+        "params": {},
+        "signal_type": "threshold",
+        "threshold": 25
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_bars_tested": 3158,
+      "discovery_score": 0.37062766278411546,
+      "discovery_win_rate": 0.5957446808510638,
+      "discovery_trades": 47,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-28T06:14:40.267319"
+    },
+    {
+      "symbol": "USDNOK.sim",
+      "timeframe": "H4",
+      "trigger": {
+        "name": "Vortex",
+        "params": {
+          "period": 56
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "TRIX",
+        "params": {
+          "period": 42
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "EMA",
+        "name": "SMA",
         "params": {
           "period": 100
         }
       },
       "volume": {
         "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
-        "signal_type": "threshold",
-        "threshold": 0.0
-      },
-      "exit": null,
-      "risk": {
-        "atr_period": 14,
-        "atr_multiplier_sl": 1.5,
-        "atr_multiplier_tp": 1.0,
-        "max_hold_candles": 50
-      },
-      "discovery_score": 0,
-      "discovery_win_rate": 0,
-      "discovery_timestamp": "2026-01-26T07:56:38.434934"
-    },
-    {
-      "symbol": "USDNOK.sim",
-      "timeframe": "H4",
-      "trigger": {
-        "name": "TRIX",
-        "params": {
-          "period": 28
-        },
-        "signal_type": "cross_zero"
-      },
-      "confirmation": {
-        "name": "Stochastic",
-        "params": {
-          "k_period": 24
-        },
-        "signal_type": "cross_level",
-        "threshold": 50.0
-      },
-      "baseline": {
-        "name": "EMA",
-        "params": {
-          "period": 200
-        }
-      },
-      "volume": {
-        "name": "OBV",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -127,9 +129,12 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0.8270750810193418,
-      "discovery_win_rate": 0.8333333333333334,
-      "discovery_timestamp": "2026-01-26T07:56:38.474985"
+      "discovery_bars_tested": 3149,
+      "discovery_score": 0.6826793812562613,
+      "discovery_win_rate": 0.6666666666666666,
+      "discovery_trades": 36,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-28T06:14:40.430363"
     }
   ]
 }

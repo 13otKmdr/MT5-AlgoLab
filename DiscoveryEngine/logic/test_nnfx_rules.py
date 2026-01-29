@@ -1,6 +1,6 @@
 """
 Unit tests for NNFX Strategy Rules
-Tests One-Candle Rule and Bridge Too Far conformance
+Tests Alignment Filter and Bridge Too Far conformance
 """
 import pytest
 import numpy as np
@@ -13,52 +13,55 @@ def validator():
     return NNFXValidator(min_samples=10)
 
 
-class TestOneCandleRule:
-    """Tests for the One-Candle Rule implementation"""
-    
-    def test_immediate_alignment(self, validator):
-        """C1 signal with C2/Vol aligned same candle -> entry at signal candle"""
+class TestAlignmentFilter:
+    """Tests for the alignment filter (replaces One-Candle Rule)"""
+
+    def test_all_aligned(self, validator):
+        """C1 signal with C2/Vol aligned -> entry at aligned candle"""
         c1_signals = np.array([0, 1, 0, 0, -1, 0])
         c2_aligned = np.array([False, True, False, True, True, False])
         vol_aligned = np.array([False, True, True, True, True, True])
-        
-        result = validator.apply_one_candle_rule(c1_signals, c2_aligned, vol_aligned)
-        
-        assert result[1] == 1, "Should enter at index 1 (immediate alignment)"
-        assert result[4] == -1, "Should enter at index 4 (immediate alignment)"
-    
-    def test_delayed_alignment(self, validator):
-        """C1 signal, C2/Vol align next candle -> entry delayed by 1"""
-        c1_signals = np.array([0, 1, 0, 0, 0, 0])
-        c2_aligned = np.array([False, False, True, True, True, True])
-        vol_aligned = np.array([False, False, True, True, True, True])
-        
-        result = validator.apply_one_candle_rule(c1_signals, c2_aligned, vol_aligned)
-        
-        assert result[1] == 0, "Should NOT enter at index 1 (C2/Vol not aligned)"
-        assert result[2] == 1, "Should enter at index 2 (delayed by 1 candle)"
-    
-    def test_no_alignment_within_grace(self, validator):
-        """C1 signal, C2/Vol never align within grace -> no entry"""
-        c1_signals = np.array([0, 1, 0, 0, 0, 0])
-        c2_aligned = np.array([False, False, False, True, True, True])  # Aligns at i=3, too late
-        vol_aligned = np.array([False, False, False, True, True, True])
-        
-        result = validator.apply_one_candle_rule(c1_signals, c2_aligned, vol_aligned)
-        
-        # Grace period is 1 candle (index 2), but alignment at index 3 is too late
-        assert result[1] == 0, "Should NOT enter at index 1"
-        assert result[2] == 0, "Should NOT enter at index 2 (C2/Vol not aligned)"
-        assert result[3] == 0, "No entry should occur (too late)"
-    
+
+        result = validator.apply_alignment_filter(c1_signals, c2_aligned, vol_aligned)
+
+        assert result[1] == 1, "Should enter at index 1 (all aligned)"
+        assert result[4] == -1, "Should enter at index 4 (all aligned)"
+
+    def test_c1_present_no_c2_alignment(self, validator):
+        """C1 signal present but C2 not aligned -> no entry"""
+        c1_signals = np.array([0, 1, 1, 1, 0, 0])
+        c2_aligned = np.array([False, False, False, True, True, True])
+        vol_aligned = np.array([True, True, True, True, True, True])
+
+        result = validator.apply_alignment_filter(c1_signals, c2_aligned, vol_aligned)
+
+        assert result[1] == 0, "Should NOT enter at index 1 (C2 not aligned)"
+        assert result[2] == 0, "Should NOT enter at index 2 (C2 not aligned)"
+        assert result[3] == 1, "Should enter at index 3 (C1 and C2 aligned)"
+
+    def test_persistent_alignment_generates_signals(self, validator):
+        """Persistent alignment should generate signals (no flip requirement)"""
+        # C1 stays bullish for multiple candles, C2 and Vol stay aligned
+        c1_signals = np.array([0, 1, 1, 1, 1, 0])
+        c2_aligned = np.array([False, True, True, True, True, False])
+        vol_aligned = np.array([False, True, True, True, True, True])
+
+        result = validator.apply_alignment_filter(c1_signals, c2_aligned, vol_aligned)
+
+        # All candles where alignment exists should have signals
+        assert result[1] == 1, "Should enter at index 1"
+        assert result[2] == 1, "Should enter at index 2 (no flip required)"
+        assert result[3] == 1, "Should enter at index 3 (no flip required)"
+        assert result[4] == 1, "Should enter at index 4 (no flip required)"
+
     def test_c2_aligned_vol_not(self, validator):
         """C2 aligned but Volume not -> no entry"""
         c1_signals = np.array([0, 1, 0, 0, 0])
         c2_aligned = np.array([False, True, True, True, True])
         vol_aligned = np.array([False, False, False, False, False])
-        
-        result = validator.apply_one_candle_rule(c1_signals, c2_aligned, vol_aligned)
-        
+
+        result = validator.apply_alignment_filter(c1_signals, c2_aligned, vol_aligned)
+
         assert np.sum(result) == 0, "No entries should occur (volume never confirms)"
 
 

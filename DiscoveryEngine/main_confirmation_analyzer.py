@@ -28,6 +28,9 @@ from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("ConfirmationAnalyzer")
 
+# Minimum signals required for statistical significance
+MIN_SIGNALS = 30
+
 
 class ConfirmationAnalyzer:
     """Analyzes confirmation quality via state-based signal filtering"""
@@ -128,9 +131,12 @@ class ConfirmationAnalyzer:
         best_trigger = self.trigger_results[symbol]
         trigger_indicator = best_trigger['indicator']
         trigger_params = best_trigger['params']
+        trigger_signal_type = best_trigger.get('signal_type', 'cross_zero')
+        trigger_threshold = best_trigger.get('threshold', 0.0)
         trigger_baseline_score = best_trigger['score']['average_score']
         
         logger.info(f"  Best Trigger: {trigger_indicator} {trigger_params} (Score: {trigger_baseline_score:.3f})")
+        logger.info(f"  Trigger signal type: {trigger_signal_type}, Threshold: {trigger_threshold}")
         
         # Get price data (extend with historical data if configured)
         use_historical = self.config.get('symbol_settings', {}).get('use_historical_data', True)
@@ -139,19 +145,30 @@ class ConfirmationAnalyzer:
             logger.warning(f"  Could not fetch price data for {symbol}")
             return
 
+        effective_count = len(price_data)
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
         
         # Get trigger indicator data and generate crossover signals
-        trigger_data = self.client.get_indicator_data(symbol, timeframe, trigger_indicator, trigger_params, count)
+        trigger_data = self.client.get_indicator_data(
+            symbol, timeframe, trigger_indicator, trigger_params, effective_count,
+            extend_with_historical=use_historical
+        )
         if trigger_data is None:
             logger.error(f"  Failed to fetch trigger data")
             return
         
-        trigger_signals = self._detect_crossover_signals(trigger_data)
+        if len(trigger_data) != len(close):
+            logger.warning(f"  Trigger/price length mismatch ({len(trigger_data)} vs {len(close)})")
+
+        trigger_signals = self._detect_trigger_signals(
+            trigger_data,
+            signal_type=trigger_signal_type,
+            threshold=trigger_threshold
+        )
         trigger_signal_count = np.count_nonzero(trigger_signals)
-        logger.info(f"  Trigger generates {trigger_signal_count} crossover signals")
+        logger.info(f"  Trigger generates {trigger_signal_count} signals")
         
         if trigger_signal_count == 0:
             logger.warning(f"  No trigger signals, skipping symbol")
@@ -170,7 +187,10 @@ class ConfirmationAnalyzer:
             
             for params in param_sets:
                 try:
-                    conf_data = self.client.get_indicator_data(symbol, timeframe, conf_name, params, count)
+                    conf_data = self.client.get_indicator_data(
+                        symbol, timeframe, conf_name, params, effective_count,
+                        extend_with_historical=use_historical
+                    )
                     if conf_data is None:
                         continue
                     
@@ -193,23 +213,26 @@ class ConfirmationAnalyzer:
                     if combined_count > 0:
                         score = self._score_signals(combined_signals, close, high, low, forward_bars)
                     else:
-                        score = {'signal_count': 0, 'average_score': 0, 'win_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0}
+                        score = {'signal_count': 0, 'average_score': 0, 'favorable_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0, 'insufficient_data': True}
                     
                     improvement = ((score['average_score'] - trigger_baseline_score) / abs(trigger_baseline_score)) * 100 if trigger_baseline_score != 0 else 0
                     
                     result = {
                         'symbol': symbol,
                         'timeframe': timeframe,
+                        'bars_tested': len(price_data),
                         'trigger': {
                             'name': trigger_indicator,
-                            'params': trigger_params
+                            'params': trigger_params,
+                            'signal_type': trigger_signal_type,
+                            'threshold': trigger_threshold
                         },
                         'confirmation': {
                             'name': conf_name,
                             'params': params,
                             'config': confirmation_config  # Store signal_type, threshold etc
                         },
-                        'combined_signal_count': combined_count,
+                        'combined_signal_count': int(combined_count),
                         'score': score,
                         'improvement_pct': improvement,
                         'signal_retention_pct': (combined_count / trigger_signal_count) * 100 if trigger_signal_count > 0 else 0,
@@ -252,9 +275,15 @@ class ConfirmationAnalyzer:
             self.results.append({
                 'symbol': symbol,
                 'timeframe': timeframe,
-                'trigger': {'name': trigger_indicator, 'params': trigger_params},
+                'bars_tested': len(price_data),
+                'trigger': {
+                    'name': trigger_indicator,
+                    'params': trigger_params,
+                    'signal_type': trigger_signal_type,
+                    'threshold': trigger_threshold
+                },
                 'confirmation': {'name': 'NONE', 'params': {}, 'config': {}},
-                'combined_signal_count': trigger_signal_count,
+                'combined_signal_count': int(trigger_signal_count),
                 'score': fallback_score,
                 'improvement_pct': 0,
                 'signal_retention_pct': 100,
@@ -262,14 +291,24 @@ class ConfirmationAnalyzer:
             })
             logger.warning(f"  No confirmation results found, using trigger-only")
 
-    def _detect_crossover_signals(self, data: np.ndarray) -> np.ndarray:
-        """Detect crossover events (zero-line cross)"""
+    def _detect_trigger_signals(self, data: np.ndarray, signal_type: str, threshold: float) -> np.ndarray:
+        """Detect trigger signals using its configured signal_type."""
         signals = np.zeros_like(data)
-        for i in range(1, len(data)):
-            if data[i-1] <= 0 and data[i] > 0:
-                signals[i] = 1  # Cross above zero = long
-            elif data[i-1] >= 0 and data[i] < 0:
-                signals[i] = -1  # Cross below zero = short
+        if signal_type == 'cross_zero':
+            for i in range(1, len(data)):
+                if data[i-1] <= threshold and data[i] > threshold:
+                    signals[i] = 1  # Cross above zero = long
+                elif data[i-1] >= -threshold and data[i] < -threshold:
+                    signals[i] = -1  # Cross below zero = short
+        elif signal_type == 'cross_level':
+            for i in range(1, len(data)):
+                if data[i-1] < threshold and data[i] >= threshold:
+                    signals[i] = 1
+                elif data[i-1] > threshold and data[i] <= threshold:
+                    signals[i] = -1
+        elif signal_type == 'threshold':
+            signals[data > threshold] = 1
+            signals[data <= threshold] = 0
         return signals
 
     def _get_confirmation_state(self, data: np.ndarray, config: Dict) -> np.ndarray:
@@ -287,11 +326,10 @@ class ConfirmationAnalyzer:
         state = np.zeros_like(data)
         
         if signal_type == 'threshold':
-            # e.g., ADX > 25 = trending (bullish for trends)
-            # For directional, we need to infer from related data
-            # Simplify: above threshold = +1, below = -1
+            # Threshold indicators are typically non-directional filters.
+            # Above threshold = valid (+1), below = neutral (0).
             state[data > threshold] = 1
-            state[data <= threshold] = -1
+            state[data <= threshold] = 0
             
         elif signal_type == 'cross_zero':
             # Current position relative to zero
@@ -358,31 +396,47 @@ class ConfirmationAnalyzer:
             })
         
         if not scores:
-            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0,
-                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
+            return {'signal_count': 0, 'average_score': 0, 'favorable_rate': 0, 'avg_duration': 0, 'avg_magnitude': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0, 'insufficient_data': True}
+
+        # Require minimum signals for statistical significance
+        if len(scores) < MIN_SIGNALS:
+            return {
+                'signal_count': len(scores),
+                'average_score': 0,
+                'favorable_rate': 0,
+                'insufficient_data': True,
+                'reason': f'Insufficient signals: {len(scores)} < {MIN_SIGNALS}'
+            }
 
         avg_score = np.mean([s['signal_score'] for s in scores])
-        win_rate = sum(1 for s in scores if s['signal_score'] > 0) / len(scores)
+        favorable_rate = sum(1 for s in scores if s['signal_score'] > 0) / len(scores)
 
         # Signal-weighted scores (favor indicators with more signals)
         signal_weighted_score = avg_score * np.log10(len(scores) + 1)
-        opportunity_score = win_rate * len(scores)
+        opportunity_score = favorable_rate * len(scores)
         total_score = avg_score * len(scores)
 
         return {
             'signal_count': len(scores),
             'average_score': avg_score,
-            'win_rate': win_rate,
+            'favorable_rate': favorable_rate,
             'avg_duration': np.mean([s['duration_score'] for s in scores]),
             'avg_magnitude': np.mean([s['magnitude_pct'] for s in scores]),
             'signal_weighted_score': signal_weighted_score,
             'opportunity_score': opportunity_score,
-            'total_score': total_score
+            'total_score': total_score,
+            'insufficient_data': False
         }
     
     def _save_results(self):
+        def _json_default(obj):
+            if hasattr(obj, "item"):
+                return obj.item()
+            return str(obj)
+
         with open(self.output_path, 'w') as f:
-            json.dump(self.results, f, indent=2, default=str)
+            json.dump(self.results, f, indent=2, default=_json_default)
 
 
 if __name__ == "__main__":

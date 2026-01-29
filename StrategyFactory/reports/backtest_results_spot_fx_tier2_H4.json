@@ -1,84 +1,39 @@
 {
-  "generated": "2026-01-26T07:56:01.099981",
+  "generated": "2026-01-28T06:14:04.078992",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier2_H4.json",
   "timeframe": "H4",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 20,
-  "strategies_passed": 3,
+  "total_strategies": 12,
+  "strategies_passed": 1,
   "results": [
     {
-      "symbol": "AUDJPY.sim",
+      "symbol": "GBPCAD.sim",
       "timeframe": "H4",
-      "trigger": "Momentum",
-      "confirmation": "CCI",
-      "baseline": "SMA",
-      "volume": "MFI",
-      "exit": "ALMA",
-      "exit_params": {
-        "period": 9,
-        "sigma": 6,
-        "offset": 0.85
-      },
-      "news_filter": true,
-      "trades": 19,
-      "win_rate": 0.7894736842105263,
-      "total_pips": 506.55,
-      "profit_factor": 1.7914942992634366,
-      "max_drawdown_pct": 0.07835357142857902,
-      "sharpe_ratio": 4.221668548440119,
-      "os_pips": 89.88214285714236,
-      "os_win_rate": 0.75,
-      "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.002326605711276141
-    },
-    {
-      "symbol": "AUDNZD.sim",
-      "timeframe": "H4",
-      "trigger": "DMI",
-      "confirmation": "DMI",
-      "baseline": "SMA",
-      "volume": "MFI",
-      "exit": "TRIX",
-      "exit_params": {
-        "period": 14
-      },
-      "news_filter": true,
-      "trades": 19,
-      "win_rate": 0.6842105263157895,
-      "total_pips": 137.45357142856517,
-      "profit_factor": 1.151130791554049,
-      "max_drawdown_pct": 0.06225892857144572,
-      "sharpe_ratio": 0.995827467160181,
-      "os_pips": 56.14285714285572,
-      "os_win_rate": 1.0,
-      "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.001482646058835471
-    },
-    {
-      "symbol": "USDCZK.sim",
-      "timeframe": "H4",
+      "bars_tested": 1073,
       "trigger": "TRIX",
-      "confirmation": "Stochastic",
-      "baseline": "ZLEMA",
+      "confirmation": "MFI",
+      "baseline": "SMA",
       "volume": "MFI",
       "exit": "TRIX",
       "exit_params": {
-        "period": 7
+        "period": 5
       },
       "news_filter": true,
-      "trades": 5,
-      "win_rate": 0.6,
-      "total_pips": 15.85871428571437,
-      "profit_factor": 1.1848768269284273,
-      "max_drawdown_pct": 0.011577785714289348,
-      "sharpe_ratio": 1.3092523649857697,
-      "os_pips": 6.822214285714167,
-      "os_win_rate": 1.0,
+      "trades": 7,
+      "win_rate": 0.8571428571428571,
+      "total_pips": 311.9571428571444,
+      "profit_factor": 3.5373461297727102,
+      "max_drawdown_pct": 0.05135357142857175,
+      "sharpe_ratio": 10.308148899476297,
+      "pl_percent": 0.13030178571429132,
+      "drawdown": 0.05135357142857175,
+      "os_pips": 79.28571428571729,
+      "os_win_rate": 0.6666666666666666,
       "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.00020848839285713436
+      "mc_max_dd_95": 0.0010267124275706444
     }
   ]
 }
