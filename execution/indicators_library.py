@@ -567,13 +567,18 @@ class IndicatorLibrary:
         trend = macd - np.roll(macd, 1)
         trend[np.isnan(trend)] = 0
         
-        # Simplified Explosion Signal
-        explosion = np.zeros_like(close)
-        for i in range(1, len(close)):
-            if abs(trend[i] * sensitivity) > dead_zone[i]:
-                explosion[i] = trend[i] * sensitivity
-            else:
-                explosion[i] = 0
+        # Simplified Explosion Signal (Vectorized)
+        explosion_val = trend * sensitivity
+
+        # Use np.where for vectorization
+        # Condition: abs(trend * sensitivity) > dead_zone
+        mask = np.abs(explosion_val) > dead_zone
+        explosion = np.where(mask, explosion_val, 0.0)
+
+        # Match original behavior: index 0 is always 0 (loop started at 1)
+        if len(explosion) > 0:
+            explosion[0] = 0.0
+
         return explosion
 
     @staticmethod
