@@ -35,3 +35,8 @@
 **Vulnerability:** The `ComplianceManager` detected critical account drawdowns but failed to execute defensive actions (closing positions), merely logging the intent. This is a "Fail-Open" vulnerability in a safety-critical system.
 **Learning:** Logging is not enforcement. Safety systems must have direct, verifiable control over the execution layer to enforce limits, otherwise they are just monitors.
 **Prevention:** Ensure safety controllers have dependency-injected access to execution bridges and verify the "kill switch" functionality with tests that mock the execution layer.
+
+## 2026-01-29 - Test Pollution via sys.modules
+**Vulnerability:** Security tests mocked `sys.modules['DiscoveryEngine']` at the top level, polluting the global state for subsequent tests. This caused `test_atomic_json.py` to fail in CI with `ModuleNotFoundError` because `DiscoveryEngine` was a mock, not a package.
+**Learning:** Modifying `sys.modules` at module level is dangerous in test suites. It breaks isolation.
+**Prevention:** Always use `patch.dict(sys.modules, ...)` within `setUp` or test fixtures to ensure mocks are cleaned up after tests.
