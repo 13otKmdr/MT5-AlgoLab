@@ -212,7 +212,6 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     """Run a single discovery stage."""
     logger.info(f"  Running: {description}")
 
-    # Use sys.executable for safety and list args for shell=False
     cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
 
     try:
@@ -298,7 +297,6 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
         return False
 
     output_file = PROJECT_ROOT / "StrategyFactory" / "reports" / f"backtest_results_{category}_{timeframe}.json"
-
     cmd = [
         sys.executable,
         "StrategyFactory/run_batch_backtest.py",
