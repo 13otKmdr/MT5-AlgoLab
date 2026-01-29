@@ -38,7 +38,7 @@ class TestRunDiscoverySecurity(unittest.TestCase):
 
         # Check command structure
         self.assertEqual(command_arg[0], sys.executable)
-        self.assertIn(f"DiscoveryEngine/{script}", command_arg[1])
+        self.assertEqual(command_arg[1], f"DiscoveryEngine/{script}")
         self.assertIn("--config", command_arg)
         self.assertIn(config_path, command_arg)
 
