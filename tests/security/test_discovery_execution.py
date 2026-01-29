@@ -96,8 +96,21 @@ class TestDiscoveryExecution(unittest.TestCase):
         cmd = args[0]
         self.assertIsInstance(cmd, list)
 
-        candidates_arg = [arg for arg in cmd if "discovery_candidates_crypto_H1.json" in arg][0]
-        self.assertIn("/tmp/Space Path/Project", candidates_arg)
+        # Reconstruct expected paths to assert the exact command list
+        category = "crypto"
+        timeframe = "H1"
+        # The tested function uses the patched PROJECT_ROOT
+        expected_candidates_file = run_discovery.PROJECT_ROOT / "StrategyFactory" / "candidates" / f"discovery_candidates_{category}_{timeframe}.json"
+        expected_output_file = run_discovery.PROJECT_ROOT / "StrategyFactory" / "reports" / f"backtest_results_{category}_{timeframe}.json"
+
+        expected_cmd = [
+            sys.executable,
+            "StrategyFactory/run_batch_backtest.py",
+            "--timeframe", timeframe,
+            "--candidates", str(expected_candidates_file),
+            "--output", str(expected_output_file),
+        ]
+        self.assertEqual(cmd, expected_cmd)
 
 if __name__ == '__main__':
     unittest.main()
