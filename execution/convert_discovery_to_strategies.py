@@ -2,9 +2,14 @@
 Convert Discovery Results to Strategy Factory Candidates
 Supports both Stage 4 volume_analysis format AND final nnfx_candidates format.
 """
+import sys
 import json
 from pathlib import Path
 from datetime import datetime
+
+# Add project root to path to ensure imports work
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 
 def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
@@ -150,8 +155,7 @@ def convert_nnfx_candidates(input_file: str, output_file: str, timeframe: str, t
         "strategies": strategies
     }
     
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2, default=str)
+    atomic_write_json(output_file, output, indent=2, default=str)
     
     print(f"Converted {len(strategies)} strategies ({len(best_per_symbol)} symbols) to {output_file}")
     return strategies
@@ -184,8 +188,7 @@ def convert_stage4(input_file: str, output_file: str, timeframe: str):
         "strategies": strategies
     }
     
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2, default=str)
+    atomic_write_json(output_file, output, indent=2, default=str)
     
     print(f"Converted {len(strategies)} strategies to {output_file}")
     return strategies

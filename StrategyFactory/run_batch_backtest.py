@@ -17,7 +17,7 @@ from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
 from utils.param_generator import generate_param_combinations
-
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -206,9 +206,7 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
         'results': sorted(results, key=lambda x: x['total_pips'], reverse=True)
     }
 
-    
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2)
+    atomic_write_json(output_file, output, indent=2)
     
     # Summary
     logger.info("\n" + "=" * 80)
