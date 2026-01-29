@@ -25,8 +25,3 @@
 **Vulnerability:** The `SocketClient` class contained two definitions of `_validate_input`. The second definition (which did NOT check for commas) silently overwrote the first (which DID check for commas). This re-introduced a Parameter Injection vulnerability where commas could be used to inject extra parameters.
 **Learning:** Duplicate method definitions in Python are not syntax errors; the last one wins. This can silently revert security fixes or introduce subtle bugs.
 **Prevention:** Use linters (flake8, pylint) which detect method redefinitions. Ensure security validation logic is centralized and not duplicated.
-
-## 2026-01-27 - Command Injection in Subprocess Execution
-**Vulnerability:** The `execution/run_discovery.py` script used `subprocess.run(cmd, shell=True)` with commands constructed via f-strings containing user inputs (`timeframe`, `category`). This could allow command injection if `argparse` validation was bypassed or if `PROJECT_ROOT` contained shell metacharacters.
-**Learning:** `shell=True` is almost always a security risk when handling any variable data. It invokes the system shell, which interprets metacharacters like `;`, `|`, `&`.
-**Prevention:** Use `subprocess.run([sys.executable, script, arg1, ...], shell=False)`. Passing arguments as a list bypasses the shell and treats arguments as literal strings, eliminating injection risks.
