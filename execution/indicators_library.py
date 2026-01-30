@@ -119,7 +119,7 @@ class IndicatorLibrary:
     @staticmethod
     def t3(prices: np.ndarray, period: int = 5, vfactor: float = 0.7) -> np.ndarray:
         """T3 Moving Average"""
-        alpha = 2 / (period + 1)
+        # alpha = 2 / (period + 1)  # Unused variable
         c1 = -vfactor ** 3
         c2 = 3 * vfactor ** 2 + 3 * vfactor ** 3
         c3 = -6 * vfactor ** 2 - 3 * vfactor - 3 * vfactor ** 3
