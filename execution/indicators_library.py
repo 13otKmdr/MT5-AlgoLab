@@ -4,7 +4,6 @@ Python implementations for Discovery Engine
 """
 import numpy as np
 import pandas as pd
-from typing import Tuple
 
 
 class IndicatorLibrary:
@@ -669,4 +668,3 @@ class IndicatorLibrary:
         # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
         # For cross_zero normalization, shift to -50 to +50 range
         return result - 50
-
