@@ -119,7 +119,6 @@ class IndicatorLibrary:
     @staticmethod
     def t3(prices: np.ndarray, period: int = 5, vfactor: float = 0.7) -> np.ndarray:
         """T3 Moving Average"""
-        # alpha = 2 / (period + 1)  # Unused variable
         c1 = -vfactor ** 3
         c2 = 3 * vfactor ** 2 + 3 * vfactor ** 3
         c3 = -6 * vfactor ** 2 - 3 * vfactor - 3 * vfactor ** 3
@@ -488,10 +487,10 @@ class IndicatorLibrary:
         value = np.clip(value, -0.999, 0.999)
         
         # Vectorized calculation using EWM (replacing Python loop)
-        # term = 0.5 * ln((1+v)/(1-v))
+        # term = ln((1+v)/(1-v))
         term = np.full_like(value, np.nan, dtype=np.float64)
         mask = ~np.isnan(value)
-        term[mask] = 0.5 * np.log((1 + value[mask]) / (1 - value[mask]))
+        term[mask] = np.log((1 + value[mask]) / (1 - value[mask]))
 
         fisher = pd.Series(term).ewm(alpha=0.5, adjust=False).mean().values
         
