@@ -17,26 +17,27 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
-        result = np.zeros_like(prices)
-        weights = np.zeros(period)
         
-        for i in range(period):
-            weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
+        # Vectorized weights calculation
+        i_indices = np.arange(period)
+        weights = np.exp(-((i_indices - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(prices)):
-            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
+        # Vectorized convolution
+        # Convolve with reversed weights to equivalent dot product behavior
+        conv_res = np.convolve(prices, weights[::-1], mode='valid')
+
+        result = np.zeros_like(prices)
+        if len(result) >= period:
+            result[period-1:] = conv_res
+
         return result
     
     @staticmethod
     def jma(prices: np.ndarray, period: int = 14, phase: int = 0) -> np.ndarray:
         """Jurik Moving Average (Simplified)"""
-        alpha = 2 / (period + 1)
-        jma = np.zeros_like(prices)
-        jma[0] = prices[0]
-        for i in range(1, len(prices)):
-            jma[i] = alpha * prices[i] + (1 - alpha) * jma[i - 1]
-        return jma
+        # Optimized using pandas ewm which implements the same EMA formula
+        return pd.Series(prices).ewm(span=period, adjust=False).mean().values
     
     @staticmethod
     def tema(prices: np.ndarray, period: int = 14) -> np.ndarray:
@@ -59,10 +60,13 @@ class IndicatorLibrary:
         change = np.abs(prices - np.roll(prices, period))
         volatility = pd.Series(np.abs(np.diff(prices, prepend=prices[0]))).rolling(period).sum().values
         
+        # Vectorized ER calculation
         er = np.zeros_like(prices)
-        for i in range(period, len(prices)):
-            if volatility[i] != 0:
-                er[i] = change[i] / volatility[i]
+        mask = (volatility != 0) & (~np.isnan(volatility))
+        # Ensure we don't calculate for the first 'period' elements (where logic was skipped)
+        mask[:period] = False
+
+        er[mask] = change[mask] / volatility[mask]
         
         fastest = 2 / (fast + 1)
         slowest = 2 / (slow + 1)
@@ -162,10 +166,14 @@ class IndicatorLibrary:
         ema2 = pd.Series(ema1).ewm(span=period, adjust=False).mean().values
         ema3 = pd.Series(ema2).ewm(span=period, adjust=False).mean().values
         
-        trix = np.zeros(len(prices))
-        for i in range(1, len(ema3)):
-            if ema3[i - 1] != 0:
-                trix[i] = ((ema3[i] - ema3[i - 1]) / ema3[i - 1]) * 10000
+        trix = np.zeros_like(prices, dtype=np.float64)
+        prev = np.roll(ema3, 1)
+
+        # Vectorized calculation
+        mask = (prev != 0) & (~np.isnan(prev))
+        mask[0] = False # Skip first element
+
+        trix[mask] = ((ema3[mask] - prev[mask]) / prev[mask]) * 10000
         return trix
     
     @staticmethod
