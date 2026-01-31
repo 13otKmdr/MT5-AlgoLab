@@ -44,7 +44,7 @@ class TestPathTraversal(unittest.TestCase):
 
     def test_absolute_path_prevention(self):
         """
-        Verifies that absolute paths (starting with / or C:\) are blocked.
+        Verifies that absolute paths (starting with / or C:\\) are blocked.
         """
         symbol = "EURUSD"
         indicator_name = "/etc/passwd"
