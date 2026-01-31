@@ -30,3 +30,8 @@
 **Vulnerability:** The `execution/run_discovery.py` script used `subprocess.run(cmd_string, shell=True)` to execute Python scripts. This creates a risk of command injection if inputs are not strictly controlled, and causes failures if paths (like `PROJECT_ROOT`) contain spaces.
 **Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
 **Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
+
+## 2026-02-04 - Path Traversal in Socket Client
+**Vulnerability:** `SocketClient` validated inputs against protocol delimiters (`|`) but not path traversal characters (`..`, `/`, `\`). This allowed potential traversal if the receiving end (EA) used the input as a file path.
+**Learning:** Input validation must consider the *context* of usage (e.g., file system), not just the transport protocol (e.g., socket delimiters).
+**Prevention:** Blocked `..`, `/`, `\` in `FORBIDDEN_CHARS`.

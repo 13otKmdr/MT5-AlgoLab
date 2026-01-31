@@ -4,6 +4,8 @@ Python implementations for Discovery Engine
 """
 import numpy as np
 import pandas as pd
+from typing import Tuple
+from numpy.lib.stride_tricks import sliding_window_view
 
 
 class IndicatorLibrary:
@@ -406,20 +408,31 @@ class IndicatorLibrary:
     @staticmethod
     def aroon(high: np.ndarray, low: np.ndarray, period: int = 14) -> np.ndarray:
         """Aroon Oscillator"""
-        aroon_up = np.zeros(len(high))
-        aroon_down = np.zeros(len(low))
+        # Vectorized implementation using sliding_window_view
+        if len(high) <= period:
+            return np.zeros(len(high))
+
+        # Create sliding windows of shape (N - period + 1, period)
+        high_windows = sliding_window_view(high, window_shape=period)
+        low_windows = sliding_window_view(low, window_shape=period)
+
+        # Argmax/Argmin along the window axis
+        high_argmax = np.argmax(high_windows, axis=1)
+        low_argmin = np.argmin(low_windows, axis=1)
+
+        # Calculate Aroon Up/Down
+        # The index returned by argmax is relative to the start of the window.
+        # periods_since_high = period - 1 - high_argmax
+        # Aroon Up = ((period - periods_since_high) / period) * 100
+        #          = ((high_argmax + 1) / period) * 100
+        aroon_up_vals = ((high_argmax + 1) / period) * 100
+        aroon_down_vals = ((low_argmin + 1) / period) * 100
         
-        for i in range(period, len(high)):
-            high_window = high[i - period + 1:i + 1]
-            low_window = low[i - period + 1:i + 1]
-            
-            periods_since_high = period - 1 - np.argmax(high_window)
-            periods_since_low = period - 1 - np.argmin(low_window)
-            
-            aroon_up[i] = ((period - periods_since_high) / period) * 100
-            aroon_down[i] = ((period - periods_since_low) / period) * 100
-        
-        return aroon_up - aroon_down
+        # To match the original implementation, which started its loop at `period`,
+        # we calculate the oscillator values starting from the second window (`[1:]`)
+        # and then pad the result with `period` zeros at the beginning.
+        oscillator = aroon_up_vals[1:] - aroon_down_vals[1:]
+        return np.pad(oscillator, (period, 0))
     
     @staticmethod
     def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
