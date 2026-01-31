@@ -17,27 +17,26 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
+        result = np.zeros_like(prices)
+        weights = np.zeros(period)
         
-        # Vectorized weights calculation
-        i_indices = np.arange(period)
-        weights = np.exp(-((i_indices - m) ** 2) / (2 * s * s))
+        for i in range(period):
+            weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        # Vectorized convolution
-        # Convolve with reversed weights to equivalent dot product behavior
-        conv_res = np.convolve(prices, weights[::-1], mode='valid')
-
-        result = np.zeros_like(prices)
-        if len(result) >= period:
-            result[period-1:] = conv_res
-
+        for i in range(period - 1, len(prices)):
+            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
         return result
     
     @staticmethod
     def jma(prices: np.ndarray, period: int = 14, phase: int = 0) -> np.ndarray:
         """Jurik Moving Average (Simplified)"""
-        # Optimized using pandas ewm which implements the same EMA formula
-        return pd.Series(prices).ewm(span=period, adjust=False).mean().values
+        alpha = 2 / (period + 1)
+        jma = np.zeros_like(prices)
+        jma[0] = prices[0]
+        for i in range(1, len(prices)):
+            jma[i] = alpha * prices[i] + (1 - alpha) * jma[i - 1]
+        return jma
     
     @staticmethod
     def tema(prices: np.ndarray, period: int = 14) -> np.ndarray:
@@ -60,13 +59,10 @@ class IndicatorLibrary:
         change = np.abs(prices - np.roll(prices, period))
         volatility = pd.Series(np.abs(np.diff(prices, prepend=prices[0]))).rolling(period).sum().values
         
-        # Vectorized ER calculation
         er = np.zeros_like(prices)
-        mask = (volatility != 0) & (~np.isnan(volatility))
-        # Ensure we don't calculate for the first 'period' elements (where logic was skipped)
-        mask[:period] = False
-
-        er[mask] = change[mask] / volatility[mask]
+        for i in range(period, len(prices)):
+            if volatility[i] != 0:
+                er[i] = change[i] / volatility[i]
         
         fastest = 2 / (fast + 1)
         slowest = 2 / (slow + 1)
@@ -79,22 +75,35 @@ class IndicatorLibrary:
         return kama
     
     @staticmethod
+    def _wma(prices: np.ndarray, period: int) -> np.ndarray:
+        """Weighted Moving Average (Vectorized Helper)"""
+        # Vectorized implementation using convolution
+        weights = np.arange(1, period + 1)
+        w_sum = weights.sum()
+
+        # Convolve with reversed weights to match sliding window dot product
+        # mode='valid' returns N - K + 1 results
+        res = np.convolve(prices, weights[::-1], mode='valid') / w_sum
+
+        # Pad with NaNs at start to match rolling behavior
+        out = np.full_like(prices, np.nan, dtype=np.float64)
+        if len(out) >= period:
+            out[period-1:] = res
+
+        return out
+
+    @staticmethod
     def hull_ma(prices: np.ndarray, period: int = 14) -> np.ndarray:
         """Hull Moving Average"""
         half_period = int(period / 2)
         sqrt_period = int(np.sqrt(period))
         
-        wma_half = pd.Series(prices).rolling(half_period).apply(
-            lambda x: np.dot(x, np.arange(1, half_period + 1)) / np.arange(1, half_period + 1).sum()
-        ).values
-        wma_full = pd.Series(prices).rolling(period).apply(
-            lambda x: np.dot(x, np.arange(1, period + 1)) / np.arange(1, period + 1).sum()
-        ).values
+        wma_half = IndicatorLibrary._wma(prices, half_period)
+        wma_full = IndicatorLibrary._wma(prices, period)
         
         raw_hma = 2 * wma_half - wma_full
-        hma = pd.Series(raw_hma).rolling(sqrt_period).apply(
-            lambda x: np.dot(x, np.arange(1, sqrt_period + 1)) / np.arange(1, sqrt_period + 1).sum()
-        ).values
+        hma = IndicatorLibrary._wma(raw_hma, sqrt_period)
+
         return hma
     
     @staticmethod
@@ -107,7 +116,6 @@ class IndicatorLibrary:
     @staticmethod
     def t3(prices: np.ndarray, period: int = 5, vfactor: float = 0.7) -> np.ndarray:
         """T3 Moving Average"""
-        alpha = 2 / (period + 1)
         c1 = -vfactor ** 3
         c2 = 3 * vfactor ** 2 + 3 * vfactor ** 3
         c3 = -6 * vfactor ** 2 - 3 * vfactor - 3 * vfactor ** 3
@@ -166,14 +174,10 @@ class IndicatorLibrary:
         ema2 = pd.Series(ema1).ewm(span=period, adjust=False).mean().values
         ema3 = pd.Series(ema2).ewm(span=period, adjust=False).mean().values
         
-        trix = np.zeros_like(prices, dtype=np.float64)
-        prev = np.roll(ema3, 1)
-
-        # Vectorized calculation
-        mask = (prev != 0) & (~np.isnan(prev))
-        mask[0] = False # Skip first element
-
-        trix[mask] = ((ema3[mask] - prev[mask]) / prev[mask]) * 10000
+        trix = np.zeros(len(prices))
+        for i in range(1, len(ema3)):
+            if ema3[i - 1] != 0:
+                trix[i] = ((ema3[i] - ema3[i - 1]) / ema3[i - 1]) * 10000
         return trix
     
     @staticmethod
@@ -397,17 +401,17 @@ class IndicatorLibrary:
         """Aroon Oscillator"""
         aroon_up = np.zeros(len(high))
         aroon_down = np.zeros(len(low))
-        
+
         for i in range(period, len(high)):
             high_window = high[i - period + 1:i + 1]
             low_window = low[i - period + 1:i + 1]
-            
+
             periods_since_high = period - 1 - np.argmax(high_window)
             periods_since_low = period - 1 - np.argmin(low_window)
-            
+
             aroon_up[i] = ((period - periods_since_high) / period) * 100
             aroon_down[i] = ((period - periods_since_low) / period) * 100
-        
+
         return aroon_up - aroon_down
     
     @staticmethod
@@ -475,9 +479,13 @@ class IndicatorLibrary:
         value = 2 * ((median - min_low) / (max_high - min_low + 1e-10) - 0.5)
         value = np.clip(value, -0.999, 0.999)
         
-        fisher = np.zeros(len(high))
-        for i in range(1, len(high)):
-            fisher[i] = 0.5 * np.log((1 + value[i]) / (1 - value[i])) + 0.5 * fisher[i-1]
+        # Vectorized calculation using EWM (replacing Python loop)
+        # term = ln((1+v)/(1-v))
+        term = np.full_like(value, np.nan, dtype=np.float64)
+        mask = ~np.isnan(value)
+        term[mask] = np.log((1 + value[mask]) / (1 - value[mask]))
+
+        fisher = pd.Series(term).ewm(alpha=0.5, adjust=False).mean().values
         
         return fisher
     
@@ -652,4 +660,3 @@ class IndicatorLibrary:
         # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
         # For cross_zero normalization, shift to -50 to +50 range
         return result - 50
-

@@ -31,7 +31,7 @@
 **Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
 **Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
 
-## 2026-02-05 - Crash in Error Handler (NameError)
-**Vulnerability:** `DiscoveryEngine/health_check.py` used `logger` inside an `except ImportError` block that ran before `logger` was defined. This caused the script to crash with `NameError` instead of logging the `ImportError` when dependencies were missing, masking the root cause.
-**Learning:** Variables used in error handlers (especially loggers) must be initialized *before* the code that might trigger the error. Import statements can fail, so logging setup should often precede them in scripts.
-**Prevention:** Initialize `logging` and create the `logger` instance at the very top of the script, before conditional imports.
+## 2026-01-28 - Incorrect Risk Exposure Calculation
+**Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
+**Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
+**Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.

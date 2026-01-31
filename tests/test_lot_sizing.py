@@ -3,9 +3,11 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-# Mock MetaTrader5 before importing dependent modules
+# Mock MetaTrader5, pandas, and numpy before importing dependent modules
 mt5_mock = MagicMock()
 sys.modules['MetaTrader5'] = mt5_mock
+sys.modules['pandas'] = MagicMock()
+sys.modules['numpy'] = MagicMock()
 
 # Now we can import the module under test
 from execution.portfolio_executor import PortfolioExecutor
@@ -37,7 +39,6 @@ class TestPortfolioExecutorLotSizing(unittest.TestCase):
 
         mt5_mock.symbol_info.return_value = symbol_info
 
-        # Execute
         # Risk 2% = 200. SL 50 pips (500 points). Loss = 500 * 1 = 500. Lots = 0.4.
         lots = self.executor._calculate_lot_size("EURUSD", 50.0, 0.02)
 
