@@ -4,6 +4,22 @@ import sys
 import os
 from pathlib import Path
 
+# Adjust path to import execution.run_discovery
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(current_dir, '../../'))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+# Mock modules
+sys.modules['DiscoveryEngine'] = MagicMock()
+sys.modules['DiscoveryEngine.health_check'] = MagicMock()
+
+from execution import run_discovery
+
+# Cleanup DiscoveryEngine mock
+if 'DiscoveryEngine' in sys.modules:
+    del sys.modules['DiscoveryEngine']
+
 class TestDiscoveryExecution(unittest.TestCase):
     def setUp(self):
         # Patch sys.modules to mock dependencies

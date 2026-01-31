@@ -16,3 +16,11 @@
 ## 2025-02-18 - Conditional Vectorization with np.where
 **Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
 **Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
+
+## 2025-02-18 - Convolution for Weighted Averages (ALMA)
+**Learning:** `np.convolve` (with reversed weights) is a direct replacement for explicit sliding window dot-products, providing ~40x speedup for ALMA.
+**Action:** Replace `for` loops doing weighted sums over windows with `np.convolve(data, weights[::-1], mode='valid')`.
+
+## 2025-02-18 - Recursive EMA Vectorization (JMA)
+**Learning:** Custom recursive moving averages (like JMA) often map directly to `pandas.ewm`. JMA was exactly an EMA with specific alpha, allowing ~20x speedup by switching to `pd.Series.ewm`.
+**Action:** Check recursive loop formulas against standard EMA formulas; if they match, use `pd.ewm`.
