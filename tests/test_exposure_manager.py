@@ -39,7 +39,7 @@ class TestExposureManager(unittest.TestCase):
         """Test crypto like BTCUSD (6 chars)"""
         self.em.register_trade("BTCUSD", 0.01)
         self.assertEqual(self.em.current_exposure.get('BTC', 0.0), 0.01)
-        # USD exposure is checked independently as the manager is reset for each test.
+        # USD accumulates (assuming previous tests didn't run or setUp clears)
         self.assertEqual(self.em.current_exposure.get('USD', 0.0), 0.01)
 
     def test_suffix_stripping(self):
