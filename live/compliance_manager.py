@@ -18,7 +18,7 @@ class ComplianceManager:
                  max_daily_loss_pct: float = 0.045, 
                  max_account_drawdown_pct: float = 0.09,
                  max_risk_per_trade_pct: float = 0.01,
-                 execution_bridge: object = None):
+                 execution_bridge = None):
         """
         Initialize Compliance Manager
         Args:
@@ -149,9 +149,7 @@ class ComplianceManager:
             self.execution_bridge.close_all_positions()
         else:
             positions = mt5.positions_get()
-            if positions is None:
-                logger.error("Failed to retrieve positions from MT5 terminal during emergency shutdown.")
-            elif positions:
+            if positions:
                 logger.critical(f"Closing {len(positions)} positions due to compliance breach.")
                 logger.error("ExecutionBridge not connected! Cannot automatically close positions.")
             else:

@@ -40,3 +40,8 @@
 **Vulnerability:** Security tests mocked `sys.modules['DiscoveryEngine']` at the top level, polluting the global state for subsequent tests. This caused `test_atomic_json.py` to fail in CI with `ModuleNotFoundError` because `DiscoveryEngine` was a mock, not a package.
 **Learning:** Modifying `sys.modules` at module level is dangerous in test suites. It breaks isolation.
 **Prevention:** Always use `patch.dict(sys.modules, ...)` within `setUp` or test fixtures to ensure mocks are cleaned up after tests.
+
+## 2026-01-29 - Environment Sensitivity in Tests
+**Vulnerability:** `tests/test_lot_sizing.py` failed in environments without `pandas` or `numpy` (like minimal test runners) because it imported the production code (`PortfolioExecutor`) at the top level, which triggered imports of missing packages.
+**Learning:** Unit tests should be runnable in isolation without heavy external dependencies. Top-level imports in test files can trigger dependency checks before the test setup has a chance to mock them.
+**Prevention:** Mock heavy dependencies (pandas, numpy, mt5) in `sys.modules` *before* importing the module under test, or move imports inside test methods/fixtures.

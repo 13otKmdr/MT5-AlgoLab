@@ -86,9 +86,6 @@ class ExecutionBridge:
         Closes ALL open positions. Returns number of positions closed.
         """
         positions = mt5.positions_get()
-        if positions is None:
-            logger.error("Failed to retrieve positions from MT5 terminal during emergency shutdown.")
-            return 0
         if not positions:
             logger.info("No positions to close.")
             return 0
@@ -98,5 +95,5 @@ class ExecutionBridge:
             if self.close_position(pos.ticket):
                 count += 1
 
-        logger.log(logging.WARNING if count < len(positions) else logging.INFO, f"Emergency Close: {count}/{len(positions)} positions closed.")
+        logger.info(f"Emergency Close: {count}/{len(positions)} positions closed.")
         return count
