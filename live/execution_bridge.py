@@ -98,5 +98,5 @@ class ExecutionBridge:
             if self.close_position(pos.ticket):
                 count += 1
 
-        logger.info(f"Emergency Close: {count}/{len(positions)} positions closed.")
+        logger.log(logging.WARNING if count < len(positions) else logging.INFO, f"Emergency Close: {count}/{len(positions)} positions closed.")
         return count
