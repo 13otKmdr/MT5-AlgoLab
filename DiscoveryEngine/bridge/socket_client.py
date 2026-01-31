@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 class SocketClient:
     """Socket client for MT5 LogicLink bridge"""
 
-    FORBIDDEN_CHARS = ["|", "\n", "\r", ","]
+    FORBIDDEN_CHARS = ["|", "\n", "\r", ",", "..", "/", "\\"]
 
     def __init__(self, host: str = "127.0.0.1", port: int = 5556):
         self.host = host
