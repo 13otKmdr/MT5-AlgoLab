@@ -3,9 +3,8 @@ from unittest.mock import MagicMock
 import sys
 import os
 
-# Mock MetaTrader5 and numpy before importing anything else
+# Mock MetaTrader5 before importing anything else
 sys.modules['MetaTrader5'] = MagicMock()
-sys.modules['numpy'] = MagicMock()
 
 # Determine paths
 current_dir = os.path.dirname(os.path.abspath(__file__))
