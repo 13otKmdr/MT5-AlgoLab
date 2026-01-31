@@ -196,7 +196,10 @@ class BaselineAnalyzer:
             
             for params in param_sets:
                 try:
-                    bl_data = self.client.get_indicator_data(symbol, timeframe, bl_name, params, count)
+                    bl_data = self.client.get_indicator_data(
+                        symbol, timeframe, bl_name, params, effective_count,
+                        extend_with_historical=use_historical
+                    )
                     if bl_data is None:
                         continue
 

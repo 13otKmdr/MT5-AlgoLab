@@ -171,7 +171,7 @@ class NNFXValidator:
         return filtered
 
     def generate_signals(self, df_or_dict: Union[pd.DataFrame, Dict[str, np.ndarray]], config: Dict) -> np.ndarray:
-        """Vectorized signal generation based on 5 components"""
+        """Vectorized signal generation based on 5 components with 1-ATR Distance Rule"""
         # Helper to get values
         def get_val(key):
             if isinstance(df_or_dict, pd.DataFrame):
@@ -186,19 +186,24 @@ class NNFXValidator:
         # For simplicity in this factory, we assume buffers are already signal-like or we have logic
         # Implementation depends on the specific indicator types
         
-        # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close'
+        # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close', 'atr'
         trigger = get_val('trigger')
         confirm = get_val('confirm')
         base = get_val('baseline')
         vol = get_val('volume')
         price = get_val('close')
+        atr = get_val('atr')
         
         # Logic:
         # Buy: Trigger > 0, Confirm > 0, Price > Baseline, Vol > MinVol
         # Sell: Trigger < 0, Confirm < 0, Price < Baseline, Vol > MinVol
+        # 1-ATR Distance Rule: Abs(Price - Baseline) <= 1.0 * ATR
         
-        buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0)
-        sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0)
+        distance = np.abs(price - base)
+        atr_filter = distance <= (1.0 * atr)
+        
+        buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0) & atr_filter
+        sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0) & atr_filter
         
         base_signals = np.zeros(len(price), dtype=int)
         base_signals[buy_sig] = 1
@@ -358,11 +363,15 @@ class NNFXValidator:
             "total_profit": total_pips # Using pips as proxy for profit in discovery
         }
 
-    def calculate_interleaved_metrics(self, trades: List[TradeResult]) -> Dict:
+    def calculate_interleaved_metrics(self, trades: List[TradeResult], timeframe: str = "D1") -> Dict:
         """
         Calculate metrics using Walk-Forward Interleaved validation
         Odd Months = In-Sample (Training)
         Even Months = Out-of-Sample (Validation)
+        
+        Dynamic validation thresholds based on timeframe:
+        - D1: Win Rate > 50%
+        - H1/H4: Win Rate > 35% if Profit Factor > 1.3
         """
         if not trades:
             return {
@@ -386,11 +395,17 @@ class NNFXValidator:
         is_m = self.calculate_metrics(is_trades)
         oos_m = self.calculate_metrics(oos_trades)
         
-        # Robustness Logic
-        # 1. IS Win Rate > 50%
-        # 2. OOS Win Rate > 50%
-        # 3. Variance < 15% (e.g. IS 60%, OOS 55% -> Diff 5% -> OK)
+        # Calculate Profit Factor
+        def calc_profit_factor(trades_list):
+            if not trades_list: return 0
+            gross_profit = sum(t.total_pips for t in trades_list if t.total_pips > 0)
+            gross_loss = abs(sum(t.total_pips for t in trades_list if t.total_pips <= 0))
+            return gross_profit / gross_loss if gross_loss > 0 else 0
         
+        is_pf = calc_profit_factor(is_trades)
+        oos_pf = calc_profit_factor(oos_trades)
+        
+        # Robustness Logic with Dynamic Thresholds
         is_wr = is_m['win_rate']
         oos_wr = oos_m['win_rate']
         
@@ -402,13 +417,28 @@ class NNFXValidator:
             
         robustness_score = 1.0 - abs(variation) # 1.0 is perfect match
         
+        # Dynamic validation based on timeframe
         passed = False
-        if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
-            passed = True
+        if timeframe == "D1":
+            # Daily: Keep strict Win Rate > 50%
+            if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
+                passed = True
+        else:
+            # Intraday (H1/H4): Lower Win Rate threshold if Profit Factor is strong
+            if oos_pf > 1.3:
+                # Allow lower win rate with strong profit factor
+                if is_wr > 0.35 and oos_wr > 0.30 and abs(variation) < 0.25:
+                    passed = True
+            else:
+                # Standard thresholds if PF not strong enough
+                if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
+                    passed = True
             
         return {
             "is_metrics": is_m,
             "oos_metrics": oos_m,
+            "is_profit_factor": is_pf,
+            "oos_profit_factor": oos_pf,
             "robustness_score": robustness_score,
             "variation_pct": variation,
             "passed": passed

@@ -1,0 +1,90 @@
+{
+  "strategy_name": "EURCAD_H4_Aroon_DMI_HullMA_WAE",
+  "symbol": "EURCAD.sim",
+  "timeframe": "H4",
+  "description": "High-performance EURCAD H4 strategy with Sharpe 10.5",
+  
+  "indicators": {
+    "trigger": {
+      "name": "Aroon",
+      "params": {},
+      "signal_type": "cross_zero"
+    },
+    "confirmation": {
+      "name": "DMI",
+      "params": {},
+      "signal_type": "threshold"
+    },
+    "baseline": {
+      "name": "HullMA",
+      "params": {},
+      "trend_filter": true
+    },
+    "volume": {
+      "name": "WAE",
+      "params": {},
+      "filter_enabled": true
+    },
+    "exit": {
+      "name": "CCI",
+      "params": {
+        "period": 14
+      }
+    }
+  },
+  
+  "entry_rules": {
+    "trigger_confirmation_agreement": true,
+    "baseline_alignment": true,
+    "volume_filter": true,
+    "news_filter": true,
+    "atr_distance_rule": {
+      "enabled": true,
+      "max_distance_atr": 1.0,
+      "description": "Entry rejected if baseline > 1 ATR from price"
+    }
+  },
+  
+  "position_management": {
+    "risk_per_trade_pct": 2.0,
+    "stop_loss": {
+      "type": "atr_multiple",
+      "atr_multiplier": 1.5
+    },
+    "take_profit": {
+      "stage_1": {
+        "type": "atr_multiple",
+        "atr_multiplier": 1.0,
+        "position_close_pct": 50,
+        "move_sl_to_breakeven": true
+      },
+      "stage_2": {
+        "type": "exit_indicator",
+        "indicator": "CCI",
+        "position_close_pct": 50
+      }
+    }
+  },
+  
+  "backtest_results": {
+    "bars_tested": 1085,
+    "trades": 27,
+    "win_rate": 0.778,
+    "profit_factor": 4.35,
+    "sharpe_ratio": 10.50,
+    "max_drawdown_pct": 4.03,
+    "total_return_pct": 49.64,
+    "monte_carlo_risk_of_ruin": 0.0,
+    "os_win_rate": 0.769
+  },
+  
+  "deployment": {
+    "broker_symbols": {
+      "ftmo": "EURCAD.sim",
+      "local": "EURCAD",
+      "generic": "EURCAD"
+    },
+    "minimum_account_balance": 10000,
+    "recommended_account_balance": 25000
+  }
+}

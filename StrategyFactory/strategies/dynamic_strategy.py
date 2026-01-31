@@ -179,6 +179,7 @@ class DynamicNNFXStrategy:
         """
         Check for entry signal at index (NNFX logic)
         Entry is valid when all indicators are aligned - no requirement for trigger to "just flip".
+        1-ATR Distance Rule enforced: Price must be within 1 ATR of the Baseline.
         """
         if index < 200: return False  # Warmup
 
@@ -200,10 +201,17 @@ class DynamicNNFXStrategy:
         # 3. Baseline Filter
         price = self.close[index]
         base = self.baseline_data[index]
+        atr_val = self.atr[index]
+        
         # Buy: Price > Baseline. Sell: Price < Baseline.
         if c1_direction == 1 and price <= base:
             return False
         if c1_direction == -1 and price >= base:
+            return False
+        
+        # 4. 1-ATR Distance Rule: Reject if price is > 1 ATR away from baseline
+        distance = abs(price - base)
+        if distance > (1.0 * atr_val):
             return False
 
         return True

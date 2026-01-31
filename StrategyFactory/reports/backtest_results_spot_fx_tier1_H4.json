@@ -1,39 +1,65 @@
 {
-  "generated": "2026-01-29T05:30:43.171608",
-  "source": "StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_H4.json",
+  "generated": "2026-01-30T05:47:58.068434",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_H4.json",
   "timeframe": "H4",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
   "total_strategies": 16,
-  "strategies_passed": 1,
+  "strategies_passed": 2,
   "results": [
+    {
+      "symbol": "EURCAD.sim",
+      "timeframe": "H4",
+      "bars_tested": 1085,
+      "trigger": "Aroon",
+      "confirmation": "DMI",
+      "baseline": "HullMA",
+      "volume": "WAE",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "news_filter": true,
+      "trades": 27,
+      "win_rate": 0.7777777777777778,
+      "total_pips": 736.1035714285703,
+      "profit_factor": 4.351833319266405,
+      "max_drawdown_pct": 0.04029642857143699,
+      "sharpe_ratio": 10.495194363061536,
+      "pl_percent": 0.496412500000024,
+      "drawdown": 0.04029642857143699,
+      "os_pips": 202.70000000000013,
+      "os_win_rate": 0.7692307692307693,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.0011553402994347733
+    },
     {
       "symbol": "NZDUSD.sim",
       "timeframe": "H4",
-      "bars_tested": 1079,
+      "bars_tested": 1085,
       "trigger": "Aroon",
       "confirmation": "AwesomeOscillator",
       "baseline": "SMA",
-      "volume": "MFI",
-      "exit": "TRIX",
+      "volume": "WAE",
+      "exit": "ROC",
       "exit_params": {
-        "period": 15
+        "period": 9
       },
       "news_filter": true,
-      "trades": 45,
-      "win_rate": 0.6444444444444445,
-      "total_pips": 149.0464285714288,
-      "profit_factor": 1.2960629075715537,
-      "max_drawdown_pct": 0.10193214285716751,
-      "sharpe_ratio": 1.753195934605829,
-      "pl_percent": 0.10831249999995633,
-      "drawdown": 0.10193214285716751,
-      "os_pips": 263.4178571428602,
-      "os_win_rate": 0.6956521739130435,
+      "trades": 19,
+      "win_rate": 0.5789473684210527,
+      "total_pips": 197.54285714285945,
+      "profit_factor": 1.5585269469237806,
+      "max_drawdown_pct": 0.0753357142857203,
+      "sharpe_ratio": 2.886880041505088,
+      "pl_percent": 0.05855357142856519,
+      "drawdown": 0.0753357142857203,
+      "os_pips": 114.2071428571445,
+      "os_win_rate": 0.8333333333333334,
       "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.00241122286560114
+      "mc_max_dd_95": 0.0011000564999008825
     }
   ]
 }

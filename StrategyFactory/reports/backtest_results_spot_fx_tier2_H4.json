@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-28T06:14:04.078992",
+  "generated": "2026-01-31T05:18:47.735616",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier2_H4.json",
   "timeframe": "H4",
   "config": {
@@ -10,30 +10,30 @@
   "strategies_passed": 1,
   "results": [
     {
-      "symbol": "GBPCAD.sim",
+      "symbol": "NZDJPY.sim",
       "timeframe": "H4",
-      "bars_tested": 1073,
-      "trigger": "TRIX",
-      "confirmation": "MFI",
+      "bars_tested": 1089,
+      "trigger": "Aroon",
+      "confirmation": "Momentum",
       "baseline": "SMA",
-      "volume": "MFI",
-      "exit": "TRIX",
+      "volume": "ADX",
+      "exit": "ROC",
       "exit_params": {
-        "period": 5
+        "period": 9
       },
       "news_filter": true,
-      "trades": 7,
-      "win_rate": 0.8571428571428571,
-      "total_pips": 311.9571428571444,
-      "profit_factor": 3.5373461297727102,
-      "max_drawdown_pct": 0.05135357142857175,
-      "sharpe_ratio": 10.308148899476297,
-      "pl_percent": 0.13030178571429132,
-      "drawdown": 0.05135357142857175,
-      "os_pips": 79.28571428571729,
-      "os_win_rate": 0.6666666666666666,
+      "trades": 45,
+      "win_rate": 0.5111111111111111,
+      "total_pips": 57.08928571428373,
+      "profit_factor": 1.1315334955974563,
+      "max_drawdown_pct": 0.17783571428573852,
+      "sharpe_ratio": 0.7638598649402022,
+      "pl_percent": 0.04718928571423021,
+      "drawdown": 0.17783571428573852,
+      "os_pips": 117.242857142854,
+      "os_win_rate": 0.75,
       "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.0010267124275706444
+      "mc_max_dd_95": 0.002661448897012691
     }
   ]
 }
