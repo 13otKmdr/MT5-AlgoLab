@@ -30,3 +30,8 @@
 **Vulnerability:** The `execution/run_discovery.py` script used `subprocess.run(cmd_string, shell=True)` to execute Python scripts. This creates a risk of command injection if inputs are not strictly controlled, and causes failures if paths (like `PROJECT_ROOT`) contain spaces.
 **Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
 **Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
+
+## 2026-02-17 - Path Traversal in MT5 Bridge
+**Vulnerability:** `SocketClient` allowed path traversal characters (`..`, `/`, `\`) in `indicator_name`. If the receiving MT5 EA uses this name to load files (e.g. `iCustom`), it could allow accessing restricted files or loading arbitrary indicators outside the trusted directory.
+**Learning:** Bridges to external systems (like MT5) act as security boundaries. Even if the external system is sandboxed, the bridge should enforce strict "defense in depth" validation to prevent exploiting implementation details of the receiver.
+**Prevention:** Explicitly reject path traversal characters in resource names before transmission.
