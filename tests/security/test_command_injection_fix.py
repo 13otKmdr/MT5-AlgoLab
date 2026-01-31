@@ -17,10 +17,6 @@ sys.modules["DiscoveryEngine.health_check"] = health_check_mock
 # run_discovery uses Path(__file__).parent.parent
 from execution import run_discovery
 
-# Cleanup DiscoveryEngine mock to prevent polluting other tests
-if "DiscoveryEngine" in sys.modules:
-    del sys.modules["DiscoveryEngine"]
-
 def test_run_stage_uses_list_args():
     """Verify run_stage uses subprocess.run with a list of arguments and shell=False"""
     with patch("subprocess.run") as mock_run:

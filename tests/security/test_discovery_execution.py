@@ -18,10 +18,6 @@ sys.modules['DiscoveryEngine.health_check'] = MagicMock()
 
 from execution import run_discovery
 
-# Cleanup DiscoveryEngine mock
-if 'DiscoveryEngine' in sys.modules:
-    del sys.modules['DiscoveryEngine']
-
 class TestDiscoveryExecution(unittest.TestCase):
     def setUp(self):
         self.patcher = patch('subprocess.run')
