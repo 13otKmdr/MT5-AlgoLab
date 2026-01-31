@@ -59,3 +59,38 @@ def test_calculate_forward_returns(validator):
     assert exit[0] == 1.3
     assert entry[1] == 1.3
     assert exit[1] == 1.1 # 2*1.3 - 1.5 = 1.1
+
+def test_strategy_combination_numpy_arrays(validator):
+    # Setup numpy arrays
+    N = 50
+    # Create deterministic data
+    trigger_buffer = np.zeros(N)
+    confirmation_buffer = np.zeros(N)
+    price_buffer = np.linspace(100.0, 200.0, N)
+
+    # Create signals
+    # Buy at 10
+    trigger_buffer[9] = -1.0
+    trigger_buffer[10] = 1.0
+    confirmation_buffer[10] = 1.0
+
+    # Buy at 20
+    trigger_buffer[19] = -1.0
+    trigger_buffer[20] = 1.0
+    confirmation_buffer[20] = 1.0
+
+    trigger_config = {"signal_type": "cross_zero"}
+    confirmation_config = {"confirmation_type": "same_direction"}
+
+    # Pass numpy arrays directly
+    result = validator.test_strategy_combination(
+        trigger_buffer=trigger_buffer,
+        confirmation_buffer=confirmation_buffer,
+        price_buffer=price_buffer,
+        trigger_config=trigger_config,
+        confirmation_config=confirmation_config
+    )
+
+    assert result is not None
+    assert result["total_trades"] >= 2
+    assert isinstance(result["win_rate"], float)
