@@ -78,6 +78,11 @@ class SocketClient:
         self._validate_input(symbol, "symbol")
         self._validate_input(indicator_name, "indicator_name")
 
+        # Security Enhancement: Prevent path traversal in indicator names
+        if any(s in indicator_name for s in ["..", "/", "\\"]):
+            logger.error(f"Security: Path traversal attempt in indicator_name: {indicator_name}")
+            raise ValueError(f"Path traversal characters not allowed in indicator_name: '{indicator_name}'")
+
         # 2. Validate Integers
         try:
             timeframe_minutes = int(timeframe_minutes)
