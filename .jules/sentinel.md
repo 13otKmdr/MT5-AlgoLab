@@ -31,7 +31,7 @@
 **Learning:** Using `shell=True` is rarely necessary and introduces significant security and stability risks. Path handling in shell commands is fragile.
 **Prevention:** Always use `subprocess.run([list, of, args], shell=False)` (default). Pass arguments as a list of strings, which avoids shell interpretation and handles spaces/special characters in paths automatically.
 
-## 2026-02-17 - Path Traversal in MT5 Bridge
-**Vulnerability:** `SocketClient` allowed path traversal characters (`..`, `/`, `\`) in `indicator_name`. If the receiving MT5 EA uses this name to load files (e.g. `iCustom`), it could allow accessing restricted files or loading arbitrary indicators outside the trusted directory.
-**Learning:** Bridges to external systems (like MT5) act as security boundaries. Even if the external system is sandboxed, the bridge should enforce strict "defense in depth" validation to prevent exploiting implementation details of the receiver.
-**Prevention:** Explicitly reject path traversal characters in resource names before transmission.
+## 2026-02-04 - Path Traversal in Socket Client
+**Vulnerability:** `SocketClient` validated inputs against protocol delimiters (`|`) but not path traversal characters (`..`, `/`, `\`). This allowed potential traversal if the receiving end (EA) used the input as a file path.
+**Learning:** Input validation must consider the *context* of usage (e.g., file system), not just the transport protocol (e.g., socket delimiters).
+**Prevention:** Blocked `..`, `/`, `\` in `FORBIDDEN_CHARS`.
