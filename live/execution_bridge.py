@@ -80,3 +80,20 @@ class ExecutionBridge:
             
         logger.info(f"🛑 Position {position_ticket} Closed @ {price}")
         return True
+
+    def close_all_positions(self) -> int:
+        """
+        Closes ALL open positions. Returns number of positions closed.
+        """
+        positions = mt5.positions_get()
+        if not positions:
+            logger.info("No positions to close.")
+            return 0
+
+        count = 0
+        for pos in positions:
+            if self.close_position(pos.ticket):
+                count += 1
+
+        logger.info(f"Emergency Close: {count}/{len(positions)} positions closed.")
+        return count
