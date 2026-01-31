@@ -51,7 +51,7 @@ class TestPathTraversal(unittest.TestCase):
                 # Check that the error message relates to path traversal
                 # Note: Exact message will be defined in implementation
                 # Ideally "Path traversal" or "Invalid characters"
-                self.assertTrue("Path traversal" in str(cm.exception) or "Invalid characters" in str(cm.exception))
+                self.assertIn("Path traversal characters not allowed", str(cm.exception))
 
         # Verify that nothing was sent
         self.client.sock.sendall.assert_not_called()
