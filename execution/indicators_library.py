@@ -416,15 +416,11 @@ class IndicatorLibrary:
         aroon_up_vals = ((high_argmax + 1) / period) * 100
         aroon_down_vals = ((low_argmin + 1) / period) * 100
         
-        result = np.zeros(len(high))
-        
-        # Original implementation loop started at 'period', skipping the first valid window (index period-1).
-        # We start filling from 'period' to match that behavior.
-        # vals[0] corresponds to index 'period-1'.
-        # vals[1] corresponds to index 'period'.
-        result[period:] = aroon_up_vals[1:] - aroon_down_vals[1:]
-
-        return result
+        # To match the original implementation, which started its loop at `period`,
+        # we calculate the oscillator values starting from the second window (`[1:]`)
+        # and then pad the result with `period` zeros at the beginning.
+        oscillator = aroon_up_vals[1:] - aroon_down_vals[1:]
+        return np.pad(oscillator, (period, 0))
     
     @staticmethod
     def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
