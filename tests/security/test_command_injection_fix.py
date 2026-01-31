@@ -2,42 +2,47 @@ import sys
 import pytest
 from unittest.mock import MagicMock, patch
 
-# Mock MetaTrader5 and other modules before importing execution.run_discovery
-sys.modules["MetaTrader5"] = MagicMock()
-sys.modules["DiscoveryEngine.bridge.mt5_client"] = MagicMock()
-# Also mock health_check to avoid the NameError bug during import if possible
-# But run_discovery imports health_check directly
-health_check_mock = MagicMock()
-sys.modules["DiscoveryEngine.health_check"] = health_check_mock
-# And DiscoveryEngine itself
-sys.modules["DiscoveryEngine"] = MagicMock()
-sys.modules["DiscoveryEngine"].health_check = health_check_mock
+@pytest.fixture
+def run_discovery_module():
+    """
+    Fixture to safely import execution.run_discovery with mocked dependencies,
+    without polluting sys.modules for other tests.
+    """
+    health_check_mock = MagicMock()
 
-# Now we can import run_discovery
-# We need to make sure PROJECT_ROOT is handled correctly or mocked
-# run_discovery uses Path(__file__).parent.parent
-from execution import run_discovery
+    mocks = {
+        "MetaTrader5": MagicMock(),
+        "DiscoveryEngine.bridge.mt5_client": MagicMock(),
+        "DiscoveryEngine": MagicMock(),
+        "DiscoveryEngine.health_check": health_check_mock,
+        "pandas": MagicMock(), # Added pandas mock
+    }
 
-# Cleanup DiscoveryEngine mock to prevent polluting other tests
-if "DiscoveryEngine" in sys.modules:
-    del sys.modules["DiscoveryEngine"]
+    # We patch sys.modules to inject our mocks
+    with patch.dict(sys.modules, mocks):
+        # Ensure we don't use a cached version of the module
+        if 'execution.run_discovery' in sys.modules:
+            del sys.modules['execution.run_discovery']
 
-def test_run_stage_uses_list_args():
+        import execution.run_discovery
+        yield execution.run_discovery
+
+        # Cleanup
+        if 'execution.run_discovery' in sys.modules:
+            del sys.modules['execution.run_discovery']
+
+def test_run_stage_uses_list_args(run_discovery_module):
     """Verify run_stage uses subprocess.run with a list of arguments and shell=False"""
     with patch("subprocess.run") as mock_run:
         mock_run.return_value.returncode = 0
 
         # Call the function
-        run_discovery.run_stage("config.json", "script.py", "Test Stage")
+        run_discovery_module.run_stage("config.json", "script.py", "Test Stage")
 
         # Verify call
         assert mock_run.called
         args, kwargs = mock_run.call_args
         cmd = args[0]
-
-        # If shell is True (the vulnerability), this assertion will fail
-        # If shell is False (the fix), it should pass
-        # But also cmd needs to be a list for shell=False
 
         if kwargs.get("shell") is True:
             pytest.fail("subprocess.run called with shell=True")
@@ -49,14 +54,14 @@ def test_run_stage_uses_list_args():
         assert "--config" in cmd
         assert "config.json" in cmd
 
-def test_convert_to_strategy_factory_uses_list_args():
+def test_convert_to_strategy_factory_uses_list_args(run_discovery_module):
     """Verify convert_to_strategy_factory uses list args"""
     with patch("subprocess.run") as mock_run:
         mock_run.return_value.returncode = 0
 
         # Mock file existence checks
         with patch("pathlib.Path.exists", return_value=True):
-            run_discovery.convert_to_strategy_factory("test", "H1")
+            run_discovery_module.convert_to_strategy_factory("test", "H1")
 
         assert mock_run.called
         args, kwargs = mock_run.call_args
@@ -69,13 +74,13 @@ def test_convert_to_strategy_factory_uses_list_args():
         assert cmd[0] == sys.executable
         assert cmd[1] == "execution/convert_discovery_to_strategies.py"
 
-def test_run_strategy_factory_uses_list_args():
+def test_run_strategy_factory_uses_list_args(run_discovery_module):
     """Verify run_strategy_factory uses list args"""
     with patch("subprocess.run") as mock_run:
         mock_run.return_value.returncode = 0
 
         with patch("pathlib.Path.exists", return_value=True):
-            run_discovery.run_strategy_factory("test", "H1")
+            run_discovery_module.run_strategy_factory("test", "H1")
 
         assert mock_run.called
         args, kwargs = mock_run.call_args

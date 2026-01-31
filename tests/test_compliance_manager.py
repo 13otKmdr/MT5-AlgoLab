@@ -110,5 +110,25 @@ class TestComplianceManager(unittest.TestCase):
 
                 self.assertEqual(cm.day_start_balance, 101000.0)
 
+    def test_emergency_shutdown_closes_positions(self):
+        """Test that emergency shutdown calls close_all_positions on execution bridge."""
+        state = {"initial_balance": 100000.0}
+        with open(self.test_state_file, 'w') as f:
+            json.dump(state, f)
+
+        mock_bridge = MagicMock()
+
+        with patch('live.compliance_manager.STATE_FILE', self.test_state_file):
+            cm = ComplianceManager(max_account_drawdown_pct=0.10, execution_bridge=mock_bridge)
+
+            # Equity drops to 89k (11k loss > 10k allowed)
+            self.mock_account.equity = 89000.0
+            self.mock_account.balance = 89000.0
+
+            result = cm.check_safety()
+
+            self.assertFalse(result)
+            mock_bridge.close_all_positions.assert_called_once()
+
 if __name__ == '__main__':
     unittest.main()

@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 
 class MasterController:
     def __init__(self, strategies_configs: List[Dict]):
-        self.compliance = ComplianceManager()
         self.bridge = ExecutionBridge()
+        self.compliance = ComplianceManager(execution_bridge=self.bridge)
         self.strategies = []
         
         # Load Strategies

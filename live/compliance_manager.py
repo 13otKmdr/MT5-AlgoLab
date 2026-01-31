@@ -17,17 +17,20 @@ class ComplianceManager:
     def __init__(self, 
                  max_daily_loss_pct: float = 0.045, 
                  max_account_drawdown_pct: float = 0.09,
-                 max_risk_per_trade_pct: float = 0.01):
+                 max_risk_per_trade_pct: float = 0.01,
+                 execution_bridge = None):
         """
         Initialize Compliance Manager
         Args:
             max_daily_loss_pct: Maximum allowed loss from day start balance (default 4.5% for safety margin)
             max_account_drawdown_pct: Maximum allowed drawdown from starting balance/equity (default 9%)
             max_risk_per_trade_pct: Maximum risk allowed per individual trade
+            execution_bridge: Optional ExecutionBridge instance for enforcing closures
         """
         self.max_daily_loss_pct = max_daily_loss_pct
         self.max_account_drawdown_pct = max_account_drawdown_pct
         self.max_risk_per_trade_pct = max_risk_per_trade_pct
+        self.execution_bridge = execution_bridge
         
         # Day tracking
         self.day_start_balance = None
@@ -141,10 +144,13 @@ class ComplianceManager:
         """
         Closes all open positions and signals a hard stop.
         """
-        positions = mt5.positions_get()
-        if positions:
-            logger.critical(f"Closing {len(positions)} positions due to compliance breach.")
-            # Implementation for mass closing would call ExecutionBridge here
-            # For now, logging the intent.
+        if self.execution_bridge:
+            logger.critical("Initiating EMERGENCY SHUTDOWN via Execution Bridge.")
+            self.execution_bridge.close_all_positions()
         else:
-            logger.info("No open positions to close.")
+            positions = mt5.positions_get()
+            if positions:
+                logger.critical(f"Closing {len(positions)} positions due to compliance breach.")
+                logger.error("ExecutionBridge not connected! Cannot automatically close positions.")
+            else:
+                logger.info("No open positions to close.")
