@@ -149,7 +149,9 @@ class ComplianceManager:
             self.execution_bridge.close_all_positions()
         else:
             positions = mt5.positions_get()
-            if positions:
+            if positions is None:
+                logger.error("Failed to retrieve positions from MT5 terminal during emergency shutdown.")
+            elif positions:
                 logger.critical(f"Closing {len(positions)} positions due to compliance breach.")
                 logger.error("ExecutionBridge not connected! Cannot automatically close positions.")
             else:
