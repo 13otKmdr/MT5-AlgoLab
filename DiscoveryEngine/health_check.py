@@ -19,6 +19,9 @@ discovery_dir = project_root / "DiscoveryEngine"
 if str(discovery_dir) not in sys.path:
     sys.path.append(str(discovery_dir))
 
+logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+logger = logging.getLogger(__name__)
+
 try:
     from bridge.mt5_client import MT5Client
 except ImportError:
@@ -26,9 +29,6 @@ except ImportError:
     # So we prefer this way.
     logger.error("Could not import bridge.mt5_client even with DiscoveryEngine in path")
     raise
-
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
-logger = logging.getLogger(__name__)
 
 def check_connectivity():
     logger.info(f"Checking connectivity to MT5...")
