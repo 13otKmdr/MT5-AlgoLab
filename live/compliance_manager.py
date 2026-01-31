@@ -18,7 +18,7 @@ class ComplianceManager:
                  max_daily_loss_pct: float = 0.045, 
                  max_account_drawdown_pct: float = 0.09,
                  max_risk_per_trade_pct: float = 0.01,
-                 execution_bridge = None):
+                 execution_bridge: object = None):
         """
         Initialize Compliance Manager
         Args:
