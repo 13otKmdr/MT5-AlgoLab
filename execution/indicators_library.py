@@ -5,6 +5,7 @@ Python implementations for Discovery Engine
 import numpy as np
 import pandas as pd
 from typing import Tuple
+from numpy.lib.stride_tricks import sliding_window_view
 
 
 class IndicatorLibrary:
@@ -75,22 +76,35 @@ class IndicatorLibrary:
         return kama
     
     @staticmethod
+    def _wma(prices: np.ndarray, period: int) -> np.ndarray:
+        """Weighted Moving Average (Vectorized Helper)"""
+        # Vectorized implementation using convolution
+        weights = np.arange(1, period + 1)
+        w_sum = weights.sum()
+
+        # Convolve with reversed weights to match sliding window dot product
+        # mode='valid' returns N - K + 1 results
+        res = np.convolve(prices, weights[::-1], mode='valid') / w_sum
+
+        # Pad with NaNs at start to match rolling behavior
+        out = np.full_like(prices, np.nan, dtype=np.float64)
+        if len(out) >= period:
+            out[period-1:] = res
+
+        return out
+
+    @staticmethod
     def hull_ma(prices: np.ndarray, period: int = 14) -> np.ndarray:
         """Hull Moving Average"""
         half_period = int(period / 2)
         sqrt_period = int(np.sqrt(period))
         
-        wma_half = pd.Series(prices).rolling(half_period).apply(
-            lambda x: np.dot(x, np.arange(1, half_period + 1)) / np.arange(1, half_period + 1).sum()
-        ).values
-        wma_full = pd.Series(prices).rolling(period).apply(
-            lambda x: np.dot(x, np.arange(1, period + 1)) / np.arange(1, period + 1).sum()
-        ).values
+        wma_half = IndicatorLibrary._wma(prices, half_period)
+        wma_full = IndicatorLibrary._wma(prices, period)
         
         raw_hma = 2 * wma_half - wma_full
-        hma = pd.Series(raw_hma).rolling(sqrt_period).apply(
-            lambda x: np.dot(x, np.arange(1, sqrt_period + 1)) / np.arange(1, sqrt_period + 1).sum()
-        ).values
+        hma = IndicatorLibrary._wma(raw_hma, sqrt_period)
+
         return hma
     
     @staticmethod
@@ -103,7 +117,6 @@ class IndicatorLibrary:
     @staticmethod
     def t3(prices: np.ndarray, period: int = 5, vfactor: float = 0.7) -> np.ndarray:
         """T3 Moving Average"""
-        alpha = 2 / (period + 1)
         c1 = -vfactor ** 3
         c2 = 3 * vfactor ** 2 + 3 * vfactor ** 3
         c3 = -6 * vfactor ** 2 - 3 * vfactor - 3 * vfactor ** 3
@@ -387,20 +400,31 @@ class IndicatorLibrary:
     @staticmethod
     def aroon(high: np.ndarray, low: np.ndarray, period: int = 14) -> np.ndarray:
         """Aroon Oscillator"""
-        aroon_up = np.zeros(len(high))
-        aroon_down = np.zeros(len(low))
+        # Vectorized implementation using sliding_window_view
+        if len(high) <= period:
+            return np.zeros(len(high))
+
+        # Create sliding windows of shape (N - period + 1, period)
+        high_windows = sliding_window_view(high, window_shape=period)
+        low_windows = sliding_window_view(low, window_shape=period)
+
+        # Argmax/Argmin along the window axis
+        high_argmax = np.argmax(high_windows, axis=1)
+        low_argmin = np.argmin(low_windows, axis=1)
+
+        # Calculate Aroon Up/Down
+        # The index returned by argmax is relative to the start of the window.
+        # periods_since_high = period - 1 - high_argmax
+        # Aroon Up = ((period - periods_since_high) / period) * 100
+        #          = ((high_argmax + 1) / period) * 100
+        aroon_up_vals = ((high_argmax + 1) / period) * 100
+        aroon_down_vals = ((low_argmin + 1) / period) * 100
         
-        for i in range(period, len(high)):
-            high_window = high[i - period + 1:i + 1]
-            low_window = low[i - period + 1:i + 1]
-            
-            periods_since_high = period - 1 - np.argmax(high_window)
-            periods_since_low = period - 1 - np.argmin(low_window)
-            
-            aroon_up[i] = ((period - periods_since_high) / period) * 100
-            aroon_down[i] = ((period - periods_since_low) / period) * 100
-        
-        return aroon_up - aroon_down
+        # To match the original implementation, which started its loop at `period`,
+        # we calculate the oscillator values starting from the second window (`[1:]`)
+        # and then pad the result with `period` zeros at the beginning.
+        oscillator = aroon_up_vals[1:] - aroon_down_vals[1:]
+        return np.pad(oscillator, (period, 0))
     
     @staticmethod
     def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
@@ -467,9 +491,13 @@ class IndicatorLibrary:
         value = 2 * ((median - min_low) / (max_high - min_low + 1e-10) - 0.5)
         value = np.clip(value, -0.999, 0.999)
         
-        fisher = np.zeros(len(high))
-        for i in range(1, len(high)):
-            fisher[i] = 0.5 * np.log((1 + value[i]) / (1 - value[i])) + 0.5 * fisher[i-1]
+        # Vectorized calculation using EWM (replacing Python loop)
+        # term = ln((1+v)/(1-v))
+        term = np.full_like(value, np.nan, dtype=np.float64)
+        mask = ~np.isnan(value)
+        term[mask] = np.log((1 + value[mask]) / (1 - value[mask]))
+
+        fisher = pd.Series(term).ewm(alpha=0.5, adjust=False).mean().values
         
         return fisher
     
@@ -644,4 +672,3 @@ class IndicatorLibrary:
         # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
         # For cross_zero normalization, shift to -50 to +50 range
         return result - 50
-
