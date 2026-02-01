@@ -13,6 +13,8 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
 
 # Import API routers
 from web.api.discovery import router as discovery_router
@@ -66,6 +68,11 @@ if static_dir.exists():
     logger.info(f"Static files mounted from {static_dir}")
 else:
     logger.warning(f"Static directory not found: {static_dir}")
+
+# Configure Jinja2 templates
+templates_dir = Path(__file__).parent / "templates"
+templates = Jinja2Templates(directory=str(templates_dir))
+logger.info(f"Templates configured from {templates_dir}")
 
 # Include API routers
 app.include_router(discovery_router)
@@ -197,18 +204,17 @@ async def health_check() -> Dict[str, str]:
 
 
 @app.get("/")
-async def root() -> Dict[str, str]:
+async def root(request: Request):
     """
-    Root endpoint.
+    Root endpoint - serves the main web interface.
+
+    Args:
+        request: FastAPI Request object
 
     Returns:
-        Basic API information
+        HTML template with the discovery interface
     """
-    return {
-        "name": "MT5-AlgoLab Discovery API",
-        "version": "0.1.0",
-        "status": "running"
-    }
+    return templates.TemplateResponse("index.html", {"request": request})
 
 
 if __name__ == "__main__":

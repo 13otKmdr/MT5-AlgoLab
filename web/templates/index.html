@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>MT5-AlgoLab Discovery Interface</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>MT5-AlgoLab Discovery Interface</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#discovery" class="nav-link">Discovery</a></li>
+                <li><a href="#progress" class="nav-link">Progress</a></li>
+                <li><a href="#results" class="nav-link">Results</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Discovery Configuration Section -->
+        <section id="discovery" class="section">
+            <div class="container">
+                <h2 class="section-title">Launch Discovery</h2>
+                <div class="card">
+                    <form id="discovery-form" class="discovery-form">
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category" class="form-control" required>
+                                <option value="">Select a category</option>
+                                <option value="crypto">Crypto</option>
+                                <option value="commodities">Commodities</option>
+                                <option value="indices">Indices</option>
+                                <option value="spot_fx_tier1">Spot FX Tier 1</option>
+                                <option value="spot_fx_tier2">Spot FX Tier 2</option>
+                                <option value="spot_fx_tier3">Spot FX Tier 3</option>
+                                <option value="spot_fx_tier4">Spot FX Tier 4</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="timeframe">Timeframe</label>
+                            <select id="timeframe" name="timeframe" class="form-control" required>
+                                <option value="">Select a timeframe</option>
+                                <option value="M1">M1 (1 Minute)</option>
+                                <option value="M5">M5 (5 Minutes)</option>
+                                <option value="M15">M15 (15 Minutes)</option>
+                                <option value="M30">M30 (30 Minutes)</option>
+                                <option value="H1">H1 (1 Hour)</option>
+                                <option value="H4">H4 (4 Hours)</option>
+                                <option value="D1">D1 (Daily)</option>
+                                <option value="W1">W1 (Weekly)</option>
+                                <option value="MN1">MN1 (Monthly)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="run-backtest" name="run-backtest">
+                                Run Strategy Factory backtest after discovery
+                            </label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="launch-btn" class="btn btn-primary">
+                                <span class="btn-text">Launch Discovery</span>
+                                <span class="btn-loading" style="display: none;">Launching...</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="launch-status" class="launch-status" style="display: none;">
+                        <div class="status-message"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Monitoring Section -->
+        <section id="progress" class="section">
+            <div class="container">
+                <h2 class="section-title">Progress</h2>
+                <div class="card">
+                    <div id="progress-container" class="progress-container">
+                        <div class="progress-empty">
+                            <p>No discovery run in progress</p>
+                        </div>
+                    </div>
+
+                    <div id="active-run" class="active-run" style="display: none;">
+                        <div class="run-info">
+                            <h3 id="run-title">Discovery Run</h3>
+                            <div class="run-details">
+                                <span id="run-category"></span>
+                                <span id="run-timeframe"></span>
+                                <span id="run-status" class="run-status"></span>
+                            </div>
+                        </div>
+
+                        <div class="progress-overview">
+                            <div class="progress-bar-container">
+                                <div class="progress-bar">
+                                    <div id="overall-progress" class="progress-fill"></div>
+                                </div>
+                                <span id="overall-percent" class="progress-percent">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="stages-progress">
+                            <h4>Discovery Stages</h4>
+                            <div class="stages-grid">
+                                <div class="stage-card" id="stage-initializing">
+                                    <div class="stage-name">Initializing</div>
+                                    <div class="stage-bar">
+                                        <div class="stage-fill"></div>
+                                    </div>
+                                    <div class="stage-percent">0%</div>
+                                </div>
+
+                                <div class="stage-card" id="stage-trigger">
+                                    <div class="stage-name">Trigger Discovery</div>
+                                    <div class="stage-bar">
+                                        <div class="stage-fill"></div>
+                                    </div>
+                                    <div class="stage-percent">0%</div>
+                                </div>
+
+                                <div class="stage-card" id="stage-confirmation">
+                                    <div class="stage-name">Confirmation Discovery</div>
+                                    <div class="stage-bar">
+                                        <div class="stage-fill"></div>
+                                    </div>
+                                    <div class="stage-percent">0%</div>
+                                </div>
+
+                                <div class="stage-card" id="stage-baseline">
+                                    <div class="stage-name">Baseline Discovery</div>
+                                    <div class="stage-bar">
+                                        <div class="stage-fill"></div>
+                                    </div>
+                                    <div class="stage-percent">0%</div>
+                                </div>
+
+                                <div class="stage-card" id="stage-volume">
+                                    <div class="stage-name">Volume Discovery</div>
+                                    <div class="stage-bar">
+                                        <div class="stage-fill"></div>
+                                    </div>
+                                    <div class="stage-percent">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stage-details">
+                            <h4>Stage Details</h4>
+                            <div id="stage-info" class="stage-info">
+                                <div class="stage-current">Stage: <span id="current-stage">-</span></div>
+                                <div class="stage-symbols">Symbols: <span id="symbols-processed">0</span> / <span id="symbols-total">0</span></div>
+                                <div class="stage-indicators">Indicators: <span id="indicators-processed">0</span> / <span id="indicators-total">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="section">
+            <div class="container">
+                <h2 class="section-title">Results</h2>
+                <div class="card">
+                    <div class="results-controls">
+                        <div class="filter-group">
+                            <label for="filter-symbol">Symbol:</label>
+                            <select id="filter-symbol" class="form-control form-control-sm">
+                                <option value="">All Symbols</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter-timeframe">Timeframe:</label>
+                            <select id="filter-timeframe" class="form-control form-control-sm">
+                                <option value="">All Timeframes</option>
+                                <option value="M1">M1</option>
+                                <option value="M5">M5</option>
+                                <option value="M15">M15</option>
+                                <option value="M30">M30</option>
+                                <option value="H1">H1</option>
+                                <option value="H4">H4</option>
+                                <option value="D1">D1</option>
+                                <option value="W1">W1</option>
+                                <option value="MN1">MN1</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter-win-rate">Min Win Rate (%):</label>
+                            <input type="number" id="filter-win-rate" class="form-control form-control-sm" min="0" max="100" step="0.1" placeholder="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter-edge-score">Min Edge Score:</label>
+                            <input type="number" id="filter-edge-score" class="form-control form-control-sm" step="0.01" placeholder="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter-trades">Min Trades:</label>
+                            <input type="number" id="filter-trades" class="form-control form-control-sm" min="0" step="1" placeholder="0">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button id="apply-filters" class="btn btn-secondary">Apply Filters</button>
+                            <button id="clear-filters" class="btn btn-secondary">Clear</button>
+                        </div>
+
+                        <div class="export-actions">
+                            <button id="export-csv" class="btn btn-success">Export CSV</button>
+                            <button id="export-json" class="btn btn-success">Export JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="results-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Strategies:</span>
+                            <span id="total-strategies" class="summary-value">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Showing:</span>
+                            <span id="showing-strategies" class="summary-value">0</span>
+                        </div>
+                    </div>
+
+                    <div class="results-table-container">
+                        <table id="results-table" class="results-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-column="strategy_name">Strategy</th>
+                                    <th class="sortable" data-column="symbol">Symbol</th>
+                                    <th class="sortable" data-column="timeframe">Timeframe</th>
+                                    <th class="sortable" data-column="total_trades">Trades</th>
+                                    <th class="sortable" data-column="win_rate">Win Rate %</th>
+                                    <th class="sortable" data-column="profit_factor">Profit Factor</th>
+                                    <th class="sortable" data-column="edge_score">Edge Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody">
+                                <tr>
+                                    <td colspan="8" class="no-results">No results to display</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button id="prev-page" class="btn btn-sm btn-secondary" disabled>Previous</button>
+                        <span id="page-info" class="page-info">Page 1 of 1</span>
+                        <button id="next-page" class="btn btn-sm btn-secondary" disabled>Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 MT5-AlgoLab Discovery Interface. NNFX Strategy Discovery System.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/discovery.js"></script>
+    <script src="/static/js/progress.js"></script>
+    <script src="/static/js/results.js"></script>
+</body>
+</html>
