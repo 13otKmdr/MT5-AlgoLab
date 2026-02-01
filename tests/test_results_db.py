@@ -9,6 +9,7 @@ class TestResultsDatabase(unittest.TestCase):
         self.db_path = "test_results.sqlite"
         self.db = ResultsDatabase(self.db_path)
         self.db.connect()
+        self.db.conn.row_factory = sqlite3.Row
 
     def tearDown(self):
         self.db.disconnect()
