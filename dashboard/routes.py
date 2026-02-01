@@ -91,6 +91,42 @@ def get_positions():
     return []
 
 
+def get_compliance_metrics():
+    """
+    Get compliance metrics from state file or return default values.
+
+    Returns:
+        ComplianceMetrics: Compliance metrics instance
+    """
+    state_data = load_state_data()
+
+    if state_data and 'compliance' in state_data:
+        try:
+            compliance_data = state_data['compliance']
+            # Extract values needed for ComplianceMetrics.create()
+            daily_loss_pct = compliance_data.get('daily_loss_pct', 0.0)
+            max_drawdown_pct = compliance_data.get('max_drawdown_pct', 0.0)
+            daily_limit = compliance_data.get('daily_limit', 5.0)
+            max_drawdown_limit = compliance_data.get('max_drawdown_limit', 10.0)
+
+            return ComplianceMetrics.create(
+                daily_loss_pct=daily_loss_pct,
+                max_drawdown_pct=max_drawdown_pct,
+                daily_limit=daily_limit,
+                max_drawdown_limit=max_drawdown_limit
+            )
+        except Exception as e:
+            logger.error(f"Failed to create ComplianceMetrics from state: {e}")
+
+    # Return default/zero values if no state data available
+    return ComplianceMetrics.create(
+        daily_loss_pct=0.0,
+        max_drawdown_pct=0.0,
+        daily_limit=5.0,
+        max_drawdown_limit=10.0
+    )
+
+
 def register_routes(app):
     """
     Register all dashboard routes with the Flask application.
@@ -139,6 +175,28 @@ def register_routes(app):
             logger.error(f"Error fetching positions: {e}")
             return jsonify({
                 'error': 'Failed to fetch positions',
+                'message': str(e)
+            }), 500
+
+    @app.route('/api/compliance', methods=['GET'])
+    def compliance():
+        """
+        Compliance metrics endpoint.
+
+        Returns current compliance metrics including daily loss limits,
+        drawdown limits, and compliance status for prop firm trading rules.
+
+        Returns:
+            JSON response with compliance metrics or error message
+        """
+        try:
+            metrics = get_compliance_metrics()
+            return jsonify(metrics.to_dict()), 200
+
+        except Exception as e:
+            logger.error(f"Error fetching compliance metrics: {e}")
+            return jsonify({
+                'error': 'Failed to fetch compliance metrics',
                 'message': str(e)
             }), 500
 
