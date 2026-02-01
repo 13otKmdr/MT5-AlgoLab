@@ -180,3 +180,26 @@ class IndicatorRegistry:
         if not cls._loaded:
             cls.load_all()
         return list(cls._indicators.keys())
+
+    @classmethod
+    def reload(cls):
+        """
+        Reload all indicators, clearing the registry and loading fresh.
+
+        This is useful when custom indicators have been added or modified
+        and you want to refresh the registry without restarting the application.
+
+        Returns:
+            int: Number of indicators loaded after reload
+        """
+        logger.info("Reloading indicator registry...")
+
+        # Clear the registry
+        cls._indicators.clear()
+        cls._loaded = False
+
+        # Reload all indicators
+        cls.load_all()
+
+        logger.info(f"Registry reloaded with {len(cls._indicators)} indicators")
+        return len(cls._indicators)

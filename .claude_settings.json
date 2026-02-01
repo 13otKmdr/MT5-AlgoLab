@@ -1,0 +1,39 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system/**)",
+      "Write(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system/**)",
+      "Edit(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system/**)",
+      "Glob(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system/**)",
+      "Grep(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system/**)",
+      "Read(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system\\.auto-claude\\specs\\019-custom-indicator-import-system/**)",
+      "Write(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system\\.auto-claude\\specs\\019-custom-indicator-import-system/**)",
+      "Edit(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\019-custom-indicator-import-system\\.auto-claude\\specs\\019-custom-indicator-import-system/**)",
+      "Read(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude/**)",
+      "Write(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude/**)",
+      "Edit(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude/**)",
+      "Glob(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude/**)",
+      "Grep(C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)",
+      "mcp__graphiti-memory__search_nodes(*)",
+      "mcp__graphiti-memory__search_facts(*)",
+      "mcp__graphiti-memory__add_episode(*)",
+      "mcp__graphiti-memory__get_episodes(*)",
+      "mcp__graphiti-memory__get_entity_edge(*)"
+    ]
+  }
+}
