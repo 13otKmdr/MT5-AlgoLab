@@ -23,7 +23,6 @@ import argparse
 import logging
 import json
 import os
-import site
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional
@@ -51,18 +50,11 @@ PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "DiscoveryEngine"))
 
-# Get user site-packages for subprocess environment
+# Add user site-packages to path (for MetaTrader5 and other user-installed packages)
+import site
 user_site = site.getusersitepackages()
-if user_site not in sys.path:
-    sys.path.insert(0, user_site)
-
-def get_subprocess_env():
-    """Get environment variables for subprocess calls to ensure modules are available."""
-    env = os.environ.copy()
-    pythonpath = os.environ.get('PYTHONPATH', '')
-    paths = [user_site, str(PROJECT_ROOT), str(PROJECT_ROOT / "DiscoveryEngine")]
-    env['PYTHONPATH'] = os.pathsep.join(paths + [pythonpath] if pythonpath else paths)
-    return env
+if user_site and user_site not in sys.path:
+    sys.path.append(user_site)
 
 # Conditional import for health_check (not needed for dry-run)
 _health_check = None
@@ -84,6 +76,35 @@ try:
 except ImportError:
     logger.warning("symbol_config not available, symbol normalization disabled")
     _SYMBOL_NORMALIZATION_AVAILABLE = False
+
+
+def get_subprocess_env() -> Dict[str, str]:
+    """Get environment dict for subprocess with user site-packages enabled."""
+    env = os.environ.copy()
+
+    # Ensure user site-packages are enabled by removing PYTHONNOUSERSITE
+    if 'PYTHONNOUSERSITE' in env:
+        del env['PYTHONNOUSERSITE']
+
+    # Add user site-packages and project paths to PYTHONPATH
+    paths_to_add = [
+        user_site,
+        str(PROJECT_ROOT),
+        str(PROJECT_ROOT / "DiscoveryEngine"),
+        str(PROJECT_ROOT / "StrategyFactory")
+    ]
+
+    pythonpath = env.get('PYTHONPATH', '')
+    for path in paths_to_add:
+        if path and path not in pythonpath:
+            if pythonpath:
+                pythonpath = f"{path}{os.pathsep}{pythonpath}"
+            else:
+                pythonpath = path
+
+    env['PYTHONPATH'] = pythonpath
+
+    return env
 
 
 # =============================================================================
@@ -268,9 +289,10 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     logger.info(f"  Running: {description}")
 
     cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
+    env = get_subprocess_env()
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, env=get_subprocess_env())
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, env=env)
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
@@ -333,7 +355,8 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     ]
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=get_subprocess_env())
+        env = get_subprocess_env()
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=env)
         logger.info(f"✅ Converted to Strategy Factory format")
         return True
     except subprocess.CalledProcessError as e:
@@ -361,11 +384,14 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
     ]
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=get_subprocess_env())
+        env = get_subprocess_env()
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=env)
         logger.info(f"✅ Strategy Factory backtest complete")
         return True
     except subprocess.CalledProcessError as e:
         logger.error(f"❌ Backtest failed")
+        logger.error(f"STDERR: {e.stderr}")
+        logger.error(f"STDOUT: {e.stdout}")
         return False
 
 

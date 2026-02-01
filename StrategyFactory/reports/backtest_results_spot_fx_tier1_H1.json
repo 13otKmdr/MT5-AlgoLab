@@ -1,12 +1,48 @@
 {
-  "generated": "2026-01-30T05:45:49.266484",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_H1.json",
+  "generated": "2026-02-01T21:18:18.709672",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_H1.json",
   "timeframe": "H1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 16,
-  "strategies_passed": 0,
-  "results": []
+  "total_strategies": 13,
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "EURCAD",
+      "timeframe": "H1",
+      "trigger": "TRIX",
+      "confirmation": "TRIX",
+      "baseline": "EMA",
+      "volume": "MFI",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "news_filter": true,
+      "trades": 213,
+      "win_rate": 0.5539906103286385,
+      "total_pips": 701.2821428571108,
+      "profit_factor": 1.1113847630336058,
+      "max_drawdown_pct": 0.23236428571428405,
+      "sharpe_ratio": 0.7276577984285179,
+      "os_pips": 0.9464285714177905,
+      "os_win_rate": 0.4626865671641791,
+      "robustness_score": 78.06648129677937,
+      "robustness_recommendation": "good",
+      "trade_shuffle_score": 100.0,
+      "equity_randomization_score": 100.0,
+      "parameter_noise_score": 26.888270989264573,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95_lower": 0.0012008827154116291,
+      "mc_max_dd_95_upper": 0.0054881191486294435,
+      "mc_max_dd_99_lower": 0.0009936454078126825,
+      "mc_max_dd_99_upper": 0.0068491193171529505,
+      "wc_drawdown_95pct": 0.0054881191486294435,
+      "wc_drawdown_99pct": 0.0068491193171529505,
+      "worst_max_drawdown": 0.005421608882023875,
+      "median_profit": 20.247053571428296
+    }
+  ]
 }

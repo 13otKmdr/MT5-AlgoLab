@@ -39,6 +39,8 @@
             "USDSGD",
             "USDHKD",
             "USDPLN",
+            "USDSEK",
+            "USDNOK",
             "EURSEK",
             "EURNOK",
             "EURTRY",
@@ -105,6 +107,12 @@
                 "CADJPY.sim": "CADJPY",
                 "CADCHF.sim": "CADCHF",
                 "CHFJPY.sim": "CHFJPY",
+                "USDSEK.sim": "USDSEK",
+                "EURSEK.sim": "EURSEK",
+                "EURNOK.sim": "EURNOK",
+                "USDNOK.sim": "USDNOK",
+                "USDZAR.sim": "USDZAR",
+                "USDMXN.sim": "USDMXN",
                 "XAUUSD.sim": "XAUUSD",
                 "XAGUSD.sim": "XAGUSD",
                 "USOIL.sim": "USOIL",
@@ -113,7 +121,14 @@
                 "ETHUSD.sim": "ETHUSD",
                 "US30.sim": "US30",
                 "US100.sim": "US100",
-                "US500.sim": "US500"
+                "US500.sim": "US500",
+                "BTCF26.sim": "BTCUSD",
+                "XAUG26.sim": "XAUUSD",
+                "XAUJ26.sim": "XAUUSD",
+                "USOILH26.sim": "USOIL",
+                "US500H26.sim": "US500",
+                "US100H26.sim": "US100",
+                "US30H26.sim": "US30"
             }
         },
         "icmarkets": {

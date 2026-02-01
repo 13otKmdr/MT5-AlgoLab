@@ -1,12 +1,12 @@
 {
-  "generated": "2026-01-26T07:56:46.836666",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier3_D1.json",
+  "generated": "2026-02-01T21:22:51.600526",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier3_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 3,
+  "total_strategies": 2,
   "strategies_passed": 0,
   "results": []
 }

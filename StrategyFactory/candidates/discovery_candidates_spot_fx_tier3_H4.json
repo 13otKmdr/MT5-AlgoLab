@@ -1,55 +1,11 @@
 {
-  "generated": "2026-01-31T05:19:26.412683",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H4.json",
+  "generated": "2026-02-01T21:22:41.884909",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H4.json",
   "timeframe": "H4",
   "count": 3,
   "strategies": [
     {
-      "symbol": "EURNOK.sim",
-      "timeframe": "H4",
-      "trigger": {
-        "name": "TRIX",
-        "params": {
-          "period": 18
-        },
-        "signal_type": "cross_zero"
-      },
-      "confirmation": {
-        "name": "Aroon",
-        "params": {
-          "period": 48
-        },
-        "signal_type": "cross_zero",
-        "threshold": 0.0
-      },
-      "baseline": {
-        "name": "HullMA",
-        "params": {
-          "period": 100
-        }
-      },
-      "volume": {
-        "name": "KeltnerWidth",
-        "params": {},
-        "signal_type": "threshold",
-        "threshold": 0
-      },
-      "exit": null,
-      "risk": {
-        "atr_period": 14,
-        "atr_multiplier_sl": 1.5,
-        "atr_multiplier_tp": 1.0,
-        "max_hold_candles": 50
-      },
-      "discovery_bars_tested": 3169,
-      "discovery_score": 0.20774585700283935,
-      "discovery_favorable_rate": 0.5,
-      "discovery_signals": 32,
-      "discovery_pf": 0.0,
-      "discovery_timestamp": "2026-01-31T05:19:25.879821"
-    },
-    {
-      "symbol": "USDZAR.sim",
+      "symbol": "EURNOK",
       "timeframe": "H4",
       "trigger": {
         "name": "TRIX",
@@ -59,22 +15,24 @@
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "Stochastic",
+        "name": "MFI",
         "params": {
-          "k_period": 44
+          "period": 40
         },
         "signal_type": "cross_level",
         "threshold": 50
       },
       "baseline": {
-        "name": "SMMA",
+        "name": "SMA",
         "params": {
           "period": 100
         }
       },
       "volume": {
         "name": "WAE",
-        "params": {},
+        "params": {
+          "sensitivity": 150
+        },
         "signal_type": "threshold",
         "threshold": 0
       },
@@ -85,42 +43,43 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_bars_tested": 3174,
-      "discovery_score": 0.3707622974693149,
-      "discovery_favorable_rate": 0.6129032258064516,
-      "discovery_signals": 31,
+      "discovery_score": 0.742743955179944,
+      "discovery_win_rate": 0.75,
+      "discovery_trades": 8,
       "discovery_pf": 0.0,
-      "discovery_timestamp": "2026-01-31T05:19:25.967291"
+      "discovery_timestamp": "2026-02-01T21:22:41.457568"
     },
     {
-      "symbol": "USDNOK.sim",
+      "symbol": "USDZAR",
       "timeframe": "H4",
       "trigger": {
-        "name": "TRIX",
+        "name": "ElderRayBear",
         "params": {
-          "period": 30
+          "period": 13
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "Aroon",
+        "name": "CMF",
         "params": {
-          "period": 30
+          "period": 70
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "DEMA",
+        "name": "SMA",
         "params": {
-          "period": 400
+          "period": 100
         }
       },
       "volume": {
-        "name": "KeltnerWidth",
-        "params": {},
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
         "signal_type": "threshold",
-        "threshold": 0
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -129,12 +88,57 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_bars_tested": 3165,
-      "discovery_score": 0.346710620105836,
-      "discovery_favorable_rate": 0.6,
-      "discovery_signals": 30,
+      "discovery_score": 0.5591505584242055,
+      "discovery_win_rate": 0.6,
+      "discovery_trades": 5,
       "discovery_pf": 0.0,
-      "discovery_timestamp": "2026-01-31T05:19:26.084943"
+      "discovery_timestamp": "2026-02-01T21:22:41.507979"
+    },
+    {
+      "symbol": "USDNOK",
+      "timeframe": "H4",
+      "trigger": {
+        "name": "PPO",
+        "params": {
+          "fast": 12,
+          "slow": 26
+        },
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "TRIX",
+        "params": {
+          "period": 42
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
+      },
+      "baseline": {
+        "name": "SMA",
+        "params": {
+          "period": 400
+        }
+      },
+      "volume": {
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
+        "signal_type": "threshold",
+        "threshold": 25
+      },
+      "exit": null,
+      "risk": {
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50
+      },
+      "discovery_score": 0.9410984121420501,
+      "discovery_win_rate": 0.8333333333333334,
+      "discovery_trades": 6,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-02-01T21:22:41.572280"
     }
   ]
 }
