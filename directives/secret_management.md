@@ -170,8 +170,8 @@ print(f"Using API key: {'*' * 10}{api_key[-4:] if api_key else 'NOT_SET'}")
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/semantic-release/semantic-release
-    rev: v3.0.0
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
     hooks:
       - id: detect-secrets
         args: ['--baseline', '.secrets.baseline']
