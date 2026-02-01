@@ -13,6 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+# Import API routers
+from web.api.discovery import router as discovery_router
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -43,6 +46,10 @@ if static_dir.exists():
     logger.info(f"Static files mounted from {static_dir}")
 else:
     logger.warning(f"Static directory not found: {static_dir}")
+
+# Include API routers
+app.include_router(discovery_router)
+logger.info("API routers registered")
 
 
 @app.get("/health")
