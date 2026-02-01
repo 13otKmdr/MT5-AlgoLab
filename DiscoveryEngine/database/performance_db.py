@@ -398,3 +398,172 @@ class StrategyPerformanceDB:
         except Exception as e:
             logger.error(f"Failed to get historical performance: {e}")
             return []
+
+    def compare_live_vs_backtest(self, strategy_id: int) -> Optional[Dict]:
+        """
+        Compare live trading performance against backtest results for a strategy
+
+        Args:
+            strategy_id: Strategy identifier to compare
+
+        Returns:
+            Dictionary containing:
+                - strategy_id (int): Strategy identifier
+                - strategy_name (str): Strategy name
+                - live (dict): Latest live snapshot data with key metrics
+                - backtest (dict): Latest backtest result data with key metrics
+                - comparison (dict): Metric differences and analysis:
+                    - win_rate_diff (float): Live - Backtest win rate
+                    - profit_factor_diff (float): Live - Backtest profit factor
+                    - expectancy_diff (float): Live - Backtest expectancy
+                    - total_trades_diff (int): Live - Backtest trade count
+                    - performance_ratio (float): Live win rate / Backtest win rate
+                    - is_underperforming (bool): True if live win rate < backtest win rate
+                - analysis (str): Textual analysis of performance comparison
+            Returns None if data is insufficient for comparison
+        """
+        try:
+            # Get latest live snapshot
+            self.cursor.execute("""
+                SELECT * FROM strategy_snapshots
+                WHERE strategy_id = ?
+                ORDER BY snapshot_date DESC
+                LIMIT 1
+            """, (strategy_id,))
+
+            snapshot_columns = [desc[0] for desc in self.cursor.description]
+            live_row = self.cursor.fetchone()
+
+            # Get latest backtest result
+            self.cursor.execute("""
+                SELECT * FROM backtest_results
+                WHERE strategy_id = ?
+                ORDER BY backtest_date DESC
+                LIMIT 1
+            """, (strategy_id,))
+
+            backtest_columns = [desc[0] for desc in self.cursor.description]
+            backtest_row = self.cursor.fetchone()
+
+            # Check if we have both data sources
+            if not live_row:
+                logger.warning(f"No live snapshot data found for strategy {strategy_id}")
+                return None
+
+            if not backtest_row:
+                logger.warning(f"No backtest data found for strategy {strategy_id}")
+                return None
+
+            # Convert rows to dictionaries
+            live_data = dict(zip(snapshot_columns, live_row))
+            backtest_data = dict(zip(backtest_columns, backtest_row))
+
+            # Parse JSON fields for backtest
+            if backtest_data.get("backtest_config"):
+                try:
+                    backtest_data["backtest_config"] = json.loads(backtest_data["backtest_config"])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+
+            # Extract key metrics for comparison
+            live_win_rate = live_data.get("win_rate", 0.0) or 0.0
+            backtest_win_rate = backtest_data.get("win_rate", 0.0) or 0.0
+
+            live_profit_factor = live_data.get("profit_factor", 0.0) or 0.0
+            backtest_profit_factor = backtest_data.get("profit_factor", 0.0) or 0.0
+
+            live_expectancy = live_data.get("expectancy", 0.0) or 0.0
+            backtest_expectancy = backtest_data.get("expectancy", 0.0) or 0.0
+
+            live_trades = live_data.get("total_trades", 0) or 0
+            backtest_trades = backtest_data.get("total_trades", 0) or 0
+
+            # Calculate differences
+            win_rate_diff = live_win_rate - backtest_win_rate
+            profit_factor_diff = live_profit_factor - backtest_profit_factor
+            expectancy_diff = live_expectancy - backtest_expectancy
+            trades_diff = live_trades - backtest_trades
+
+            # Calculate performance ratio
+            performance_ratio = (live_win_rate / backtest_win_rate
+                               if backtest_win_rate > 0 else 0.0)
+
+            # Determine if underperforming
+            is_underperforming = live_win_rate < backtest_win_rate
+
+            # Generate analysis text
+            analysis_parts = []
+            if is_underperforming:
+                analysis_parts.append(
+                    f"⚠️ UNDERPERFORMING: Live win rate ({live_win_rate:.1f}%) is "
+                    f"{abs(win_rate_diff):.1f}% below backtest ({backtest_win_rate:.1f}%)"
+                )
+            else:
+                analysis_parts.append(
+                    f"✅ OUTPERFORMING: Live win rate ({live_win_rate:.1f}%) is "
+                    f"{win_rate_diff:.1f}% above backtest ({backtest_win_rate:.1f}%)"
+                )
+
+            if profit_factor_diff != 0:
+                direction = "lower" if profit_factor_diff < 0 else "higher"
+                analysis_parts.append(
+                    f"Profit factor is {direction} ({live_profit_factor:.2f} vs "
+                    f"{backtest_profit_factor:.2f})"
+                )
+
+            if expectancy_diff != 0:
+                direction = "lower" if expectancy_diff < 0 else "higher"
+                analysis_parts.append(
+                    f"Expectancy is {direction} ({live_expectancy:.2f} vs "
+                    f"{backtest_expectancy:.2f})"
+                )
+
+            # Build comparison result
+            result = {
+                "strategy_id": strategy_id,
+                "strategy_name": live_data.get("strategy_name", "Unknown"),
+                "live": {
+                    "snapshot_date": live_data.get("snapshot_date"),
+                    "total_trades": live_trades,
+                    "win_rate": live_win_rate,
+                    "profit_factor": live_profit_factor,
+                    "expectancy": live_expectancy,
+                    "sharpe_ratio": live_data.get("sharpe_ratio") or 0.0,
+                    "max_drawdown_pct": live_data.get("max_drawdown_pct") or 0.0,
+                    "total_pnl": live_data.get("total_pnl") or 0.0
+                },
+                "backtest": {
+                    "backtest_date": backtest_data.get("backtest_date"),
+                    "total_trades": backtest_trades,
+                    "win_rate": backtest_win_rate,
+                    "profit_factor": backtest_profit_factor,
+                    "expectancy": backtest_expectancy,
+                    "sharpe_ratio": backtest_data.get("sharpe_ratio") or 0.0,
+                    "max_drawdown_pct": backtest_data.get("max_drawdown_pct") or 0.0,
+                    "total_pnl": backtest_data.get("total_pnl") or 0.0,
+                    "is_isomorphic": bool(backtest_data.get("is_isomorphic")),
+                    "is_os_verified": bool(backtest_data.get("is_os_verified")),
+                    "monte_carlo_pass": bool(backtest_data.get("monte_carlo_pass"))
+                },
+                "comparison": {
+                    "win_rate_diff": round(win_rate_diff, 2),
+                    "profit_factor_diff": round(profit_factor_diff, 2),
+                    "expectancy_diff": round(expectancy_diff, 2),
+                    "total_trades_diff": trades_diff,
+                    "performance_ratio": round(performance_ratio, 2),
+                    "is_underperforming": is_underperforming
+                },
+                "analysis": " | ".join(analysis_parts)
+            }
+
+            logger.info(
+                f"Comparison for strategy {strategy_id}: "
+                f"Live WR={live_win_rate:.1f}% vs Backtest WR={backtest_win_rate:.1f}% "
+                f"(diff={win_rate_diff:+.1f}%)"
+            )
+
+            return result
+
+        except Exception as e:
+            logger.error(f"Failed to compare live vs backtest for strategy {strategy_id}: {e}")
+            return None
