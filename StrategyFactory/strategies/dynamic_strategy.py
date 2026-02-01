@@ -45,11 +45,12 @@ class DynamicNNFXStrategy:
         self.vol_data = None
         self.exit_data = None
         self.atr = None
-        
+
         # Price data
         self.high = None
         self.low = None
         self.close = None
+        self.timestamps = None  # Store timestamps for news filtering
         
         # Risk params
         self.atr_period = config.get("atr_period", 14)
@@ -114,6 +115,7 @@ class DynamicNNFXStrategy:
         self.high = price_data['high'].values
         self.low = price_data['low'].values
         self.close = price_data['close'].values
+        self.timestamps = price_data.index.to_series()  # Store timestamps for news filtering
         
         lib = IndicatorLibrary
         
@@ -237,6 +239,13 @@ class DynamicNNFXStrategy:
         1-ATR Distance Rule enforced: Price must be within 1 ATR of the Baseline.
         """
         if index < 200: return False  # Warmup
+
+        # News Filter: Check if current time is within a news event window
+        if self.news_filter_enabled:
+            current_time = self.timestamps.iloc[index]
+            if self._is_news_event_time(current_time):
+                logger.debug(f"Entry blocked at index {index} ({current_time}): News event detected")
+                return False
 
         # 1. Get C1 (Trigger) direction - just check current state, no flip requirement
         c1_direction = int(self.c1_data[index])
