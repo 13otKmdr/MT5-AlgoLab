@@ -131,6 +131,61 @@ class IndicatorRegistry:
         logger.info("=" * 60)
 
     @classmethod
+    def _validate_indicator_class(cls, indicator_class, module_name: str) -> tuple[bool, str]:
+        """
+        Validate that a custom indicator class has all required attributes and methods.
+
+        Args:
+            indicator_class: The class to validate
+            module_name: Name of the module for error reporting
+
+        Returns:
+            tuple: (is_valid, error_message)
+        """
+        # Check if it's actually a BaseIndicator subclass
+        bases = [b.__name__ for b in indicator_class.__mro__]
+        if 'BaseIndicator' not in bases:
+            return False, f"Class does not inherit from BaseIndicator"
+
+        # Try to instantiate to check for missing required properties
+        try:
+            instance = indicator_class()
+        except Exception as e:
+            return False, f"Failed to instantiate: {str(e)}"
+
+        # Check for required 'name' property
+        if not hasattr(instance, 'name'):
+            return False, "Missing required 'name' property (must be a @property)"
+
+        try:
+            name_value = instance.name
+            if not isinstance(name_value, str) or not name_value.strip():
+                return False, f"'name' property must be a non-empty string, got: {type(name_value).__name__}"
+        except Exception as e:
+            return False, f"Error accessing 'name' property: {str(e)}"
+
+        # Check for required 'type' property
+        if not hasattr(instance, 'type'):
+            return False, "Missing required 'type' property (must be a @property)"
+
+        try:
+            type_value = instance.type
+            valid_types = ['trend', 'momentum', 'volatility', 'oscillator']
+            if type_value not in valid_types:
+                return False, f"'type' property must be one of {valid_types}, got: '{type_value}'"
+        except Exception as e:
+            return False, f"Error accessing 'type' property: {str(e)}"
+
+        # Check for required 'calculate' method
+        if not hasattr(instance, 'calculate'):
+            return False, "Missing required 'calculate' method"
+
+        if not callable(instance.calculate):
+            return False, f"'calculate' must be a method, got: {type(instance.calculate).__name__}"
+
+        return True, ""
+
+    @classmethod
     def _load_user_indicators(cls):
         """
         Load custom indicators from user directory.
@@ -221,25 +276,46 @@ class IndicatorRegistry:
                     bases = [b.__name__ for b in obj.__mro__]
                     logger.debug(f"Class {name} has MRO: {bases}")
 
-                    if 'BaseIndicator' in bases:
-                        if name != 'BaseIndicator':
-                            try:
-                                logger.debug(f"Attempting to instantiate custom indicator: {name}")
-                                instance = obj()
-                                key = instance.name.upper()
-                                cls._indicators[key] = obj
-                                logger.info(f"✓ REGISTERED CUSTOM: {key} from {module_name}")
-                                logger.debug(f"  - Class: {name}")
-                                logger.debug(f"  - Indicator name: {instance.name}")
-                                logger.debug(f"  - Registry key: {key}")
-                                successful_loads += 1
-                                indicator_registered = True
-                            except Exception as ex:
-                                logger.error(f"✗ Failed to instantiate custom indicator {name}: {ex}")
-                                logger.debug(f"Module: {module_name}, Class: {name}")
-                                import traceback
-                                logger.debug(traceback.format_exc())
-                                failed_loads += 1
+                    if 'BaseIndicator' in bases and name != 'BaseIndicator':
+                        # Validate the indicator class before registering
+                        logger.debug(f"Validating custom indicator class: {name}")
+                        is_valid, error_msg = cls._validate_indicator_class(obj, module_name)
+
+                        if not is_valid:
+                            logger.error(f"✗ Invalid custom indicator '{name}' in {module_name}:")
+                            logger.error(f"  Reason: {error_msg}")
+                            logger.error(f"  File: {file_path}")
+                            logger.error(f"  Hint: Ensure your indicator class has all required properties: name, type, and calculate method")
+                            failed_loads += 1
+                            continue
+
+                        try:
+                            instance = obj()
+                            key = instance.name.upper()
+
+                            # Check for name conflicts
+                            if key in cls._indicators:
+                                logger.warning(f"⚠ Indicator name conflict: '{key}' already exists in registry")
+                                logger.warning(f"  Skipping duplicate from {module_name}")
+                                logger.warning(f"  Original class: {cls._indicators[key].__name__}")
+                                logger.warning(f"  Duplicate class: {name}")
+                                skipped_files += 1
+                                continue
+
+                            cls._indicators[key] = obj
+                            logger.info(f"✓ REGISTERED CUSTOM: {key} from {module_name}")
+                            logger.debug(f"  - Class: {name}")
+                            logger.debug(f"  - Indicator name: {instance.name}")
+                            logger.debug(f"  - Indicator type: {instance.type}")
+                            logger.debug(f"  - Registry key: {key}")
+                            successful_loads += 1
+                            indicator_registered = True
+                        except Exception as ex:
+                            logger.error(f"✗ Unexpected error registering {name}: {ex}")
+                            logger.debug(f"Module: {module_name}, Class: {name}")
+                            import traceback
+                            logger.debug(traceback.format_exc())
+                            failed_loads += 1
 
                 if not indicator_registered:
                     logger.warning(f"No BaseIndicator subclasses found in {module_name}")
