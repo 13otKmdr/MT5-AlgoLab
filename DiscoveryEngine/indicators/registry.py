@@ -170,7 +170,7 @@ class IndicatorRegistry:
 
         try:
             type_value = instance.type
-            valid_types = ['trend', 'momentum', 'volatility', 'oscillator']
+            valid_types = ['trigger', 'baseline', 'confirmation', 'volume']
             if type_value not in valid_types:
                 return False, f"'type' property must be one of {valid_types}, got: '{type_value}'"
         except Exception as e:
