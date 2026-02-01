@@ -13,6 +13,11 @@ class IndicatorRegistry:
     _indicators: Dict[str, Type[BaseIndicator]] = {}
     _loaded = False
 
+    # User directory paths for custom indicators
+    USER_BASE_DIR = Path.home() / '.mt5algolab'
+    USER_DIR = USER_BASE_DIR / 'indicators'
+    USER_INDICATORS_DIR = USER_DIR  # Alias for clarity
+
     @classmethod
     def load_all(cls):
         """Recursively discover and load all indicator plugins"""
