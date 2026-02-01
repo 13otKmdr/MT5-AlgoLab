@@ -12,11 +12,19 @@ import logging
 import sys
 from pathlib import Path
 from typing import Dict, Optional
-import pandas as pd
 
-# Add parent directories to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "DiscoveryEngine"))
+# Add user site-packages for pandas/numpy if installed with --user
+user_site = r'C:\Users\Administrator\AppData\Roaming\Python\Python311\site-packages'
+if user_site not in sys.path:
+    sys.path.insert(0, user_site)
+
+# Add parent directories to path FIRST (before any imports that need them)
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(project_root / "DiscoveryEngine"))
 sys.path.insert(0, str(Path(__file__).parent))
+
+import pandas as pd
 
 from bridge.mt5_client import MT5Client
 from bridge.historical_data_loader import HistoricalDataLoader
