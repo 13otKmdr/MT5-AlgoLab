@@ -1,5 +1,6 @@
 {
     "current_environment": "ftmo_vps",
+    "broker_symbol_mapping": "DiscoveryEngine/config/broker_symbol_mapping.json",
     "environments": {
         "local": {
             "name": "Local Development",
