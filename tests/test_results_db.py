@@ -62,18 +62,15 @@ class TestResultsDatabase(unittest.TestCase):
         rows = self.db.cursor.fetchall()
         self.assertEqual(len(rows), 2)
 
-        # Check first trade (index 0 is id, 1 is strategy_id, ...)
-        # id, strategy_id, entry_idx, exit_idx, entry_price, exit_price, pnl, is_win, exit_reason
+        # Check first trade
+        self.assertEqual(rows[0]["entry_idx"], 10)
+        self.assertEqual(rows[0]["exit_price"], 1.1010)
+        self.assertEqual(rows[0]["is_win"], 1)
+        self.assertEqual(rows[0]["exit_reason"], "tp")
 
-        # Row 0 -> First trade
-        self.assertEqual(rows[0][2], 10) # entry_idx
-        self.assertEqual(rows[0][5], 1.1010) # exit_price
-        self.assertEqual(rows[0][7], 1) # is_win (True -> 1)
-        self.assertEqual(rows[0][8], "tp") # exit_reason
-
-        # Row 1 -> Second trade
-        self.assertEqual(rows[1][2], 20)
-        self.assertEqual(rows[1][7], 0) # is_win (False -> 0)
+        # Check second trade
+        self.assertEqual(rows[1]["entry_idx"], 20)
+        self.assertEqual(rows[1]["is_win"], 0)
 
 if __name__ == '__main__':
     unittest.main()
