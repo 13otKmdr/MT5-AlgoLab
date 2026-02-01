@@ -1,0 +1,82 @@
+# Coverage.py configuration for MT5-AlgoLab
+# See https://coverage.readthedocs.io/en/latest/config.html
+
+[run]
+# Specify which packages/modules to measure coverage for
+source =
+    DiscoveryEngine
+    StrategyFactory
+    execution
+
+# Omit test files and test utilities from coverage
+omit =
+    */tests/*
+    */test_*.py
+    */__pycache__/*
+    */site-packages/*
+    */dist-packages/*
+    */.*
+    *_test.py
+    setup.py
+
+# Branch coverage for better coverage quality
+branch = True
+
+# Use relative paths for cleaner reports
+relative_files = True
+
+[report]
+# Exclude lines from coverage consideration
+exclude_lines =
+    # Pragma comments (to exclude specific lines)
+    pragma: no cover
+
+    # Defensive programming
+    def __repr__
+    def __str__
+
+    # Abstract methods
+    @abstractmethod
+
+    # Non-runnable code
+    if 0:
+    if False:
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    pass
+
+    # Type checking
+    if TYPE_CHECKING:
+    if typing.TYPE_CHECKING:
+
+    # Debugging code
+    pdb.set_trace
+    breakpoint()
+
+# Require minimum coverage percentage (will be enforced in CI)
+fail_under = 70
+
+# Show missing line numbers
+show_missing = True
+
+# Sort report by missing lines
+sort = Miss
+
+# Precision for coverage percentages
+precision = 2
+
+[html]
+# HTML report directory
+directory = htmlcov
+
+# Skip covered files in HTML report
+skip_covered = False
+
+[xml]
+# XML coverage report (for CI tools)
+output = coverage.xml
+
+[json]
+# JSON coverage report
+output = coverage.json
+pretty_print = True

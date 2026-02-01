@@ -1,15 +1,12 @@
 {
   "active": true,
-  "spec": "021-remove-hardcoded-secrets-from-auto-claude-env-file",
+  "spec": "004-deprecated-script-cleanup",
   "state": "building",
   "subtasks": {
-    "completed": 9,
-    "total": 10,
-    "in_progress": 1,
-    "failed": 0
+    "completed": 8,
   },
   "phase": {
-    "current": "Add Secrets Scanning Tests",
+    "current": "Documentation Verification",
     "id": null,
     "total": 3
   },
@@ -18,8 +15,8 @@
     "max": 1
   },
   "session": {
-    "number": 11,
-    "started_at": "2026-02-01T06:55:16.409876"
+    "number": 2,
+    "started_at": "2026-02-01T05:53:46.741554"
   },
-  "last_update": "2026-02-01T08:08:04.337129"
+  "last_update": "2026-02-01T06:00:25.995670"
 }

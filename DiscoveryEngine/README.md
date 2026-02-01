@@ -36,6 +36,17 @@ Edit `config/strategies.json` to customize:
 - Confirmation indicators and parameters
 - Filter thresholds (win rate, edge score)
 
+### Custom Indicators
+
+You can extend the built-in indicator library with your own custom Python indicators. Custom indicators are automatically discovered from `~/.mt5algolab/indicators/` and appear alongside built-in indicators in discovery results.
+
+**Setup:**
+1. Create custom indicators in `~/.mt5algolab/indicators/`
+2. Follow the template in `templates/custom_indicator_template.py`
+3. Indicators are automatically loaded during discovery
+
+📖 **[See Custom Indicators Guide](../docs/CUSTOM_INDICATORS.md)** for detailed instructions.
+
 ## Output
 
 - **SQLite Database**: `database/results.sqlite` - All tested strategies

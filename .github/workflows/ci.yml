@@ -34,10 +34,10 @@ jobs:
         # Exclude MetaTrader5 as it is not supported on Linux and is mocked in tests
         grep -v "MetaTrader5" requirements.txt > requirements-ci.txt
         pip install -r requirements-ci.txt
-        pip install pytest
+        pip install pytest pytest-cov
 
     - name: Run DiscoveryEngine Tests
       run: python DiscoveryEngine/run_tests.py
 
     - name: Run Live System Tests
-      run: PYTHONPATH=. python -m pytest tests/
+      run: PYTHONPATH=. python -m pytest tests/ --cov=. --cov-report=term-missing --cov-report=xml --cov-fail-under=70

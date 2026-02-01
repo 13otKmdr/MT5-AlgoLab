@@ -1,0 +1,13 @@
+{
+    "host": "localhost",
+    "port": 8080,
+    "debug": false,
+    "polling_interval": 5,
+    "log_level": "INFO",
+    "mt5_timeout": 30,
+    "state_file": "dashboard/state.json",
+    "compliance": {
+        "max_daily_drawdown": 5.0,
+        "max_total_drawdown": 10.0
+    }
+}

@@ -29,7 +29,6 @@
 |--------|---------|---------------|
 | `show_discovery_results.py` | View summary of discovery runs. | `--days 7` |
 | `analyze_test_coverage.py` | Check code test coverage. | `python execution/analyze_test_coverage.py` |
-| `analyze_strategy_with_ai.py` | **AI-POWERED ANALYSIS.** Analyze trading strategies using Claude AI for pattern recognition, performance insights, and optimization recommendations. | `--strategy <strategy_file> --output analysis.json` |
 
 ## Portfolio
 

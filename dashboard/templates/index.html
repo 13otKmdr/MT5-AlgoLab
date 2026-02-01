@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>MT5 Strategy Monitoring Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>MT5 Strategy Monitoring Dashboard</h1>
+            <div class="last-update">
+                Last Update: <span id="last-update">Loading...</span>
+            </div>
+        </header>
+
+        <!-- Connection Status Banner -->
+        <div id="connection-banner" class="banner hidden">
+            <span id="connection-message"></span>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Account Metrics Section -->
+            <section class="card account-metrics">
+                <h2>Account Overview</h2>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-label">Balance</div>
+                        <div class="metric-value" id="balance">$0.00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Equity</div>
+                        <div class="metric-value" id="equity">$0.00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Margin</div>
+                        <div class="metric-value" id="margin">$0.00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Free Margin</div>
+                        <div class="metric-value" id="margin-free">$0.00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Margin Level</div>
+                        <div class="metric-value" id="margin-level">0.00%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Open P&L</div>
+                        <div class="metric-value" id="profit">$0.00</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section class="card performance">
+                <h2>Performance</h2>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-label">Daily P&L</div>
+                        <div class="metric-value" id="daily-pnl">$0.00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Daily Drawdown</div>
+                        <div class="metric-value" id="daily-drawdown">0.00%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Total Drawdown</div>
+                        <div class="metric-value" id="total-drawdown">0.00%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Open Positions</div>
+                        <div class="metric-value" id="positions-count">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compliance Section -->
+            <section class="card compliance">
+                <h2>Compliance Status</h2>
+                <div class="compliance-status" id="compliance-status">
+                    <div class="status-indicator" id="compliance-indicator"></div>
+                    <span id="compliance-text">Checking...</span>
+                </div>
+                <div class="compliance-metrics">
+                    <div class="compliance-metric">
+                        <div class="compliance-label">Daily Loss Limit</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="daily-loss-progress"></div>
+                        </div>
+                        <div class="compliance-values">
+                            <span id="daily-loss-used">0.00%</span>
+                            <span id="daily-loss-remaining">100.00% remaining</span>
+                        </div>
+                    </div>
+                    <div class="compliance-metric">
+                        <div class="compliance-label">Max Drawdown Limit</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="max-drawdown-progress"></div>
+                        </div>
+                        <div class="compliance-values">
+                            <span id="max-drawdown-used">0.00%</span>
+                            <span id="max-drawdown-remaining">100.00% remaining</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Positions Section -->
+            <section class="card positions">
+                <h2>Open Positions</h2>
+                <div class="table-container">
+                    <table class="positions-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Type</th>
+                                <th>Volume</th>
+                                <th>Entry Price</th>
+                                <th>Current Price</th>
+                                <th>P&L</th>
+                                <th>Strategy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="positions-body">
+                            <tr class="no-positions">
+                                <td colspan="7">No open positions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>MT5-AlgoLab Strategy Monitoring Dashboard &copy; 2026</p>
+            <p class="footer-info">Data refreshes automatically every 5-10 seconds</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
