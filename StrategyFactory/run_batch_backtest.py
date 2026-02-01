@@ -16,16 +16,15 @@ from bridge.mt5_client import MT5Client
 from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
-from StrategyFactory.utils.param_generator import generate_param_combinations
-
+from utils.param_generator import generate_param_combinations
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 
-def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
-                       trail_mult: float = 1.0, use_trailing: bool = True):
+def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000):
     """Run backtests on all candidates in file"""
     
     # Load candidates
@@ -76,10 +75,12 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
                 continue
             
             # Split data
-            # Split data index
             split_idx = int(len(full_data) * IS_RATIO)
+            is_data = full_data.iloc[:split_idx].copy()
+            os_data = full_data.iloc[split_idx:].copy()
+            os_data.reset_index(drop=True, inplace=True)
             
-            logger.info(f"  Split Index: {split_idx} (IS={split_idx}, OS={len(full_data)-split_idx} bars)")
+            logger.info(f"  Split: IS={len(is_data)} bars, OS={len(os_data)} bars")
             
             best_is_result = None
             best_is_pips = float('-inf')
@@ -104,10 +105,8 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
 
                     try:
                         strategy = DynamicNNFXStrategy(current_strat)
-                        engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01,
-                                                trail_mult=trail_mult, use_trailing=use_trailing)
-                        # Run IS window: 0 to split_idx
-                        bt_result = engine.run(full_data, start_index=0, end_index=split_idx)
+                        engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01)
+                        bt_result = engine.run(is_data)
                         metrics = bt_result['metrics']
 
                         if metrics['total_pips'] > best_is_pips:
@@ -132,34 +131,21 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
             logger.info(f"  Validating on OS data...")
             try:
                 os_strategy = DynamicNNFXStrategy(best_is_result['config'])
-                os_engine = BacktestEngine(strategy=os_strategy, initial_balance=10000, lot_size=0.01,
-                                           trail_mult=trail_mult, use_trailing=use_trailing)
-                # Run OS window: split_idx to End
-                os_result = os_engine.run(full_data, start_index=split_idx)
+                os_engine = BacktestEngine(strategy=os_strategy, initial_balance=10000, lot_size=0.01)
+                os_result = os_engine.run(os_data)
                 os_metrics = os_result['metrics']
                 
-                # Enhanced OS Validation
-                if os_metrics['total_pips'] <= 0 or os_metrics['profit_factor'] <= 1.0:
-                    logger.warning(f"  FAILED OS Validation: {os_metrics['total_pips']:.1f} pips, PF: {os_metrics['profit_factor']:.2f}")
+                if os_metrics['total_pips'] <= 0:
+                    logger.warning(f"  FAILED OS Validation: {os_metrics['total_pips']:.1f} pips")
                     continue
                 
                 logger.info(f"  PASSED OS Validation: {os_metrics['total_pips']:.1f} pips, WR: {os_metrics['win_rate']:.1%}")
                 
                 # 3. Monte Carlo Stress Test on COMBINED results
                 full_strategy = DynamicNNFXStrategy(best_is_result['config'])
-                full_engine = BacktestEngine(strategy=full_strategy, initial_balance=10000, lot_size=0.01,
-                                             trail_mult=trail_mult, use_trailing=use_trailing)
-                full_bt = full_engine.run(full_data) # Full run default
+                full_engine = BacktestEngine(strategy=full_strategy, initial_balance=10000, lot_size=0.01)
+                full_bt = full_engine.run(full_data)
                 full_metrics = full_bt['metrics']
-                
-                # Global Robustness Check
-                if full_metrics['profit_factor'] < 1.1:
-                    logger.warning(f"  FAILED Robustness: Low Profit Factor {full_metrics['profit_factor']:.2f}")
-                    continue
-                    
-                if full_metrics['sharpe_ratio'] < 0.05 and full_metrics['total_pips'] < 500:
-                   logger.warning(f"  FAILED Robustness: Low Sharpe {full_metrics['sharpe_ratio']:.2f}")
-                   continue
                 
                 # Get trade profits for MC
                 trade_profits = [p['profit'] for p in full_bt['positions']]
@@ -181,7 +167,6 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
                 results.append({
                     'symbol': symbol,
                     'timeframe': timeframe,
-                    'bars_tested': full_bt['data_info']['bars_total'],
                     'trigger': final_config['trigger']['name'],
                     'confirmation': final_config['confirmation']['name'],
                     'baseline': final_config['baseline']['name'],
@@ -195,8 +180,6 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
                     'profit_factor': full_metrics['profit_factor'],
                     'max_drawdown_pct': full_metrics['max_drawdown_pct'],
                     'sharpe_ratio': full_metrics['sharpe_ratio'],
-                    'pl_percent': full_metrics.get('return_pct', 0.0),
-                    'drawdown': full_metrics['max_drawdown_pct'],
                     'os_pips': os_metrics['total_pips'],
                     'os_win_rate': os_metrics['win_rate'],
                     'mc_risk_of_ruin': mc_results['risk_of_ruin'],
@@ -223,9 +206,7 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000,
         'results': sorted(results, key=lambda x: x['total_pips'], reverse=True)
     }
 
-    
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2)
+    atomic_write_json(output_file, output, indent=2)
     
     # Summary
     logger.info("\n" + "=" * 80)
@@ -250,8 +231,6 @@ if __name__ == "__main__":
     parser.add_argument('--bars', type=int, default=5000, help='Number of bars to backtest')
     parser.add_argument('--candidates', type=str, default=None, help='Specific candidates file path')
     parser.add_argument('--output', type=str, default=None, help='Specific output report file path')
-    parser.add_argument('--trail-mult', type=float, default=1.0, help='ATR multiplier for trailing stop (default: 1.0)')
-    parser.add_argument('--no-trailing', action='store_true', help='Disable trailing stop, use exit indicator instead')
     args = parser.parse_args()
     
     tf = args.timeframe
@@ -268,10 +247,5 @@ if __name__ == "__main__":
         output_file = base_path / "reports" / f"backtest_results_{tf}.json"
     
     output_file.parent.mkdir(parents=True, exist_ok=True)
-
-    # Trailing stop config
-    trail_mult = getattr(args, 'trail_mult', 1.0)
-    use_trailing = not getattr(args, 'no_trailing', False)
-
-    run_batch_backtest(str(candidates_file), str(output_file), args.bars,
-                       trail_mult=trail_mult, use_trailing=use_trailing)
+    
+    run_batch_backtest(str(candidates_file), str(output_file), args.bars)

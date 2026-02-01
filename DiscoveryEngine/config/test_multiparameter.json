@@ -1,0 +1,40 @@
+{
+    "description": "Multi-Parameter Test Config - Single Symbol, Small Dataset",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 200,
+        "forward_bars": 14
+    },
+    "output_file": "test_multiparameter_results.json",
+    "top_n_per_symbol": 3,
+    "indicators": [
+        {
+            "name": "RSI",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [9, 14, 21]
+            }
+        },
+        {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "k_period": [10, 14, 18],
+                "d_period": [3, 5],
+                "slowing": [2, 3]
+            }
+        },
+        {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [14, 20, 28]
+            }
+        }
+    ]
+}

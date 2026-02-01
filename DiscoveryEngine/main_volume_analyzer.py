@@ -14,6 +14,7 @@ import json
 import logging
 import numpy as np
 import pandas as pd
+import itertools
 from pathlib import Path
 from typing import Dict, List
 from datetime import datetime
@@ -26,9 +27,6 @@ from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("VolumeAnalyzer")
-
-# Minimum signals required for statistical significance
-MIN_SIGNALS = 30
 
 
 class VolumeAnalyzer:
@@ -121,14 +119,6 @@ class VolumeAnalyzer:
         confirmation = s3['confirmation']
         baseline = s3['baseline']
         s3_score = s3['score']['average_score']
-        logger.info(
-            f"  Trigger signal type: {trigger.get('signal_type', 'cross_zero')}, "
-            f"Threshold: {trigger.get('threshold', 0.0)}"
-        )
-        logger.info(
-            f"  Confirmation signal type: {confirmation.get('config', {}).get('signal_type', 'threshold')}, "
-            f"Threshold: {confirmation.get('config', {}).get('threshold', 0.0)}"
-        )
         
         # Get price data (extend with historical data if configured)
         use_historical = self.config.get('symbol_settings', {}).get('use_historical_data', True)
@@ -136,46 +126,19 @@ class VolumeAnalyzer:
         if price_data is None:
             return
 
-        effective_count = len(price_data)
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
         
         # Rebuild entry signals from Stage 3 components
-        trig_data = self.client.get_indicator_data(
-            symbol, timeframe, trigger['name'], trigger['params'], effective_count,
-            extend_with_historical=use_historical
-        )
-        conf_data = self.client.get_indicator_data(
-            symbol, timeframe, confirmation['name'], confirmation['params'], effective_count,
-            extend_with_historical=use_historical
-        )
+        trig_data = self.client.get_indicator_data(symbol, timeframe, trigger['name'], trigger['params'], count)
+        conf_data = self.client.get_indicator_data(symbol, timeframe, confirmation['name'], confirmation['params'], count)
         
         if trig_data is None or conf_data is None:
             return
             
-        if len(trig_data) != len(close):
-            logger.warning(f"  Trigger/price length mismatch ({len(trig_data)} vs {len(close)})")
-
-        trig_signals = self._detect_trigger_signals(
-            trig_data,
-            signal_type=trigger.get('signal_type', 'cross_zero'),
-            threshold=trigger.get('threshold', 0.0)
-        )
+        trig_signals = self._detect_crossover(trig_data)
         conf_state = self._get_state(conf_data, confirmation.get('config', {}))
-
-        # Align lengths defensively to avoid index errors if any indicator returns shorter data
-        min_len = min(len(close), len(trig_signals), len(conf_state))
-        if min_len < len(close) or min_len < len(trig_signals) or min_len < len(conf_state):
-            logger.warning(
-                f"  Length mismatch (price={len(close)}, trig={len(trig_signals)}, conf={len(conf_state)}). "
-                f"Truncating to {min_len}."
-            )
-            close = close[:min_len]
-            high = high[:min_len]
-            low = low[:min_len]
-            trig_signals = trig_signals[:min_len]
-            conf_state = conf_state[:min_len]
         
         # Trig + Conf combined
         entry_signals = np.zeros_like(trig_signals)
@@ -185,23 +148,8 @@ class VolumeAnalyzer:
         
         # Add baseline filter if not NONE
         if baseline['name'] != 'NONE':
-            bl_data = self.client.get_indicator_data(
-                symbol, timeframe, baseline['name'], baseline['params'], effective_count,
-                extend_with_historical=use_historical
-            )
+            bl_data = self.client.get_indicator_data(symbol, timeframe, baseline['name'], baseline['params'], count)
             if bl_data is not None:
-                if len(bl_data) != len(entry_signals):
-                    min_len_bl = min(len(bl_data), len(entry_signals))
-                    logger.warning(
-                        f"  Baseline length mismatch (bl={len(bl_data)}, signals={len(entry_signals)}). "
-                        f"Truncating to {min_len_bl}."
-                    )
-                    bl_data = bl_data[:min_len_bl]
-                    entry_signals = entry_signals[:min_len_bl]
-                    close = close[:min_len_bl]
-                    high = high[:min_len_bl]
-                    low = low[:min_len_bl]
-
                 for i in range(len(entry_signals)):
                     if entry_signals[i] == 1 and close[i] <= bl_data[i]:
                         entry_signals[i] = 0
@@ -221,45 +169,29 @@ class VolumeAnalyzer:
             
             for params in param_sets:
                 try:
-                    vol_data = self.client.get_indicator_data(
-                        symbol, timeframe, vol_name, params, effective_count,
-                        extend_with_historical=use_historical
-                    )
+                    vol_data = self.client.get_indicator_data(symbol, timeframe, vol_name, params, count)
                     if vol_data is None:
                         continue
-
-                    if len(vol_data) != len(entry_signals):
-                        min_len_vol = min(len(vol_data), len(entry_signals))
-                        logger.warning(
-                            f"    {vol_name} length mismatch (vol={len(vol_data)}, signals={len(entry_signals)}). "
-                            f"Truncating to {min_len_vol}."
-                        )
-                        vol_data = vol_data[:min_len_vol]
-                        filtered = np.zeros(min_len_vol, dtype=entry_signals.dtype)
-                        entry_slice = entry_signals[:min_len_vol]
-                    else:
-                        filtered = np.zeros_like(entry_signals)
-                        entry_slice = entry_signals
                     
                     # Filter by volume > threshold
-                    for i in range(len(filtered)):
-                        if entry_slice[i] != 0 and abs(vol_data[i]) > vol_threshold:
-                            filtered[i] = entry_slice[i]
+                    filtered = np.zeros_like(entry_signals)
+                    for i in range(len(entry_signals)):
+                        if entry_signals[i] != 0 and abs(vol_data[i]) > vol_threshold:
+                            filtered[i] = entry_signals[i]
                     
                     filt_count = np.count_nonzero(filtered)
-                    score = self._score_signals(filtered, close, high, low, forward_bars) if filt_count > 0 else {'signal_count': 0, 'average_score': 0, 'favorable_rate': 0, 'insufficient_data': True}
+                    score = self._score_signals(filtered, close, high, low, forward_bars) if filt_count > 0 else {'signal_count': 0, 'average_score': 0, 'win_rate': 0}
                     
                     improvement = ((score['average_score'] - s3_score) / abs(s3_score)) * 100 if s3_score != 0 else 0
                     
                     result = {
                         'symbol': symbol,
                         'timeframe': timeframe,
-                        'bars_tested': len(price_data),
                         'trigger': trigger,
                         'confirmation': confirmation,
                         'baseline': baseline,
                         'volume': {'name': vol_name, 'params': params, 'threshold': vol_threshold},
-                        'combined_signal_count': int(filt_count),
+                        'combined_signal_count': filt_count,
                         'score': score,
                         'improvement_pct': improvement,
                         'timestamp': datetime.now().isoformat()
@@ -293,51 +225,66 @@ class VolumeAnalyzer:
         else:
             # Fallback: keep Stage 3 result with no volume filter
             self.results.append({
-                'symbol': symbol, 'timeframe': timeframe, 'bars_tested': len(price_data),
-                'trigger': trigger, 'confirmation': confirmation, 'baseline': baseline,
+                'symbol': symbol, 'timeframe': timeframe, 'trigger': trigger,
+                'confirmation': confirmation, 'baseline': baseline,
                 'volume': {'name': 'NONE', 'params': {}, 'threshold': 0},
-                'combined_signal_count': int(entry_count),
+                'combined_signal_count': entry_count,
                 'score': s3['score'], 'improvement_pct': 0, 'timestamp': datetime.now().isoformat()
             })
             logger.warning(f"  No volume results found")
 
-    def _detect_trigger_signals(self, data, signal_type: str, threshold: float):
+    def _detect_crossover(self, data):
         signals = np.zeros_like(data)
-        if signal_type == 'cross_zero':
-            for i in range(1, len(data)):
-                if data[i-1] <= threshold and data[i] > threshold: signals[i] = 1
-                elif data[i-1] >= -threshold and data[i] < -threshold: signals[i] = -1
-        elif signal_type == 'cross_level':
-            for i in range(1, len(data)):
-                if data[i-1] < threshold and data[i] >= threshold: signals[i] = 1
-                elif data[i-1] > threshold and data[i] <= threshold: signals[i] = -1
-        elif signal_type == 'threshold':
-            signals[data > threshold] = 1
-            signals[data <= threshold] = 0
+        for i in range(1, len(data)):
+            if data[i-1] <= 0 and data[i] > 0: signals[i] = 1
+            elif data[i-1] >= 0 and data[i] < 0: signals[i] = -1
         return signals
 
     def _get_state(self, data, config):
         threshold = config.get('threshold', 0.0)
         state = np.zeros_like(data)
-        signal_type = config.get('signal_type', 'threshold')
-        if signal_type == 'threshold':
-            state[data > threshold] = 1
-            state[data <= threshold] = 0
-        elif signal_type == 'cross_zero':
-            state[data > threshold] = 1
-            state[data < -threshold] = -1
-        else:
-            state[data > threshold] = 1
-            state[data < threshold] = -1
+        state[data > threshold] = 1
+        state[data < -threshold if config.get('signal_type') == 'cross_zero' else data < threshold] = -1
         return state
 
     def _generate_params(self, ranges):
-        if not ranges: return [{}]
-        sets = []
-        for key, r in ranges.items():
-            if isinstance(r, list) and len(r) == 3:
-                for v in range(r[0], r[1]+1, r[2]): sets.append({key: v})
-        return sets if sets else [{}]
+        """Generate all parameter combinations from ranges"""
+        if not ranges:
+            return [{}]
+
+        # Build value lists for each parameter
+        param_names = []
+        param_values = []
+
+        for param_name, range_def in ranges.items():
+            if isinstance(range_def, list) and len(range_def) == 3:
+                min_val, max_val, step = range_def
+                # Heuristic: if step is reasonable for the range, treat as [start, end, step]
+                # Otherwise, treat as direct value list
+                if step > 0 and step <= (max_val - min_val):
+                    # Range format: [start, end, step]
+                    values = list(range(min_val, max_val + 1, step))
+                    param_names.append(param_name)
+                    param_values.append(values)
+                else:
+                    # Direct list (step too large or invalid)
+                    param_names.append(param_name)
+                    param_values.append(range_def)
+            elif isinstance(range_def, list):
+                # Direct list of values (e.g., [7, 14, 21] or [3, 5])
+                param_names.append(param_name)
+                param_values.append(range_def)
+
+        if not param_names:
+            return [{}]
+
+        # Use itertools.product to generate all combinations
+        param_sets = []
+        for combo in itertools.product(*param_values):
+            param_dict = dict(zip(param_names, combo))
+            param_sets.append(param_dict)
+
+        return param_sets
 
     def _score_signals(self, signals, close, high, low, forward_bars):
         scores = []
@@ -352,41 +299,25 @@ class VolumeAnalyzer:
             mag = ((mf - ma) / ep) * 100
             scores.append({'s': mag * (1 + dur/forward_bars), 'm': mag, 'd': dur/forward_bars})
         if not scores:
-            return {'signal_count': 0, 'average_score': 0, 'favorable_rate': 0,
-                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0, 'insufficient_data': True}
-
-        # Require minimum signals for statistical significance
-        if len(scores) < MIN_SIGNALS:
-            return {
-                'signal_count': len(scores),
-                'average_score': 0,
-                'favorable_rate': 0,
-                'insufficient_data': True,
-                'reason': f'Insufficient signals: {len(scores)} < {MIN_SIGNALS}'
-            }
+            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
 
         avg_score = np.mean([s['s'] for s in scores])
-        favorable_rate = sum(1 for s in scores if s['s'] > 0) / len(scores)
+        win_rate = sum(1 for s in scores if s['s'] > 0) / len(scores)
 
         # Include all scoring metrics for completeness
         return {
             'signal_count': len(scores),
             'average_score': avg_score,
-            'favorable_rate': favorable_rate,
+            'win_rate': win_rate,
             'signal_weighted_score': avg_score * np.log10(len(scores) + 1),
-            'opportunity_score': favorable_rate * len(scores),
-            'total_score': avg_score * len(scores),
-            'insufficient_data': False
+            'opportunity_score': win_rate * len(scores),
+            'total_score': avg_score * len(scores)
         }
 
     def _save_results(self):
-        def _json_default(obj):
-            if hasattr(obj, "item"):
-                return obj.item()
-            return str(obj)
-
         with open(self.output_path, 'w') as f:
-            json.dump(self.results, f, indent=2, default=_json_default)
+            json.dump(self.results, f, indent=2, default=str)
 
 if __name__ == "__main__":
     import argparse

@@ -38,7 +38,6 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "DiscoveryEngine"))
 
 from DiscoveryEngine import health_check
-from execution.generate_workflow_report import generate_workflow_report
 
 
 # =============================================================================
@@ -213,10 +212,10 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     """Run a single discovery stage."""
     logger.info(f"  Running: {description}")
 
-    cmd = f"python DiscoveryEngine/{script} --config {config_path}"
+    cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT)
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
@@ -269,10 +268,17 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     output_file = PROJECT_ROOT / "StrategyFactory" / "candidates" / f"discovery_candidates_{category}_{timeframe}.json"
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = f"python execution/convert_discovery_to_strategies.py --timeframe {timeframe} --source stage4 --input {input_file} --output {output_file}"
+    cmd = [
+        sys.executable,
+        "execution/convert_discovery_to_strategies.py",
+        "--timeframe", timeframe,
+        "--source", "stage4",
+        "--input", str(input_file),
+        "--output", str(output_file)
+    ]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Converted to Strategy Factory format")
         return True
     except subprocess.CalledProcessError as e:
@@ -291,10 +297,16 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
         return False
 
     output_file = PROJECT_ROOT / "StrategyFactory" / "reports" / f"backtest_results_{category}_{timeframe}.json"
-    cmd = f"python StrategyFactory/run_batch_backtest.py --timeframe {timeframe} --candidates {candidates_file} --output {output_file}"
+    cmd = [
+        sys.executable,
+        "StrategyFactory/run_batch_backtest.py",
+        "--timeframe", timeframe,
+        "--candidates", str(candidates_file),
+        "--output", str(output_file)
+    ]
 
     try:
-        subprocess.run(cmd, shell=True, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
         logger.info(f"✅ Strategy Factory backtest complete")
         return True
     except subprocess.CalledProcessError as e:
@@ -342,47 +354,36 @@ def print_metrics_summary(category: str, timeframe: str):
 
             total = len(df)
 
-            # Map columns (use new terminology)
-            fav_col = 'favorable_rate' if 'favorable_rate' in df.columns else ('win_rate' if 'win_rate' in df.columns else 'discovery_win_rate')
+            # Map columns
+            wr_col = 'win_rate' if 'win_rate' in df.columns else 'discovery_win_rate'
             pf_col = 'profit_factor' if 'profit_factor' in df.columns else 'discovery_pf'
-            sig_col = 'signal_count' if 'signal_count' in df.columns else 'discovery_trades'
+            tr_col = 'signal_count' if 'signal_count' in df.columns else 'discovery_trades'
             sc_col = 'average_score' if 'average_score' in df.columns else 'discovery_score'
 
-            # Filter out insufficient data (new minimum threshold enforcement)
-            if 'insufficient_data' in df.columns:
-                df_valid = df[df['insufficient_data'] == False]
-                insufficient_count = len(df) - len(df_valid)
-            else:
-                df_valid = df
-                insufficient_count = 0
-
-            avg_fav = df_valid[fav_col].mean() if fav_col in df_valid.columns and len(df_valid) > 0 else 0
-            avg_pf = df_valid[pf_col].mean() if pf_col in df_valid.columns and len(df_valid) > 0 else 0
-            avg_sig = df_valid[sig_col].mean() if sig_col in df_valid.columns and len(df_valid) > 0 else 0
-            profitable = len(df_valid[df_valid[pf_col] > 1.0]) if pf_col in df_valid.columns and len(df_valid) > 0 else 0
+            avg_wr = df[wr_col].mean() if wr_col in df.columns else 0
+            avg_pf = df[pf_col].mean() if pf_col in df.columns else 0
+            avg_tr = df[tr_col].mean() if tr_col in df.columns else 0
+            profitable = len(df[df[pf_col] > 1.0]) if pf_col in df.columns else 0
 
             print(f"  Total Candidates:     {total}")
-            print(f"  Passed Min Threshold: {len(df_valid)}")
-            if insufficient_count > 0:
-                print(f"  Rejected (< 30 signals): {insufficient_count}")
             print(f"  Profitable (PF>1):    {profitable}")
-            print(f"  Avg Favorable Rate:   {avg_fav:.1%}")
+            print(f"  Avg Win Rate:         {avg_wr:.1%}")
             print(f"  Avg Profit Factor:    {avg_pf:.2f}")
-            print(f"  Avg Signal Count:     {avg_sig:.0f}")
+            print(f"  Avg Trade Count:      {avg_tr:.0f}")
 
             # Per-symbol summary
-            if 'symbol' in df_valid.columns and len(df_valid) > 0 and len(df_valid['symbol'].unique()) > 0:
-                print(f"\n  {'Symbol':<15} | {'Signals':<8} | {'Favorable':<10} | {'PF':<8}")
+            if 'symbol' in df.columns and len(df['symbol'].unique()) > 0:
+                print(f"\n  {'Symbol':<15} | {'Trades':<8} | {'Win Rate':<10} | {'PF':<8}")
                 print(f"  {'-'*15}-|-{'-'*8}-|-{'-'*10}-|-{'-'*8}")
 
-                for sym in df_valid['symbol'].unique():
-                    sym_df = df_valid[df_valid['symbol'] == sym]
+                for sym in df['symbol'].unique():
+                    sym_df = df[df['symbol'] == sym]
                     if len(sym_df) > 0:
                         best = sym_df.sort_values(pf_col, ascending=False).iloc[0] if pf_col in sym_df.columns else sym_df.iloc[0]
-                        signals = f"{best[sig_col]:.0f}" if sig_col in best and not pd.isna(best[sig_col]) else "N/A"
-                        fav = f"{best[fav_col]:.1%}" if fav_col in best and not pd.isna(best[fav_col]) else "N/A"
+                        trades = f"{best[tr_col]:.0f}" if tr_col in best and not pd.isna(best[tr_col]) else "N/A"
+                        wr = f"{best[wr_col]:.1%}" if wr_col in best and not pd.isna(best[wr_col]) else "N/A"
                         pf = f"{best[pf_col]:.2f}" if pf_col in best and not pd.isna(best[pf_col]) else "N/A"
-                        print(f"  {sym:<15} | {signals:<8} | {fav:<10} | {pf:<8}")
+                        print(f"  {sym:<15} | {trades:<8} | {wr:<10} | {pf:<8}")
         else:
             print("  No candidates found")
     else:
@@ -504,11 +505,6 @@ Categories: crypto, commodities, indices, spot_fx_tier1, spot_fx_tier2, spot_fx_
             # Convert and backtest
             if convert_to_strategy_factory(category, tf):
                 run_strategy_factory(category, tf)
-                # Generate workflow-compliant report
-                try:
-                    generate_workflow_report(category, tf, PROJECT_ROOT)
-                except Exception as e:
-                    logger.warning(f"Could not generate workflow report: {e}")
 
         # Print metrics for this timeframe
         print_metrics_summary(category, tf)

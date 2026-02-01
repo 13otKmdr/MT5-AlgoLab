@@ -49,6 +49,8 @@ class NNFXDiscoveryEngine:
                     self.candidates = []
         else:
             self.candidates = []
+
+        self.save_batch_size = self.config.get('save_batch_size', 50)
         
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
@@ -92,6 +94,9 @@ class NNFXDiscoveryEngine:
                     self._process_symbol(symbol, tf, count, combos)
                 
         finally:
+            # Ensure any remaining candidates are saved on exit
+            if self.candidates:
+                self._save_candidates()
             self.client.disconnect()
 
     def _is_processed(self, symbol, timeframe):
@@ -241,7 +246,14 @@ class NNFXDiscoveryEngine:
                     "timestamp": pd.Timestamp.now().isoformat()
                 }
                 self.candidates.append(candidate)
-                self._save_candidates()
+
+                # Batch save optimization
+                if (len(self.candidates) - getattr(self, '_last_saved_count', len(self.candidates))) >= self.save_batch_size:
+                    self._save_candidates()
+
+        # Ensure end of processing save if we found anything new
+        if len(self.candidates) > getattr(self, '_last_saved_count', 0):
+            self._save_candidates()
         
         logger.info(f"  Completed {symbol} {timeframe}: {found} robust strategies found")
 

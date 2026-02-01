@@ -31,4 +31,4 @@ jobs:
       run: python DiscoveryEngine/run_tests.py
 
     - name: Run Live System Tests
-      run: pytest tests/
+      run: PYTHONPATH=. python -m pytest tests/

@@ -2,9 +2,14 @@
 Convert Discovery Results to Strategy Factory Candidates
 Supports both Stage 4 volume_analysis format AND final nnfx_candidates format.
 """
+import sys
 import json
 from pathlib import Path
 from datetime import datetime
+
+# Add project root to path to ensure imports work
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 
 def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
@@ -50,14 +55,13 @@ def convert_nnfx_candidate_to_strategy(result: dict, timeframe: str) -> dict:
             "atr_multiplier_tp": 1.0,
             "max_hold_candles": 50
         },
-        "discovery_bars_tested": result.get('bars_tested', 0),
         "discovery_score": metrics.get('robustness_score', 0.0),
-        "discovery_favorable_rate": is_metrics.get('favorable_rate', is_metrics.get('win_rate', 0.0)),  # Use new name, fallback to old
-        "discovery_signals": is_metrics.get('total_trades', 0),  # This is backtest trades, not discovery signals
+        "discovery_win_rate": is_metrics.get('win_rate', 0.0),
+        "discovery_trades": is_metrics.get('total_trades', 0),
         "discovery_pf": is_metrics.get('profit_factor', 0.0),
         "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
-
+    
     return strategy_config
 
 
@@ -73,7 +77,7 @@ def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
         "trigger": {
             "name": result['trigger']['name'],
             "params": result['trigger']['params'],
-            "signal_type": result['trigger'].get('signal_type', 'cross_zero')
+            "signal_type": "cross_zero"  # Default for triggers
         },
         "confirmation": {
             "name": result['confirmation']['name'],
@@ -98,14 +102,13 @@ def convert_stage4_to_strategy(result: dict, timeframe: str) -> dict:
             "atr_multiplier_tp": 1.0,
             "max_hold_candles": 50
         },
-        "discovery_bars_tested": result.get('bars_tested', 0),
         "discovery_score": score.get('average_score', 0.0),
-        "discovery_favorable_rate": score.get('favorable_rate', score.get('win_rate', 0.0)),  # Use new name, fallback to old
-        "discovery_signals": score.get('signal_count', 0),  # Correctly named now
+        "discovery_win_rate": score.get('win_rate', 0.0),
+        "discovery_trades": score.get('signal_count', 0),
         "discovery_pf": score.get('profit_factor', 0.0), # If present in stage 4
         "discovery_timestamp": result.get('timestamp', datetime.now().isoformat())
     }
-
+    
     return strategy_config
 
 
@@ -123,9 +126,8 @@ def convert_nnfx_candidates(input_file: str, output_file: str, timeframe: str, t
         metrics = r.get('metrics', {})
         is_metrics = metrics.get('is_metrics', {})
         
-        # Score = robustness * favorable_rate (higher is better)
-        favorable_rate = is_metrics.get('favorable_rate', is_metrics.get('win_rate', 0))  # Use new name, fallback to old
-        score = metrics.get('robustness_score', 0) * favorable_rate
+        # Score = robustness * win_rate (higher is better)
+        score = metrics.get('robustness_score', 0) * is_metrics.get('win_rate', 0)
         
         if sym not in best_per_symbol:
             best_per_symbol[sym] = []
@@ -153,8 +155,7 @@ def convert_nnfx_candidates(input_file: str, output_file: str, timeframe: str, t
         "strategies": strategies
     }
     
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2, default=str)
+    atomic_write_json(output_file, output, indent=2, default=str)
     
     print(f"Converted {len(strategies)} strategies ({len(best_per_symbol)} symbols) to {output_file}")
     return strategies
@@ -187,8 +188,7 @@ def convert_stage4(input_file: str, output_file: str, timeframe: str):
         "strategies": strategies
     }
     
-    with open(output_file, 'w') as f:
-        json.dump(output, f, indent=2, default=str)
+    atomic_write_json(output_file, output, indent=2, default=str)
     
     print(f"Converted {len(strategies)} strategies to {output_file}")
     return strategies

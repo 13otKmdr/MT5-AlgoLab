@@ -11,6 +11,7 @@ import json
 import logging
 import numpy as np
 import pandas as pd
+import itertools
 from pathlib import Path
 from typing import Dict, List, Tuple
 from datetime import datetime
@@ -23,9 +24,6 @@ from DiscoveryEngine.utils.timeframe_scaling import apply_timeframe_scaling
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("TriggerAnalyzer")
-
-# Minimum signals required for statistical significance
-MIN_SIGNALS = 30
 
 
 class TriggerAnalyzer:
@@ -103,7 +101,6 @@ class TriggerAnalyzer:
             logger.warning(f"  Could not fetch price data for {symbol}")
             return
 
-        effective_count = len(price_data)
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
@@ -132,11 +129,8 @@ class TriggerAnalyzer:
 
             ind_name = indicator_config['name']
             param_ranges = indicator_config.get('param_ranges', {})
-            signal_type = indicator_config.get('signal_type', 'cross_zero')
-            threshold = indicator_config.get('threshold', 0.0)
             
             logger.info(f"  Testing {ind_name}...")
-            logger.info(f"    Signal type: {signal_type}, Threshold: {threshold}")
             
             # Generate parameter combinations
             param_sets = self._generate_param_sets(param_ranges)
@@ -151,15 +145,12 @@ class TriggerAnalyzer:
                 try:
                     # Get indicator data
                     ind_data = self.client.get_indicator_data(
-                        symbol, timeframe, ind_name, params, effective_count,
-                        extend_with_historical=use_historical
+                        symbol, timeframe, ind_name, params, count
                     )
                     
                     if ind_data is None:
                         logger.warning(f"      Params {params}: Failed to fetch indicator data")
                         continue
-                    if len(ind_data) != len(close):
-                        logger.warning(f"      Params {params}: Indicator/price length mismatch ({len(ind_data)} vs {len(close)})")
                     
                     # Detect signals
                     signals = self._detect_signals(ind_data, indicator_config)
@@ -174,16 +165,12 @@ class TriggerAnalyzer:
                     score = self._score_signals(signals, close, high, low, forward_bars)
                     
                     if score['signal_count'] > 0:
-                        fav_rate = score.get('favorable_rate', 0)
-                        logger.info(f"      Signals: {score['signal_count']}, Score: {score['average_score']:.3f}, Favorable: {fav_rate:.1%}")
+                        logger.info(f"      Score: {score['average_score']:.3f} (WR: {score['win_rate']:.1%})")
                         result = {
                             'symbol': symbol,
                             'timeframe': timeframe,
-                            'bars_tested': len(price_data),
                             'indicator': ind_name,
                             'params': params,
-                            'signal_type': signal_type,
-                            'threshold': threshold,
                             'score': score,
                             'timestamp': datetime.now().isoformat()
                         }
@@ -216,27 +203,40 @@ class TriggerAnalyzer:
         """Generate all parameter combinations from ranges"""
         if not param_ranges:
             return [{}]
-        
-        # For now, simple implementation - just test min, mid, max of each range
-        param_sets = []
-        
-        keys = list(param_ranges.keys())
-        if len(keys) == 0:
-            return [{}]
-        
-        # Single parameter case
-        if len(keys) == 1:
-            key = keys[0]
-            range_def = param_ranges[key]
+
+        # Build value lists for each parameter
+        param_names = []
+        param_values = []
+
+        for param_name, range_def in param_ranges.items():
             if isinstance(range_def, list) and len(range_def) == 3:
                 min_val, max_val, step = range_def
-                for val in range(min_val, max_val + 1, step):
-                    param_sets.append({key: val})
-            return param_sets
-        
-        # TODO: Expand for multiple parameters (nested loops or itertools.product)
-        # For now, just return empty dict
-        return [{}]
+                # Heuristic: if step is reasonable for the range, treat as [start, end, step]
+                # Otherwise, treat as direct value list
+                if step > 0 and step <= (max_val - min_val):
+                    # Range format: [start, end, step]
+                    values = list(range(min_val, max_val + 1, step))
+                    param_names.append(param_name)
+                    param_values.append(values)
+                else:
+                    # Direct list (step too large or invalid)
+                    param_names.append(param_name)
+                    param_values.append(range_def)
+            elif isinstance(range_def, list):
+                # Direct list of values (e.g., [7, 14, 21] or [3, 5])
+                param_names.append(param_name)
+                param_values.append(range_def)
+
+        if not param_names:
+            return [{}]
+
+        # Use itertools.product to generate all combinations
+        param_sets = []
+        for combo in itertools.product(*param_values):
+            param_dict = dict(zip(param_names, combo))
+            param_sets.append(param_dict)
+
+        return param_sets
     
     def _detect_signals(self, data: np.ndarray, config: Dict) -> np.ndarray:
         """Detect long/short signals from indicator data"""
@@ -262,21 +262,18 @@ class TriggerAnalyzer:
         
         return signals
     
-    def _score_signals(self, signals: np.ndarray, close: np.ndarray,
+    def _score_signals(self, signals: np.ndarray, close: np.ndarray, 
                       high: np.ndarray, low: np.ndarray, forward_bars: int) -> Dict:
         """
         Score each signal based on forward-looking candle movement
-
-        Requires minimum 30 signals for statistical significance.
-
+        
         Returns:
             {
                 'signal_count': int,
                 'average_score': float,
-                'favorable_rate': float (% where favorable > adverse),
+                'win_rate': float,
                 'avg_duration': float,
-                'avg_magnitude': float,
-                'insufficient_data': bool
+                'avg_magnitude': float
             }
         """
         scores = []
@@ -340,53 +337,36 @@ class TriggerAnalyzer:
             })
         
         if not scores:
-            return {'signal_count': 0, 'average_score': 0, 'favorable_rate': 0, 'insufficient_data': True}
-
-        # Require minimum signals for statistical significance
-        if len(scores) < MIN_SIGNALS:
-            return {
-                'signal_count': len(scores),
-                'average_score': 0,
-                'favorable_rate': 0,
-                'insufficient_data': True,
-                'reason': f'Insufficient signals: {len(scores)} < {MIN_SIGNALS}'
-            }
-
+            return {'signal_count': 0, 'average_score': 0}
+        
         # Aggregate
         avg_score = np.mean([s['signal_score'] for s in scores])
-        favorable_rate = sum(1 for s in scores if s['signal_score'] > 0) / len(scores)
+        win_rate = sum(1 for s in scores if s['signal_score'] > 0) / len(scores)
         avg_duration = np.mean([s['duration_score'] for s in scores])
         avg_magnitude = np.mean([s['magnitude_pct'] for s in scores])
-
+        
         # Signal-weighted scores (favor indicators with more signals)
         # log-weighted: balanced approach - rewards more signals but not linearly
         signal_weighted_score = avg_score * np.log10(len(scores) + 1)
-        # opportunity_score: favorable_rate * signal_count - pure opportunity metric
-        opportunity_score = favorable_rate * len(scores)
+        # opportunity_score: win_rate * signal_count - pure opportunity metric
+        opportunity_score = win_rate * len(scores)
         # total_score: average_score * signal_count - total expected value
         total_score = avg_score * len(scores)
 
         return {
             'signal_count': len(scores),
             'average_score': avg_score,
-            'favorable_rate': favorable_rate,
+            'win_rate': win_rate,
             'avg_duration': avg_duration,
             'avg_magnitude': avg_magnitude,
             'signal_weighted_score': signal_weighted_score,
             'opportunity_score': opportunity_score,
-            'total_score': total_score,
-            'insufficient_data': False
+            'total_score': total_score
         }
     
     def _save_results(self):
-        def _json_default(obj):
-            # Convert numpy scalars to native python types
-            if hasattr(obj, "item"):
-                return obj.item()
-            return str(obj)
-
         with open(self.output_path, 'w') as f:
-            json.dump(self.results, f, indent=2, default=_json_default)
+            json.dump(self.results, f, indent=2, default=str)
 
 
 if __name__ == "__main__":

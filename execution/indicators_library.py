@@ -75,22 +75,35 @@ class IndicatorLibrary:
         return kama
     
     @staticmethod
+    def _wma(prices: np.ndarray, period: int) -> np.ndarray:
+        """Weighted Moving Average (Vectorized Helper)"""
+        # Vectorized implementation using convolution
+        weights = np.arange(1, period + 1)
+        w_sum = weights.sum()
+
+        # Convolve with reversed weights to match sliding window dot product
+        # mode='valid' returns N - K + 1 results
+        res = np.convolve(prices, weights[::-1], mode='valid') / w_sum
+
+        # Pad with NaNs at start to match rolling behavior
+        out = np.full_like(prices, np.nan, dtype=np.float64)
+        if len(out) >= period:
+            out[period-1:] = res
+
+        return out
+
+    @staticmethod
     def hull_ma(prices: np.ndarray, period: int = 14) -> np.ndarray:
         """Hull Moving Average"""
         half_period = int(period / 2)
         sqrt_period = int(np.sqrt(period))
         
-        wma_half = pd.Series(prices).rolling(half_period).apply(
-            lambda x: np.dot(x, np.arange(1, half_period + 1)) / np.arange(1, half_period + 1).sum()
-        ).values
-        wma_full = pd.Series(prices).rolling(period).apply(
-            lambda x: np.dot(x, np.arange(1, period + 1)) / np.arange(1, period + 1).sum()
-        ).values
+        wma_half = IndicatorLibrary._wma(prices, half_period)
+        wma_full = IndicatorLibrary._wma(prices, period)
         
         raw_hma = 2 * wma_half - wma_full
-        hma = pd.Series(raw_hma).rolling(sqrt_period).apply(
-            lambda x: np.dot(x, np.arange(1, sqrt_period + 1)) / np.arange(1, sqrt_period + 1).sum()
-        ).values
+        hma = IndicatorLibrary._wma(raw_hma, sqrt_period)
+
         return hma
     
     @staticmethod
@@ -103,7 +116,6 @@ class IndicatorLibrary:
     @staticmethod
     def t3(prices: np.ndarray, period: int = 5, vfactor: float = 0.7) -> np.ndarray:
         """T3 Moving Average"""
-        alpha = 2 / (period + 1)
         c1 = -vfactor ** 3
         c2 = 3 * vfactor ** 2 + 3 * vfactor ** 3
         c3 = -6 * vfactor ** 2 - 3 * vfactor - 3 * vfactor ** 3
@@ -389,17 +401,17 @@ class IndicatorLibrary:
         """Aroon Oscillator"""
         aroon_up = np.zeros(len(high))
         aroon_down = np.zeros(len(low))
-        
+
         for i in range(period, len(high)):
             high_window = high[i - period + 1:i + 1]
             low_window = low[i - period + 1:i + 1]
-            
+
             periods_since_high = period - 1 - np.argmax(high_window)
             periods_since_low = period - 1 - np.argmin(low_window)
-            
+
             aroon_up[i] = ((period - periods_since_high) / period) * 100
             aroon_down[i] = ((period - periods_since_low) / period) * 100
-        
+
         return aroon_up - aroon_down
     
     @staticmethod
@@ -467,9 +479,13 @@ class IndicatorLibrary:
         value = 2 * ((median - min_low) / (max_high - min_low + 1e-10) - 0.5)
         value = np.clip(value, -0.999, 0.999)
         
-        fisher = np.zeros(len(high))
-        for i in range(1, len(high)):
-            fisher[i] = 0.5 * np.log((1 + value[i]) / (1 - value[i])) + 0.5 * fisher[i-1]
+        # Vectorized calculation using EWM (replacing Python loop)
+        # term = ln((1+v)/(1-v))
+        term = np.full_like(value, np.nan, dtype=np.float64)
+        mask = ~np.isnan(value)
+        term[mask] = np.log((1 + value[mask]) / (1 - value[mask]))
+
+        fisher = pd.Series(term).ewm(alpha=0.5, adjust=False).mean().values
         
         return fisher
     
@@ -555,13 +571,18 @@ class IndicatorLibrary:
         trend = macd - np.roll(macd, 1)
         trend[np.isnan(trend)] = 0
         
-        # Simplified Explosion Signal
-        explosion = np.zeros_like(close)
-        for i in range(1, len(close)):
-            if abs(trend[i] * sensitivity) > dead_zone[i]:
-                explosion[i] = trend[i] * sensitivity
-            else:
-                explosion[i] = 0
+        # Simplified Explosion Signal (Vectorized)
+        explosion_val = trend * sensitivity
+
+        # Use np.where for vectorization
+        # Condition: abs(trend * sensitivity) > dead_zone
+        mask = np.abs(explosion_val) > dead_zone
+        explosion = np.where(mask, explosion_val, 0.0)
+
+        # Match original behavior: index 0 is always 0 (loop started at 1)
+        if len(explosion) > 0:
+            explosion[0] = 0.0
+
         return explosion
 
     @staticmethod
@@ -639,4 +660,3 @@ class IndicatorLibrary:
         # Convert to signal: above 50 = bullish (+1 equivalent), below 50 = bearish (-1 equivalent)
         # For cross_zero normalization, shift to -50 to +50 range
         return result - 50
-

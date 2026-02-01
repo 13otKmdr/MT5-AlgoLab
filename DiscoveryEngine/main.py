@@ -105,6 +105,33 @@ class DiscoveryEngine:
                 high_prices = price_data['high'].values
                 low_prices = price_data['low'].values
                 
+                # Pre-fetch confirmations to avoid redundant calculations in nested loop
+                processed_confirmations = []
+                for confirmation in confirmations:
+                    c_params = {}
+                    c_param_list = confirmation.get("parameters", [])
+                    c_name = confirmation["name"]
+
+                    # Map params list to dict based on indicator
+                    if c_name.upper() in ["RSI", "CCI", "MOMENTUM", "QQE", "AROON"]:
+                        c_params = {"period": c_param_list[0]} if c_param_list else {"period": 14}
+                    elif c_name.upper() == "STOCHASTIC":
+                        c_params = {"k_period": c_param_list[0]} if c_param_list else {"k_period": 14}
+
+                    c_buffer = self.mt5_client.get_indicator_data(
+                        symbol=symbol,
+                        timeframe=timeframe,
+                        name=c_name,
+                        params=c_params,
+                        count=data_count
+                    )
+
+                    if c_buffer is not None and len(c_buffer) > 0:
+                        processed_confirmations.append({
+                            "config": confirmation,
+                            "buffer": c_buffer
+                        })
+
                 for trigger in triggers:
                     # Get trigger buffer using get_indicator_data (handles Python indicators)
                     t_params = {}
@@ -130,28 +157,9 @@ class DiscoveryEngine:
                     if t_buffer is None or len(t_buffer) == 0:
                         continue
                         
-                    for confirmation in confirmations:
-                        # Get confirmation buffer using get_indicator_data
-                        c_params = {}
-                        c_param_list = confirmation.get("parameters", [])
-                        c_name = confirmation["name"]
-                        
-                        # Map params list to dict based on indicator
-                        if c_name.upper() in ["RSI", "CCI", "MOMENTUM", "QQE", "AROON"]:
-                            c_params = {"period": c_param_list[0]} if c_param_list else {"period": 14}
-                        elif c_name.upper() == "STOCHASTIC":
-                            c_params = {"k_period": c_param_list[0]} if c_param_list else {"k_period": 14}
-                        
-                        c_buffer = self.mt5_client.get_indicator_data(
-                            symbol=symbol,
-                            timeframe=timeframe,
-                            name=c_name,
-                            params=c_params,
-                            count=data_count
-                        )
-                        
-                        if c_buffer is None or len(c_buffer) == 0:
-                            continue
+                    for p_conf in processed_confirmations:
+                        confirmation = p_conf["config"]
+                        c_buffer = p_conf["buffer"]
                         
                         logger.info(f"Testing: {trigger['name']} + {confirmation['name']} on {symbol}")
                         
@@ -170,12 +178,12 @@ class DiscoveryEngine:
                         
                         # Run validation with advanced NNFX rules
                         result = self.validator.test_strategy_combination(
-                            trigger_buffer=t_buffer.tolist(),
-                            confirmation_buffer=c_buffer.tolist(),
-                            price_buffer=close_prices.tolist(),
+                            trigger_buffer=t_buffer,
+                            confirmation_buffer=c_buffer,
+                            price_buffer=close_prices,
                             trigger_config=trigger.get("config", {}),
                             confirmation_config=confirmation.get("config", {}),
-                            baseline_buffer=baseline_buffer.tolist() if baseline_buffer is not None else None,
+                            baseline_buffer=baseline_buffer,
                             use_one_candle_rule=self.use_one_candle_rule,
                             use_bridge_too_far=self.use_bridge_too_far
                         )

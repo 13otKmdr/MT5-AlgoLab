@@ -37,33 +37,6 @@ def build_portfolio_config(backtest_file: str, output_dir: str):
     logger.info(f"SELECTING BEST STRATEGIES ({timeframe})")
     logger.info("-" * 50)
     
-    for symbol, candidates in strategies_by_symbol.items():
-        # Sort by Total Pips (primary) and Profit Factor (secondary)
-        # Note: 'results' in backtest output are already sorted by Pips, but let's be safe
-        candidates.sort(key=lambda x: (x['total_pips'], x['profit_factor']), reverse=True)
-        
-        best = candidates[0]
-        
-        # Only select if it has positive profit (sanity check)
-        if best['total_pips'] > 0:
-            # We need to reconstruct the full strategy config config expected by the executor
-            # The backtest result has flattened fields, we need to map them back?
-            # Wait, the backtest result doesn't have the FULL config (params etc) for *re-execution*?
-            # It has 'trigger', 'exit' names, 'exit_params'.
-            # It misses 'confirmation' params, 'baseline' params, 'volume' params.
-            # 
-            # We need to map back to the 'strategies' source list in the input file?
-            # actually, run_batch_backtest saves 'results' with some metadata, but maybe not ALL params.
-            # Let me check run_batch_backtest.py...
-            # best_result = { ... 'trigger': strat_config['trigger']['name'] ... }
-            # It DOES NOT save the full params in the result list.
-            #
-            # FIX: We need to match the winner back to the input 'strategies' list to get the full config.
-            pass 
-        else:
-            logger.warning(f"Skipping {symbol}: Best strategy has negative pips ({best['total_pips']:.1f})")
-            continue
-
     # RELOAD Source Candidates to get full params
     # The backtest file *contains* the source candidates data? No.
     # run_batch_backtest saves:
@@ -109,6 +82,7 @@ def build_portfolio_config(backtest_file: str, output_dir: str):
         best = candidates[0]
         
         if best['total_pips'] <= 0:
+            logger.warning(f"Skipping {symbol}: Best strategy has negative pips ({best['total_pips']:.1f})")
             continue
             
         # Match with source
