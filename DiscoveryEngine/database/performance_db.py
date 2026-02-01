@@ -228,3 +228,106 @@ class StrategyPerformanceDB:
             logger.error(f"Failed to record daily snapshot: {e}")
             self.conn.rollback()
             return None
+
+    def record_backtest(self, backtest: Dict) -> Optional[int]:
+        """
+        Record a backtest result for a strategy
+
+        Args:
+            backtest: Dictionary containing backtest data with keys:
+                - strategy_id (int): Strategy identifier
+                - strategy_name (str): Strategy name
+                - symbol (str): Trading symbol
+                - timeframe (str): Timeframe
+                - backtest_date (date or str): Date of the backtest
+                - backtest_config (dict, optional): Backtest configuration parameters
+                - total_trades (int): Total number of trades
+                - winning_trades (int, optional): Number of winning trades
+                - losing_trades (int, optional): Number of losing trades
+                - win_rate (float): Win rate percentage
+                - average_win (float, optional): Average win amount
+                - average_loss (float, optional): Average loss amount
+                - profit_factor (float, optional): Profit factor
+                - expectancy (float, optional): Expectancy
+                - edge_score (float, optional): Edge score
+                - sharpe_ratio (float, optional): Sharpe ratio
+                - max_drawdown (float, optional): Maximum drawdown
+                - max_drawdown_pct (float, optional): Maximum drawdown percentage
+                - max_consecutive_wins (int, optional): Maximum consecutive wins
+                - max_consecutive_losses (int, optional): Maximum consecutive losses
+                - total_pnl (float, optional): Total PnL
+                - is_isomorphic (bool, optional): Whether IS validation passed
+                - is_os_verified (bool, optional): Whether OS validation passed
+                - monte_carlo_pass (bool, optional): Whether Monte Carlo passed
+
+        Returns:
+            Backtest ID if successful, None otherwise
+        """
+        try:
+            # Convert date to string if needed
+            backtest_date = backtest.get('backtest_date') or backtest.get('date')
+            if isinstance(backtest_date, datetime):
+                backtest_date = backtest_date.date()
+            if hasattr(backtest_date, 'isoformat'):
+                backtest_date = backtest_date.isoformat()
+            elif not isinstance(backtest_date, str):
+                backtest_date = str(backtest_date)
+
+            now = datetime.now().isoformat()
+
+            # Serialize backtest_config to JSON if it's a dict
+            backtest_config = backtest.get('backtest_config')
+            if isinstance(backtest_config, dict):
+                backtest_config = json.dumps(backtest_config)
+            elif backtest_config is None:
+                backtest_config = None
+
+            # Insert or replace backtest result
+            self.cursor.execute("""
+                INSERT OR REPLACE INTO backtest_results (
+                    strategy_id, strategy_name, symbol, timeframe, backtest_date,
+                    backtest_config, total_trades, winning_trades, losing_trades,
+                    win_rate, average_win, average_loss, profit_factor, expectancy,
+                    edge_score, sharpe_ratio, max_drawdown, max_drawdown_pct,
+                    max_consecutive_wins, max_consecutive_losses, total_pnl,
+                    is_isomorphic, is_os_verified, monte_carlo_pass,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                backtest.get('strategy_id'),
+                backtest.get('strategy_name', ''),
+                backtest.get('symbol', ''),
+                backtest.get('timeframe', ''),
+                backtest_date,
+                backtest_config,
+                backtest.get('total_trades', 0),
+                backtest.get('winning_trades'),
+                backtest.get('losing_trades'),
+                backtest.get('win_rate', 0.0),
+                backtest.get('average_win'),
+                backtest.get('average_loss'),
+                backtest.get('profit_factor'),
+                backtest.get('expectancy'),
+                backtest.get('edge_score'),
+                backtest.get('sharpe_ratio'),
+                backtest.get('max_drawdown'),
+                backtest.get('max_drawdown_pct'),
+                backtest.get('max_consecutive_wins'),
+                backtest.get('max_consecutive_losses'),
+                backtest.get('total_pnl', 0.0),
+                1 if backtest.get('is_isomorphic') else 0,
+                1 if backtest.get('is_os_verified') else 0,
+                1 if backtest.get('monte_carlo_pass') else 0,
+                now,
+                now
+            ))
+
+            self.conn.commit()
+            backtest_id = self.cursor.lastrowid
+            logger.info(f"Recorded backtest for strategy {backtest.get('strategy_id')} on {backtest_date}")
+            return backtest_id
+
+        except Exception as e:
+            logger.error(f"Failed to record backtest: {e}")
+            self.conn.rollback()
+            return None
