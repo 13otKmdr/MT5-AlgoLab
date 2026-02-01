@@ -1,17 +1,17 @@
 {
   "active": true,
-  "spec": "004-deprecated-script-cleanup",
-  "state": "building",
+  "spec": "016-complete-multi-broker-symbol-normalization",
+  "state": "planning",
   "subtasks": {
-    "completed": 8,
-    "total": 10,
+    "completed": 0,
+    "total": 0,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Documentation Verification",
+    "current": "Configuration & Normalization Layer",
     "id": null,
-    "total": 2
+    "total": 3
   },
   "workers": {
     "active": 0,
@@ -19,7 +19,7 @@
   },
   "session": {
     "number": 2,
-    "started_at": "2026-02-01T05:53:46.741554"
+    "started_at": "2026-02-01T06:35:35.097652"
   },
-  "last_update": "2026-02-01T06:00:25.995670"
+  "last_update": "2026-02-01T06:44:31.345777"
 }
