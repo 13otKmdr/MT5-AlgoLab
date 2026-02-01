@@ -331,3 +331,70 @@ class StrategyPerformanceDB:
             logger.error(f"Failed to record backtest: {e}")
             self.conn.rollback()
             return None
+
+    def get_historical_performance(self, strategy_id: Optional[int] = None,
+                                   days: int = 30,
+                                   data_type: str = "snapshots") -> List[Dict]:
+        """
+        Retrieve historical performance data for a strategy
+
+        Args:
+            strategy_id: Strategy identifier (None for all strategies)
+            days: Number of days to look back (30, 90, 180, etc.)
+            data_type: Type of data to retrieve ("snapshots" or "backtests")
+
+        Returns:
+            List of performance dictionaries ordered by date descending
+        """
+        try:
+            # Validate data_type parameter
+            if data_type not in ["snapshots", "backtests"]:
+                logger.warning(f"Invalid data_type '{data_type}', defaulting to 'snapshots'")
+                data_type = "snapshots"
+
+            # Select table and date column based on data_type
+            if data_type == "snapshots":
+                table = "strategy_snapshots"
+                date_col = "snapshot_date"
+            else:
+                table = "backtest_results"
+                date_col = "backtest_date"
+
+            # Build query with optional strategy_id filter
+            if strategy_id is not None:
+                query = f"""
+                    SELECT * FROM {table}
+                    WHERE strategy_id = ?
+                    AND date({date_col}) >= date('now', '-{days} days')
+                    ORDER BY {date_col} DESC
+                """
+                self.cursor.execute(query, (strategy_id,))
+            else:
+                query = f"""
+                    SELECT * FROM {table}
+                    WHERE date({date_col}) >= date('now', '-{days} days')
+                    ORDER BY {date_col} DESC
+                """
+                self.cursor.execute(query)
+
+            # Fetch results and convert to dictionaries
+            columns = [desc[0] for desc in self.cursor.description]
+            results = []
+
+            for row in self.cursor.fetchall():
+                record = dict(zip(columns, row))
+                # Parse JSON fields for backtest results
+                if data_type == "backtests" and record.get("backtest_config"):
+                    try:
+                        record["backtest_config"] = json.loads(record["backtest_config"])
+                    except (json.JSONDecodeError, TypeError):
+                        # Keep as string if JSON parsing fails
+                        pass
+                results.append(record)
+
+            logger.info(f"Retrieved {len(results)} {data_type} for strategy {strategy_id} over last {days} days")
+            return results
+
+        except Exception as e:
+            logger.error(f"Failed to get historical performance: {e}")
+            return []
