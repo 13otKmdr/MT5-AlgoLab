@@ -9,7 +9,16 @@ Catalog of all scripts in the `execution/` directory.
 | `score_instruments.py` | Rank instruments by tradability metrics | `python score_instruments.py --top 20` |
 | `discovery_engine.py` | Test indicator combinations via backtesting | `python discovery_engine.py --symbol EURUSD --timeframe H1` |
 | `optimizer.py` | Fine-tune indicator parameters with walk-forward | `python optimizer.py --symbol EURUSD --indicators EMA RSI` |
-| `run_pipeline.py` | Execute full discovery-to-optimization pipeline | `python run_pipeline.py --top-n 10 --timeframes H1 H4` |
+
+## Workflow
+
+The FTMO-Discovery system follows this sequence:
+
+1. **Health Check** → Verify MT5 connectivity
+2. **Symbol Scan** → Discover available FTMO symbols
+3. **Instrument Scoring** → Rank by tradability metrics
+4. **Discovery** → Test indicator combinations on top instruments
+5. **Optimization** → Fine-tune parameters with walk-forward validation
 
 ## Script Dependencies
 
@@ -19,7 +28,6 @@ scan_ftmo_symbols.py   (standalone)
 score_instruments.py   -> requires scan_ftmo_symbols.py output
 discovery_engine.py    (standalone, but best after scoring)
 optimizer.py           -> requires discovery_engine.py functions
-run_pipeline.py        -> orchestrates all above scripts
 ```
 
 ## Common Flags
@@ -28,3 +36,10 @@ run_pipeline.py        -> orchestrates all above scripts
 - `--test-mode` - Run with limited combinations (faster)
 - `--symbol X` - Target specific symbol
 - `--timeframe X` - Target specific timeframe (M5, M15, H1, H4, D1)
+
+## Note
+
+This is a standalone FTMO-specific discovery build. For the main NNFX discovery pipeline, use `run_discovery.py` from the parent repository.
+
+---
+*Last Updated: 2026-02-01*
