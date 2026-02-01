@@ -215,7 +215,12 @@ class TriggerAnalyzer:
                 # Otherwise, treat as direct value list
                 if step > 0 and step <= (max_val - min_val):
                     # Range format: [start, end, step]
-                    values = list(range(min_val, max_val + 1, step))
+                    if isinstance(min_val, int) and isinstance(max_val, int) and isinstance(step, int):
+                        values = list(range(min_val, max_val + 1, step))
+                    else:
+                        # Handle floats using np.arange (include endpoint)
+                        # np.arange excludes endpoint, so add small epsilon or step
+                        values = np.arange(min_val, max_val + step/1000, step).tolist()
                     param_names.append(param_name)
                     param_values.append(values)
                 else:
@@ -276,6 +281,13 @@ class TriggerAnalyzer:
                 'avg_magnitude': float
             }
         """
+        if forward_bars <= 0:
+            return {
+                'signal_count': 0, 'average_score': 0, 'win_rate': 0,
+                'avg_duration': 0, 'avg_magnitude': 0,
+                'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0
+            }
+
         scores = []
         
         for i in range(len(signals) - forward_bars):

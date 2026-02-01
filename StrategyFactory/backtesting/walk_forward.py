@@ -23,7 +23,8 @@ class WalkForwardAnalyzer:
         train_size_bars: int = 500,
         test_size_bars: int = 200,
         step_bars: int = 100,
-        min_windows: int = 3
+        min_windows: int = 3,
+        threshold_pct: float = 0.3
     ):
         """
         Initialize walk-forward analyzer with window parameters
@@ -33,11 +34,13 @@ class WalkForwardAnalyzer:
             test_size_bars: Number of bars to use for out-of-sample testing
             step_bars: Number of bars to step forward for each window
             min_windows: Minimum number of windows required for valid analysis
+            threshold_pct: Percentage threshold for degradation detection
         """
         self.train_size_bars = train_size_bars
         self.test_size_bars = test_size_bars
         self.step_bars = step_bars
         self.min_windows = min_windows
+        self.threshold_pct = threshold_pct
 
         # Validate parameters
         if train_size_bars <= 0:
@@ -220,18 +223,21 @@ class WalkForwardAnalyzer:
     def detect_degradation(
         self,
         window_results: List[Dict[str, Any]],
-        threshold_pct: float = 0.3
+        threshold_pct: Optional[float] = None
     ) -> Dict[str, Any]:
         """
         Detect performance degradation across walk-forward windows
 
         Args:
             window_results: List of results from each window
-            threshold_pct: Percentage threshold for degradation warning (0.3 = 30%)
+            threshold_pct: Percentage threshold for degradation warning (0.3 = 30%).
+                           If None, uses self.threshold_pct.
 
         Returns:
             Dictionary with degradation analysis
         """
+        if threshold_pct is None:
+            threshold_pct = self.threshold_pct
         if len(window_results) < 2:
             return {
                 'has_degradation': False,
