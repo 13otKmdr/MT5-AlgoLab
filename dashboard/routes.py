@@ -142,7 +142,9 @@ def check_dashboard_health():
     """
     checks = {
         'state_file': False,
-        'dashboard_dir': False
+        'dashboard_dir': False,
+        'mt5_connected': False,
+        'collector_running': False
     }
 
     # Check if dashboard state file exists
@@ -152,10 +154,47 @@ def check_dashboard_health():
     # Check if dashboard directory exists
     checks['dashboard_dir'] = os.path.exists("dashboard")
 
-    all_healthy = all(checks.values())
+    # Check MT5 connection and collector status from state file
+    if checks['state_file']:
+        try:
+            state_data = load_state_data()
+            if state_data:
+                # Check collector status
+                collector_status = state_data.get('collector_status', {})
+                checks['collector_running'] = collector_status.get('running', False)
+
+                # Check if MT5 is connected (based on last update being recent)
+                last_update = state_data.get('last_update')
+                if last_update:
+                    from datetime import datetime, timedelta
+                    try:
+                        last_update_time = datetime.fromisoformat(last_update)
+                        # Consider MT5 connected if last update was within 30 seconds
+                        checks['mt5_connected'] = (datetime.now() - last_update_time) < timedelta(seconds=30)
+                    except:
+                        checks['mt5_connected'] = False
+        except Exception as e:
+            logger.error(f"Error checking MT5 connection status: {e}")
+
+    # Determine overall health status
+    # - healthy: All basic checks pass (dashboard itself is working)
+    # - degraded: Dashboard running but MT5 not connected or collector not running
+    # - unhealthy: Critical failures (state file missing, dashboard dir missing)
+
+    basic_healthy = checks['state_file'] and checks['dashboard_dir']
+    data_healthy = checks['mt5_connected'] and checks['collector_running']
+
+    if not basic_healthy:
+        overall_status = 'unhealthy'
+    elif not data_healthy:
+        overall_status = 'degraded'
+    else:
+        overall_status = 'healthy'
 
     return {
-        'status': 'healthy' if all_healthy else 'unhealthy',
+        'status': overall_status,
+        'mt5_connected': checks['mt5_connected'],
+        'collector_running': checks['collector_running'],
         'checks': checks
     }
 
