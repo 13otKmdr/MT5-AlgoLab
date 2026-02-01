@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-27T05:33:31.366898",
+  "generated": "2026-01-27T13:49:13.530502",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_commodities_H4.json",
   "timeframe": "H4",
   "count": 3,
@@ -43,7 +43,9 @@
       },
       "discovery_score": 2.45943675755594,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T05:33:30.830732"
+      "discovery_trades": 2,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T13:49:11.845530"
     },
     {
       "symbol": "XAUJ26.sim",
@@ -84,7 +86,9 @@
       },
       "discovery_score": 6.646520411552838,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T05:33:30.913875"
+      "discovery_trades": 2,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T13:49:11.943536"
     },
     {
       "symbol": "USOILH26.sim",
@@ -123,7 +127,9 @@
       },
       "discovery_score": 3.047704320861071,
       "discovery_win_rate": 0.6666666666666666,
-      "discovery_timestamp": "2026-01-27T05:33:30.996255"
+      "discovery_trades": 3,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-27T13:49:12.025019"
     }
   ]
 }

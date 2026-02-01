@@ -11,6 +11,7 @@ import json
 import logging
 import numpy as np
 import pandas as pd
+import itertools
 from pathlib import Path
 from typing import Dict, List, Tuple
 from datetime import datetime
@@ -202,27 +203,40 @@ class TriggerAnalyzer:
         """Generate all parameter combinations from ranges"""
         if not param_ranges:
             return [{}]
-        
-        # For now, simple implementation - just test min, mid, max of each range
-        param_sets = []
-        
-        keys = list(param_ranges.keys())
-        if len(keys) == 0:
-            return [{}]
-        
-        # Single parameter case
-        if len(keys) == 1:
-            key = keys[0]
-            range_def = param_ranges[key]
+
+        # Build value lists for each parameter
+        param_names = []
+        param_values = []
+
+        for param_name, range_def in param_ranges.items():
             if isinstance(range_def, list) and len(range_def) == 3:
                 min_val, max_val, step = range_def
-                for val in range(min_val, max_val + 1, step):
-                    param_sets.append({key: val})
-            return param_sets
-        
-        # TODO: Expand for multiple parameters (nested loops or itertools.product)
-        # For now, just return empty dict
-        return [{}]
+                # Heuristic: if step is reasonable for the range, treat as [start, end, step]
+                # Otherwise, treat as direct value list
+                if step > 0 and step <= (max_val - min_val):
+                    # Range format: [start, end, step]
+                    values = list(range(min_val, max_val + 1, step))
+                    param_names.append(param_name)
+                    param_values.append(values)
+                else:
+                    # Direct list (step too large or invalid)
+                    param_names.append(param_name)
+                    param_values.append(range_def)
+            elif isinstance(range_def, list):
+                # Direct list of values (e.g., [7, 14, 21] or [3, 5])
+                param_names.append(param_name)
+                param_values.append(range_def)
+
+        if not param_names:
+            return [{}]
+
+        # Use itertools.product to generate all combinations
+        param_sets = []
+        for combo in itertools.product(*param_values):
+            param_dict = dict(zip(param_names, combo))
+            param_sets.append(param_dict)
+
+        return param_sets
     
     def _detect_signals(self, data: np.ndarray, config: Dict) -> np.ndarray:
         """Detect long/short signals from indicator data"""

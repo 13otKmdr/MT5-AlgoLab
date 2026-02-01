@@ -1,38 +1,38 @@
 {
-  "generated": "2026-01-27T05:33:15.974272",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_commodities_H1.json",
+  "generated": "2026-01-28T04:26:19.579680",
+  "source": "c:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_commodities_H1.json",
   "timeframe": "H1",
-  "count": 3,
+  "count": 2,
   "strategies": [
     {
-      "symbol": "XAUG26.sim",
+      "symbol": "XAUJ26.sim",
       "timeframe": "H1",
       "trigger": {
         "name": "Aroon",
         "params": {
-          "period": 23
+          "period": 20
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "QQE",
+        "name": "TRIX",
         "params": {
-          "period": 16
+          "period": 13
         },
-        "signal_type": "threshold",
-        "threshold": 50
+        "signal_type": "cross_zero",
+        "threshold": 0.0
       },
       "baseline": {
-        "name": "SMA",
+        "name": "VWMA",
         "params": {
           "period": 50
         }
       },
       "volume": {
-        "name": "ADX",
+        "name": "OBV",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 25
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -41,24 +41,27 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 1.5721436405254192,
+      "discovery_bars_tested": 11394,
+      "discovery_score": 9.719096810090043,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T05:33:15.335240"
+      "discovery_trades": 1,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-28T04:26:18.915708"
     },
     {
-      "symbol": "XAUJ26.sim",
+      "symbol": "USOILH26.sim",
       "timeframe": "H1",
       "trigger": {
-        "name": "Aroon",
+        "name": "WilliamsR",
         "params": {
-          "period": 24
+          "period": 26
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "TRIX",
+        "name": "CCI",
         "params": {
-          "period": 15
+          "period": 14
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
@@ -70,10 +73,10 @@
         }
       },
       "volume": {
-        "name": "ADX",
+        "name": "WAE",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 25
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -82,48 +85,12 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 3.6497687414494724,
+      "discovery_bars_tested": 11333,
+      "discovery_score": 0.36964820121788444,
       "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T05:33:15.443799"
-    },
-    {
-      "symbol": "USOILH26.sim",
-      "timeframe": "H1",
-      "trigger": {
-        "name": "SchaffTrendCycle",
-        "params": {},
-        "signal_type": "cross_zero"
-      },
-      "confirmation": {
-        "name": "MFI",
-        "params": {
-          "period": 22
-        },
-        "signal_type": "cross_level",
-        "threshold": 50
-      },
-      "baseline": {
-        "name": "SMA",
-        "params": {
-          "period": 50
-        }
-      },
-      "volume": {
-        "name": "ADX",
-        "params": {},
-        "signal_type": "threshold",
-        "threshold": 25
-      },
-      "exit": null,
-      "risk": {
-        "atr_period": 14,
-        "atr_multiplier_sl": 1.5,
-        "atr_multiplier_tp": 1.0,
-        "max_hold_candles": 50
-      },
-      "discovery_score": 2.244937338823172,
-      "discovery_win_rate": 0.8333333333333334,
-      "discovery_timestamp": "2026-01-27T05:33:15.549467"
+      "discovery_trades": 1,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-28T04:26:19.087758"
     }
   ]
 }

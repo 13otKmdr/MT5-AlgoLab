@@ -1,0 +1,94 @@
+{
+    "portfolio_name": "H4_FourStrategy_Portfolio",
+    "description": "Production portfolio with 4 validated H4 strategies",
+    "version": "1.0.0",
+    "created": "2026-01-31",
+    "strategies": [
+        {
+            "config_file": "strategies/eurcad_h4.json",
+            "enabled": true,
+            "priority": 1,
+            "notes": "Best performer - Sharpe 10.5"
+        },
+        {
+            "config_file": "strategies/usdmxn_h4.json",
+            "enabled": true,
+            "priority": 2,
+            "notes": "Second best - Sharpe 4.56"
+        },
+        {
+            "config_file": "strategies/nzdusd_h4.json",
+            "enabled": true,
+            "priority": 3,
+            "notes": "Solid performer - Sharpe 2.89"
+        },
+        {
+            "config_file": "strategies/nzdjpy_h4.json",
+            "enabled": true,
+            "priority": 4,
+            "notes": "Conservative - Sharpe 0.76"
+        }
+    ],
+    "global_settings": {
+        "timeframe": "H4",
+        "news_filter_enabled": true,
+        "trading_hours": {
+            "enabled": false,
+            "start_utc": "00:00",
+            "end_utc": "23:59"
+        },
+        "max_concurrent_positions": 4,
+        "max_daily_trades": 8
+    },
+    "risk_management": {
+        "risk_per_trade_pct": 2.0,
+        "max_portfolio_risk_pct": 6.0,
+        "max_exposure_per_currency_pct": 6.0,
+        "max_correlated_positions": 2,
+        "emergency_stop": {
+            "enabled": true,
+            "daily_loss_limit_pct": 5.0,
+            "weekly_loss_limit_pct": 10.0
+        }
+    },
+    "currency_exposure_tracking": {
+        "USD": [
+            "NZDUSD",
+            "NZDJPY",
+            "USDMXN"
+        ],
+        "NZD": [
+            "NZDUSD",
+            "NZDJPY"
+        ],
+        "EUR": [
+            "EURCAD"
+        ],
+        "CAD": [
+            "EURCAD"
+        ],
+        "JPY": [
+            "NZDJPY"
+        ],
+        "MXN": [
+            "USDMXN"
+        ]
+    },
+    "portfolio_statistics": {
+        "total_strategies": 4,
+        "average_sharpe_ratio": 4.68,
+        "average_win_rate": 0.633,
+        "average_profit_factor": 2.24,
+        "total_backtest_trades": 115,
+        "min_account_balance": 25000,
+        "recommended_account_balance": 50000
+    },
+    "deployment_notes": [
+        "All strategies use H4 timeframe - check symbols every 4 hours",
+        "USD exposure is high (3 strategies) - monitor currency limits carefully",
+        "News filter is enabled globally - ensure news feed is configured",
+        "All strategies have zero Monte Carlo risk of ruin",
+        "EURCAD and USDMXN use HullMA baseline (faster trend detection)",
+        "NZDUSD and NZDJPY use SMA baseline (smoother trend detection)"
+    ]
+}

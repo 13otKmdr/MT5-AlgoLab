@@ -1,5 +1,4 @@
 Simulated Trading – Commodities
-	•	XAUG26.sim
 	•	XAUJ26.sim
 	•	USOILH26.sim
 
