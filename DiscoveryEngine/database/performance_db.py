@@ -7,6 +7,7 @@ import json
 from typing import Dict, List, Optional
 from datetime import datetime
 import logging
+from statistics import mean
 
 logger = logging.getLogger(__name__)
 
@@ -567,3 +568,218 @@ class StrategyPerformanceDB:
         except Exception as e:
             logger.error(f"Failed to compare live vs backtest for strategy {strategy_id}: {e}")
             return None
+
+    def detect_degradation(self, strategy_id: int,
+                          lookback_days: int = 90,
+                          rolling_window: int = 30,
+                          sharpe_threshold: float = 0.5,
+                          winrate_threshold: float = 5.0) -> Optional[Dict]:
+        """
+        Detect strategy performance degradation using rolling metrics
+
+        Analyzes historical performance data to identify declining trends in
+        Sharpe ratio and win rate. Compares recent performance against
+        historical baseline.
+
+        Args:
+            strategy_id: Strategy identifier to analyze
+            lookback_days: Total period to analyze (default: 90 days)
+            rolling_window: Window size for rolling calculations (default: 30 days)
+            sharpe_threshold: Sharpe ratio decline threshold (default: 0.5)
+            winrate_threshold: Win rate decline threshold in % (default: 5.0%)
+
+        Returns:
+            Dictionary containing:
+                - strategy_id (int): Strategy identifier
+                - strategy_name (str): Strategy name
+                - analysis_period (dict): Period details (lookback_days, rolling_window)
+                - data_points (int): Number of snapshots analyzed
+                - baseline (dict): Historical baseline metrics
+                - recent (dict): Recent performance metrics
+                - degradation_detected (bool): Whether degradation is detected
+                - metrics (dict): Detailed metric comparisons:
+                    - sharpe_ratio_change (float): Recent - Baseline Sharpe
+                    - win_rate_change (float): Recent - Baseline win rate (%)
+                    - sharpe_decline_pct (float): Sharpe decline as percentage
+                    - win_rate_decline_pct (float): Win rate decline as percentage
+                - alerts (list): List of alert strings for detected issues
+                - recommendations (list): List of actionable recommendations
+            Returns None if insufficient data
+        """
+        try:
+            # Get historical snapshots
+            snapshots = self.get_historical_performance(
+                strategy_id=strategy_id,
+                days=lookback_days,
+                data_type="snapshots"
+            )
+
+            # Sort by date ascending for time series analysis
+            snapshots = sorted(snapshots, key=lambda x: x.get('snapshot_date', ''))
+
+            # Check minimum data requirements
+            min_data_points = max(rolling_window, 10)  # At least rolling_window or 10 points
+            if len(snapshots) < min_data_points:
+                logger.warning(
+                    f"Insufficient data for degradation detection: "
+                    f"{len(snapshots)} snapshots (need at least {min_data_points})"
+                )
+                return None
+
+            # Extract metrics arrays
+            sharpe_ratios = []
+            win_rates = []
+            dates = []
+
+            for snap in snapshots:
+                # Handle None values
+                sharpe = snap.get('sharpe_ratio')
+                win_rate = snap.get('win_rate')
+
+                # Skip records with missing critical metrics
+                if sharpe is None or win_rate is None:
+                    continue
+
+                sharpe_ratios.append(float(sharpe) if sharpe else 0.0)
+                win_rates.append(float(win_rate) if win_rate else 0.0)
+                dates.append(snap.get('snapshot_date'))
+
+            # Check if we still have enough data after filtering
+            if len(sharpe_ratios) < min_data_points:
+                logger.warning(
+                    f"Insufficient valid data after filtering: "
+                    f"{len(sharpe_ratios)} valid snapshots"
+                )
+                return None
+
+            # Calculate baseline (first half of data)
+            split_point = len(sharpe_ratios) // 2
+            baseline_sharpe = mean(sharpe_ratios[:split_point])
+            baseline_winrate = mean(win_rates[:split_point])
+
+            # Calculate recent performance (last rolling_window points)
+            recent_start = max(0, len(sharpe_ratios) - rolling_window)
+            recent_sharpe = mean(sharpe_ratios[recent_start:])
+            recent_winrate = mean(win_rates[recent_start:])
+
+            # Calculate changes
+            sharpe_change = recent_sharpe - baseline_sharpe
+            winrate_change = recent_winrate - baseline_winrate
+
+            # Calculate percentage declines
+            sharpe_decline_pct = 0.0
+            if baseline_sharpe > 0:
+                sharpe_decline_pct = (sharpe_change / baseline_sharpe) * 100
+
+            winrate_decline_pct = 0.0
+            if baseline_winrate > 0:
+                winrate_decline_pct = (winrate_change / baseline_winrate) * 100
+
+            # Detect degradation
+            sharpe_degraded = sharpe_change < -sharpe_threshold
+            winrate_degraded = winrate_change < -winrate_threshold
+            degradation_detected = sharpe_degraded or winrate_degraded
+
+            # Build alerts list
+            alerts = []
+            if sharpe_degraded:
+                alerts.append(
+                    f"⚠️ Sharpe ratio declined by {abs(sharpe_change):.2f} "
+                    f"({abs(sharpe_decline_pct):.1f}%) - "
+                    f"from {baseline_sharpe:.2f} to {recent_sharpe:.2f}"
+                )
+
+            if winrate_degraded:
+                alerts.append(
+                    f"⚠️ Win rate declined by {abs(winrate_change):.1f}% "
+                    f"({abs(winrate_decline_pct):.1f}%) - "
+                    f"from {baseline_winrate:.1f}% to {recent_winrate:.1f}%"
+                )
+
+            if not degradation_detected:
+                alerts.append("✅ No significant degradation detected")
+
+            # Generate recommendations
+            recommendations = []
+            if degradation_detected:
+                if sharpe_degraded and winrate_degraded:
+                    recommendations.append(
+                        "🚨 CRITICAL: Both Sharpe ratio and win rate degrading. "
+                        "Consider pausing this strategy immediately."
+                    )
+                elif sharpe_degraded:
+                    recommendations.append(
+                        "⚡ Sharpe ratio declining. Monitor risk-adjusted returns "
+                        "and consider position sizing adjustments."
+                    )
+                elif winrate_degraded:
+                    recommendations.append(
+                        "📉 Win rate declining. Review market conditions and "
+                        "strategy parameters before opening new positions."
+                    )
+
+                # Additional recommendations based on severity
+                if abs(sharpe_decline_pct) > 50:
+                    recommendations.append(
+                        "🔴 SEVERE: Sharpe ratio decline > 50%. Strongly recommend "
+                        "removing from live trading portfolio."
+                    )
+                elif abs(winrate_decline_pct) > 30:
+                    recommendations.append(
+                        "🟠 HIGH: Win rate decline > 30%. Review strategy logic "
+                        "and market regime compatibility."
+                    )
+            else:
+                recommendations.append(
+                    "✅ Strategy performance stable within acceptable thresholds. "
+                    "Continue normal monitoring."
+                )
+
+            # Get strategy name
+            strategy_name = snapshots[0].get('strategy_name', 'Unknown')
+
+            # Build result
+            result = {
+                "strategy_id": strategy_id,
+                "strategy_name": strategy_name,
+                "analysis_period": {
+                    "lookback_days": lookback_days,
+                    "rolling_window": rolling_window,
+                    "data_points": len(sharpe_ratios),
+                    "date_range": {
+                        "start": dates[0] if dates else None,
+                        "end": dates[-1] if dates else None
+                    }
+                },
+                "baseline": {
+                    "sharpe_ratio": round(float(baseline_sharpe), 3),
+                    "win_rate": round(float(baseline_winrate), 2)
+                },
+                "recent": {
+                    "sharpe_ratio": round(float(recent_sharpe), 3),
+                    "win_rate": round(float(recent_winrate), 2)
+                },
+                "degradation_detected": degradation_detected,
+                "metrics": {
+                    "sharpe_ratio_change": round(float(sharpe_change), 3),
+                    "win_rate_change": round(float(winrate_change), 2),
+                    "sharpe_decline_pct": round(float(sharpe_decline_pct), 1),
+                    "win_rate_decline_pct": round(float(winrate_decline_pct), 1)
+                },
+                "alerts": alerts,
+                "recommendations": recommendations
+            }
+
+            logger.info(
+                f"Degradation analysis for strategy {strategy_id}: "
+                f"Sharpe change={sharpe_change:+.2f}, "
+                f"Win rate change={winrate_change:+.1f}%, "
+                f"Degraded={degradation_detected}"
+            )
+
+            return result
+
+        except Exception as e:
+            logger.error(f"Failed to detect degradation for strategy {strategy_id}: {e}")
+            return None
+
