@@ -1,318 +1,348 @@
 """
-Integration tests for NewsCalendarLoader
+Unit tests for NewsCalendarLoader
 
-Tests:
-1. Calendar loads correctly
-2. Event lookup works for specific dates
-3. Time window filtering functions properly
-4. Impact level filtering works
+Tests the calendar loading, event lookup, filtering, and caching functionality.
+Uses pytest framework for clean, isolated unit tests.
 
 Usage:
-    python tests/test_news_calendar_loader.py
     pytest tests/test_news_calendar_loader.py -v
 """
 
 import sys
 import os
-from datetime import datetime
 
-# Add user site-packages to path if pandas was installed with --user
+# Add user site-packages to path if pytest was installed with --user
 user_site = r'C:\Users\Administrator\AppData\Roaming\Python\Python311\site-packages'
 if user_site not in sys.path:
     sys.path.insert(0, user_site)
 
-import pandas as pd
-
-# Ensure project root is importable
+# Ensure DiscoveryEngine is importable
 sys.path.append(os.getcwd())
+
+import pytest
+import pandas as pd
+from datetime import datetime
+from pathlib import Path
+import tempfile
 
 from DiscoveryEngine.bridge.news_calendar_loader import NewsCalendarLoader
 
-def test_1_calendar_loads():
-    """
-    Test 1: Calendar loads correctly
-    """
-    print("\n" + "="*70)
-    print("TEST 1: Calendar loads correctly")
-    print("="*70)
 
-    try:
-        # Initialize loader
-        loader = NewsCalendarLoader("data/news")
+class TestNewsCalendarLoader:
+    """Test suite for NewsCalendarLoader class"""
 
-        # Load calendar
+    @pytest.fixture
+    def sample_data(self):
+        """Create sample calendar data for testing"""
+        data = {
+            'time': [
+                '2024-01-15 14:30:00',
+                '2024-01-16 10:00:00',
+                '2024-01-17 09:30:00',
+                '2024-01-18 08:30:00',
+                '2024-01-19 15:00:00'
+            ],
+            'event': [
+                'US Non-Farm Payrolls',
+                'EU GDP Growth Rate',
+                'UK CPI y/y',
+                'JP Trade Balance',
+                'US Retail Sales m/m'
+            ],
+            'currency': ['USD', 'EUR', 'GBP', 'JPY', 'USD'],
+            'impact': ['High', 'High', 'High', 'Medium', 'High'],
+            'actual': ['353000', '0.1', '4.0', '-150', '0.5'],
+            'forecast': ['180000', '0.2', '4.2', '-100', '0.3'],
+            'previous': ['216000', '0.0', '3.9', '-200', '0.2']
+        }
+        return pd.DataFrame(data)
+
+    @pytest.fixture
+    def temp_calendar_dir(self, sample_data):
+        """Create temporary directory with sample calendar file"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / 'economic_calendar.csv'
+            sample_data.to_csv(csv_path, index=False)
+            yield tmpdir
+
+    @pytest.fixture
+    def loader(self, temp_calendar_dir):
+        """Create NewsCalendarLoader instance with test data"""
+        return NewsCalendarLoader(temp_calendar_dir)
+
+    def test_calendar_loads_successfully(self, loader):
+        """Test that calendar loads correctly from CSV"""
         df = loader.load_calendar()
 
-        # Verify calendar has data
-        assert df is not None, "Calendar DataFrame is None"
-        assert len(df) > 0, "Calendar is empty"
-        assert 'time' in df.columns, "Missing 'time' column"
-        assert 'event' in df.columns, "Missing 'event' column"
-        assert 'currency' in df.columns, "Missing 'currency' column"
-        assert 'impact' in df.columns, "Missing 'impact' column"
+        assert df is not None
+        assert len(df) == 5
+        assert 'time' in df.columns
+        assert 'event' in df.columns
+        assert 'currency' in df.columns
+        assert 'impact' in df.columns
 
-        print(f"✓ Calendar loaded successfully: {len(df)} events")
-        print(f"  Date range: {df['time'].min()} to {df['time'].max()}")
-        print(f"  Currencies: {', '.join(sorted(df['currency'].unique()))}")
-        print(f"  Impact levels: {', '.join(sorted(df['impact'].unique()))}")
+    def test_calendar_parsing_time_column(self, loader):
+        """Test that time column is correctly parsed as datetime"""
+        df = loader.load_calendar()
 
-        return True, df
+        assert pd.api.types.is_datetime64_any_dtype(df['time'])
+        # Ensure timezone-naive
+        assert df['time'].dt.tz is None
 
-    except Exception as e:
-        print(f"✗ FAILED: {e}")
-        import traceback
-        traceback.print_exc()
-        return False, None
+    def test_calendar_standardizes_impact_levels(self, loader):
+        """Test that impact levels are standardized to title case"""
+        df = loader.load_calendar()
 
-def test_2_event_lookup(df):
-    """
-    Test 2: Event lookup works for specific dates
-    """
-    print("\n" + "="*70)
-    print("TEST 2: Event lookup works for specific dates")
-    print("="*70)
+        # Check that impact values are properly title-cased
+        assert all(df['impact'].isin(['High', 'Medium', 'Low']))
 
-    try:
-        loader = NewsCalendarLoader("data/news")
+    def test_calendar_standardizes_currency_codes(self, loader):
+        """Test that currency codes are standardized to uppercase"""
+        df = loader.load_calendar()
 
-        # Test specific date (NFP day)
-        test_date = datetime(2024, 1, 15, 14, 30, 0)
+        # Check that currency values are uppercase
+        assert all(df['currency'] == df['currency'].str.upper())
+
+    def test_calendar_sorts_by_time(self, loader):
+        """Test that calendar is sorted by time ascending"""
+        df = loader.load_calendar()
+
+        # Check that time is monotonically increasing
+        assert all(df['time'].diff().dropna() > pd.Timedelta(0))
+
+    def test_get_events_for_date_range(self, loader):
+        """Test filtering events by date range"""
+        # Get events for specific date range
         events = loader.get_events_for_date_range(
-            start_date=datetime(2024, 1, 15),
-            end_date=datetime(2024, 1, 15, 23, 59, 59)
+            start_date=datetime(2024, 1, 16),
+            end_date=datetime(2024, 1, 18, 23, 59, 59)
         )
 
-        assert len(events) > 0, "No events found on test date"
-        assert 'US Non-Farm Payrolls' in events['event'].values, "NFP event not found"
+        # Should include events from Jan 16-18
+        # Jan 16 10:00, Jan 17 09:30, Jan 18 08:30
+        assert len(events) == 3
+        assert all(events['time'] >= pd.Timestamp('2024-01-16'))
+        assert all(events['time'] <= pd.Timestamp('2024-01-18 23:59:59'))
 
-        print(f"✓ Event lookup successful for {test_date}")
-        print(f"  Found {len(events)} events on this date:")
-        for _, event in events.iterrows():
-            print(f"    - {event['time']} | {event['currency']} | {event['impact']} | {event['event']}")
+    def test_get_events_filters_by_currency(self, loader):
+        """Test filtering events by currency"""
+        # Get only USD events
+        usd_events = loader.get_events_for_date_range(currencies=['USD'])
 
-        # Test date range
-        events_range = loader.get_events_for_date_range(
-            start_date=datetime(2024, 1, 15),
-            end_date=datetime(2024, 1, 20)
-        )
+        assert len(usd_events) == 2
+        assert all(usd_events['currency'] == 'USD')
 
-        assert len(events_range) >= 5, f"Expected at least 5 events in range, got {len(events_range)}"
-
-        print(f"\n✓ Date range query successful: {len(events_range)} events from 2024-01-15 to 2024-01-20")
-
-        return True
-
-    except Exception as e:
-        print(f"✗ FAILED: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
-
-def test_3_time_window_filtering():
-    """
-    Test 3: Time window filtering functions properly
-    """
-    print("\n" + "="*70)
-    print("TEST 3: Time window filtering functions properly")
-    print("="*70)
-
-    try:
-        loader = NewsCalendarLoader("data/news")
-
-        # Test has_news_event() with time window
-        # NFP event at 2024-01-15 14:30:00
-        test_timestamp = pd.Timestamp("2024-01-15 14:30:00")
-
-        # Should detect event at exact time
-        has_event = loader.has_news_event(
-            timestamp=test_timestamp,
-            window_hours_before=0,
-            window_hours_after=0
-        )
-        assert has_event, "Should detect event at exact timestamp"
-
-        print(f"✓ Event detected at exact timestamp: {test_timestamp}")
-
-        # Should detect event within 2 hours
-        test_before = pd.Timestamp("2024-01-15 13:30:00")  # 1 hour before
-        has_event = loader.has_news_event(
-            timestamp=test_before,
-            window_hours_before=2,
-            window_hours_after=2
-        )
-        assert has_event, f"Should detect event within 2 hours before {test_before}"
-
-        print(f"✓ Event detected within time window: {test_before} (1 hour before NFP)")
-
-        # Should NOT detect event outside window
-        test_far = pd.Timestamp("2024-01-15 10:00:00")  # 4.5 hours before
-        has_event = loader.has_news_event(
-            timestamp=test_far,
-            window_hours_before=2,
-            window_hours_after=2
-        )
-        assert not has_event, f"Should NOT detect event outside window {test_far}"
-
-        print(f"✓ No event detected outside window: {test_far} (4.5 hours before NFP)")
-
-        # Test get_news_events_in_window()
-        events_in_window = loader.get_news_events_in_window(
-            timestamp=test_timestamp,
-            window_hours_before=1,
-            window_hours_after=1
-        )
-
-        assert len(events_in_window) > 0, "Should find events within 1-hour window"
-        assert any(events_in_window['time'] == test_timestamp), "Should include exact timestamp event"
-
-        print(f"✓ Retrieved {len(events_in_window)} events within 1-hour window of {test_timestamp}")
-        for _, event in events_in_window.iterrows():
-            print(f"    - {event['time']} | {event['currency']} | {event['impact']} | {event['event']}")
-
-        return True
-
-    except Exception as e:
-        print(f"✗ FAILED: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
-
-def test_4_impact_level_filtering():
-    """
-    Test 4: Impact level filtering works
-    """
-    print("\n" + "="*70)
-    print("TEST 4: Impact level filtering works")
-    print("="*70)
-
-    try:
-        loader = NewsCalendarLoader("data/news")
-
-        # Get all events
-        all_events = loader.load_calendar()
-        total_count = len(all_events)
-
-        print(f"Total events loaded: {total_count}")
-
-        # Test High impact filter
+    def test_get_events_filters_by_impact(self, loader):
+        """Test filtering events by impact level"""
+        # Get only High impact events
         high_events = loader.get_events_for_date_range(impact_levels=['High'])
-        high_count = len(high_events)
 
-        print(f"\n✓ High impact events: {high_count}")
-        assert high_count > 0, "Should have High impact events"
-        assert high_count < total_count, "High impact count should be less than total"
-        assert all(high_events['impact'] == 'High'), "All events should be High impact"
+        assert len(high_events) == 4
+        assert all(high_events['impact'] == 'High')
 
-        # Test Medium impact filter
-        medium_events = loader.get_events_for_date_range(impact_levels=['Medium'])
-        medium_count = len(medium_events)
-
-        print(f"✓ Medium impact events: {medium_count}")
-        assert medium_count > 0, "Should have Medium impact events"
-        assert all(medium_events['impact'] == 'Medium'), "All events should be Medium impact"
-
-        # Test Low impact filter
-        low_events = loader.get_events_for_date_range(impact_levels=['Low'])
-        low_count = len(low_events)
-
-        print(f"✓ Low impact events: {low_count}")
-        # Note: Low might be 0 in sample data, that's okay
-
-        # Test combined High + Medium filter
-        hm_events = loader.get_events_for_date_range(impact_levels=['High', 'Medium'])
-        hm_count = len(hm_events)
-
-        print(f"✓ High + Medium impact events: {hm_count}")
-        assert hm_count == high_count + medium_count, "High+Medium should equal sum of individual"
-
-        # Test has_news_event() with impact filter
-        test_time = pd.Timestamp("2024-01-15 14:30:00")  # NFP time (High impact)
-
-        has_high = loader.has_news_event(
-            timestamp=test_time,
-            window_hours_before=1,
-            window_hours_after=1,
-            impact_levels=['High']
-        )
-        assert has_high, "Should detect High impact NFP event"
-
-        has_low = loader.has_news_event(
-            timestamp=test_time,
-            window_hours_before=1,
-            window_hours_after=1,
-            impact_levels=['Low']
-        )
-        # This should be False if NFP is High impact
-        print(f"✓ Impact level filtering working correctly in has_news_event()")
-
-        # Test currency filtering combined with impact
+    def test_get_events_combined_filters(self, loader):
+        """Test filtering by both currency and impact"""
+        # Get USD High impact events
         usd_high = loader.get_events_for_date_range(
             currencies=['USD'],
             impact_levels=['High']
         )
 
-        print(f"\n✓ USD High impact events: {len(usd_high)}")
-        assert all(usd_high['currency'] == 'USD'), "All should be USD"
-        assert all(usd_high['impact'] == 'High'), "All should be High impact"
+        assert len(usd_high) == 2
+        assert all(usd_high['currency'] == 'USD')
+        assert all(usd_high['impact'] == 'High')
 
-        return True
+    def test_has_news_event_exact_timestamp(self, loader):
+        """Test has_news_event detects event at exact timestamp"""
+        test_time = pd.Timestamp('2024-01-15 14:30:00')
 
-    except Exception as e:
-        print(f"✗ FAILED: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+        has_event = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=0,
+            window_hours_after=0
+        )
 
-def run_all_tests():
-    """
-    Run all test cases sequentially
-    """
-    print("\n" + "#"*70)
-    print("# NEWS CALENDAR LOADER INTEGRATION TESTS")
-    print("#"*70)
+        assert has_event is True
 
-    results = []
+    def test_has_news_event_within_window(self, loader):
+        """Test has_news_event detects events within time window"""
+        test_time = pd.Timestamp('2024-01-15 15:30:00')  # 1 hour after NFP
 
-    # Test 1: Calendar loads
-    success, df = test_1_calendar_loads()
-    results.append(("Test 1: Calendar loads", success))
-    if not success:
-        print("\n⚠ Cannot continue tests - calendar failed to load")
-        return
+        has_event = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=2,
+            window_hours_after=2
+        )
 
-    # Test 2: Event lookup
-    success = test_2_event_lookup(df)
-    results.append(("Test 2: Event lookup", success))
+        assert has_event is True
 
-    # Test 3: Time window filtering
-    success = test_3_time_window_filtering()
-    results.append(("Test 3: Time window filtering", success))
+    def test_has_news_event_outside_window(self, loader):
+        """Test has_news_event returns False when no events in window"""
+        test_time = pd.Timestamp('2024-01-15 20:00:00')  # 5.5 hours after NFP
 
-    # Test 4: Impact level filtering
-    success = test_4_impact_level_filtering()
-    results.append(("Test 4: Impact level filtering", success))
+        has_event = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=2,
+            window_hours_after=2
+        )
 
-    # Summary
-    print("\n" + "="*70)
-    print("TEST SUMMARY")
-    print("="*70)
+        assert has_event is False
 
-    passed = sum(1 for _, success in results if success)
-    total = len(results)
+    def test_has_news_event_with_currency_filter(self, loader):
+        """Test has_news_event with currency filter"""
+        test_time = pd.Timestamp('2024-01-15 14:30:00')
 
-    for test_name, success in results:
-        status = "✓ PASSED" if success else "✗ FAILED"
-        print(f"{status}: {test_name}")
+        # Should find USD event
+        has_usd = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=0,
+            window_hours_after=0,
+            currencies=['USD']
+        )
+        assert has_usd is True
 
-    print(f"\nResults: {passed}/{total} tests passed")
+        # Should NOT find EUR event
+        has_eur = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=0,
+            window_hours_after=0,
+            currencies=['EUR']
+        )
+        assert has_eur is False
 
-    if passed == total:
-        print("\n🎉 ALL TESTS PASSED!")
-        return 0
-    else:
-        print(f"\n⚠ {total - passed} test(s) failed")
-        return 1
+    def test_has_news_event_with_impact_filter(self, loader):
+        """Test has_news_event with impact level filter"""
+        test_time = pd.Timestamp('2024-01-15 14:30:00')
 
-if __name__ == "__main__":
-    exit_code = run_all_tests()
-    sys.exit(exit_code)
+        # Should find High impact event
+        has_high = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=0,
+            window_hours_after=0,
+            impact_levels=['High']
+        )
+        assert has_high is True
+
+        # Should NOT find Low impact event (none in test data)
+        has_low = loader.has_news_event(
+            timestamp=test_time,
+            window_hours_before=0,
+            window_hours_after=0,
+            impact_levels=['Low']
+        )
+        assert has_low is False
+
+    def test_get_news_events_in_window(self, loader):
+        """Test get_news_events_in_window returns events within window"""
+        test_time = pd.Timestamp('2024-01-17 10:00:00')
+
+        events = loader.get_news_events_in_window(
+            timestamp=test_time,
+            window_hours_before=2,
+            window_hours_after=2
+        )
+
+        # Should find events within 2 hours of 10:00 on Jan 17
+        # UK CPI at 09:30 is within window
+        assert len(events) >= 1
+        assert any(events['time'] == pd.Timestamp('2024-01-17 09:30:00'))
+
+    def test_get_date_range(self, loader):
+        """Test get_date_range returns correct date range"""
+        date_range = loader.get_date_range()
+
+        assert date_range is not None
+        assert isinstance(date_range, tuple)
+        assert len(date_range) == 2
+
+        min_date, max_date = date_range
+        assert min_date == pd.Timestamp('2024-01-15 14:30:00')
+        assert max_date == pd.Timestamp('2024-01-19 15:00:00')
+
+    def test_list_currencies(self, loader):
+        """Test list_currencies returns unique currencies"""
+        currencies = loader.list_currencies()
+
+        assert isinstance(currencies, list)
+        assert len(currencies) == 4  # USD, EUR, GBP, JPY
+        assert sorted(currencies) == ['EUR', 'GBP', 'JPY', 'USD']
+
+    def test_get_event_count_all(self, loader):
+        """Test get_event_count returns counts for all impact levels"""
+        counts = loader.get_event_count()
+
+        assert isinstance(counts, dict)
+        assert 'High' in counts
+        assert 'Medium' in counts
+        assert counts['High'] == 4
+        assert counts['Medium'] == 1
+
+    def test_get_event_count_specific_impact(self, loader):
+        """Test get_event_count for specific impact level"""
+        high_count = loader.get_event_count(impact_level='High')
+
+        assert isinstance(high_count, dict)
+        assert 'High' in high_count
+        assert high_count['High'] == 4
+
+    def test_calendar_caching(self, loader):
+        """Test that calendar data is cached properly"""
+        # First load
+        df1 = loader.load_calendar()
+        # Second load (should use cache)
+        df2 = loader.load_calendar()
+
+        # Should return same data
+        assert len(df1) == len(df2)
+        assert all(df1['time'] == df2['time'])
+
+    def test_calendar_force_reload(self, loader, temp_calendar_dir):
+        """Test force_reload bypasses cache"""
+        # Load first time
+        df1 = loader.load_calendar()
+        assert len(df1) == 5
+
+        # Modify the CSV file
+        csv_path = Path(temp_calendar_dir) / 'economic_calendar.csv'
+        new_data = df1.iloc[[-1]].copy()  # Take just one row
+        new_data.to_csv(csv_path, index=False)
+
+        # Load with force_reload
+        df2 = loader.load_calendar(force_reload=True)
+        assert len(df2) == 1
+
+    def test_empty_directory_handling(self):
+        """Test loader behavior when no calendar file exists"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            loader = NewsCalendarLoader(tmpdir)
+            df = loader.load_calendar()
+
+            # Should return empty DataFrame with correct columns
+            assert isinstance(df, pd.DataFrame)
+            assert len(df) == 0
+            assert 'time' in df.columns
+            assert 'event' in df.columns
+
+    def test_timezone_aware_timestamp_conversion(self, loader):
+        """Test that timezone-aware timestamps are converted to naive"""
+        # Create timezone-aware timestamp
+        test_time_tz = pd.Timestamp('2024-01-15 14:30:00', tz='US/Eastern')
+
+        has_event = loader.has_news_event(
+            timestamp=test_time_tz,
+            window_hours_before=0,
+            window_hours_after=0
+        )
+
+        # Should handle timezone-aware timestamp correctly
+        assert has_event is True
+
+    def test_get_events_for_date_range_with_datetime_objects(self, loader):
+        """Test get_events_for_date_range with datetime objects (not pd.Timestamp)"""
+        events = loader.get_events_for_date_range(
+            start_date=datetime(2024, 1, 16),
+            end_date=datetime(2024, 1, 18, 23, 59, 59)
+        )
+
+        # Should include events from Jan 16-18 (3 events)
+        assert len(events) == 3
