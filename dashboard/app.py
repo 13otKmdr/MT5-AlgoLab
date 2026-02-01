@@ -7,7 +7,7 @@ for serving account metrics, positions, and compliance data.
 
 import json
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from execution.logger import setup_logger
 from dashboard.routes import register_routes
 
@@ -75,7 +75,7 @@ def create_app(config_path="dashboard/config.json"):
     @app.route('/', methods=['GET'])
     def index():
         """Root endpoint - serves the dashboard."""
-        return "Dashboard is running. Visit /api/health for status check."
+        return render_template('index.html')
 
     return app
 
