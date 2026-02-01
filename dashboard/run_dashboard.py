@@ -14,6 +14,11 @@ from pathlib import Path
 # Add directories to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+# Add local lib directory for dependencies
+local_lib = Path(__file__).parent / "lib"
+if local_lib.exists():
+    sys.path.insert(0, str(local_lib))
+
 from dashboard.app import create_app
 from dashboard.collector import DataCollector, load_config, setup_logging
 

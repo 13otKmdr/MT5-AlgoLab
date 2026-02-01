@@ -24,3 +24,9 @@ node_runtime/
 # Auto Claude data directory
 .auto-claude/
 dashboard/state.json
+dashboard/mt5_fetcher_state.json
+dashboard/dashboard.log
+
+# Dashboard local dependencies
+dashboard/lib/
+dashboard/dashboard/
