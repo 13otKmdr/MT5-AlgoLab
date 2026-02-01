@@ -1,0 +1,25 @@
+{
+  "active": true,
+  "spec": "004-deprecated-script-cleanup",
+  "state": "building",
+  "subtasks": {
+    "completed": 8,
+    "total": 10,
+    "in_progress": 1,
+    "failed": 0
+  },
+  "phase": {
+    "current": "Documentation Verification",
+    "id": null,
+    "total": 2
+  },
+  "workers": {
+    "active": 0,
+    "max": 1
+  },
+  "session": {
+    "number": 2,
+    "started_at": "2026-02-01T05:53:46.741554"
+  },
+  "last_update": "2026-02-01T06:00:25.995670"
+}
