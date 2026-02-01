@@ -471,8 +471,9 @@ class AdvancedMonteCarlo:
         """
         Estimate worst-case drawdown at specified confidence levels.
 
-        This method aggregates results from all permutation methods to provide
-        conservative worst-case drawdown estimates.
+        This method runs Monte Carlo simulations to estimate the worst-case
+        drawdown at 95% and 99% confidence levels, providing conservative
+        risk estimates for position sizing and risk management.
 
         Args:
             trades: Array of profit/loss amounts from a backtest
@@ -480,7 +481,52 @@ class AdvancedMonteCarlo:
             initial_balance: Starting account balance
 
         Returns:
-            Dictionary with worst-case drawdown estimates at 95% and 99% confidence
+            Dictionary with worst-case drawdown estimates:
+            - wc_drawdown_95pct: 95th percentile worst-case drawdown
+            - wc_drawdown_99pct: 99th percentile worst-case drawdown
+            - iterations: Number of simulations run
+            - simulated_trades: Number of trades in each simulation
         """
-        # Placeholder - will be implemented in subtask-2-2
-        raise NotImplementedError("worst_case_drawdown will be implemented in subtask-2-2")
+        if len(trades) == 0:
+            return {
+                "wc_drawdown_95pct": 1.0,
+                "wc_drawdown_99pct": 1.0,
+                "iterations": iterations,
+                "simulated_trades": 0
+            }
+
+        # Ensure trades is a numpy array
+        if not isinstance(trades, np.ndarray):
+            trades = np.array(trades)
+
+        num_trades = len(trades)
+
+        # Matrix of random samples (with replacement)
+        # Shape: (iterations, num_trades)
+        samples = np.random.choice(trades, size=(iterations, num_trades), replace=True)
+
+        # Calculate equity curves for all iterations
+        # Shape: (iterations, num_trades + 1)
+        equity_curves = np.zeros((iterations, num_trades + 1))
+        equity_curves[:, 0] = initial_balance
+        equity_curves[:, 1:] = initial_balance + np.cumsum(samples, axis=1)
+
+        # Calculate Peak Equity for each curve to get Drawdown
+        # Shape: (iterations, num_trades + 1)
+        peaks = np.maximum.accumulate(equity_curves, axis=1)
+        drawdowns = (peaks - equity_curves) / peaks
+
+        # Maximum drawdown for each iteration
+        # Shape: (iterations,)
+        iter_max_dds = np.max(drawdowns, axis=1)
+
+        # Calculate worst-case drawdown at 95% and 99% confidence levels
+        wc_drawdown_95pct = float(np.percentile(iter_max_dds, 95))
+        wc_drawdown_99pct = float(np.percentile(iter_max_dds, 99))
+
+        return {
+            "wc_drawdown_95pct": wc_drawdown_95pct,
+            "wc_drawdown_99pct": wc_drawdown_99pct,
+            "iterations": iterations,
+            "simulated_trades": num_trades
+        }
