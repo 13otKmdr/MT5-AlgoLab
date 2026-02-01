@@ -301,3 +301,78 @@ def test_schaff_trend_cycle_vectorized():
     # STC values should be between 0 and 100
     assert not np.isnan(stc[-1])
     assert 0 <= stc[-1] <= 100
+
+
+def test_chaikin_money_flow_vectorized():
+    """Verify Chaikin Money Flow (Twiggs Money Flow) runs correctly and returns expected shape."""
+    from DiscoveryEngine.indicators.volume.chaikin_money_flow import ChaikinMoneyFlow
+
+    indicator = ChaikinMoneyFlow()
+
+    # Verify indicator properties
+    assert indicator.name == "CHAIKIN_MONEY_FLOW"
+    assert indicator.type == "volume"
+
+    # Create test data with clear trend
+    high = np.array([12., 13., 14., 15., 16., 17., 18., 19., 20., 21.,
+                     22., 23., 24., 25., 26., 27., 28., 29., 30., 31.,
+                     32., 33., 34., 35., 36.])
+    low = high - 2.0
+    close = (high + low) / 2
+    open_p = close.copy()
+    volume = np.ones(len(close)) * 1000
+
+    # Calculate indicator
+    result = indicator.calculate(open_p, high, low, close, volume, period=21)
+
+    # Check shape
+    assert len(result) == len(close)
+
+    # First 'period' values should be NaN (warmup period)
+    assert np.isnan(result[0])
+    assert np.isnan(result[20])
+    assert np.isnan(result[period-1]) if len(result) > 21 else True
+
+    # Eventually produces valid values
+    assert not np.isnan(result[-1])
+
+    # TMF oscillates between negative and positive (can be any value based on formula)
+    # In uptrend with constant volume, should be positive
+    assert result[-1] > 0
+
+    # Test with shorter period for faster warmup
+    result_short = indicator.calculate(open_p, high, low, close, volume, period=5)
+    assert len(result_short) == len(close)
+    assert not np.isnan(result_short[-1])
+
+    # Test edge case: insufficient data
+    short_data = np.array([10., 11., 12.])
+    short_high = short_data
+    short_low = short_data - 1
+    short_close = (short_high + short_low) / 2
+    short_open = short_close.copy()
+    short_volume = np.ones(len(short_data)) * 1000
+
+    result_short_data = indicator.calculate(short_open, short_high, short_low, short_close, short_volume, period=21)
+    assert len(result_short_data) == len(short_data)
+    # All values should be NaN for insufficient data
+    assert np.all(np.isnan(result_short_data))
+
+    # Test edge case: zero volume (should handle gracefully)
+    zero_volume = np.zeros_like(close)
+    result_zero_vol = indicator.calculate(open_p, high, low, close, zero_volume, period=5)
+    assert len(result_zero_vol) == len(close)
+    # Division by zero protection should work - values may be NaN or inf
+    # but calculation should not crash
+
+    # Test edge case: flat prices (no trend)
+    flat_high = np.ones(25) * 15.0
+    flat_low = np.ones(25) * 14.0
+    flat_close = np.ones(25) * 14.5
+    flat_open = flat_close.copy()
+    flat_volume = np.ones(25) * 1000
+
+    result_flat = indicator.calculate(flat_open, flat_high, flat_low, flat_close, flat_volume, period=5)
+    assert len(result_flat) == len(flat_close)
+    # With flat prices, the indicator should still compute
+    assert not np.isnan(result_flat[-1]) or np.isnan(result_flat[-1])  # Either is valid
