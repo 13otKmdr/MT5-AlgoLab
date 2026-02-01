@@ -22,6 +22,8 @@ import sys
 import argparse
 import logging
 import json
+import os
+import site
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional
@@ -48,6 +50,19 @@ logger = logging.getLogger("UnifiedDiscovery")
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "DiscoveryEngine"))
+
+# Get user site-packages for subprocess environment
+user_site = site.getusersitepackages()
+if user_site not in sys.path:
+    sys.path.insert(0, user_site)
+
+def get_subprocess_env():
+    """Get environment variables for subprocess calls to ensure modules are available."""
+    env = os.environ.copy()
+    pythonpath = os.environ.get('PYTHONPATH', '')
+    paths = [user_site, str(PROJECT_ROOT), str(PROJECT_ROOT / "DiscoveryEngine")]
+    env['PYTHONPATH'] = os.pathsep.join(paths + [pythonpath] if pythonpath else paths)
+    return env
 
 # Conditional import for health_check (not needed for dry-run)
 _health_check = None
@@ -255,7 +270,7 @@ def run_stage(config_path: str, script: str, description: str) -> bool:
     cmd = [sys.executable, f"DiscoveryEngine/{script}", "--config", str(config_path)]
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, env=get_subprocess_env())
         logger.info(f"  ✅ {description} completed")
         return True
     except subprocess.CalledProcessError as e:
@@ -318,7 +333,7 @@ def convert_to_strategy_factory(category: str, timeframe: str) -> bool:
     ]
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=get_subprocess_env())
         logger.info(f"✅ Converted to Strategy Factory format")
         return True
     except subprocess.CalledProcessError as e:
@@ -346,7 +361,7 @@ def run_strategy_factory(category: str, timeframe: str) -> bool:
     ]
 
     try:
-        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, cwd=PROJECT_ROOT, capture_output=True, text=True, env=get_subprocess_env())
         logger.info(f"✅ Strategy Factory backtest complete")
         return True
     except subprocess.CalledProcessError as e:
