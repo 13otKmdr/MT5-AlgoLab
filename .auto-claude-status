@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "009-news-event-calendar-integration",
+  "spec": "010-enhanced-monte-carlo-stress-testing",
   "state": "building",
   "subtasks": {
-    "completed": 11,
-    "total": 16,
+    "completed": 10,
+    "total": 14,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Configuration - Update Discovery Configs",
+    "current": "Testing and Validation",
     "id": null,
-    "total": 2
+    "total": 5
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 13,
-    "started_at": "2026-02-01T06:36:53.770794"
+    "number": 12,
+    "started_at": "2026-02-01T07:34:40.128397"
   },
-  "last_update": "2026-02-01T07:50:37.115824"
+  "last_update": "2026-02-01T08:49:55.032249"
 }
