@@ -60,6 +60,13 @@
 |--------|---------|---------------|
 | `resample_m1_to_higher.py` | Resample M1 CSV data to H1/H4/D1 | `--input data/raw/EURUSD_M1.csv --timeframe H1` |
 
+## Performance Tracking
+
+| Script | Purpose | Usage Example |
+|--------|---------|---------------|
+| `backfill_performance_db.py` | **PERFORMANCE DATABASE BACKFILL.** Import historical backtest results into the performance tracking database. | `--input backtest_results.json --category crypto --timeframe H1` |
+| `show_strategy_performance.py` | **PERFORMANCE ANALYTICS.** Query and display strategy performance statistics from the database with filtering and ranking capabilities. | `--category crypto --timeframe H1 --sort-by total_profit --limit 10` |
+
 ---
 
 ## Archived/Deprecated Scripts

@@ -17,12 +17,13 @@ Automated trading strategy discovery and backtesting system for NNFX (No Nonsens
 ```
 DiscoveryEngine/           → 4-Stage SIGNAL discovery (no trade simulation)
 ├── bridge/mt5_client.py   → MT5 terminal communication
+├── bridge/symbol_normalizer.py → Multi-broker symbol mapping
 ├── logic/nnfx_validation.py → NNFX rules & robustness validation
 ├── main_trigger_analyzer.py    → Stage 1: Trigger discovery
 ├── main_confirmation_analyzer.py → Stage 2: Confirmation discovery
 ├── main_baseline_analyzer.py   → Stage 3: Baseline discovery
 ├── main_volume_analyzer.py     → Stage 4: Volume discovery
-└── config/*.json          → Discovery configurations
+└── config/*.json          → Discovery configurations & broker symbol mapping
 
 StrategyFactory/           → TRADE simulation + Exit optimization
 ├── backtesting/engine.py  → Full position engine with 2-stage exit
@@ -84,20 +85,22 @@ python execution/run_discovery.py --category crypto --timeframe H1
 python execution/run_discovery.py --category crypto --run-backtest
 
 # Single symbol (advanced)
-python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
+python execution/run_discovery.py --symbol EURUSD --timeframe H4
 ```
 
 ### Available Categories
 
-| Category | Symbols |
-|----------|---------|
-| `crypto` | BTCF26 |
-| `commodities` | XAUG26, XAUJ26, USOILH26 |
-| `indices` | US500H26, US100H26, US30H26 |
+| Category | Symbols (Canonical) |
+|----------|---------------------|
+| `crypto` | BTCUSD |
+| `commodities` | XAUUSD, XAGUSD, USOIL |
+| `indices` | US500, US100, US30 |
 | `spot_fx_tier1` | EURUSD, AUDUSD, USDCAD, + 13 more |
 | `spot_fx_tier2` | GBPAUD, GBPCAD, GBPJPY, + 9 more |
 | `spot_fx_tier3` | EURNOK, USDZAR, USDNOK |
 | `spot_fx_tier4` | USDMXN |
+
+> **Note:** The system uses canonical symbol names internally (e.g., `EURUSD`, `BTCUSD`) and automatically translates to broker-specific names (e.g., `EURUSD.sim`, `BTCF26`) at runtime. See [Symbol Normalization](#-symbol-normalization-multi-broker-support) below.
 
 ### Output
 
@@ -131,6 +134,103 @@ The script automatically prints a **metrics summary** at the end including:
 - Momentum: RSI, CCI, TRIX, ROC, Williams %R, Stochastic
 - Volatility: ATR, Keltner, Donchian, Bollinger
 - Volume: OBV, MFI, AD, Force Index
+
+---
+
+## 🔒 Security and Secret Management
+
+> **CRITICAL:** Secrets (API keys, tokens, passwords) must NEVER be hardcoded in source code or committed to version control. This is a critical security vulnerability.
+
+### Quick Security Guidelines
+
+| Practice | Requirement |
+|----------|-------------|
+| **Store secrets in environment variables** | ✅ REQUIRED |
+| **Use `.env` files for local development** | ✅ REQUIRED |
+| **Never commit `.env` files** | ✅ REQUIRED (in `.gitignore`) |
+| **Provide `.env.example` templates** | ✅ REQUIRED |
+| **Never log/print secrets** | ✅ REQUIRED |
+| **Use pre-commit hooks for secret detection** | ✅ RECOMMENDED |
+| **Rotate secrets annually** | ✅ RECOMMENDED |
+
+### What Constitutes a Secret
+
+Any sensitive information that grants access to services or data:
+- **API Keys:** OpenAI, Anthropic, GitHub, AWS, cloud services
+- **OAuth Tokens:** GitHub personal access tokens, bearer tokens
+- **Credentials:** Database passwords, MT5 account credentials
+- **Private Keys:** SSH keys, cryptographic keys
+- **Webhook URLs:** Slack/Discord webhooks with tokens
+
+### Environment Variable Usage
+
+**✅ CORRECT:**
+```python
+import os
+api_key = os.getenv('OPENAI_API_KEY')
+github_token = os.getenv('GITHUB_TOKEN')
+```
+
+**❌ WRONG:**
+```python
+api_key = "sk-proj-pyZjmq3XF0DJgFZTc7mXa2S8..."  # NEVER hardcode!
+github_token = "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"
+```
+
+### Automated Safeguards
+
+The codebase includes automated secret detection:
+- **CI/CD Pipeline:** GitHub Actions scans all commits for secrets using trufflehog
+- **Pre-Commit Hooks:** Detects secrets before commits (`.pre-commit-config.yaml`)
+- **Git Exclusions:** `.gitignore` blocks `.env`, `*.pem`, `*.key`, and other secret files
+
+### Setup Instructions
+
+1. **Copy the environment template:**
+   ```bash
+   cp .auto-claude/.env.example .auto-claude/.env
+   ```
+
+2. **Edit `.auto-claude/.env` with your actual values:**
+   ```bash
+   # .auto-claude/.env
+   OPENAI_API_KEY=sk-proj-your-actual-key-here
+   GITHUB_TOKEN=gho_your-actual-token-here
+   ```
+
+3. **Load in Python:**
+   ```python
+   from dotenv import load_dotenv
+   load_dotenv('.auto-claude/.env')
+   ```
+
+### Secret Scanning
+
+Before committing changes, you can manually scan for secrets:
+
+```bash
+# Scan all files
+trufflehog filesystem ./
+
+# Scan git history
+trufflehog git . --json
+
+# Check .env is ignored
+git check-ignore -v .auto-claude/.env
+```
+
+### Incident Response
+
+If you accidentally commit a secret:
+1. **Immediately revoke** the exposed secret in the service provider's console
+2. **Generate a new secret** and update your environment
+3. **Remove from git history** (see [directives/secret_management.md](directives/secret_management.md))
+4. **Document the incident** in the project's incident log
+
+### Documentation
+
+For comprehensive secret management procedures, see:
+- **[directives/secret_management.md](directives/secret_management.md)** - Full secret management SOP with testing requirements, rotation procedures, and incident response
 
 ---
 
@@ -178,5 +278,9 @@ When scripts fail: Read error → Fix → Retry → Update directive to prevent 
 | `directives/system_validation_master.md` | Validation SOP |
 | `directives/DO_NOT_USE_RSI.md` | Critical RSI exclusion warning |
 | `directives/production_build_requirements.md` | Production build checklist & broker symbol resolution |
+| `docs/symbol_normalization.md` | Multi-broker symbol normalization documentation |
+| `DiscoveryEngine/config/broker_symbol_mapping.json` | Broker-to-canonical symbol mappings |
 | `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
+| `DiscoveryEngine/bridge/symbol_normalizer.py` | Symbol normalization engine |
+| `execution/symbol_config.py` | Environment-aware symbol utilities |
 | `production_builds/` | Deployment-ready builds for specific environments |

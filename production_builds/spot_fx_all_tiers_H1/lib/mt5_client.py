@@ -8,8 +8,7 @@ import pandas as pd
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 import logging
-
-
+from lib.symbol_normalizer import SymbolNormalizer
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +48,11 @@ class MT5Client:
         self.custom_handles = {} # id -> (name, symbol, timeframe, params)
         self._next_custom_id = -1
         self._symbol_cache = {}  # Maps requested symbol -> actual broker symbol
+
+        # Initialize symbol normalizer
+        config_path = 'config/broker_symbol_mapping.json'
+        self.symbol_normalizer = SymbolNormalizer(config_path)
+        logger.info("Initialized SymbolNormalizer for broker symbol mapping")
 
     def connect(self) -> bool:
         """
@@ -184,22 +188,35 @@ class MT5Client:
     def resolve_symbol(self, symbol: str) -> Optional[str]:
         """
         Resolve a symbol name to the broker's actual symbol.
-        Tries common suffixes like .sim, m, etc.
+        Uses SymbolNormalizer for broker mapping, with fallback to common suffixes.
         """
         if symbol in self._symbol_cache:
             return self._symbol_cache[symbol]
 
-        # Try exact match first
+        # Convert to canonical first (in case input is broker-specific)
+        canonical = self.symbol_normalizer.to_canonical(symbol)
+
+        # Convert canonical to broker-specific for default broker (FTMO)
+        broker_symbol = self.symbol_normalizer.to_broker(canonical, broker_id='ftmo')
+
+        # Try broker-specific symbol from mapping
+        if broker_symbol and broker_symbol != canonical:
+            if mt5.symbol_select(broker_symbol, True):
+                logger.info(f"Resolved {symbol} -> {broker_symbol} (via SymbolNormalizer)")
+                self._symbol_cache[symbol] = broker_symbol
+                return broker_symbol
+
+        # Try exact match with original symbol
         if mt5.symbol_select(symbol, True):
             self._symbol_cache[symbol] = symbol
             return symbol
 
-        # Try common broker suffixes
-        suffixes = ['.sim', 'm', '.a', '.i', '_SB', '.raw', '.pro']
+        # Try common broker suffixes as fallback
+        suffixes = ['m', '.a', '.i', '_SB', '.raw', '.pro']
         for suffix in suffixes:
             test_symbol = symbol + suffix
             if mt5.symbol_select(test_symbol, True):
-                logger.info(f"Resolved {symbol} -> {test_symbol}")
+                logger.info(f"Resolved {symbol} -> {test_symbol} (fallback)")
                 self._symbol_cache[symbol] = test_symbol
                 return test_symbol
 

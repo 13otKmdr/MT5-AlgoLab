@@ -4,14 +4,11 @@
   "state": "building",
   "subtasks": {
     "completed": 8,
-    "total": 10,
-    "in_progress": 1,
-    "failed": 0
   },
   "phase": {
     "current": "Documentation Verification",
     "id": null,
-    "total": 2
+    "total": 3
   },
   "workers": {
     "active": 0,

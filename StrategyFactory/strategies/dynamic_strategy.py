@@ -14,6 +14,10 @@ from typing import Dict, Any, Tuple, Optional
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "execution"))
 from indicators_library import IndicatorLibrary
 
+# Import NewsCalendarLoader for news filtering
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "DiscoveryEngine" / "bridge"))
+from news_calendar_loader import NewsCalendarLoader
+
 logger = logging.getLogger(__name__)
 
 class DynamicNNFXStrategy:
@@ -41,24 +45,77 @@ class DynamicNNFXStrategy:
         self.vol_data = None
         self.exit_data = None
         self.atr = None
-        
+
         # Price data
         self.high = None
         self.low = None
         self.close = None
+        self.timestamps = None  # Store timestamps for news filtering
         
         # Risk params
         self.atr_period = config.get("atr_period", 14)
         self.atr_mult = config.get("atr_multiplier", 1.5)
         self.max_hold_candles = config.get("max_hold", 50)
-        self.news_filter_enabled = config.get("news_filter", False)
 
-        
+        # News filter params
+        self.news_filter_enabled = config.get("news_filter", False)
+        self.news_hours_before = config.get("news_hours_before", 2)
+        self.news_hours_after = config.get("news_hours_after", 2)
+        self.news_impact_filter = config.get("news_impact_filter", ["High", "Medium"])
+
+        # Initialize NewsCalendarLoader if news filter is enabled
+        self.news_calendar_loader = None
+        if self.news_filter_enabled:
+            try:
+                news_data_dir = config.get("news_data_dir", "data/news")
+                self.news_calendar_loader = NewsCalendarLoader(news_data_dir)
+                logger.info(f"News filter enabled: loading calendar from {news_data_dir}")
+            except Exception as e:
+                logger.warning(f"Failed to initialize NewsCalendarLoader: {e}. News filter will be disabled.")
+                self.news_filter_enabled = False
+
+    def _is_news_event_time(self, current_time: pd.Timestamp) -> bool:
+        """
+        Check if current time falls within a news event window
+
+        Args:
+            current_time: Time to check for news events (timezone-naive Timestamp)
+
+        Returns:
+            True if there's a high/medium impact news event within the configured time window
+        """
+        # If news filter is disabled or loader not available, return False
+        if not self.news_filter_enabled or self.news_calendar_loader is None:
+            return False
+
+        try:
+            # Ensure timestamp is timezone-naive for comparison
+            if not isinstance(current_time, pd.Timestamp):
+                current_time = pd.Timestamp(current_time)
+
+            if current_time.tz is not None:
+                current_time = current_time.tz_localize(None)
+
+            # Check if there's a news event within the time window
+            has_news = self.news_calendar_loader.has_news_event(
+                timestamp=current_time,
+                window_hours_before=self.news_hours_before,
+                window_hours_after=self.news_hours_after,
+                impact_levels=self.news_impact_filter
+            )
+
+            return has_news
+
+        except Exception as e:
+            logger.error(f"Error checking news event time: {e}")
+            return False
+
     def calculate_indicators(self, price_data: pd.DataFrame):
         """Calculate all indicators"""
         self.high = price_data['high'].values
         self.low = price_data['low'].values
         self.close = price_data['close'].values
+        self.timestamps = price_data.index.to_series()  # Store timestamps for news filtering
         
         lib = IndicatorLibrary
         
@@ -183,6 +240,13 @@ class DynamicNNFXStrategy:
         """
         if index < 200: return False  # Warmup
 
+        # News Filter: Check if current time is within a news event window
+        if self.news_filter_enabled:
+            current_time = self.timestamps.iloc[index]
+            if self._is_news_event_time(current_time):
+                logger.debug(f"Entry blocked at index {index} ({current_time}): News event detected")
+                return False
+
         # 1. Get C1 (Trigger) direction - just check current state, no flip requirement
         c1_direction = int(self.c1_data[index])
         if c1_direction == 0:
@@ -279,6 +343,9 @@ class DynamicNNFXStrategy:
             "baseline": self.baseline_cfg.get("name"),
             "volume": self.vol_cfg.get("name"),
             "exit": self.exit_cfg.get("name") if self.exit_cfg else None,
-            "news_filter": self.news_filter_enabled
+            "news_filter": self.news_filter_enabled,
+            "news_hours_before": self.news_hours_before,
+            "news_hours_after": self.news_hours_after,
+            "news_impact_filter": self.news_impact_filter
         }
 

@@ -23,6 +23,13 @@ from bridge.mt5_client import MT5Client
 from logic.nnfx_validation import NNFXValidator
 from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
+# Import symbol normalization for canonical output
+try:
+    from execution.symbol_config import get_canonical_symbol
+    _SYMBOL_NORMALIZATION_AVAILABLE = True
+except ImportError:
+    _SYMBOL_NORMALIZATION_AVAILABLE = False
+
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -101,8 +108,12 @@ class NNFXDiscoveryEngine:
 
     def _is_processed(self, symbol, timeframe):
         """Check if we already have robust candidates for this pair"""
+        # Normalize symbol for comparison (in case existing candidates use different format)
+        canonical = get_canonical_symbol(symbol) if _SYMBOL_NORMALIZATION_AVAILABLE else symbol
         for c in self.candidates:
-            if c['symbol'] == symbol and c['timeframe'] == timeframe:
+            # Normalize both for comparison
+            c_symbol = get_canonical_symbol(c['symbol']) if _SYMBOL_NORMALIZATION_AVAILABLE else c['symbol']
+            if c_symbol == canonical and c['timeframe'] == timeframe:
                 return True
         return False
 
@@ -228,14 +239,17 @@ class NNFXDiscoveryEngine:
                 oos_m = metrics['oos_metrics']
                 score = metrics['robustness_score']
                 variation = metrics['variation_pct']
-                
+
+                # Normalize symbol for output (use canonical name)
+                output_symbol = get_canonical_symbol(symbol) if _SYMBOL_NORMALIZATION_AVAILABLE else symbol
+
                 logger.info(f"  FOUND ROBUST: {trigger['name']}/{confirm['name']} on {symbol} {timeframe}")
                 logger.info(f"    In-Sample: WR {is_m['win_rate']:.1%} | Profit {is_m['total_profit']:.5f}")
                 logger.info(f"    Out-Sample: WR {oos_m['win_rate']:.1%} | Profit {oos_m['total_profit']:.5f}")
                 logger.info(f"    Robustness: {score:.2f} (Var: {variation:.1%})")
-                
+
                 candidate = {
-                    "symbol": symbol,
+                    "symbol": output_symbol,
                     "timeframe": timeframe,
                     "trigger": trigger,
                     "confirm": confirm,
