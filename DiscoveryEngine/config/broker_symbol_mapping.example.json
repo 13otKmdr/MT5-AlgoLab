@@ -1,0 +1,221 @@
+{
+    "_comment": [
+        "EXAMPLE BROKER SYMBOL MAPPING FILE",
+        "Copy this file to broker_symbol_mapping.json and customize for your brokers.",
+        "",
+        "STRUCTURE:",
+        "1. canonical_symbols - Define standard symbol names used internally",
+        "2. broker_variants - Map broker-specific symbols to canonical symbols",
+        "3. metadata - Version and usage information",
+        "",
+        "ADDING A NEW BROKER:",
+        "1. Choose a unique broker ID (e.g., 'mybroker')",
+        "2. Add entry under broker_variants with:",
+        "    - name: Display name",
+        "    - description: Brief description",
+        "    - suffix: Suffix pattern if applicable (e.g., '.sim', 'm')",
+        "    - variant_mappings: Map broker_symbol -> canonical_symbol",
+        "3. Test with: python DiscoveryEngine/bridge/symbol_normalizer.py"
+    ],
+    "canonical_symbols": {
+        "forex_majors": [
+            "EURUSD",
+            "GBPUSD",
+            "USDJPY",
+            "USDCHF",
+            "USDCAD",
+            "AUDUSD",
+            "NZDUSD"
+        ],
+        "forex_minors": [
+            "EURGBP",
+            "EURJPY",
+            "EURCHF",
+            "EURAUD",
+            "EURCAD",
+            "EURNZD",
+            "GBPJPY",
+            "GBPCHF",
+            "GBPAUD",
+            "GBPCAD",
+            "GBPNZD",
+            "AUDJPY",
+            "AUDCHF",
+            "AUDCAD",
+            "AUDNZD",
+            "NZDJPY",
+            "NZDCHF",
+            "NZDCAD",
+            "CADJPY",
+            "CADCHF",
+            "CHFJPY"
+        ],
+        "forex_exotics": [
+            "USDTRY",
+            "USDMXN",
+            "USDZAR",
+            "USDSGD",
+            "USDHKD",
+            "USDPLN",
+            "EURSEK",
+            "EURNOK",
+            "EURTRY",
+            "EURPLN"
+        ],
+        "commodities": [
+            "XAUUSD",
+            "XAGUSD",
+            "USOIL",
+            "UKOIL",
+            "XPTUSD",
+            "COPPER",
+            "NATGAS"
+        ],
+        "indices": [
+            "US30",
+            "US100",
+            "US500",
+            "GER40",
+            "UK100",
+            "JP225",
+            "AUS200",
+            "US2000",
+            "HK50",
+            "SPN35"
+        ],
+        "crypto": [
+            "BTCUSD",
+            "ETHUSD",
+            "LTCUSD"
+        ]
+    },
+    "broker_variants": {
+        "_comment_broker_patterns": [
+            "COMMON BROKER PATTERNS:",
+            "1. Standard naming: EURUSD (no suffix)",
+            "2. Suffix pattern: EURUSD.sim, EURUSDm",
+            "3. Underscore pattern: EUR_USD (OANDA)",
+            "4. Futures codes: BTCF26, XAUG26 (contract-specific)",
+            "5. Prefix pattern: mEURUSD (less common)"
+        ],
+        "example_standard_broker": {
+            "_comment": "Example: Broker with standard naming (no suffix)",
+            "name": "Example Standard Broker",
+            "description": "Broker using standard symbol naming (EURUSD, GBPUSD, etc.)",
+            "suffix": "",
+            "variant_mappings": {
+                "EURUSD": "EURUSD",
+                "GBPUSD": "GBPUSD",
+                "USDJPY": "USDJPY",
+                "XAUUSD": "XAUUSD",
+                "BTCUSD": "BTCUSD",
+                "US30": "US30",
+                "US500": "US500"
+            }
+        },
+        "example_suffix_broker": {
+            "_comment": "Example: Broker with suffix pattern (like FTMO .sim)",
+            "name": "Example Suffix Broker",
+            "description": "Broker adding suffix to all symbols (e.g., .sim, .demo)",
+            "suffix": ".suffix",
+            "variant_mappings": {
+                "EURUSD.suffix": "EURUSD",
+                "GBPUSD.suffix": "GBPUSD",
+                "USDJPY.suffix": "USDJPY",
+                "XAUUSD.suffix": "XAUUSD",
+                "BTCUSD.suffix": "BTCUSD",
+                "US30.suffix": "US30",
+                "US500.suffix": "US500"
+            }
+        },
+        "example_micro_lots_broker": {
+            "_comment": "Example: Broker with 'm' suffix for micro lots (like FXPro)",
+            "name": "Example Micro Lots Broker",
+            "description": "Broker using 'm' suffix for micro lot accounts",
+            "suffix": "m",
+            "variant_mappings": {
+                "EURUSDm": "EURUSD",
+                "GBPUSDm": "GBPUSD",
+                "USDJPYm": "USDJPY",
+                "XAUUSDm": "XAUUSD",
+                "USOILm": "USOIL"
+            }
+        },
+        "example_underscore_broker": {
+            "_comment": "Example: Broker with underscore separator (like OANDA)",
+            "name": "Example Underscore Broker",
+            "description": "Broker using underscore between currency pairs",
+            "suffix": "",
+            "variant_mappings": {
+                "EUR_USD": "EURUSD",
+                "GBP_USD": "GBPUSD",
+                "USD_JPY": "USDJPY",
+                "XAU_USD": "XAUUSD",
+                "WTICO_USD": "USOIL",
+                "BRENTCMD_USD": "UKOIL"
+            }
+        },
+        "example_futures_broker": {
+            "_comment": "Example: Futures broker with contract codes",
+            "name": "Example Futures Broker",
+            "description": "Futures broker with contract-specific symbol codes",
+            "suffix": "",
+            "variant_mappings": {
+                "BTCF26": "BTCUSD",
+                "BTCH26": "BTCUSD",
+                "XAUG26": "XAUUSD",
+                "XAUH26": "XAUUSD",
+                "USOILH26": "USOIL",
+                "US500H26": "US500",
+                "US100H26": "US100",
+                "US30H26": "US30"
+            }
+        },
+        "example_custom_broker": {
+            "_comment": "Example: Custom broker with unique naming",
+            "name": "Your Custom Broker Name",
+            "description": "Replace this with your broker's actual naming convention",
+            "suffix": "",
+            "variant_mappings": {
+                "_comment": "Replace these examples with your broker's actual symbols",
+                "YOUR_EURUSD_SYMBOL": "EURUSD",
+                "YOUR_GBPUSD_SYMBOL": "GBPUSD",
+                "YOUR_XAUUSD_SYMBOL": "XAUUSD"
+            }
+        }
+    },
+    "metadata": {
+        "version": "1.0.0-example",
+        "last_updated": "2026-02-01",
+        "description": "Example broker symbol mapping configuration. Copy and customize for your brokers.",
+        "usage": [
+            "1. Copy this file to broker_symbol_mapping.json",
+            "2. Remove example brokers you don't need",
+            "3. Add your broker's symbol mappings",
+            "4. Test with: python DiscoveryEngine/bridge/symbol_normalizer.py",
+            "5. Verify: python -c \"from DiscoveryEngine.bridge.symbol_normalizer import SymbolNormalizer; print(SymbolNormalizer().to_canonical('YOUR_SYMBOL'))\""
+        ],
+        "testing_examples": [
+            "Test FTMO symbol conversion:",
+            "  python -c \"from DiscoveryEngine.bridge.symbol_normalizer import SymbolNormalizer; n=SymbolNormalizer(); print(n.to_canonical('EURUSD.sim'))\"",
+            "",
+            "Test canonical to broker conversion:",
+            "  python -c \"from DiscoveryEngine.bridge.symbol_normalizer import SymbolNormalizer; n=SymbolNormalizer(); print(n.to_broker('EURUSD', broker_id='ftmo'))\"",
+            "",
+            "Run full normalizer test:",
+            "  python DiscoveryEngine/bridge/symbol_normalizer.py"
+        ],
+        "common_broker_list": [
+            "FTMO - Uses .sim suffix (already in main config)",
+            "IC Markets - Standard naming (already in main config)",
+            "Pepperstone - Standard naming (already in main config)",
+            "FXPro - Uses 'm' suffix for micro lots (already in main config)",
+            "OANDA - Uses underscore separator (already in main config)",
+            "Interactive Brokers - Various formats",
+            "IG Markets - Standard or modified naming",
+            "FXCM - Standard naming",
+            "Thinkorswim - Standard naming",
+            "TradingView - Standard naming"
+        ]
+    }
+}

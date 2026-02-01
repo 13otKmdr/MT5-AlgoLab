@@ -17,10 +17,20 @@ except ImportError:
     print("❌ MetaTrader5 package not installed")
     sys.exit(1)
 
+# Add parent directory to path for lib imports
+sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
+
+try:
+    from symbol_normalizer import SymbolNormalizer
+except ImportError:
+    print("⚠️  SymbolNormalizer not available, using fallback logic")
+    SymbolNormalizer = None
+
 # Project paths
 PROJECT_ROOT = Path(__file__).parent.parent
 CONFIG_DIR = PROJECT_ROOT / "config"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "instrument_scores"
+LIB_DIR = PROJECT_ROOT / "lib"
 
 
 @dataclass
@@ -53,8 +63,36 @@ def load_ftmo_instruments() -> dict:
         return json.load(f)
 
 
-def get_symbol_variants(base_symbol: str, suffix: str = "") -> list:
-    """Generate possible symbol name variants."""
+def get_symbol_normalizer() -> Optional[SymbolNormalizer]:
+    """Initialize and return SymbolNormalizer instance."""
+    if SymbolNormalizer is None:
+        return None
+
+    mapping_path = CONFIG_DIR / "broker_symbol_mapping.json"
+    if not mapping_path.exists():
+        return None
+
+    try:
+        return SymbolNormalizer(str(mapping_path))
+    except Exception as e:
+        print(f"⚠️  Failed to initialize SymbolNormalizer: {e}")
+        return None
+
+
+def get_symbol_variants(base_symbol: str, suffix: str = "", normalizer: Optional[SymbolNormalizer] = None) -> list:
+    """Generate possible symbol name variants using SymbolNormalizer or fallback logic."""
+    # Try SymbolNormalizer first (convert canonical to broker-specific)
+    if normalizer:
+        try:
+            # Get broker-specific symbol for FTMO
+            broker_symbol = normalizer.to_broker(base_symbol, broker="FTMO")
+            if broker_symbol and broker_symbol != base_symbol:
+                # Return both canonical and broker-specific variants
+                return [base_symbol, broker_symbol]
+        except Exception:
+            pass  # Fall through to legacy logic
+
+    # Fallback to legacy variant generation
     variants = [
         base_symbol,
         f"{base_symbol}{suffix}",
@@ -106,19 +144,27 @@ def scan_all_ftmo_symbols(dry_run: bool = False) -> dict:
     print("\n" + "=" * 60)
     print("🔍 FTMO Symbol Scanner")
     print("=" * 60)
-    
+
     # Initialize MT5
     if not mt5.initialize():
         print(f"❌ Failed to initialize MT5: {mt5.last_error()}")
         return {"error": "MT5 initialization failed"}
-    
+
     # Load FTMO instruments config
     ftmo_config = load_ftmo_instruments()
     suffix = ftmo_config.get("symbol_suffix", "")
-    
+
+    # Initialize SymbolNormalizer
+    normalizer = get_symbol_normalizer()
+    if normalizer:
+        print("✅ Using centralized symbol mapping")
+    else:
+        print("⚠️  Using fallback symbol resolution")
+
     results = {
         "scan_timestamp": datetime.now().isoformat(),
         "suffix_used": suffix,
+        "symbol_normalization": "enabled" if normalizer else "fallback",
         "categories": {},
         "summary": {
             "total_configured": 0,
@@ -126,45 +172,45 @@ def scan_all_ftmo_symbols(dry_run: bool = False) -> dict:
             "total_missing": 0
         }
     }
-    
+
     # Scan each category
     categories = ["forex_majors", "forex_minors", "forex_exotics", "indices", "commodities", "crypto"]
-    
+
     for category in categories:
         if category not in ftmo_config:
             continue
-        
+
         print(f"\n📊 Scanning {category.upper()}...")
-        
+
         category_results = {
             "found": [],
             "missing": []
         }
-        
+
         instruments = ftmo_config[category]
         for instrument in instruments:
             base_symbol = instrument["symbol"] if isinstance(instrument, dict) else instrument
-            
-            # Try variants (with and without suffix)
+
+            # Try variants (with and without suffix, using SymbolNormalizer if available)
             found = False
-            for variant in get_symbol_variants(base_symbol, suffix):
+            for variant in get_symbol_variants(base_symbol, suffix, normalizer):
                 symbol_data = scan_symbol(variant, category)
                 if symbol_data:
                     category_results["found"].append(asdict(symbol_data))
                     print(f"  ✅ {variant} (spread: {symbol_data.spread_pips} pips)")
                     found = True
                     break
-            
+
             if not found:
                 category_results["missing"].append(base_symbol)
                 print(f"  ❌ {base_symbol} - NOT FOUND")
-            
+
             results["summary"]["total_configured"] += 1
-        
+
         results["summary"]["total_found"] += len(category_results["found"])
         results["summary"]["total_missing"] += len(category_results["missing"])
         results["categories"][category] = category_results
-    
+
     # Summary
     print("\n" + "=" * 60)
     print("📋 Scan Summary")
@@ -172,7 +218,7 @@ def scan_all_ftmo_symbols(dry_run: bool = False) -> dict:
     print(f"  Total configured: {results['summary']['total_configured']}")
     print(f"  Found:            {results['summary']['total_found']}")
     print(f"  Missing:          {results['summary']['total_missing']}")
-    
+
     # Save results
     if not dry_run:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -180,7 +226,7 @@ def scan_all_ftmo_symbols(dry_run: bool = False) -> dict:
         with open(output_path, "w") as f:
             json.dump(results, f, indent=2)
         print(f"\n💾 Results saved to: {output_path}")
-    
+
     mt5.shutdown()
     return results
 

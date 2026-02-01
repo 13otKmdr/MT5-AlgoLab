@@ -1,15 +1,15 @@
 {
   "active": true,
-  "spec": "012-strategy-performance-tracking-database",
+  "spec": "016-complete-multi-broker-symbol-normalization",
   "state": "building",
   "subtasks": {
-    "completed": 9,
-    "total": 12,
+    "completed": 13,
+    "total": 14,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Scripts",
+    "current": "Documentation & Examples",
     "id": null,
     "total": 3
   },
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 11,
-    "started_at": "2026-02-01T07:35:28.220711"
+    "number": 16,
+    "started_at": "2026-02-01T06:35:35.097652"
   },
-  "last_update": "2026-02-01T08:33:51.400899"
+  "last_update": "2026-02-01T08:27:29.506349"
 }
