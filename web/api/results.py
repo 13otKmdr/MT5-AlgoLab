@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from pathlib import Path
 import io
+import csv
 
 from web.services.results_service import ResultsService
 
@@ -311,6 +312,122 @@ async def get_top_strategies(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get top strategies: {str(e)}"
+        )
+
+
+@router.get("/export/csv")
+async def export_strategies_csv(
+    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')"),
+    min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
+    min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
+    min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
+):
+    """
+    Export discovery strategies to CSV format.
+
+    Returns a CSV file containing strategies matching the specified filters.
+    The CSV includes all strategy metrics and indicator parameters.
+
+    Args:
+        symbol: Filter by symbol
+        timeframe: Filter by timeframe
+        min_win_rate: Minimum win rate filter
+        min_edge_score: Minimum edge score filter
+        min_trades: Minimum trade count filter
+
+    Returns:
+        StreamingResponse with CSV data and appropriate headers
+
+    Raises:
+        HTTPException 404: If no strategies found
+        HTTPException 500: If export fails
+    """
+    service = get_results_service()
+
+    try:
+        # Use context manager for database connection
+        with service:
+            # Get strategies with filters (high limit for export)
+            strategies, total_count = service.get_strategies(
+                symbol=symbol,
+                timeframe=timeframe,
+                min_win_rate=min_win_rate,
+                min_edge_score=min_edge_score,
+                min_trades=min_trades,
+                limit=10000,
+                offset=0,
+                order_by="edge_score",
+                order_desc=True
+            )
+
+            if not strategies:
+                logger.warning("No strategies found for CSV export")
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="No strategies found matching the specified filters"
+                )
+
+            # Create CSV in memory
+            output = io.StringIO()
+
+            # Define CSV fieldnames
+            fieldnames = [
+                "id", "strategy_name", "symbol", "timeframe",
+                "total_trades", "winning_trades", "losing_trades", "win_rate",
+                "average_win", "average_loss", "profit_factor", "expectancy",
+                "edge_score", "sharpe_ratio", "max_drawdown", "max_drawdown_pct",
+                "max_consecutive_wins", "max_consecutive_losses", "total_pnl",
+                "trigger_indicator", "confirmation_indicator", "trendline_indicator",
+                "created_at", "updated_at"
+            ]
+
+            writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction='ignore')
+            writer.writeheader()
+
+            for strategy in strategies:
+                # Convert parameters to string for CSV
+                row = strategy.copy()
+                if row.get("trigger_parameters"):
+                    row["trigger_indicator"] = f'{row["trigger_indicator"]}:{row["trigger_parameters"]}'
+                if row.get("confirmation_parameters"):
+                    row["confirmation_indicator"] = f'{row["confirmation_indicator"]}:{row["confirmation_parameters"]}'
+                if row.get("trendline_parameters"):
+                    row["trendline_indicator"] = f'{row["trendline_indicator"]}:{row["trendline_parameters"]}'
+
+                writer.writerow(row)
+
+            # Prepare response
+            csv_data = output.getvalue()
+            output.close()
+
+            # Generate filename with timestamp and filters
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filters = []
+            if symbol:
+                filters.append(symbol)
+            if timeframe:
+                filters.append(timeframe)
+            filter_suffix = "_".join(filters) if filters else "all"
+            filename = f"strategies_{filter_suffix}_{timestamp}.csv"
+
+            logger.info(f"Exported {len(strategies)} strategies to CSV")
+
+            return StreamingResponse(
+                io.StringIO(csv_data),
+                media_type="text/csv",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{filename}"'
+                }
+            )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to export CSV: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to export CSV: {str(e)}"
         )
 
 
