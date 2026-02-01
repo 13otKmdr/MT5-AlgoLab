@@ -17,12 +17,13 @@ Automated trading strategy discovery and backtesting system for NNFX (No Nonsens
 ```
 DiscoveryEngine/           → 4-Stage SIGNAL discovery (no trade simulation)
 ├── bridge/mt5_client.py   → MT5 terminal communication
+├── bridge/symbol_normalizer.py → Multi-broker symbol mapping
 ├── logic/nnfx_validation.py → NNFX rules & robustness validation
 ├── main_trigger_analyzer.py    → Stage 1: Trigger discovery
 ├── main_confirmation_analyzer.py → Stage 2: Confirmation discovery
 ├── main_baseline_analyzer.py   → Stage 3: Baseline discovery
 ├── main_volume_analyzer.py     → Stage 4: Volume discovery
-└── config/*.json          → Discovery configurations
+└── config/*.json          → Discovery configurations & broker symbol mapping
 
 StrategyFactory/           → TRADE simulation + Exit optimization
 ├── backtesting/engine.py  → Full position engine with 2-stage exit
@@ -86,20 +87,22 @@ python execution/run_discovery.py --category crypto --timeframe H1
 python execution/run_discovery.py --category crypto --run-backtest
 
 # Single symbol (advanced)
-python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
+python execution/run_discovery.py --symbol EURUSD --timeframe H4
 ```
 
 ### Available Categories
 
-| Category | Symbols |
-|----------|---------|
-| `crypto` | BTCF26 |
-| `commodities` | XAUG26, XAUJ26, USOILH26 |
-| `indices` | US500H26, US100H26, US30H26 |
+| Category | Symbols (Canonical) |
+|----------|---------------------|
+| `crypto` | BTCUSD |
+| `commodities` | XAUUSD, XAGUSD, USOIL |
+| `indices` | US500, US100, US30 |
 | `spot_fx_tier1` | EURUSD, AUDUSD, USDCAD, + 13 more |
 | `spot_fx_tier2` | GBPAUD, GBPCAD, GBPJPY, + 9 more |
 | `spot_fx_tier3` | EURNOK, USDZAR, USDNOK |
 | `spot_fx_tier4` | USDMXN |
+
+> **Note:** The system uses canonical symbol names internally (e.g., `EURUSD`, `BTCUSD`) and automatically translates to broker-specific names (e.g., `EURUSD.sim`, `BTCF26`) at runtime. See [Symbol Normalization](#-symbol-normalization-multi-broker-support) below.
 
 ### Output
 
@@ -164,6 +167,120 @@ python StrategyFactory/run_batch_backtest.py --timeframe H4 --no-trailing \
 
 ---
 
+## 🔧 Symbol Normalization (Multi-Broker Support)
+
+The system includes a comprehensive symbol normalization layer that enables seamless operation across multiple brokers with different naming conventions.
+
+### How It Works
+
+**Canonical Symbols** (used internally):
+- Forex: `EURUSD`, `GBPUSD`, `USDJPY` (6 chars, base+quote)
+- Commodities: `XAUUSD`, `XAGUSD`, `USOIL` (descriptive names)
+- Indices: `US500`, `US100`, `US30` (standard names)
+- Crypto: `BTCUSD`, `ETHUSD` (base+USD)
+
+**Broker Variants** (automatically translated):
+- FTMO: `EURUSD.sim`, `BTCF26`, `XAUG26`
+- FXPro: `EURUSDm` (micro lots)
+- OANDA: `EUR_USD` (underscore separator)
+- IC Markets: `EURUSD` (standard naming)
+- Futures: `BTCF26`, `XAUG26` (contract codes)
+
+### Usage
+
+**Basic Conversion:**
+```python
+from DiscoveryEngine.bridge.symbol_normalizer import SymbolNormalizer
+
+normalizer = SymbolNormalizer()
+
+# Convert broker-specific to canonical
+canonical = normalizer.to_canonical('EURUSD.sim')  # Returns: 'EURUSD'
+canonical = normalizer.to_canonical('BTCF26')      # Returns: 'BTCUSD'
+
+# Convert canonical to broker-specific
+ftmo_sym = normalizer.to_broker('EURUSD', broker_id='ftmo')     # Returns: 'EURUSD.sim'
+futures_sym = normalizer.to_broker('BTCUSD', broker_id='futures')  # Returns: 'BTCF26'
+```
+
+**Environment-Aware Usage:**
+```python
+from execution.symbol_config import get_symbol, get_canonical_symbol
+
+# Get symbol for current environment (local vs FTMO VPS)
+symbol = get_symbol("EURUSD")  # Local: "EURUSD", FTMO VPS: "EURUSD.sim"
+
+# Convert broker-specific to canonical
+canonical = get_canonical_symbol("EURUSD.sim")  # Returns: "EURUSD"
+```
+
+### Configuration
+
+Add new brokers or symbols by editing `DiscoveryEngine/config/broker_symbol_mapping.json`:
+
+```json
+{
+  "broker_variants": {
+    "new_broker": {
+      "name": "New Broker Name",
+      "suffix": ".suffix",
+      "variant_mappings": {
+        "EURUSD.suffix": "EURUSD",
+        "GBPUSD.suffix": "GBPUSD"
+      }
+    }
+  }
+}
+```
+
+### Discovery Pipeline Integration
+
+The discovery pipeline automatically handles symbol normalization:
+
+1. **Input**: Canonical symbols in config (e.g., `EURUSD`)
+2. **Translation**: `MT5Client.resolve_symbol()` converts to broker-specific
+3. **MT5 Query**: Broker-specific symbol used for data fetch
+4. **Output**: Results stored with canonical symbol names
+
+```bash
+# Discovery uses canonical symbols
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H4
+
+# Output files use canonical symbols (not EURUSD.sim)
+# DiscoveryEngine/database/volume_analysis_spot_fx_tier1_H4.json
+```
+
+### Supported Brokers
+
+| Broker ID | Name | Pattern | Example |
+|-----------|------|---------|---------|
+| `ftmo` | FTMO Proprietary Trading | `.sim` suffix | `EURUSD.sim` |
+| `icmarkets` | IC Markets | No suffix | `EURUSD` |
+| `pepperstone` | Pepperstone | No suffix | `EURUSD` |
+| `fxpro` | FXPro | `m` suffix | `EURUSDm` |
+| `oanda` | OANDA | Underscore | `EUR_USD` |
+| `futures` | CME/CBOT Futures | Contract codes | `BTCF26`, `XAUG26` |
+
+### Testing Symbol Normalization
+
+```bash
+# Test the normalizer
+python DiscoveryEngine/bridge/symbol_normalizer.py
+
+# Run unit tests
+pytest tests/test_symbol_normalizer.py -v
+```
+
+### Documentation
+
+See `docs/symbol_normalization.md` for complete documentation including:
+- Adding new brokers
+- Troubleshooting symbol issues
+- Pre-deployment checklists
+- Best practices
+
+---
+
 ## Operating Model: DOE Architecture
 
 The codebase uses a 3-layer separation of concerns:
@@ -214,5 +331,9 @@ Errors are learning opportunities. You are expected to fix your own breaks:
 | `directives/system_validation_master.md` | Validation SOP |
 | `directives/DO_NOT_USE_RSI.md` | Critical RSI exclusion warning |
 | `directives/production_build_requirements.md` | Production build checklist & broker symbol resolution |
+| `docs/symbol_normalization.md` | Multi-broker symbol normalization documentation |
+| `DiscoveryEngine/config/broker_symbol_mapping.json` | Broker-to-canonical symbol mappings |
 | `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
+| `DiscoveryEngine/bridge/symbol_normalizer.py` | Symbol normalization engine |
+| `execution/symbol_config.py` | Environment-aware symbol utilities |
 | `production_builds/` | Deployment-ready builds for specific environments |
