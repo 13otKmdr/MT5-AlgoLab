@@ -11,7 +11,7 @@
   "phase": {
     "current": "Add Secrets Scanning Tests",
     "id": null,
-    "total": 2
+    "total": 3
   },
   "workers": {
     "active": 0,

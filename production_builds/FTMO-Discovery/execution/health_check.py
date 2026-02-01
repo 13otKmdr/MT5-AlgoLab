@@ -4,6 +4,7 @@ Validates MT5 connectivity and symbol availability.
 """
 
 import sys
+from pathlib import Path
 from datetime import datetime
 
 try:
@@ -12,6 +13,19 @@ except ImportError:
     print("❌ MetaTrader5 package not installed")
     print("   Run: pip install MetaTrader5")
     sys.exit(1)
+
+# Add parent directory to path for lib imports
+sys.path.insert(0, str(Path(__file__).parent.parent / "lib"))
+
+try:
+    from symbol_normalizer import SymbolNormalizer
+except ImportError:
+    print("⚠️  SymbolNormalizer not available")
+    SymbolNormalizer = None
+
+# Project paths
+PROJECT_ROOT = Path(__file__).parent.parent
+CONFIG_DIR = PROJECT_ROOT / "config"
 
 
 def check_mt5_connection() -> bool:
@@ -84,10 +98,38 @@ def check_data_access() -> bool:
     print("\n" + "=" * 50)
     print("📈 Data Access Check")
     print("=" * 50)
-    
-    # Try common symbols (with and without .sim suffix)
-    test_symbols = ["EURUSD", "EURUSD.sim", "GBPUSD", "GBPUSD.sim"]
-    
+
+    # Initialize SymbolNormalizer if available
+    normalizer = None
+    if SymbolNormalizer is not None:
+        mapping_path = CONFIG_DIR / "broker_symbol_mapping.json"
+        if mapping_path.exists():
+            try:
+                normalizer = SymbolNormalizer(str(mapping_path))
+                print("✅ Using centralized symbol mapping")
+            except Exception as e:
+                print(f"⚠️  Failed to initialize SymbolNormalizer: {e}")
+
+    # Try common symbols (canonical names first, then broker-specific via SymbolNormalizer)
+    canonical_symbols = ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD"]
+    test_symbols = []
+
+    for canonical in canonical_symbols:
+        test_symbols.append(canonical)  # Add canonical name
+        if normalizer:
+            try:
+                broker_symbol = normalizer.to_broker(canonical, broker="FTMO")
+                if broker_symbol and broker_symbol != canonical:
+                    test_symbols.append(broker_symbol)  # Add broker-specific variant
+            except Exception:
+                pass
+        # Add legacy .sim suffix variants for compatibility
+        test_symbols.append(f"{canonical}.sim")
+
+    # Deduplicate while preserving order
+    seen = set()
+    test_symbols = [s for s in test_symbols if not (s in seen or seen.add(s))]
+
     for symbol in test_symbols:
         # Check if symbol exists
         symbol_info = mt5.symbol_info(symbol)
@@ -95,14 +137,14 @@ def check_data_access() -> bool:
             # Enable symbol
             if not symbol_info.visible:
                 mt5.symbol_select(symbol, True)
-            
+
             # Try to get rates
             rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H1, 0, 100)
             if rates is not None and len(rates) > 0:
                 print(f"✅ {symbol}: {len(rates)} H1 bars available")
                 print(f"   Latest close: {rates[-1]['close']}")
                 return True
-    
+
     print("❌ Could not fetch data for any test symbol")
     return False
 

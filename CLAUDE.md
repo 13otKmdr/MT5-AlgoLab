@@ -17,12 +17,13 @@ Automated trading strategy discovery and backtesting system for NNFX (No Nonsens
 ```
 DiscoveryEngine/           → 4-Stage SIGNAL discovery (no trade simulation)
 ├── bridge/mt5_client.py   → MT5 terminal communication
+├── bridge/symbol_normalizer.py → Multi-broker symbol mapping
 ├── logic/nnfx_validation.py → NNFX rules & robustness validation
 ├── main_trigger_analyzer.py    → Stage 1: Trigger discovery
 ├── main_confirmation_analyzer.py → Stage 2: Confirmation discovery
 ├── main_baseline_analyzer.py   → Stage 3: Baseline discovery
 ├── main_volume_analyzer.py     → Stage 4: Volume discovery
-└── config/*.json          → Discovery configurations
+└── config/*.json          → Discovery configurations & broker symbol mapping
 
 StrategyFactory/           → TRADE simulation + Exit optimization
 ├── backtesting/engine.py  → Full position engine with 2-stage exit
@@ -86,20 +87,22 @@ python execution/run_discovery.py --category crypto --timeframe H1
 python execution/run_discovery.py --category crypto --run-backtest
 
 # Single symbol (advanced)
-python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
+python execution/run_discovery.py --symbol EURUSD --timeframe H4
 ```
 
 ### Available Categories
 
-| Category | Symbols |
-|----------|---------|
-| `crypto` | BTCF26 |
-| `commodities` | XAUG26, XAUJ26, USOILH26 |
-| `indices` | US500H26, US100H26, US30H26 |
+| Category | Symbols (Canonical) |
+|----------|---------------------|
+| `crypto` | BTCUSD |
+| `commodities` | XAUUSD, XAGUSD, USOIL |
+| `indices` | US500, US100, US30 |
 | `spot_fx_tier1` | EURUSD, AUDUSD, USDCAD, + 13 more |
 | `spot_fx_tier2` | GBPAUD, GBPCAD, GBPJPY, + 9 more |
 | `spot_fx_tier3` | EURNOK, USDZAR, USDNOK |
 | `spot_fx_tier4` | USDMXN |
+
+> **Note:** The system uses canonical symbol names internally (e.g., `EURUSD`, `BTCUSD`) and automatically translates to broker-specific names (e.g., `EURUSD.sim`, `BTCF26`) at runtime. See [Symbol Normalization](#-symbol-normalization-multi-broker-support) below.
 
 ### Output
 
@@ -311,5 +314,9 @@ Errors are learning opportunities. You are expected to fix your own breaks:
 | `directives/system_validation_master.md` | Validation SOP |
 | `directives/DO_NOT_USE_RSI.md` | Critical RSI exclusion warning |
 | `directives/production_build_requirements.md` | Production build checklist & broker symbol resolution |
+| `docs/symbol_normalization.md` | Multi-broker symbol normalization documentation |
+| `DiscoveryEngine/config/broker_symbol_mapping.json` | Broker-to-canonical symbol mappings |
 | `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
+| `DiscoveryEngine/bridge/symbol_normalizer.py` | Symbol normalization engine |
+| `execution/symbol_config.py` | Environment-aware symbol utilities |
 | `production_builds/` | Deployment-ready builds for specific environments |

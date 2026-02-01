@@ -10,17 +10,31 @@ class PerformanceMetrics:
     """Calculate trading performance metrics"""
     
     @staticmethod
-    def calculate_metrics(positions: List, initial_balance: float = 10000) -> dict:
+    def calculate_metrics(positions: List, initial_balance: float = 10000, news_filter_data: dict = None) -> dict:
         """
         Calculate comprehensive performance metrics
-        
+
         Args:
             positions: List of Position objects
             initial_balance: Starting account balance
-            
+            news_filter_data: Optional dict with news filter metrics:
+                - entries_blocked_by_news: int
+                - news_events_encountered: int
+                - news_filter_effectiveness: float
+
         Returns:
             Dictionary of performance metrics
         """
+        # Extract news filter metrics with defaults
+        if news_filter_data:
+            entries_blocked_by_news = news_filter_data.get('entries_blocked_by_news', 0)
+            news_events_encountered = news_filter_data.get('news_events_encountered', 0)
+            news_filter_effectiveness = news_filter_data.get('news_filter_effectiveness', 0.0)
+        else:
+            entries_blocked_by_news = 0
+            news_events_encountered = 0
+            news_filter_effectiveness = 0.0
+
         if not positions:
             return {
                 "total_trades": 0,
@@ -34,7 +48,10 @@ class PerformanceMetrics:
                 "max_drawdown": 0.0,
                 "max_drawdown_pct": 0.0,
                 "sharpe_ratio": 0.0,
-                "profit_factor": 0.0
+                "profit_factor": 0.0,
+                "entries_blocked_by_news": int(entries_blocked_by_news),
+                "news_events_encountered": int(news_events_encountered),
+                "news_filter_effectiveness": float(news_filter_effectiveness)
             }
         
         # Basic metrics
@@ -104,7 +121,10 @@ class PerformanceMetrics:
             "consecutive_wins": int(consecutive_wins),
             "consecutive_losses": int(consecutive_losses),
             "final_balance": float(equity_curve[-1]),
-            "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100)
+            "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100),
+            "entries_blocked_by_news": int(entries_blocked_by_news),
+            "news_events_encountered": int(news_events_encountered),
+            "news_filter_effectiveness": float(news_filter_effectiveness)
         }
     
     @staticmethod
