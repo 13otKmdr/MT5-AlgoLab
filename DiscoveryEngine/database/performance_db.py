@@ -35,7 +35,7 @@ class StrategyPerformanceDB:
             self.cursor = self.conn.cursor()
             self._create_tables()
             logger.info(f"Connected to performance database at {self.db_path}")
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Failed to connect to database: {e}")
             raise
 
