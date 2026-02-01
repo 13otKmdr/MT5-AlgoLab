@@ -73,6 +73,42 @@ class DynamicNNFXStrategy:
                 logger.warning(f"Failed to initialize NewsCalendarLoader: {e}. News filter will be disabled.")
                 self.news_filter_enabled = False
 
+    def _is_news_event_time(self, current_time: pd.Timestamp) -> bool:
+        """
+        Check if current time falls within a news event window
+
+        Args:
+            current_time: Time to check for news events (timezone-naive Timestamp)
+
+        Returns:
+            True if there's a high/medium impact news event within the configured time window
+        """
+        # If news filter is disabled or loader not available, return False
+        if not self.news_filter_enabled or self.news_calendar_loader is None:
+            return False
+
+        try:
+            # Ensure timestamp is timezone-naive for comparison
+            if not isinstance(current_time, pd.Timestamp):
+                current_time = pd.Timestamp(current_time)
+
+            if current_time.tz is not None:
+                current_time = current_time.tz_localize(None)
+
+            # Check if there's a news event within the time window
+            has_news = self.news_calendar_loader.has_news_event(
+                timestamp=current_time,
+                window_hours_before=self.news_hours_before,
+                window_hours_after=self.news_hours_after,
+                impact_levels=self.news_impact_filter
+            )
+
+            return has_news
+
+        except Exception as e:
+            logger.error(f"Error checking news event time: {e}")
+            return False
+
     def calculate_indicators(self, price_data: pd.DataFrame):
         """Calculate all indicators"""
         self.high = price_data['high'].values
