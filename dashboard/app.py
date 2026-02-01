@@ -71,15 +71,6 @@ def create_app(config_path="dashboard/config.json"):
     # Register dashboard routes
     register_routes(app)
 
-    # Health check endpoint
-    @app.route('/api/health', methods=['GET'])
-    def health_check():
-        """Health check endpoint to verify API is running."""
-        return jsonify({
-            'status': 'healthy',
-            'service': 'Strategy Monitoring Dashboard'
-        }), 200
-
     # Root endpoint
     @app.route('/', methods=['GET'])
     def index():

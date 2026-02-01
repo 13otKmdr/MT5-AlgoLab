@@ -127,6 +127,33 @@ def get_compliance_metrics():
     )
 
 
+def check_dashboard_health():
+    """
+    Perform health check for the dashboard service.
+
+    Returns:
+        dict: Health check results with status and checks
+    """
+    checks = {
+        'state_file': False,
+        'dashboard_dir': False
+    }
+
+    # Check if dashboard state file exists
+    state_path = "dashboard/state.json"
+    checks['state_file'] = os.path.exists(state_path)
+
+    # Check if dashboard directory exists
+    checks['dashboard_dir'] = os.path.exists("dashboard")
+
+    all_healthy = all(checks.values())
+
+    return {
+        'status': 'healthy' if all_healthy else 'unhealthy',
+        'checks': checks
+    }
+
+
 def register_routes(app):
     """
     Register all dashboard routes with the Flask application.
@@ -134,6 +161,30 @@ def register_routes(app):
     Args:
         app: Flask application instance
     """
+    @app.route('/api/health', methods=['GET'])
+    def health():
+        """
+        Health check endpoint.
+
+        Returns the current health status of the dashboard service.
+        Used for monitoring and availability checks.
+
+        Returns:
+            JSON response with health status or error message
+        """
+        try:
+            health_result = check_dashboard_health()
+            status_code = 200 if health_result['status'] == 'healthy' else 503
+            return jsonify(health_result), status_code
+
+        except Exception as e:
+            logger.error(f"Error performing health check: {e}")
+            return jsonify({
+                'status': 'error',
+                'error': 'Failed to perform health check',
+                'message': str(e)
+            }), 500
+
     @app.route('/api/account', methods=['GET'])
     def account_metrics():
         """
