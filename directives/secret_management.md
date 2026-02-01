@@ -30,8 +30,8 @@ api_key = os.getenv('OPENAI_API_KEY')
 github_token = os.getenv('GITHUB_TOKEN')
 
 # ❌ WRONG - Hardcoded
-api_key = "sk-proj-pyZjmq3XF0DJgFZTc7mXa2S8..."
-github_token = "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"
+api_key = "sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+github_token = "gho_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 ### 2. .env Files (Local Development)
