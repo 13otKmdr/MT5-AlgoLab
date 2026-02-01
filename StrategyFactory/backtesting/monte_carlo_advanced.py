@@ -210,10 +210,100 @@ class AdvancedMonteCarlo:
             initial_balance: Starting account balance
 
         Returns:
-            Dictionary with robustness metrics including parameter sensitivity score
+            Dictionary with robustness metrics including parameter sensitivity score:
+            - risk_of_ruin: Probability of account dropping to 50% of initial balance
+            - max_drawdown_95pct: 95th percentile maximum drawdown across simulations
+            - median_profit: Median final profit across all simulations
+            - param_sensitivity_score: Score from 0-100 (higher = more robust)
+            - original_profit: Original median profit without noise
+            - iterations: Number of simulations run
+            - simulated_trades: Number of trades in each simulation
         """
-        # Placeholder - will be implemented in subtask-1-4
-        raise NotImplementedError("parameter_noise_injection will be implemented in subtask-1-4")
+        if len(trades) == 0:
+            return {
+                "risk_of_ruin": 1.0,
+                "max_drawdown_95pct": 1.0,
+                "median_profit": 0.0,
+                "param_sensitivity_score": 0.0,
+                "original_profit": 0.0,
+                "iterations": iterations,
+                "simulated_trades": 0
+            }
+
+        # Ensure trades is a numpy array
+        if not isinstance(trades, np.ndarray):
+            trades = np.array(trades)
+
+        num_trades = len(trades)
+
+        # Calculate original metrics without noise for baseline comparison
+        original_equity = initial_balance + np.cumsum(trades)
+        original_peaks = np.maximum.accumulate(original_equity)
+        original_drawdowns = (original_peaks - original_equity) / original_peaks
+        original_max_dd = float(np.max(original_drawdowns))
+        original_profit = float(trades.sum())
+
+        # Matrix of random samples (with replacement)
+        # Shape: (iterations, num_trades)
+        samples = np.random.choice(trades, size=(iterations, num_trades), replace=True)
+
+        # Inject noise: multiply each trade by (1 + uniform(-noise_pct, +noise_pct))
+        # Shape: (iterations, num_trades)
+        noise_factors = 1.0 + np.random.uniform(
+            -noise_pct,
+            noise_pct,
+            size=(iterations, num_trades)
+        )
+        noisy_samples = samples * noise_factors
+
+        # Calculate equity curves for all iterations
+        # Shape: (iterations, num_trades + 1)
+        equity_curves = np.zeros((iterations, num_trades + 1))
+        equity_curves[:, 0] = initial_balance
+        equity_curves[:, 1:] = initial_balance + np.cumsum(noisy_samples, axis=1)
+
+        # Calculate Peak Equity for each curve to get Drawdown
+        # Shape: (iterations, num_trades + 1)
+        peaks = np.maximum.accumulate(equity_curves, axis=1)
+        drawdowns = (peaks - equity_curves) / peaks
+
+        # Metrics per iteration
+        iter_max_dds = np.max(drawdowns, axis=1)
+        iter_final_profits = equity_curves[:, -1] - initial_balance
+
+        # Global metrics
+        risk_of_ruin_count = np.sum(np.any(equity_curves <= initial_balance * 0.5, axis=1))
+        risk_of_ruin = float(risk_of_ruin_count) / iterations
+
+        max_dd_95pct = float(np.percentile(iter_max_dds, 95))
+        median_profit = float(np.median(iter_final_profits))
+
+        # Calculate parameter sensitivity score
+        # Compare noisy results to original baseline
+        # Higher score = strategy is more robust to parameter variations
+        # Score based on: profit stability and drawdown stability
+        profit_std = float(np.std(iter_final_profits))
+        profit_cv = abs(profit_std / (abs(median_profit) + 1e-6))  # Coefficient of variation
+
+        # Drawdown sensitivity: how much max DD increases with noise
+        dd_increase = max_dd_95pct - original_max_dd
+        dd_sensitivity = max(0, dd_increase / (original_max_dd + 1e-6))
+
+        # Combined sensitivity score (0-100, higher is better/more robust)
+        # Low profit CV and low DD sensitivity = high score
+        robustness_factor = 1.0 / (1.0 + profit_cv + dd_sensitivity)
+        param_sensitivity_score = float(robustness_factor * 100)
+        param_sensitivity_score = max(0.0, min(100.0, param_sensitivity_score))
+
+        return {
+            "risk_of_ruin": risk_of_ruin,
+            "max_drawdown_95pct": max_dd_95pct,
+            "median_profit": median_profit,
+            "param_sensitivity_score": param_sensitivity_score,
+            "original_profit": original_profit,
+            "iterations": iterations,
+            "simulated_trades": num_trades
+        }
 
     @staticmethod
     def calculate_robustness_score(
