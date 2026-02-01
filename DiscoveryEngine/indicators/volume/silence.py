@@ -39,7 +39,7 @@ class Silence(BaseIndicator):
         for i in range(buff_size, n - my_period + 1):
             # Calculate price movement (B value)
             B = 0
-            for x in range(i + my_period - 1, i - 1, -1):
+            for x in range(i + my_period - 2, i - 1, -1):
                 if close[x] > open_p[x]:  # Bullish candle
                     B += (close[x] - close[x + 1])
                 else:  # Bearish candle
