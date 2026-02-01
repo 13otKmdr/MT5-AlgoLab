@@ -57,8 +57,8 @@ python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
 
 ## DO NOT USE
 
-The following scripts are deprecated. Always use `run_discovery.py`:
-- ~~run_5stage_discovery.py~~
-- ~~run_ftmo_category_discovery.py~~
-- ~~run_pipeline.py~~
-- ~~run_category_sequence.py~~
+The following legacy discovery scripts are deprecated. Always use `run_discovery.py`:
+- ~~5-stage discovery script~~
+- ~~FTMO-specific discovery script~~
+- ~~Pipeline automation script~~
+- ~~Category sequence script~~

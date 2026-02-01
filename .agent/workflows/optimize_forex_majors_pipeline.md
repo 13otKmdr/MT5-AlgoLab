@@ -4,15 +4,15 @@ description: Automated Pipeline: Discovery -> Optimization -> Execution
 
 # Automated Optimization Pipeline (Forex Majors)
 
-This workflow runs the entire end-to-end process automatically for a specific timeframe. It connects the Discovery Engine output directly to the Strategy Factory input.
+This workflow runs the entire end-to-end discovery and backtesting process for forex majors.
 
 > [!TIP]
 > This is the "One Button" solution for generating optimized portfolios.
 
 ## Workflow Capability
-1.  **Runs Discovery Scan**: Finds best robust strategies for 28 pairs. (Resumes if interrupted).
-2.  **Generates Portfolio**: Selects top strategy per pair and creates `Forex_Majors_{TF}.json`.
-3.  **Runs Strategy Factory**: Backtests the new portfolio and generates a performance report.
+1. **Runs Discovery Scan**: Finds best robust strategies for forex pairs
+2. **Generates Candidates**: Selects top strategies and creates candidate files
+3. **Runs Strategy Factory**: Backtests the candidates and generates performance reports (optional)
 
 ## Execution Commands
 Run these in 3 separate terminals (or agents) for full parallel speed:
@@ -20,28 +20,45 @@ Run these in 3 separate terminals (or agents) for full parallel speed:
 **Terminal 1 (H1 Pipeline):**
 // turbo
 ```powershell
-cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_pipeline.py --timeframe H1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H1 --run-backtest
 ```
 
 **Terminal 2 (H4 Pipeline):**
 // turbo
 ```powershell
-cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_pipeline.py --timeframe H4
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H4 --run-backtest
 ```
 
 **Terminal 3 (D1 Pipeline):**
 // turbo
 ```powershell
-cd c:\Users\jaredking\dev.win\AlgoLab\MT5-AlgoLab
-python execution/run_pipeline.py --timeframe D1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe D1 --run-backtest
 ```
 
-## After Completion
-Once all 3 pipelines finish, you will have 3 ready-to-trade portfolios in `StrategyFactory/portfolios/`.
+## Additional Categories
 
-You can merge the final reports:
+For complete coverage, run additional forex tiers:
+
 ```powershell
-python execution/merge_portfolio_results.py
+# Tier 2
+python execution/run_discovery.py --category spot_fx_tier2 --run-backtest
+
+# Tier 3
+python execution/run_discovery.py --category spot_fx_tier3 --run-backtest
+
+# Tier 4
+python execution/run_discovery.py --category spot_fx_tier4 --run-backtest
 ```
+
+## Output
+
+The script automatically prints a metrics summary including:
+- Total candidates found
+- Win rate, profit factor, trade count
+- Per-symbol breakdown
+- Backtest results
+
+**Output files:**
+- Discovery: `DiscoveryEngine/database/volume_analysis_{category}_{timeframe}.json`
+- Candidates: `StrategyFactory/candidates/discovery_candidates_{category}_{timeframe}.json`
+- Backtest: `StrategyFactory/reports/backtest_results_{category}_{timeframe}.json`
