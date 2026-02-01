@@ -12,7 +12,7 @@ Run the entire end-to-end process automatically for a specific timeframe. Connec
 ## Workflow Capabilities
 
 1. **Runs Discovery Scan**: Finds best robust strategies for 28 pairs (resumes if interrupted)
-2. **Generates Portfolio**: Selects top strategy per pair and creates `Forex_Majors_{TF}.json`
+2. **Generates Portfolio**: Selects top strategy per pair and creates optimized portfolios
 3. **Runs Strategy Factory**: Backtests the new portfolio and generates a performance report
 
 ## Execution Commands
@@ -21,31 +21,30 @@ Run in 3 separate terminals for full parallel speed:
 
 ### Terminal 1 (H1 Pipeline)
 ```powershell
-python execution/run_pipeline.py --timeframe H1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H1 --run-backtest
 ```
 
 ### Terminal 2 (H4 Pipeline)
 ```powershell
-python execution/run_pipeline.py --timeframe H4
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H4 --run-backtest
 ```
 
 ### Terminal 3 (D1 Pipeline)
 ```powershell
-python execution/run_pipeline.py --timeframe D1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe D1 --run-backtest
 ```
 
 ## After Completion
 
-Once all 3 pipelines finish, you will have 3 ready-to-trade portfolios in `StrategyFactory/portfolios/`.
+Once all 3 pipelines finish, you will have validated strategy candidates ready for portfolio generation.
 
-### Merge Final Reports
+### View Results
 ```powershell
-python execution/merge_portfolio_results.py
+python execution/show_discovery_results.py --days 7
 ```
 
 ## Output Files
 
-- `StrategyFactory/portfolios/Forex_Majors_H1.json`
-- `StrategyFactory/portfolios/Forex_Majors_H4.json`
-- `StrategyFactory/portfolios/Forex_Majors_D1.json`
-- `StrategyFactory/reports/portfolio_performance_[TF].json`
+- `DiscoveryEngine/database/volume_analysis_spot_fx_tier1_{timeframe}.json`
+- `StrategyFactory/candidates/discovery_candidates_spot_fx_tier1_{timeframe}.json`
+- `StrategyFactory/reports/backtest_results_spot_fx_tier1_{timeframe}.json`

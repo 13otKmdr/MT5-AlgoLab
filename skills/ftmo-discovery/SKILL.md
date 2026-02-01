@@ -22,7 +22,7 @@ python execution/switch_environment.py --status
 python DiscoveryEngine/health_check.py
 
 # Run a category
-python execution/run_ftmo_category_discovery.py --category crypto
+python execution/run_discovery.py --category crypto
 ```
 
 ## All Categories
@@ -41,13 +41,13 @@ python execution/run_ftmo_category_discovery.py --category crypto
 
 ```powershell
 # Run sequentially (one by one)
-python execution/run_ftmo_category_discovery.py --category crypto
-python execution/run_ftmo_category_discovery.py --category commodities
-python execution/run_ftmo_category_discovery.py --category indices
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier1
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier2
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier3
-python execution/run_ftmo_category_discovery.py --category spot_fx_tier4
+python execution/run_discovery.py --category crypto
+python execution/run_discovery.py --category commodities
+python execution/run_discovery.py --category indices
+python execution/run_discovery.py --category spot_fx_tier1
+python execution/run_discovery.py --category spot_fx_tier2
+python execution/run_discovery.py --category spot_fx_tier3
+python execution/run_discovery.py --category spot_fx_tier4
 ```
 
 ## Parallel Execution (Faster)
@@ -57,15 +57,15 @@ For faster execution, run categories in parallel terminals (7 windows).
 ## Single Timeframe Mode
 
 ```powershell
-python execution/run_ftmo_category_discovery.py --category crypto --timeframe H1
+python execution/run_discovery.py --category crypto --timeframe H1
 ```
 
-## Skip Strategy Factory
+## With Strategy Factory Validation
 
-To run discovery only (no backtesting):
+To include backtest validation:
 
 ```powershell
-python execution/run_ftmo_category_discovery.py --category crypto --skip-factory
+python execution/run_discovery.py --category crypto --run-backtest
 ```
 
 ## View Results

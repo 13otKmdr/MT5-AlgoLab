@@ -23,50 +23,43 @@ Open 3 terminals and run simultaneously:
 
 **Terminal 1 (H1):**
 ```powershell
-python execution/run_5stage_discovery.py --timeframe H1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H1
 ```
 
 **Terminal 2 (H4):**
 ```powershell
-python execution/run_5stage_discovery.py --timeframe H4
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H4
 ```
 
 **Terminal 3 (D1):**
 ```powershell
-python execution/run_5stage_discovery.py --timeframe D1
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe D1
 ```
 
-## 3. Merge Results
+## 3. With Backtest Validation
 
-After all sessions complete, merge into unified database:
+To include Strategy Factory backtest validation, add `--run-backtest`:
 
 ```powershell
-python execution/merge_candidates.py
+python execution/run_discovery.py --category spot_fx_tier1 --timeframe H1 --run-backtest
 ```
 
-## 4. Generate Portfolios
+## 4. Run All Timeframes
 
-Create optimized portfolios per timeframe:
+To run all timeframes (H1, H4, D1) sequentially for a category:
 
 ```powershell
-python execution/generate_portfolios.py
+python execution/run_discovery.py --category spot_fx_tier1
 ```
 
-## 5. Execute and Verify
+## Output
 
-Run backtests on the generated portfolios:
-
-```powershell
-python execution/run_optimized_portfolio.py
-```
-
-## Config Files
-- `DiscoveryEngine/config/trigger_analyzer_H1.json` - H1 trigger stage
-- `DiscoveryEngine/config/confirmation_analyzer_H1.json` - H1 confirmation stage
-- (Similar configs for H4, D1 timeframes)
+The script automatically prints a metrics summary including:
+- Total candidates, win rate, profit factor, trade count
+- Per-symbol breakdown
+- Backtest results (if `--run-backtest` used)
 
 ## Output Files
-- `DiscoveryEngine/database/nnfx_candidates_H1.json`
-- `DiscoveryEngine/database/nnfx_candidates_H4.json`
-- `DiscoveryEngine/database/nnfx_candidates_D1.json`
-- `DiscoveryEngine/database/nnfx_candidates.json` (merged)
+- Discovery: `DiscoveryEngine/database/volume_analysis_{category}_{timeframe}.json`
+- Candidates: `StrategyFactory/candidates/discovery_candidates_{category}_{timeframe}.json`
+- Backtest: `StrategyFactory/reports/backtest_results_{category}_{timeframe}.json`
