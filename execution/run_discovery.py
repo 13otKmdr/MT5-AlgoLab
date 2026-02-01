@@ -136,10 +136,10 @@ VOLUME_INDICATORS = [
 # =============================================================================
 
 CATEGORY_SYMBOLS = {
-    "test": ["CADCHF.sim"],
-    "crypto": ["BTCF26.sim"],
-    "commodities": ["XAUG26.sim", "XAUJ26.sim", "USOILH26.sim"],
-    "indices": ["US500H26.sim", "US100H26.sim", "US30H26.sim"],
+    "test": ["CADCHF"],
+    "crypto": ["BTCF26"],
+    "commodities": ["XAUG26", "XAUJ26", "USOILH26"],
+    "indices": ["US500H26", "US100H26", "US30H26"],
     "spot_fx_tier1": [
         "EURUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "AUDCAD",
         "USDSEK", "AUDCHF", "CADCHF", "EURAUD", "EURCAD", "EURCHF",
