@@ -182,13 +182,8 @@ class ResultsDatabase:
             strategy_id = self.cursor.lastrowid
 
             # Insert trades
-            for trade in trades:
-                self.cursor.execute("""
-                    INSERT INTO trades (
-                        strategy_id, entry_idx, exit_idx, entry_price,
-                        exit_price, pnl, is_win, exit_reason
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
+            trades_data = [
+                (
                     strategy_id,
                     trade["entry_idx"],
                     trade["exit_idx"],
@@ -197,7 +192,16 @@ class ResultsDatabase:
                     trade["pnl"],
                     1 if trade["is_win"] else 0,
                     trade["exit_reason"]
-                ))
+                )
+                for trade in trades
+            ]
+
+            self.cursor.executemany("""
+                INSERT INTO trades (
+                    strategy_id, entry_idx, exit_idx, entry_price,
+                    exit_price, pnl, is_win, exit_reason
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, trades_data)
 
             self.conn.commit()
             logger.info(f"Saved strategy ID {strategy_id} with {len(trades)} trades")
