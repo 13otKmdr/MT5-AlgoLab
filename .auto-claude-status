@@ -3,7 +3,7 @@
   "spec": "016-complete-multi-broker-symbol-normalization",
   "state": "building",
   "subtasks": {
-    "completed": 9,
+    "completed": 10,
     "total": 14,
     "in_progress": 1,
     "failed": 0
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 12,
+    "number": 13,
     "started_at": "2026-02-01T06:35:35.097652"
   },
-  "last_update": "2026-02-01T07:54:05.901879"
+  "last_update": "2026-02-01T08:03:18.561624"
 }
