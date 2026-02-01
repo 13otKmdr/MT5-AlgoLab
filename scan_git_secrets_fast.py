@@ -28,7 +28,7 @@ def run_command(cmd):
     try:
         result = subprocess.run(
             cmd,
-            shell=True,
+            shell=False,
             capture_output=True,
             text=True,
             encoding='utf-8',
