@@ -8,5 +8,6 @@ Contains business logic services for:
 """
 
 from .discovery_runner import DiscoveryRunner
+from .results_service import ResultsService
 
-__all__ = ["DiscoveryRunner"]
+__all__ = ["DiscoveryRunner", "ResultsService"]
