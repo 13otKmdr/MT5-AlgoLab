@@ -1,0 +1,211 @@
+"""
+Advanced Monte Carlo stress testing module for Strategy Factory
+Provides enhanced permutation methods: trade shuffling with confidence intervals,
+equity curve randomization, parameter noise injection, and robustness scoring.
+"""
+import numpy as np
+from typing import List, Dict, Any, Optional
+
+
+class AdvancedMonteCarlo:
+    """
+    Advanced Monte Carlo simulation methods for comprehensive strategy stress testing.
+
+    This class provides enhanced permutation methods beyond basic trade shuffling:
+    - Trade shuffling with confidence intervals (95%, 99%)
+    - Equity curve randomization
+    - Parameter noise injection (±5-10%)
+    - Robustness score calculation
+    - Worst-case drawdown estimation
+    """
+
+    @staticmethod
+    def trade_shuffle_with_ci(
+        trades: np.ndarray,
+        iterations: int = 1000,
+        initial_balance: float = 10000.0,
+        confidence_levels: Optional[List[float]] = None
+    ) -> Dict[str, Any]:
+        """
+        Run trade shuffling Monte Carlo simulation with confidence intervals.
+
+        This method randomly permutes the order of trades with replacement to
+        generate multiple equity curve scenarios and calculates confidence
+        intervals for key risk metrics.
+
+        Args:
+            trades: Array of profit/loss amounts from a backtest
+            iterations: Number of simulations to run
+            initial_balance: Starting account balance
+            confidence_levels: List of confidence levels to calculate (e.g., [0.95, 0.99])
+
+        Returns:
+            Dictionary with robustness metrics including confidence intervals:
+            - risk_of_ruin: Probability of account dropping to 50% of initial balance
+            - max_drawdown_95pct_ci: Tuple of (lower, upper) bounds for 95% CI
+            - max_drawdown_99pct_ci: Tuple of (lower, upper) bounds for 99% CI
+            - median_profit: Median final profit across all simulations
+            - iterations: Number of simulations run
+            - simulated_trades: Number of trades in each simulation
+        """
+        if confidence_levels is None:
+            confidence_levels = [0.95, 0.99]
+
+        if len(trades) == 0:
+            return {
+                "risk_of_ruin": 1.0,
+                "max_drawdown_95pct_ci": (1.0, 1.0),
+                "max_drawdown_99pct_ci": (1.0, 1.0),
+                "median_profit": 0.0,
+                "iterations": iterations,
+                "simulated_trades": 0
+            }
+
+        # Ensure trades is a numpy array
+        if not isinstance(trades, np.ndarray):
+            trades = np.array(trades)
+
+        num_trades = len(trades)
+
+        # Matrix of random samples (with replacement)
+        # Shape: (iterations, num_trades)
+        samples = np.random.choice(trades, size=(iterations, num_trades), replace=True)
+
+        # Calculate equity curves for all iterations
+        # Shape: (iterations, num_trades + 1)
+        equity_curves = np.zeros((iterations, num_trades + 1))
+        equity_curves[:, 0] = initial_balance
+        equity_curves[:, 1:] = initial_balance + np.cumsum(samples, axis=1)
+
+        # Calculate Peak Equity for each curve to get Drawdown
+        # Shape: (iterations, num_trades + 1)
+        peaks = np.maximum.accumulate(equity_curves, axis=1)
+        drawdowns = (peaks - equity_curves) / peaks
+
+        # Metrics per iteration
+        iter_max_dds = np.max(drawdowns, axis=1)
+        iter_final_profits = equity_curves[:, -1] - initial_balance
+
+        # Global metrics
+        risk_of_ruin_count = np.sum(np.any(equity_curves <= initial_balance * 0.5, axis=1))
+        risk_of_ruin = float(risk_of_ruin_count) / iterations
+
+        median_profit = float(np.median(iter_final_profits))
+
+        # Calculate confidence intervals for max drawdown
+        ci_results = {}
+        for level in sorted(confidence_levels, reverse=True):
+            alpha = 1.0 - level
+            lower_pct = (alpha / 2.0) * 100
+            upper_pct = (1.0 - alpha / 2.0) * 100
+            ci_lower = float(np.percentile(iter_max_dds, lower_pct))
+            ci_upper = float(np.percentile(iter_max_dds, upper_pct))
+
+            if level == 0.95:
+                ci_results["max_drawdown_95pct_ci"] = (ci_lower, ci_upper)
+            elif level == 0.99:
+                ci_results["max_drawdown_99pct_ci"] = (ci_lower, ci_upper)
+
+        return {
+            "risk_of_ruin": risk_of_ruin,
+            "max_drawdown_95pct_ci": ci_results.get("max_drawdown_95pct_ci", (0.0, 0.0)),
+            "max_drawdown_99pct_ci": ci_results.get("max_drawdown_99pct_ci", (0.0, 0.0)),
+            "median_profit": median_profit,
+            "iterations": iterations,
+            "simulated_trades": num_trades
+        }
+
+    @staticmethod
+    def equity_curve_randomization(
+        trades: np.ndarray,
+        iterations: int = 1000,
+        initial_balance: float = 10000.0
+    ) -> Dict[str, Any]:
+        """
+        Run equity curve randomization Monte Carlo simulation.
+
+        This method randomizes the sequence of returns by treating each trade's
+        return as a random draw from the return distribution, creating synthetic
+        equity curves that preserve the statistical properties of the original.
+
+        Args:
+            trades: Array of profit/loss amounts from a backtest
+            iterations: Number of simulations to run
+            initial_balance: Starting account balance
+
+        Returns:
+            Dictionary with robustness metrics from equity curve randomization
+        """
+        # Placeholder - will be implemented in subtask-1-3
+        raise NotImplementedError("equity_curve_randomization will be implemented in subtask-1-3")
+
+    @staticmethod
+    def parameter_noise_injection(
+        trades: np.ndarray,
+        noise_pct: float = 0.10,
+        iterations: int = 1000,
+        initial_balance: float = 10000.0
+    ) -> Dict[str, Any]:
+        """
+        Run parameter noise injection Monte Carlo simulation.
+
+        This method injects random noise into trade outcomes to test parameter
+        sensitivity. Each trade is adjusted by a random percentage within ±noise_pct.
+
+        Args:
+            trades: Array of profit/loss amounts from a backtest
+            noise_pct: Percentage of noise to inject (e.g., 0.10 for ±10%)
+            iterations: Number of simulations to run
+            initial_balance: Starting account balance
+
+        Returns:
+            Dictionary with robustness metrics including parameter sensitivity score
+        """
+        # Placeholder - will be implemented in subtask-1-4
+        raise NotImplementedError("parameter_noise_injection will be implemented in subtask-1-4")
+
+    @staticmethod
+    def calculate_robustness_score(
+        trades: np.ndarray,
+        iterations: int = 1000,
+        initial_balance: float = 10000.0
+    ) -> Dict[str, Any]:
+        """
+        Calculate comprehensive robustness score combining all permutation methods.
+
+        This method runs multiple Monte Carlo simulations and combines results
+        into a single robustness score (0-100) indicating strategy resilience.
+
+        Args:
+            trades: Array of profit/loss amounts from a backtest
+            iterations: Number of simulations to run for each method
+            initial_balance: Starting account balance
+
+        Returns:
+            Dictionary with robustness score and component metrics
+        """
+        # Placeholder - will be implemented in subtask-2-1
+        raise NotImplementedError("calculate_robustness_score will be implemented in subtask-2-1")
+
+    @staticmethod
+    def worst_case_drawdown(
+        trades: np.ndarray,
+        iterations: int = 1000,
+        initial_balance: float = 10000.0
+    ) -> Dict[str, Any]:
+        """
+        Estimate worst-case drawdown at specified confidence levels.
+
+        This method aggregates results from all permutation methods to provide
+        conservative worst-case drawdown estimates.
+
+        Args:
+            trades: Array of profit/loss amounts from a backtest
+            iterations: Number of simulations to run
+            initial_balance: Starting account balance
+
+        Returns:
+            Dictionary with worst-case drawdown estimates at 95% and 99% confidence
+        """
+        # Placeholder - will be implemented in subtask-2-2
+        raise NotImplementedError("worst_case_drawdown will be implemented in subtask-2-2")
