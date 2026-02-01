@@ -50,7 +50,7 @@ class NNFXDiscoveryEngine:
         else:
             self.candidates = []
 
-        self.save_batch_size = 50
+        self.save_batch_size = self.config.get('save_batch_size', 50)
         
     def _load_config(self, path: str) -> Dict:
         with open(path, 'r') as f:
