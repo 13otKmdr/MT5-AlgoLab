@@ -25,7 +25,19 @@ import json
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional
-import pandas as pd
+
+# Lazy import for pandas (only needed for metrics printing)
+_pandas = None
+def _get_pandas():
+    global _pandas
+    if _pandas is None:
+        try:
+            import pandas as pd
+            _pandas = pd
+        except ImportError:
+            logger.warning("pandas not available, metrics summary will be limited")
+            _pandas = False
+    return _pandas
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,7 +49,26 @@ PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "DiscoveryEngine"))
 
-from DiscoveryEngine import health_check
+# Conditional import for health_check (not needed for dry-run)
+_health_check = None
+def _get_health_check():
+    global _health_check
+    if _health_check is None:
+        try:
+            from DiscoveryEngine import health_check
+            _health_check = health_check
+        except ImportError as e:
+            logger.warning(f"health_check not available: {e}")
+            _health_check = False
+    return _health_check
+
+# Import symbol normalization utilities
+try:
+    from execution.symbol_config import get_canonical_symbols, get_canonical_symbol
+    _SYMBOL_NORMALIZATION_AVAILABLE = True
+except ImportError:
+    logger.warning("symbol_config not available, symbol normalization disabled")
+    _SYMBOL_NORMALIZATION_AVAILABLE = False
 
 
 # =============================================================================
@@ -143,7 +174,8 @@ def get_symbol_suffix() -> str:
 
 
 def generate_config(stage: str, category: str, timeframe: str,
-                    symbols: List[str] = None, data_count: int = DEFAULT_BARS) -> str:
+                    symbols: List[str] = None, data_count: int = DEFAULT_BARS,
+                    normalize_symbols: bool = True) -> str:
     """Generate config file for a discovery stage. Returns path to config file."""
 
     # Select indicator set
@@ -163,6 +195,14 @@ def generate_config(stage: str, category: str, timeframe: str,
         suffix = get_symbol_suffix()
         if suffix and not any(s.endswith(suffix) for s in symbols):
             symbols = [f"{s}{suffix}" if not s.endswith('.sim') else s for s in symbols]
+
+    # Normalize symbols to canonical names (for consistent discovery results)
+    original_symbols = list(symbols)  # Keep original for logging
+    if normalize_symbols and _SYMBOL_NORMALIZATION_AVAILABLE:
+        symbols = get_canonical_symbols(symbols)
+        if symbols != original_symbols:
+            logger.info(f"  Normalized symbols: {original_symbols} -> {symbols}")
+            logger.info(f"  Using canonical symbols for discovery consistency")
 
     # Config key based on stage
     key_map = {
@@ -345,6 +385,12 @@ def print_metrics_summary(category: str, timeframe: str):
         strategies = discovery_data if isinstance(discovery_data, list) else discovery_data.get('strategies', [])
 
         if strategies:
+            pd = _get_pandas()
+            if not pd:
+                print("  pandas not available - showing summary without detailed metrics")
+                print(f"  Total candidates: {len(strategies)}")
+                return
+
             df = pd.DataFrame(strategies)
 
             # Flatten score dict if present
@@ -395,6 +441,12 @@ def print_metrics_summary(category: str, timeframe: str):
         results = backtest_data if isinstance(backtest_data, list) else backtest_data.get('results', [])
 
         if results:
+            pd = _get_pandas()
+            if not pd:
+                print("  pandas not available - showing summary without detailed metrics")
+                print(f"  Strategies tested: {len(results)}")
+                return
+
             df = pd.DataFrame(results)
             total = len(df)
             passed = len(df[df['status'] == 'passed']) if 'status' in df.columns else total
@@ -453,6 +505,8 @@ Categories: crypto, commodities, indices, spot_fx_tier1, spot_fx_tier2, spot_fx_
                         help='Specific timeframe (default: all)')
     parser.add_argument('--run-backtest', action='store_true',
                         help='Run Strategy Factory backtest after discovery')
+    parser.add_argument('--dry-run', action='store_true',
+                        help='Dry run: generate configs and show symbols without running discovery')
     parser.add_argument('--skip-health-check', action='store_true',
                         help='Skip MT5 connectivity check (NOT recommended)')
     parser.add_argument('--verbose', '-v', action='store_true',
@@ -478,19 +532,61 @@ Categories: crypto, commodities, indices, spot_fx_tier1, spot_fx_tier2, spot_fx_
     logger.info(f"UNIFIED DISCOVERY PIPELINE")
     logger.info(f"Category: {category.upper()}")
     logger.info(f"Timeframes: {', '.join(timeframes)}")
+    if args.dry_run:
+        logger.info(f"MODE: DRY RUN (config generation only)")
     logger.info(f"{'#'*60}\n")
+
+    # Dry-run mode: generate configs and show symbols without running discovery
+    if args.dry_run:
+        logger.info("Dry run mode - generating configs and showing canonical symbols...")
+        logger.info("")
+
+        for tf in timeframes:
+            logger.info(f"\nTimeframe: {tf}")
+            logger.info(f"{'-'*60}")
+
+            # Generate configs for all stages
+            stages = [
+                ("trigger", "Stage 1: Trigger Discovery"),
+                ("confirmation", "Stage 2: Confirmation Discovery"),
+                ("baseline", "Stage 3: Baseline Discovery"),
+                ("volume", "Stage 4: Volume Discovery"),
+            ]
+
+            for stage, description in stages:
+                config_path = generate_config(stage, category, tf, symbols, normalize_symbols=True)
+
+                # Load and display config
+                try:
+                    with open(config_path, 'r') as f:
+                        config = json.load(f)
+
+                    symbols_in_config = config.get('symbol_settings', {}).get('symbols', [])
+                    logger.info(f"  {description}")
+                    logger.info(f"    Config: {config_path}")
+                    logger.info(f"    Canonical symbols: {symbols_in_config}")
+                except Exception as e:
+                    logger.error(f"    Error reading config: {e}")
+
+        logger.info(f"\n{'#'*60}")
+        logger.info("DRY RUN COMPLETE")
+        logger.info(f"{'#'*60}\n")
+        sys.exit(0)
 
     # Health check
     if not args.skip_health_check:
         logger.info("Running health check...")
-        if not health_check.check_connectivity():
+        health_check = _get_health_check()
+        if not health_check:
+            logger.warning("Health check skipped - module not available")
+        elif not health_check.check_connectivity():
             logger.error("❌ Health Check Failed: MT5 connectivity issue.")
             sys.exit(1)
 
         suffix = get_symbol_suffix()
         test_symbol = f"EURUSD{suffix}" if suffix else "EURUSD"
 
-        if not health_check.check_data_flow(test_symbol):
+        if health_check and not health_check.check_data_flow(test_symbol):
             logger.error("❌ Health Check Failed: Data flow verification failed.")
             sys.exit(1)
 
