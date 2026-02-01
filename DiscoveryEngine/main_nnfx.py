@@ -248,11 +248,11 @@ class NNFXDiscoveryEngine:
                 self.candidates.append(candidate)
 
                 # Batch save optimization
-                if len(self.candidates) % self.save_batch_size == 0:
+                if (len(self.candidates) - getattr(self, '_last_saved_count', len(self.candidates))) >= self.save_batch_size:
                     self._save_candidates()
 
         # Ensure end of processing save if we found anything new
-        if found > 0:
+        if len(self.candidates) > getattr(self, '_last_saved_count', 0):
             self._save_candidates()
         
         logger.info(f"  Completed {symbol} {timeframe}: {found} robust strategies found")
