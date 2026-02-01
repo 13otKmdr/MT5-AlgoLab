@@ -50,21 +50,33 @@ class IndicatorRegistry:
         USER_INDICATORS_LOADED - Custom indicators from user directory are auto-discovered
         """
         if cls._loaded:
+            logger.debug("Registry already loaded, skipping")
             return
+
+        logger.info("=" * 60)
+        logger.info("LOADING INDICATOR REGISTRY")
+        logger.info("=" * 60)
 
         # Ensure user directory exists
         cls._ensure_user_dir()
 
         current_dir = Path(__file__).parent
         categories = ['trigger', 'baseline', 'volume']
+        builtin_count = 0
 
         # Load built-in indicators
+        logger.info("Loading built-in indicators...")
         for category in categories:
             category_path = current_dir / category
             if not category_path.exists():
+                logger.debug(f"Category directory not found: {category_path}")
                 continue
 
-            for file_path in category_path.glob("*.py"):
+            logger.debug(f"Scanning {category} category...")
+            category_files = list(category_path.glob("*.py"))
+            logger.debug(f"Found {len(category_files)} files in {category}/")
+
+            for file_path in category_files:
                 if file_path.name == "__init__.py":
                     continue
 
@@ -72,9 +84,9 @@ class IndicatorRegistry:
 
                 try:
                     # 1. Import Module
-                    logger.info(f"Attempting to import: {module_name}")
+                    logger.debug(f"Loading built-in: {module_name}")
                     module = importlib.import_module(module_name)
-                    logger.info(f"Successfully imported {module_name}")
+                    logger.debug(f"Successfully imported {module_name}")
 
                     # 2. Register Classes
                     for name, obj in inspect.getmembers(module):
@@ -87,22 +99,36 @@ class IndicatorRegistry:
                                          instance = obj()
                                          key = instance.name.upper()
                                          cls._indicators[key] = obj
-                                         logger.info(f"REGISTERED: {key}")
+                                         logger.debug(f"REGISTERED BUILTIN: {key}")
+                                         builtin_count += 1
                                      except Exception as ex:
                                           logger.error(f"Failed to instantiate {name}: {ex}")
 
                 except Exception as e:
                     logger.error(f"Failed to load {module_name}: {e}")
                     import traceback
-                    logger.error(traceback.format_exc())
+                    logger.debug(traceback.format_exc())
                     continue
 
+        logger.info(f"Loaded {builtin_count} built-in indicators")
+
         # Load user indicators from ~/.mt5algolab/indicators/
-        logger.info("Loading custom indicators from user directory...")
+        logger.info("=" * 60)
+        logger.info("LOADING CUSTOM INDICATORS")
+        logger.info("=" * 60)
         cls._load_user_indicators()
 
         cls._loaded = True
-        logger.info(f"Registry loaded {len(cls._indicators)} indicators")
+
+        # Final summary
+        custom_count = len(cls._indicators) - builtin_count
+        logger.info("=" * 60)
+        logger.info("REGISTRY LOADING COMPLETE")
+        logger.info("=" * 60)
+        logger.info(f"Built-in indicators: {builtin_count}")
+        logger.info(f"Custom indicators: {custom_count}")
+        logger.info(f"Total indicators: {len(cls._indicators)}")
+        logger.info("=" * 60)
 
     @classmethod
     def _load_user_indicators(cls):
@@ -110,64 +136,134 @@ class IndicatorRegistry:
         Load custom indicators from user directory.
         USER_INDICATORS_LOADED - This method enables hot-loading of user indicators
         """
+        logger.debug("=" * 60)
+        logger.debug("Starting custom indicator loading process")
+        logger.debug("=" * 60)
+
+        # Check if user directory exists
         if not cls.USER_INDICATORS_DIR.exists():
-            logger.info(f"User indicators directory does not exist: {cls.USER_INDICATORS_DIR}")
+            logger.info(f"Custom indicators directory does not exist: {cls.USER_INDICATORS_DIR}")
+            logger.debug(f"Expected location: {cls.USER_INDICATORS_DIR}")
+            logger.debug("User indicators will be auto-loaded when directory is created")
             return
+
+        logger.debug(f"Scanning custom indicators directory: {cls.USER_INDICATORS_DIR}")
 
         # Find all Python files in user directory
         user_indicator_files = list(cls.USER_INDICATORS_DIR.glob("*.py"))
-        logger.info(f"Found {len(user_indicator_files)} user indicator files")
+        logger.debug(f"Found {len(user_indicator_files)} Python files in custom indicators directory")
+
+        # Filter out __init__.py and other special files
+        user_indicator_files = [f for f in user_indicator_files if not f.name.startswith("__")]
+        logger.debug(f"After filtering: {len(user_indicator_files)} custom indicator files to process")
 
         if not user_indicator_files:
-            logger.info("No custom indicators found in user directory")
+            logger.info("No custom indicator files found in user directory")
+            logger.debug("Directory exists but contains no .py indicator files")
+            logger.debug("Users can add custom indicators to: ~/.mt5algolab/indicators/")
             return
+
+        # Log each file discovered
+        for f in user_indicator_files:
+            logger.debug(f"Discovered custom indicator file: {f.name}")
 
         # Add user directory to Python path if not already present
         user_dir_str = str(cls.USER_INDICATORS_DIR)
         if user_dir_str not in sys.path:
             sys.path.insert(0, user_dir_str)
-            logger.debug(f"Added {user_dir_str} to sys.path")
+            logger.debug(f"Added {user_dir_str} to Python sys.path")
+        else:
+            logger.debug(f"User directory already in sys.path: {user_dir_str}")
+
+        # Track successful and failed loads
+        successful_loads = 0
+        failed_loads = 0
+        skipped_files = 0
+
+        logger.info(f"Loading {len(user_indicator_files)} custom indicators...")
 
         for file_path in user_indicator_files:
             if file_path.name.startswith("__"):
+                logger.debug(f"Skipping special file: {file_path.name}")
+                skipped_files += 1
                 continue
 
             module_name = file_path.stem
 
             try:
                 # Import the user indicator module
-                logger.info(f"Attempting to load custom indicator: {module_name}")
+                logger.debug(f"Processing: {module_name} from {file_path}")
+
                 spec = importlib.util.spec_from_file_location(module_name, file_path)
                 if spec is None or spec.loader is None:
-                    logger.error(f"Failed to load spec for {module_name}")
+                    logger.error(f"Failed to create import spec for custom indicator: {module_name}")
+                    logger.error(f"File path: {file_path}")
+                    failed_loads += 1
                     continue
+
+                logger.debug(f"Created import spec for {module_name}")
 
                 module = importlib.util.module_from_spec(spec)
                 sys.modules[module_name] = module
+                logger.debug(f"Executing module: {module_name}")
                 spec.loader.exec_module(module)
+                logger.debug(f"Module {module_name} executed successfully")
+
+                # Inspect module for BaseIndicator subclasses
+                classes_found = inspect.getmembers(module, inspect.isclass)
+                logger.debug(f"Found {len(classes_found)} classes in {module_name}")
+
+                indicator_registered = False
 
                 # Register BaseIndicator subclasses
-                for name, obj in inspect.getmembers(module):
-                    if inspect.isclass(obj):
-                        # Check inheritance using name to avoid identity mismatch
-                        bases = [b.__name__ for b in obj.__mro__]
-                        if 'BaseIndicator' in bases:
-                            if name != 'BaseIndicator':
-                                try:
-                                    instance = obj()
-                                    key = instance.name.upper()
-                                    cls._indicators[key] = obj
-                                    logger.info(f"REGISTERED CUSTOM: {key} from {module_name}")
-                                except Exception as ex:
-                                    logger.error(f"Failed to instantiate custom indicator {name}: {ex}")
+                for name, obj in classes_found:
+                    # Check inheritance using name to avoid identity mismatch
+                    bases = [b.__name__ for b in obj.__mro__]
+                    logger.debug(f"Class {name} has MRO: {bases}")
+
+                    if 'BaseIndicator' in bases:
+                        if name != 'BaseIndicator':
+                            try:
+                                logger.debug(f"Attempting to instantiate custom indicator: {name}")
+                                instance = obj()
+                                key = instance.name.upper()
+                                cls._indicators[key] = obj
+                                logger.info(f"✓ REGISTERED CUSTOM: {key} from {module_name}")
+                                logger.debug(f"  - Class: {name}")
+                                logger.debug(f"  - Indicator name: {instance.name}")
+                                logger.debug(f"  - Registry key: {key}")
+                                successful_loads += 1
+                                indicator_registered = True
+                            except Exception as ex:
+                                logger.error(f"✗ Failed to instantiate custom indicator {name}: {ex}")
+                                logger.debug(f"Module: {module_name}, Class: {name}")
+                                import traceback
+                                logger.debug(traceback.format_exc())
+                                failed_loads += 1
+
+                if not indicator_registered:
+                    logger.warning(f"No BaseIndicator subclasses found in {module_name}")
+                    logger.debug(f"File: {file_path} - Ensure your custom indicator class inherits from BaseIndicator")
 
             except Exception as e:
-                logger.error(f"Failed to load custom indicator {module_name}: {e}")
+                logger.error(f"✗ Failed to load custom indicator {module_name}: {e}")
+                logger.error(f"File: {file_path}")
                 import traceback
-                logger.error(traceback.format_exc())
+                logger.debug(traceback.format_exc())
+                failed_loads += 1
                 continue
 
-        logger.info("User indicator loading complete")
+        # Summary logging
+        logger.info("=" * 60)
+        logger.info("Custom Indicator Loading Summary")
+        logger.info("=" * 60)
+        logger.info(f"✓ Successfully loaded: {successful_loads} custom indicators")
+        if failed_loads > 0:
+            logger.warning(f"✗ Failed to load: {failed_loads} custom indicators")
+        if skipped_files > 0:
+            logger.debug(f"⊘ Skipped: {skipped_files} special files")
+        logger.info(f"Total custom indicators now in registry: {successful_loads}")
+        logger.debug("=" * 60)
 
     @classmethod
     def get_indicator(cls, name: str) -> Type[BaseIndicator]:
@@ -192,14 +288,35 @@ class IndicatorRegistry:
         Returns:
             int: Number of indicators loaded after reload
         """
-        logger.info("Reloading indicator registry...")
+        logger.info("=" * 60)
+        logger.info("RELOADING INDICATOR REGISTRY")
+        logger.info("=" * 60)
+
+        # Log current state before reload
+        before_count = len(cls._indicators)
+        logger.info(f"Indicators before reload: {before_count}")
 
         # Clear the registry
         cls._indicators.clear()
         cls._loaded = False
+        logger.debug("Registry cleared")
 
         # Reload all indicators
+        logger.info("Reloading all indicators (built-in + custom)...")
         cls.load_all()
 
-        logger.info(f"Registry reloaded with {len(cls._indicators)} indicators")
+        after_count = len(cls._indicators)
+        logger.info(f"Indicators after reload: {after_count}")
+
+        if after_count > before_count:
+            logger.info(f"✓ Added {after_count - before_count} new indicators")
+        elif after_count < before_count:
+            logger.warning(f"⚠ Lost {before_count - after_count} indicators during reload")
+        else:
+            logger.debug("Indicator count unchanged")
+
+        logger.info("=" * 60)
+        logger.info("RELOAD COMPLETE")
+        logger.info("=" * 60)
+
         return len(cls._indicators)
