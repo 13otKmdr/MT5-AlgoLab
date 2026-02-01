@@ -99,6 +99,8 @@ class BenchmarkDiscovery(unittest.TestCase):
             print(f"Total Calls to get_indicator_data: {stats['calls']}")
             print(f"Execution Time: {end_time - start_time:.4f}s")
 
+            expected_calls = n_triggers + n_confirmations
+            self.assertEqual(stats['calls'], expected_calls)
             return stats['calls']
 
 if __name__ == '__main__':
