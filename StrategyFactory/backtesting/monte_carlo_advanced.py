@@ -134,10 +134,61 @@ class AdvancedMonteCarlo:
             initial_balance: Starting account balance
 
         Returns:
-            Dictionary with robustness metrics from equity curve randomization
+            Dictionary with robustness metrics from equity curve randomization:
+            - risk_of_ruin: Probability of account dropping to 50% of initial balance
+            - max_drawdown_95pct: 95th percentile maximum drawdown across simulations
+            - median_profit: Median final profit across all simulations
+            - iterations: Number of simulations run
+            - simulated_trades: Number of trades in each simulation
         """
-        # Placeholder - will be implemented in subtask-1-3
-        raise NotImplementedError("equity_curve_randomization will be implemented in subtask-1-3")
+        if len(trades) == 0:
+            return {
+                "risk_of_ruin": 1.0,
+                "max_drawdown_95pct": 1.0,
+                "median_profit": 0.0,
+                "iterations": iterations,
+                "simulated_trades": 0
+            }
+
+        # Ensure trades is a numpy array
+        if not isinstance(trades, np.ndarray):
+            trades = np.array(trades)
+
+        num_trades = len(trades)
+
+        # Matrix of random samples (with replacement)
+        # Shape: (iterations, num_trades)
+        samples = np.random.choice(trades, size=(iterations, num_trades), replace=True)
+
+        # Calculate equity curves for all iterations
+        # Shape: (iterations, num_trades + 1)
+        equity_curves = np.zeros((iterations, num_trades + 1))
+        equity_curves[:, 0] = initial_balance
+        equity_curves[:, 1:] = initial_balance + np.cumsum(samples, axis=1)
+
+        # Calculate Peak Equity for each curve to get Drawdown
+        # Shape: (iterations, num_trades + 1)
+        peaks = np.maximum.accumulate(equity_curves, axis=1)
+        drawdowns = (peaks - equity_curves) / peaks
+
+        # Metrics per iteration
+        iter_max_dds = np.max(drawdowns, axis=1)
+        iter_final_profits = equity_curves[:, -1] - initial_balance
+
+        # Global metrics
+        risk_of_ruin_count = np.sum(np.any(equity_curves <= initial_balance * 0.5, axis=1))
+        risk_of_ruin = float(risk_of_ruin_count) / iterations
+
+        max_dd_95pct = float(np.percentile(iter_max_dds, 95))
+        median_profit = float(np.median(iter_final_profits))
+
+        return {
+            "risk_of_ruin": risk_of_ruin,
+            "max_drawdown_95pct": max_dd_95pct,
+            "median_profit": median_profit,
+            "iterations": iterations,
+            "simulated_trades": num_trades
+        }
 
     @staticmethod
     def parameter_noise_injection(
