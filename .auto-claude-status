@@ -3,7 +3,7 @@
   "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
   "state": "building",
   "subtasks": {
-    "completed": 15,
+    "completed": 16,
     "total": 20,
     "in_progress": 1,
     "failed": 0
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 15,
+    "number": 16,
     "started_at": "2026-02-01T21:54:51.983247"
   },
-  "last_update": "2026-02-01T23:31:36.360417"
+  "last_update": "2026-02-01T23:55:11.938513"
 }
