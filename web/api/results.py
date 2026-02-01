@@ -315,6 +315,90 @@ async def get_top_strategies(
         )
 
 
+@router.get("/export/json")
+async def export_strategies_json(
+    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')"),
+    min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
+    min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
+    min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
+):
+    """
+    Export discovery strategies to JSON format.
+
+    Returns a JSON response containing strategies matching the specified filters.
+    The JSON includes all strategy metrics and indicator parameters in a structured format.
+
+    Args:
+        symbol: Filter by symbol
+        timeframe: Filter by timeframe
+        min_win_rate: Minimum win rate filter
+        min_edge_score: Minimum edge score filter
+        min_trades: Minimum trade count filter
+
+    Returns:
+        JSONResponse with strategies data and metadata
+
+    Raises:
+        HTTPException 404: If no strategies found
+        HTTPException 500: If export fails
+    """
+    service = get_results_service()
+
+    try:
+        # Use context manager for database connection
+        with service:
+            # Get strategies with filters (high limit for export)
+            strategies, total_count = service.get_strategies(
+                symbol=symbol,
+                timeframe=timeframe,
+                min_win_rate=min_win_rate,
+                min_edge_score=min_edge_score,
+                min_trades=min_trades,
+                limit=10000,
+                offset=0,
+                order_by="edge_score",
+                order_desc=True
+            )
+
+            if not strategies:
+                logger.warning("No strategies found for JSON export")
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="No strategies found matching the specified filters"
+                )
+
+            # Structure the JSON response
+            export_data = {
+                "total_candidates": total_count,
+                "exported_at": datetime.now().isoformat(),
+                "filters": {
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "min_win_rate": min_win_rate,
+                    "min_edge_score": min_edge_score,
+                    "min_trades": min_trades
+                },
+                "strategies": strategies
+            }
+
+            logger.info(f"Exported {len(strategies)} strategies to JSON")
+
+            return JSONResponse(
+                content=export_data,
+                media_type="application/json"
+            )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to export JSON: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to export JSON: {str(e)}"
+        )
+
+
 @router.get("/export/csv")
 async def export_strategies_csv(
     symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
