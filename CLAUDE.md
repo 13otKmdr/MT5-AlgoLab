@@ -164,6 +164,103 @@ python StrategyFactory/run_batch_backtest.py --timeframe H4 --no-trailing \
 
 ---
 
+## 🔒 Security and Secret Management
+
+> **CRITICAL:** Secrets (API keys, tokens, passwords) must NEVER be hardcoded in source code or committed to version control. This is a critical security vulnerability.
+
+### Quick Security Guidelines
+
+| Practice | Requirement |
+|----------|-------------|
+| **Store secrets in environment variables** | ✅ REQUIRED |
+| **Use `.env` files for local development** | ✅ REQUIRED |
+| **Never commit `.env` files** | ✅ REQUIRED (in `.gitignore`) |
+| **Provide `.env.example` templates** | ✅ REQUIRED |
+| **Never log/print secrets** | ✅ REQUIRED |
+| **Use pre-commit hooks for secret detection** | ✅ RECOMMENDED |
+| **Rotate secrets annually** | ✅ RECOMMENDED |
+
+### What Constitutes a Secret
+
+Any sensitive information that grants access to services or data:
+- **API Keys:** OpenAI, Anthropic, GitHub, AWS, cloud services
+- **OAuth Tokens:** GitHub personal access tokens, bearer tokens
+- **Credentials:** Database passwords, MT5 account credentials
+- **Private Keys:** SSH keys, cryptographic keys
+- **Webhook URLs:** Slack/Discord webhooks with tokens
+
+### Environment Variable Usage
+
+**✅ CORRECT:**
+```python
+import os
+api_key = os.getenv('OPENAI_API_KEY')
+github_token = os.getenv('GITHUB_TOKEN')
+```
+
+**❌ WRONG:**
+```python
+api_key = "sk-proj-pyZjmq3XF0DJgFZTc7mXa2S8..."  # NEVER hardcode!
+github_token = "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"
+```
+
+### Automated Safeguards
+
+The codebase includes automated secret detection:
+- **CI/CD Pipeline:** GitHub Actions scans all commits for secrets using trufflehog
+- **Pre-Commit Hooks:** Detects secrets before commits (`.pre-commit-config.yaml`)
+- **Git Exclusions:** `.gitignore` blocks `.env`, `*.pem`, `*.key`, and other secret files
+
+### Setup Instructions
+
+1. **Copy the environment template:**
+   ```bash
+   cp .auto-claude/.env.example .auto-claude/.env
+   ```
+
+2. **Edit `.auto-claude/.env` with your actual values:**
+   ```bash
+   # .auto-claude/.env
+   OPENAI_API_KEY=sk-proj-your-actual-key-here
+   GITHUB_TOKEN=gho_your-actual-token-here
+   ```
+
+3. **Load in Python:**
+   ```python
+   from dotenv import load_dotenv
+   load_dotenv('.auto-claude/.env')
+   ```
+
+### Secret Scanning
+
+Before committing changes, you can manually scan for secrets:
+
+```bash
+# Scan all files
+trufflehog filesystem ./
+
+# Scan git history
+trufflehog git . --json
+
+# Check .env is ignored
+git check-ignore -v .auto-claude/.env
+```
+
+### Incident Response
+
+If you accidentally commit a secret:
+1. **Immediately revoke** the exposed secret in the service provider's console
+2. **Generate a new secret** and update your environment
+3. **Remove from git history** (see [directives/secret_management.md](directives/secret_management.md))
+4. **Document the incident** in the project's incident log
+
+### Documentation
+
+For comprehensive secret management procedures, see:
+- **[directives/secret_management.md](directives/secret_management.md)** - Full secret management SOP with testing requirements, rotation procedures, and incident response
+
+---
+
 ## Operating Model: DOE Architecture
 
 The codebase uses a 3-layer separation of concerns:
