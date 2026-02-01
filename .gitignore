@@ -31,3 +31,4 @@ node_runtime/
 
 # Auto Claude data directory
 .auto-claude/
+!.auto-claude/.env.example
