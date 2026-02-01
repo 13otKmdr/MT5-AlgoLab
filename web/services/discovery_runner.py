@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Dict, Optional, List
 from dataclasses import dataclass, field
 
+from web.services.progress_monitor import ProgressMonitor
+
 logger = logging.getLogger("DiscoveryRunner")
 
 
@@ -98,6 +100,7 @@ class DiscoveryRunner:
         self.project_root = project_root
         self.discovery_script = project_root / "execution" / "run_discovery.py"
         self.active_runs: Dict[str, DiscoveryRun] = {}
+        self.progress_monitor = ProgressMonitor()
 
         # Validate discovery script exists
         if not self.discovery_script.exists():
@@ -153,6 +156,14 @@ class DiscoveryRunner:
 
         # Store run
         self.active_runs[run_id] = run
+
+        # Initialize progress monitoring
+        self.progress_monitor.initialize_run(
+            run_id=run_id,
+            category=category,
+            timeframe=timeframe,
+            symbols=None  # Will be detected from output
+        )
 
         # Build command
         cmd = self._build_command(category, symbol, timeframe, run_backtest)
@@ -240,10 +251,12 @@ class DiscoveryRunner:
 
             if exit_code == 0:
                 run.status = RunStatus.COMPLETED
+                self.progress_monitor.complete_run(run_id, success=True)
                 logger.info(f"Discovery run {run_id} completed successfully")
             else:
                 run.status = RunStatus.FAILED
                 run.error_message = f"Process exited with code {exit_code}"
+                self.progress_monitor.complete_run(run_id, success=False)
                 logger.error(f"Discovery run {run_id} failed with exit code {exit_code}")
 
         except Exception as e:
@@ -251,11 +264,12 @@ class DiscoveryRunner:
             run.status = RunStatus.FAILED
             run.end_time = datetime.utcnow()
             run.error_message = str(e)
+            self.progress_monitor.complete_run(run_id, success=False)
             logger.error(f"Discovery run {run_id} failed with exception: {e}", exc_info=True)
 
     async def _capture_stdout(self, run_id: str, stdout) -> None:
         """
-        Capture stdout from subprocess.
+        Capture stdout from subprocess and parse for progress updates.
 
         Args:
             run_id: Unique run identifier
@@ -275,12 +289,15 @@ class DiscoveryRunner:
                 run.stdout_lines.append(decoded)
                 logger.debug(f"[{run_id}] STDOUT: {decoded}")
 
+                # Parse output for progress updates
+                self.progress_monitor.parse_output(run_id, decoded)
+
         except Exception as e:
             logger.error(f"Error capturing stdout for {run_id}: {e}")
 
     async def _capture_stderr(self, run_id: str, stderr) -> None:
         """
-        Capture stderr from subprocess.
+        Capture stderr from subprocess and parse for progress updates.
 
         Args:
             run_id: Unique run identifier
@@ -299,6 +316,9 @@ class DiscoveryRunner:
                 decoded = line.decode('utf-8').rstrip()
                 run.stderr_lines.append(decoded)
                 logger.warning(f"[{run_id}] STDERR: {decoded}")
+
+                # Parse output for progress updates
+                self.progress_monitor.parse_output(run_id, decoded)
 
         except Exception as e:
             logger.error(f"Error capturing stderr for {run_id}: {e}")
@@ -348,6 +368,21 @@ class DiscoveryRunner:
             "total_stdout_lines": len(run.stdout_lines),
             "total_stderr_lines": len(run.stderr_lines),
         }
+
+    def get_progress(self, run_id: str) -> Optional[Dict]:
+        """
+        Get current progress update for a discovery run.
+
+        Args:
+            run_id: Unique run identifier
+
+        Returns:
+            Dictionary with progress details, or None if not found
+        """
+        update = self.progress_monitor.get_progress_update(run_id)
+        if update:
+            return update.to_dict()
+        return None
 
     def list_runs(self, status: Optional[RunStatus] = None) -> List[Dict]:
         """
@@ -399,6 +434,9 @@ class DiscoveryRunner:
             run.status = RunStatus.CANCELLED
             run.end_time = datetime.utcnow()
 
+            # Notify progress monitor
+            self.progress_monitor.complete_run(run_id, success=False)
+
             logger.info(f"Cancelled discovery run {run_id}")
             return True
 
@@ -430,6 +468,9 @@ class DiscoveryRunner:
         to_remove = finished_runs[keep_last:]
 
         for run_id, _ in to_remove:
+            # Clean up progress monitor
+            self.progress_monitor.cleanup_run(run_id)
+            # Remove from active runs
             del self.active_runs[run_id]
 
         removed_count = len(to_remove)

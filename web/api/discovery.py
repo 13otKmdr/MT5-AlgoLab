@@ -337,3 +337,44 @@ async def cancel_discovery_run(run_id: str):
 
     # Return 204 No Content on success
     return None
+
+
+@router.get("/progress/{run_id}")
+async def get_discovery_progress(run_id: str):
+    """
+    Get real-time progress update for a discovery run.
+
+    Args:
+        run_id: Unique run identifier
+
+    Returns:
+        Dictionary with current progress details
+
+    Raises:
+        HTTPException 404: If run_id not found
+    """
+    runner = get_discovery_runner()
+
+    # Check if run exists
+    status_dict = runner.get_status(run_id)
+    if status_dict is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Run '{run_id}' not found"
+        )
+
+    # Get progress update
+    progress = runner.get_progress(run_id)
+
+    if progress is None:
+        # Progress may not be initialized yet
+        return {
+            "run_id": run_id,
+            "message": "Progress monitoring not yet initialized",
+            "current_stage": "initializing",
+            "overall_progress": 0.0,
+            "stage_progress": 0.0,
+        }
+
+    return progress
+
