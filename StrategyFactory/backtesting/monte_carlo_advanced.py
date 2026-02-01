@@ -42,8 +42,8 @@ class AdvancedMonteCarlo:
         Returns:
             Dictionary with robustness metrics including confidence intervals:
             - risk_of_ruin: Probability of account dropping to 50% of initial balance
-            - max_drawdown_95pct_ci: Tuple of (lower, upper) bounds for 95% CI
-            - max_drawdown_99pct_ci: Tuple of (lower, upper) bounds for 99% CI
+            - max_dd_95pct_ci: Tuple of (lower, upper) bounds for 95% CI
+            - max_dd_99pct_ci: Tuple of (lower, upper) bounds for 99% CI
             - median_profit: Median final profit across all simulations
             - iterations: Number of simulations run
             - simulated_trades: Number of trades in each simulation
@@ -54,8 +54,8 @@ class AdvancedMonteCarlo:
         if len(trades) == 0:
             return {
                 "risk_of_ruin": 1.0,
-                "max_drawdown_95pct_ci": (1.0, 1.0),
-                "max_drawdown_99pct_ci": (1.0, 1.0),
+                "max_dd_95pct_ci": (1.0, 1.0),
+                "max_dd_99pct_ci": (1.0, 1.0),
                 "median_profit": 0.0,
                 "iterations": iterations,
                 "simulated_trades": 0
@@ -102,14 +102,14 @@ class AdvancedMonteCarlo:
             ci_upper = float(np.percentile(iter_max_dds, upper_pct))
 
             if level == 0.95:
-                ci_results["max_drawdown_95pct_ci"] = (ci_lower, ci_upper)
+                ci_results["max_dd_95pct_ci"] = (ci_lower, ci_upper)
             elif level == 0.99:
-                ci_results["max_drawdown_99pct_ci"] = (ci_lower, ci_upper)
+                ci_results["max_dd_99pct_ci"] = (ci_lower, ci_upper)
 
         return {
             "risk_of_ruin": risk_of_ruin,
-            "max_drawdown_95pct_ci": ci_results.get("max_drawdown_95pct_ci", (0.0, 0.0)),
-            "max_drawdown_99pct_ci": ci_results.get("max_drawdown_99pct_ci", (0.0, 0.0)),
+            "max_dd_95pct_ci": ci_results.get("max_dd_95pct_ci", (0.0, 0.0)),
+            "max_dd_99pct_ci": ci_results.get("max_dd_99pct_ci", (0.0, 0.0)),
             "median_profit": median_profit,
             "iterations": iterations,
             "simulated_trades": num_trades

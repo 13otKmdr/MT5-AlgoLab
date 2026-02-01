@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "004-deprecated-script-cleanup",
+  "spec": "010-enhanced-monte-carlo-stress-testing",
   "state": "building",
   "subtasks": {
-    "completed": 8,
-    "total": 10,
+    "completed": 1,
+    "total": 14,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Documentation Verification",
+    "current": "Core Monte Carlo Enhancements",
     "id": null,
-    "total": 2
+    "total": 4
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 2,
-    "started_at": "2026-02-01T05:53:46.741554"
+    "number": 3,
+    "started_at": "2026-02-01T07:34:40.128397"
   },
-  "last_update": "2026-02-01T06:00:25.995670"
+  "last_update": "2026-02-01T07:52:33.788136"
 }
