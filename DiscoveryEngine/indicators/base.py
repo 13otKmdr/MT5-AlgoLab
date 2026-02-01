@@ -15,7 +15,7 @@ class BaseIndicator(ABC):
     @property
     @abstractmethod
     def type(self) -> str:
-        """Type: trend, momentum, volatility, or oscillator"""
+        """Type: trigger, baseline, confirmation, or volume"""
         pass
     
     @abstractmethod

@@ -1,0 +1,74 @@
+{
+    "description": "Example Discovery Config with Custom Indicators - H1 Timeframe",
+    "symbol_settings": {
+        "symbols": [
+            "EURUSD.sim",
+            "GBPUSD.sim",
+            "USDJPY.sim",
+            "USDCHF.sim"
+        ],
+        "timeframe": "H1",
+        "data_count": 500,
+        "forward_bars": 14
+    },
+    "output_file": "custom_indicator_analysis_H1.json",
+    "top_n_per_symbol": 5,
+    "indicators": [
+        {
+            "name": "MYCUSTOM",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    20,
+                    5
+                ]
+            }
+        },
+        {
+            "name": "RSI",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+                "period": [
+                    7,
+                    21,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    14,
+                    28,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    20,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "Momentum",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+                "period": [
+                    10,
+                    20,
+                    2
+                ]
+            }
+        }
+    ]
+}

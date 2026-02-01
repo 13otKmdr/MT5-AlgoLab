@@ -29,7 +29,6 @@
 |--------|---------|---------------|
 | `show_discovery_results.py` | View summary of discovery runs. | `--days 7` |
 | `analyze_test_coverage.py` | Check code test coverage. | `python execution/analyze_test_coverage.py` |
-| `analyze_strategy_with_ai.py` | **AI-POWERED ANALYSIS.** Analyze trading strategies using Claude AI for pattern recognition, performance insights, and optimization recommendations. | `--strategy <strategy_file> --output analysis.json` |
 
 ## Portfolio
 
@@ -65,18 +64,7 @@
 
 ## Archived/Deprecated Scripts
 
-The following scripts have been moved to `archive/deprecated_discovery/`. Use `run_discovery.py` instead.
-
-| Script | Replaced By |
-|--------|-------------|
-| `run_5stage_discovery.py` | `run_discovery.py` |
-| `run_ftmo_category_discovery.py` | `run_discovery.py` |
-| `run_pipeline.py` | `run_discovery.py` |
-| `run_category_sequence.py` | `run_discovery.py` |
-| `run_simplified_pipeline.py` | `run_discovery.py` |
-| `run_baseline_volume_progressive.py` | `run_discovery.py` |
-| `run_confirmation_progressive.py` | `run_discovery.py` |
-| `deep_discovery_utils.py` | Logic absorbed into `run_discovery.py` |
+Legacy discovery scripts have been moved to `archive/deprecated_discovery/`. All functionality has been unified into `run_discovery.py`.
 
 ---
 *Last Updated: 2026-01-27*

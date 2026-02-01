@@ -86,11 +86,15 @@ Maintain separate config files per timeframe and stage:
 - (Similar pattern for H4, D1 timeframes)
 
 ### 4.2 Execution Commands
-```powershell
-# Run simultaneously in 3 terminals:
-python execution/run_5stage_discovery.py --timeframe H1
-python execution/run_5stage_discovery.py --timeframe H4
-python execution/run_5stage_discovery.py --timeframe D1
+```bash
+# UNIFIED DISCOVERY ENTRY POINT - Use run_discovery.py
+# Run simultaneously in 3 terminals for parallel execution:
+python execution/run_discovery.py --category crypto --timeframe H1
+python execution/run_discovery.py --category crypto --timeframe H4
+python execution/run_discovery.py --category crypto --timeframe D1
+
+# Alternative: Run all timeframes sequentially for a category
+python execution/run_discovery.py --category crypto
 ```
 
 ### 4.3 Merge Results

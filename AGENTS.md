@@ -71,13 +71,6 @@ There is **ONE and ONLY ONE** script for running discovery workflows:
 python execution/run_discovery.py --category <CATEGORY> [--timeframe <TF>] [--run-backtest]
 ```
 
-**DO NOT USE** any of these deprecated scripts (they have been archived):
-- ~~run_5stage_discovery.py~~ → DEPRECATED
-- ~~run_ftmo_category_discovery.py~~ → DEPRECATED
-- ~~run_pipeline.py~~ → DEPRECATED
-- ~~run_category_sequence.py~~ → DEPRECATED
-- ~~DiscoveryEngine/run.py~~ → DEPRECATED
-
 ### Discovery Examples
 
 ```bash
@@ -169,15 +162,9 @@ If asked to calculate, count, or analyze data—write a script, don't compute in
 - "I counted 452 trades"
 - "Running `execution/count_trades.py` to get exact count"
 
-### Self-Annealing Loops
+### Self-Annealing
 
-Errors are learning opportunities. You are expected to fix your own breaks:
-
-1. Execute Script → Error
-2. Read Traceback → Diagnose
-3. Patch Script → Retry (unless it uses paid tokens/credits—check with user first)
-4. **Update Learnings**: Once fixed, if the error was due to structural fragility or non-obvious logic, **you MUST update `directives/system_architecture_learnings.md`** with the issue, cause, and resolution.
-5. System is now stronger.
+When scripts fail: Read error → Fix → Retry → Update directive to prevent recurrence.
 
 ---
 

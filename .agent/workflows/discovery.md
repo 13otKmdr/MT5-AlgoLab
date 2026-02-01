@@ -1,70 +1,64 @@
 ---
-description: Run NNFX discovery for any asset category and timeframe with strict reporting
+description: Run NNFX discovery for any asset category and timeframe
 ---
 
-# Unified Discovery Workflow
+# Unified Discovery Pipeline
 
-## Checklist
-1. **Prepare Environment**: Ensure MT5 is running and Python environment is active.
-2. **Execute Discovery**: Run `execution/run_discovery.py` with detailed logging enabled.
-3. **Capture Metrics**: Collect specific metrics for both Discovery and Strategy stages.
-4. **Format Output**: Generate a JSON report strictly following the defined schema.
-5. **Validate**: Verify field names and data types before presenting final results.
+Single entry point for all NNFX 4-stage discovery workflows.
 
-## Execution
+## Prerequisites
+- MT5 terminal running
+- Python environment activated
 
-### Standard Command
+## Quick Start
+
 ```powershell
-python execution/run_discovery.py --category <CATEGORY> [--timeframe <TF>] [--run-backtest]
+# Full discovery for a category (all timeframes: H1, H4, D1)
+python execution/run_discovery.py --category crypto
+
+# Specific timeframe only
+python execution/run_discovery.py --category crypto --timeframe H1
+
+# With Strategy Factory backtest validation
+python execution/run_discovery.py --category crypto --run-backtest
 ```
 
-### Examples
-- **Crypto Full**: `python execution/run_discovery.py --category crypto --run-backtest`
-- **Commodities H4**: `python execution/run_discovery.py --category commodities --timeframe H4 --run-backtest`
+## Available Categories
 
-## Metrics to Report Per Run
+| Category | Symbols |
+|----------|---------|
+| `crypto` | BTCF26 |
+| `commodities` | XAUG26, XAUJ26, USOILH26 |
+| `indices` | US500H26, US100H26, US30H26 |
+| `spot_fx_tier1` | EURUSD, AUDUSD, USDCAD, + 13 more |
+| `spot_fx_tier2` | GBPAUD, GBPCAD, GBPJPY, + 9 more |
+| `spot_fx_tier3` | EURNOK, USDZAR, USDNOK |
+| `spot_fx_tier4` | USDMXN |
 
-### Discovery Stage
-- `bars_tested` (`integer`): Number of bars tested.
-- `trades` (`integer`): Number of trades identified.
-- `win_rate` (`float`): Win rate.
+## Output
 
-### Strategy Stage
-- `bars_tested` (`integer`): Number of bars tested.
-- `trades` (`integer`): Number of trades identified.
-- `win_rate` (`float`): Win rate.
-- `profit_factor` (`float`): Profit factor.
-- `sharpe_ratio` (`float`): Sharpe ratio.
-- `pl_percent` (`float`): Profit/loss percentage.
-- `drawdown` (`float`): Drawdown.
+The script automatically prints a metrics summary including:
+- Total candidates found
+- Win rate, profit factor, trade count
+- Per-symbol breakdown
+- Backtest results (if `--run-backtest` used)
 
-*Note: If a stage is skipped or fails, populate metrics as `null` or `0` and set the `error` field.*
+### Output Files
 
-## Output Format Settings
+- Discovery: `DiscoveryEngine/database/volume_analysis_{category}_{timeframe}.json`
+- Candidates: `StrategyFactory/candidates/discovery_candidates_{category}_{timeframe}.json`
+- Backtest: `StrategyFactory/reports/backtest_results_{category}_{timeframe}.json`
 
-**Schema:**
-```json
-[
-  {
-    "discovery": {
-      "bars_tested": <integer>,
-      "trades": <integer>,
-      "win_rate": <float>,
-      "error": <string | null>
-    },
-    "strategy": {
-      "bars_tested": <integer>,
-      "trades": <integer>,
-      "win_rate": <float>,
-      "profit_factor": <float>,
-      "sharpe_ratio": <float>,
-      "pl_percent": <float>,
-      "drawdown": <float>,
-      "error": <string | null>
-    }
-  }
-]
+## Advanced: Single Symbol
+
+```powershell
+python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4
 ```
 
-**Validation Rule:**
-After generating the report, validate in 1-2 lines that field names, data types, and schema consistency are respected. If validation fails, correct and re-validate.
+## DO NOT USE
+
+The following legacy discovery scripts are deprecated. Always use `run_discovery.py`:
+- ~~5-stage discovery script~~
+- ~~FTMO-specific discovery script~~
+- ~~Pipeline automation script~~
+- ~~Category sequence script~~

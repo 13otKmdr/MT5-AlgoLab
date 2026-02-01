@@ -55,10 +55,8 @@ live/                      → Live trading components
 
 **Strategy Factory (Trade Simulation):**
 - Entry: 2% position size, SL at 1.5x ATR
-- Exit (2-stage):
-  - **TP1 Hit**: 50% closed at 1.5x ATR, SL moves to breakeven
-  - **Runner (remaining 50%)**: ATR-based trailing stop (default) or exit indicator
-- Trailing stop: Tracks highest high (longs) / lowest low (shorts), trails at N×ATR
+- Exit: 50% closed at TP1, SL moves to breakeven, remaining 50% via exit indicator or SL
+- Tests exit indicators with parameter ranges (configured in `StrategyFactory/config/exit_options.json`)
 - IS/OS validation + Monte Carlo stress testing
 
 ---
@@ -72,13 +70,6 @@ There is **ONE and ONLY ONE** script for running discovery workflows:
 ```bash
 python execution/run_discovery.py --category <CATEGORY> [--timeframe <TF>] [--run-backtest]
 ```
-
-**DO NOT USE** any of these deprecated scripts (they have been archived):
-- ~~run_5stage_discovery.py~~ → DEPRECATED
-- ~~run_ftmo_category_discovery.py~~ → DEPRECATED
-- ~~run_pipeline.py~~ → DEPRECATED
-- ~~run_category_sequence.py~~ → DEPRECATED
-- ~~DiscoveryEngine/run.py~~ → DEPRECATED
 
 ### Discovery Examples
 
@@ -133,34 +124,6 @@ The script automatically prints a **metrics summary** at the end including:
 | **Portfolio backtest** | `python execution/run_optimized_portfolio.py` |
 | **View results** | `python execution/show_discovery_results.py --days 7` |
 
-### Strategy Factory Backtest
-
-Run backtests on discovery candidates with trailing stop or exit indicator:
-
-```bash
-# Default: ATR-based trailing stop (1.0x ATR)
-python StrategyFactory/run_batch_backtest.py --timeframe H4 \
-  --candidates StrategyFactory/candidates/discovery_candidates_spot_fx_tier1_H4.json
-
-# Custom trailing multiplier (tighter: 0.75x ATR)
-python StrategyFactory/run_batch_backtest.py --timeframe H4 --trail-mult 0.75 \
-  --candidates StrategyFactory/candidates/discovery_candidates_spot_fx_tier1_H4.json
-
-# Wider trailing (1.5x ATR)
-python StrategyFactory/run_batch_backtest.py --timeframe H4 --trail-mult 1.5 \
-  --candidates StrategyFactory/candidates/discovery_candidates_spot_fx_tier1_H4.json
-
-# Disable trailing stop (use exit indicator instead)
-python StrategyFactory/run_batch_backtest.py --timeframe H4 --no-trailing \
-  --candidates StrategyFactory/candidates/discovery_candidates_spot_fx_tier1_H4.json
-```
-
-**Trailing Stop Parameters:**
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--trail-mult` | 1.0 | ATR multiplier for trailing distance |
-| `--no-trailing` | false | Disable trailing, use exit indicator |
-
 ### Python Indicators Library
 
 `execution/indicators_library.py` provides 42 native Python indicators for fast discovery without MT5 context switching. Categories:
@@ -199,15 +162,9 @@ If asked to calculate, count, or analyze data—write a script, don't compute in
 - ❌ "I counted 452 trades"
 - ✅ "Running `execution/count_trades.py` to get exact count"
 
-### Self-Annealing Loops
+### Self-Annealing
 
-Errors are learning opportunities. You are expected to fix your own breaks:
-
-1. Execute Script → Error
-2. Read Traceback → Diagnose
-3. Patch Script → Retry (unless it uses paid tokens/credits—check with user first)
-4. **Update Learnings**: Once fixed, if the error was due to structural fragility or non-obvious logic, **you MUST update `directives/system_architecture_learnings.md`** with the issue, cause, and resolution.
-5. System is now stronger.
+When scripts fail: Read error → Fix → Retry → Update directive to prevent recurrence.
 
 ---
 

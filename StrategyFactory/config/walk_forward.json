@@ -1,0 +1,37 @@
+{
+    "walk_forward": {
+        "description": "Walk-forward analysis configuration for rolling window backtesting",
+        "train_size_bars": 4320,
+        "test_size_bars": 1440,
+        "step_size_bars": 720,
+        "min_windows": 3,
+        "max_windows": 20
+    },
+    "data_requirements": {
+        "min_total_bars": 7200,
+        "warmup_bars": 500,
+        "padding_bars": 100
+    },
+    "backtest": {
+        "symbol": "EURUSD",
+        "timeframe": "H1",
+        "initial_balance": 10000,
+        "lot_size": 0.01,
+        "slippage_pips": 0,
+        "spread_pips": 0
+    },
+    "performance_metrics": {
+        "use_win_rate": true,
+        "use_profit_factor": true,
+        "use_total_pips": true,
+        "use_edge_score": true,
+        "min_trades_per_window": 10,
+        "degradation_threshold": 0.15
+    },
+    "output": {
+        "save_window_results": true,
+        "save_aggregate_metrics": true,
+        "generate_equity_curve": true,
+        "save_degradation_report": true
+    }
+}
