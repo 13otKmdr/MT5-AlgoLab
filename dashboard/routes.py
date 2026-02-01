@@ -9,7 +9,7 @@ import json
 import os
 from flask import jsonify, request
 from execution.logger import setup_logger
-from dashboard.models import AccountMetrics, ComplianceMetrics
+from dashboard.models import AccountMetrics, ComplianceMetrics, Position
 
 
 logger = setup_logger(__name__)
@@ -70,6 +70,27 @@ def get_account_metrics():
     )
 
 
+def get_positions():
+    """
+    Get open positions from state file or return empty list.
+
+    Returns:
+        list: List of Position objects
+    """
+    state_data = load_state_data()
+
+    if state_data and 'positions' in state_data:
+        try:
+            positions_data = state_data['positions']
+            if isinstance(positions_data, list):
+                return [Position(**pos) for pos in positions_data]
+        except Exception as e:
+            logger.error(f"Failed to create Positions from state: {e}")
+
+    # Return empty list if no state data available
+    return []
+
+
 def register_routes(app):
     """
     Register all dashboard routes with the Flask application.
@@ -96,6 +117,28 @@ def register_routes(app):
             logger.error(f"Error fetching account metrics: {e}")
             return jsonify({
                 'error': 'Failed to fetch account metrics',
+                'message': str(e)
+            }), 500
+
+    @app.route('/api/positions', methods=['GET'])
+    def positions():
+        """
+        Open positions endpoint.
+
+        Returns list of all open trading positions with details
+        including symbol, volume, profit, and entry/exit prices.
+
+        Returns:
+            JSON response with positions list or error message
+        """
+        try:
+            positions = get_positions()
+            return jsonify([pos.to_dict() for pos in positions]), 200
+
+        except Exception as e:
+            logger.error(f"Error fetching positions: {e}")
+            return jsonify({
+                'error': 'Failed to fetch positions',
                 'message': str(e)
             }), 500
 
