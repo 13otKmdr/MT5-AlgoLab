@@ -10,8 +10,9 @@ import json
 import argparse
 import os
 import tempfile
-from typing import Optional
+from typing import Optional, Dict
 from datetime import datetime
+from pathlib import Path
 
 from dashboard.mt5_data_fetcher import MT5DataFetcher
 from dashboard.models import AccountMetrics, Position, ComplianceMetrics
@@ -48,9 +49,43 @@ class DataCollector:
         self.fetcher = MT5DataFetcher()
 
         self._running = False
-        self._cycles_completed = 0
 
-        logger.info(f"Data Collector initialized. Polling interval: {self.polling_interval}s")
+        # Load previous state to restore _cycles_completed
+        saved_state = self._load_state()
+        self._cycles_completed = saved_state.get('collector_status', {}).get('cycles_completed', 0)
+
+        logger.info(f"Data Collector initialized. Polling interval: {self.polling_interval}s, "
+                   f"Restored cycles: {self._cycles_completed}")
+
+    def _load_state(self) -> Dict:
+        """
+        Load state from file or return default state
+
+        Returns:
+            Previously saved state dictionary, or default if file doesn't exist
+        """
+        try:
+            path = Path(self.state_file)
+            if path.exists():
+                with open(path, 'r') as f:
+                    state = json.load(f)
+                    logger.info(f"Loaded previous state from {self.state_file}")
+                    return state
+        except Exception as e:
+            logger.error(f"Failed to load state: {e}")
+
+        # Default State
+        return {
+            'last_update': None,
+            'account': None,
+            'positions': [],
+            'compliance': None,
+            'collector_status': {
+                'running': False,
+                'cycles_completed': 0,
+                'last_cycle_success': None
+            }
+        }
 
     def connect(self) -> bool:
         """
