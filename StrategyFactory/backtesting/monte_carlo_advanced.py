@@ -317,16 +317,150 @@ class AdvancedMonteCarlo:
         This method runs multiple Monte Carlo simulations and combines results
         into a single robustness score (0-100) indicating strategy resilience.
 
+        The robustness score incorporates:
+        - Trade shuffle stability (order independence)
+        - Equity curve randomization resilience
+        - Parameter sensitivity (noise tolerance)
+
         Args:
             trades: Array of profit/loss amounts from a backtest
             iterations: Number of simulations to run for each method
             initial_balance: Starting account balance
 
         Returns:
-            Dictionary with robustness score and component metrics
+            Dictionary with comprehensive robustness metrics:
+            - robustness_score: Overall score 0-100 (higher = more robust)
+            - trade_shuffle_score: Score from trade shuffling method
+            - equity_randomization_score: Score from equity curve method
+            - parameter_noise_score: Score from parameter noise method
+            - overall_risk_of_ruin: Combined risk of ruin across methods
+            - worst_max_drawdown: Worst-case max drawdown across methods
+            - recommendation: Qualitative assessment (excellent/good/fair/poor)
         """
-        # Placeholder - will be implemented in subtask-2-1
-        raise NotImplementedError("calculate_robustness_score will be implemented in subtask-2-1")
+        if len(trades) == 0:
+            return {
+                "robustness_score": 0.0,
+                "trade_shuffle_score": 0.0,
+                "equity_randomization_score": 0.0,
+                "parameter_noise_score": 0.0,
+                "overall_risk_of_ruin": 1.0,
+                "worst_max_drawdown": 1.0,
+                "recommendation": "insufficient_data"
+            }
+
+        # Ensure trades is a numpy array
+        if not isinstance(trades, np.ndarray):
+            trades = np.array(trades)
+
+        # Run all three Monte Carlo methods
+        shuffle_results = AdvancedMonteCarlo.trade_shuffle_with_ci(
+            trades, iterations, initial_balance
+        )
+        equity_results = AdvancedMonteCarlo.equity_curve_randomization(
+            trades, iterations, initial_balance
+        )
+        noise_results = AdvancedMonteCarlo.parameter_noise_injection(
+            trades, noise_pct=0.10, iterations=iterations, initial_balance=initial_balance
+        )
+
+        # Calculate individual component scores (0-100 each)
+
+        # 1. Trade Shuffle Score
+        # Based on: low risk of ruin, tight confidence intervals, positive median profit
+        shuffle_ror = shuffle_results["risk_of_ruin"]
+        shuffle_ci_width = shuffle_results["max_dd_95pct_ci"][1] - shuffle_results["max_dd_95pct_ci"][0]
+        shuffle_profit = shuffle_results["median_profit"]
+
+        shuffle_score = 0.0
+        if shuffle_ror < 0.05:  # Low risk of ruin
+            shuffle_score += 40
+        elif shuffle_ror < 0.10:
+            shuffle_score += 30
+        elif shuffle_ror < 0.20:
+            shuffle_score += 20
+
+        if shuffle_ci_width < 0.10:  # Tight CI = consistent behavior
+            shuffle_score += 30
+        elif shuffle_ci_width < 0.20:
+            shuffle_score += 20
+        elif shuffle_ci_width < 0.30:
+            shuffle_score += 10
+
+        if shuffle_profit > 0:  # Positive median profit
+            shuffle_score += 30
+
+        shuffle_score = min(100.0, shuffle_score)
+
+        # 2. Equity Randomization Score
+        # Based on: low risk of ruin, low max DD, positive median profit
+        equity_ror = equity_results["risk_of_ruin"]
+        equity_max_dd = equity_results["max_drawdown_95pct"]
+        equity_profit = equity_results["median_profit"]
+
+        equity_score = 0.0
+        if equity_ror < 0.05:
+            equity_score += 40
+        elif equity_ror < 0.10:
+            equity_score += 30
+        elif equity_ror < 0.20:
+            equity_score += 20
+
+        if equity_max_dd < 0.15:  # Low max drawdown
+            equity_score += 30
+        elif equity_max_dd < 0.25:
+            equity_score += 20
+        elif equity_max_dd < 0.35:
+            equity_score += 10
+
+        if equity_profit > 0:
+            equity_score += 30
+
+        equity_score = min(100.0, equity_score)
+
+        # 3. Parameter Noise Score
+        # Use the calculated param_sensitivity_score directly
+        noise_score = noise_results["param_sensitivity_score"]
+
+        # Calculate overall robustness score (weighted average)
+        # Weights: shuffle=0.35, equity=0.35, noise=0.30
+        overall_score = (
+            shuffle_score * 0.35 +
+            equity_score * 0.35 +
+            noise_score * 0.30
+        )
+
+        # Aggregate risk metrics
+        overall_risk_of_ruin = max(
+            shuffle_results["risk_of_ruin"],
+            equity_results["risk_of_ruin"],
+            noise_results["risk_of_ruin"]
+        )
+
+        worst_max_drawdown = max(
+            shuffle_results["max_dd_95pct_ci"][1],  # Upper bound of 95% CI
+            equity_results["max_drawdown_95pct"],
+            noise_results["max_drawdown_95pct"]
+        )
+
+        # Generate qualitative recommendation
+        if overall_score >= 80:
+            recommendation = "excellent"
+        elif overall_score >= 60:
+            recommendation = "good"
+        elif overall_score >= 40:
+            recommendation = "fair"
+        else:
+            recommendation = "poor"
+
+        return {
+            "robustness_score": float(overall_score),
+            "trade_shuffle_score": float(shuffle_score),
+            "equity_randomization_score": float(equity_score),
+            "parameter_noise_score": float(noise_score),
+            "overall_risk_of_ruin": float(overall_risk_of_ruin),
+            "worst_max_drawdown": float(worst_max_drawdown),
+            "recommendation": recommendation
+        }
 
     @staticmethod
     def worst_case_drawdown(
