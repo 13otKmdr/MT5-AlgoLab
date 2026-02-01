@@ -19,10 +19,23 @@ class IndicatorRegistry:
     USER_INDICATORS_DIR = USER_DIR  # Alias for clarity
 
     @classmethod
+    def _ensure_user_dir(cls):
+        """Ensure user indicators directory exists"""
+        try:
+            cls.USER_DIR.mkdir(parents=True, exist_ok=True)
+            logger.info(f"User indicators directory: {cls.USER_DIR}")
+        except Exception as e:
+            logger.error(f"Failed to create user directory {cls.USER_DIR}: {e}")
+            raise
+
+    @classmethod
     def load_all(cls):
         """Recursively discover and load all indicator plugins"""
         if cls._loaded:
             return
+
+        # Ensure user directory exists
+        cls._ensure_user_dir()
 
         current_dir = Path(__file__).parent
         categories = ['trigger', 'baseline', 'volume']
