@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 # Import API routers
 from web.api.discovery import router as discovery_router
+from web.api.results import router as results_router
 from web.services.progress_monitor import ProgressMonitor, DiscoveryStage
 
 # Configure logging
@@ -68,6 +69,7 @@ else:
 
 # Include API routers
 app.include_router(discovery_router)
+app.include_router(results_router)
 logger.info("API routers registered")
 
 

@@ -19,13 +19,19 @@ class ResultsService:
     Service for querying and exporting strategy discovery results from SQLite database
     """
 
-    def __init__(self, db_path: str = "DiscoveryEngine/database/results.sqlite"):
+    def __init__(self, db_path: Optional[str] = None):
         """
         Initialize results service
 
         Args:
-            db_path: Path to SQLite database file
+            db_path: Path to SQLite database file (defaults to DiscoveryEngine/database/results.sqlite)
         """
+        if db_path is None:
+            # Use absolute path from project root
+            from pathlib import Path
+            project_root = Path(__file__).parent.parent.parent
+            db_path = str(project_root / "DiscoveryEngine" / "database" / "results.sqlite")
+
         self.db_path = db_path
         self.conn = None
         self.cursor = None
