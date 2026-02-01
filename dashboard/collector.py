@@ -77,6 +77,7 @@ class DataCollector:
         # Default State
         return {
             'last_update': None,
+            'daily_pnl': 0.0,
             'account': None,
             'positions': [],
             'compliance': None,
@@ -141,6 +142,7 @@ class DataCollector:
             # Build state dictionary
             state = {
                 'last_update': datetime.now().isoformat(),
+                'daily_pnl': metrics.daily_pnl if metrics else 0.0,
                 'account': metrics.to_dict() if metrics else None,
                 'positions': [pos.to_dict() for pos in positions],
                 'compliance': compliance.to_dict() if compliance else None,
@@ -169,6 +171,7 @@ class DataCollector:
             try:
                 error_state = {
                     'last_update': datetime.now().isoformat(),
+                    'daily_pnl': 0.0,
                     'collector_status': {
                         'running': True,
                         'cycles_completed': self._cycles_completed,

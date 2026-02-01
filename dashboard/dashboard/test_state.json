@@ -1,0 +1,11 @@
+{
+  "last_update": "2024-01-01T12:00:00",
+  "account": null,
+  "positions": [],
+  "compliance": null,
+  "collector_status": {
+    "running": false,
+    "cycles_completed": 42,
+    "last_cycle_success": true
+  }
+}
