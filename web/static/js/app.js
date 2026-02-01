@@ -25,8 +25,11 @@ class DiscoveryApp {
     }
 
     onDiscoveryLaunched(detail) {
-        // Placeholder for handling discovery launch
-        // Will be implemented in progress.js
+        // Notify progress monitor to start monitoring
+        if (this.progressMonitor) {
+            // Progress monitor listens to the same event
+            // No additional action needed here
+        }
     }
 }
 
