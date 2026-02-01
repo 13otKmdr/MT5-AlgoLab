@@ -147,3 +147,84 @@ class StrategyPerformanceDB:
     def __exit__(self, exc_type, exc_val, exc_tb):
         """Context manager exit"""
         self.disconnect()
+
+    def record_daily_snapshot(self, snapshot: Dict) -> Optional[int]:
+        """
+        Record a daily performance snapshot for a strategy
+
+        Args:
+            snapshot: Dictionary containing snapshot data with keys:
+                - strategy_id (int): Strategy identifier
+                - strategy_name (str): Strategy name
+                - symbol (str): Trading symbol
+                - timeframe (str): Timeframe
+                - snapshot_date (date or str): Date of the snapshot
+                - total_trades (int): Total number of trades
+                - winning_trades (int, optional): Number of winning trades
+                - losing_trades (int, optional): Number of losing trades
+                - win_rate (float): Win rate percentage
+                - average_win (float, optional): Average win amount
+                - average_loss (float, optional): Average loss amount
+                - profit_factor (float, optional): Profit factor
+                - expectancy (float, optional): Expectancy
+                - edge_score (float, optional): Edge score
+                - sharpe_ratio (float, optional): Sharpe ratio
+                - max_drawdown (float, optional): Maximum drawdown
+                - max_drawdown_pct (float, optional): Maximum drawdown percentage
+                - total_pnl (float, optional): Total PnL
+
+        Returns:
+            Snapshot ID if successful, None otherwise
+        """
+        try:
+            # Convert date to string if needed
+            snapshot_date = snapshot.get('snapshot_date') or snapshot.get('date')
+            if isinstance(snapshot_date, datetime):
+                snapshot_date = snapshot_date.date()
+            if hasattr(snapshot_date, 'isoformat'):
+                snapshot_date = snapshot_date.isoformat()
+            elif not isinstance(snapshot_date, str):
+                snapshot_date = str(snapshot_date)
+
+            now = datetime.now().isoformat()
+
+            # Insert or replace snapshot
+            self.cursor.execute("""
+                INSERT OR REPLACE INTO strategy_snapshots (
+                    strategy_id, strategy_name, symbol, timeframe, snapshot_date,
+                    total_trades, winning_trades, losing_trades, win_rate,
+                    average_win, average_loss, profit_factor, expectancy,
+                    edge_score, sharpe_ratio, max_drawdown, max_drawdown_pct,
+                    total_pnl, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                snapshot.get('strategy_id'),
+                snapshot.get('strategy_name', ''),
+                snapshot.get('symbol', ''),
+                snapshot.get('timeframe', ''),
+                snapshot_date,
+                snapshot.get('total_trades', 0),
+                snapshot.get('winning_trades'),
+                snapshot.get('losing_trades'),
+                snapshot.get('win_rate', 0.0),
+                snapshot.get('average_win'),
+                snapshot.get('average_loss'),
+                snapshot.get('profit_factor'),
+                snapshot.get('expectancy'),
+                snapshot.get('edge_score'),
+                snapshot.get('sharpe_ratio'),
+                snapshot.get('max_drawdown'),
+                snapshot.get('max_drawdown_pct'),
+                snapshot.get('total_pnl', 0.0),
+                now
+            ))
+
+            self.conn.commit()
+            snapshot_id = self.cursor.lastrowid
+            logger.info(f"Recorded daily snapshot for strategy {snapshot.get('strategy_id')} on {snapshot_date}")
+            return snapshot_id
+
+        except Exception as e:
+            logger.error(f"Failed to record daily snapshot: {e}")
+            self.conn.rollback()
+            return None
