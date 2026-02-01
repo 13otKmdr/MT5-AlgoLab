@@ -168,7 +168,14 @@ def map_backtest_result(result: Dict, file_metadata: Dict, backtest_date: str) -
     strategy_id = generate_strategy_id(strategy_def)
 
     # Create strategy name
-    strategy_name = f"{result.get('trigger')}-{result.get('confirmation')}-{result.get('baseline')}-{result.get('volume')}-{result.get('exit')}"
+    strategy_name_parts = [
+        str(result.get('trigger', ''))[:10],
+        str(result.get('confirmation', ''))[:10],
+        str(result.get('baseline', ''))[:10],
+        str(result.get('volume', ''))[:10],
+        str(result.get('exit', ''))[:10]
+    ]
+    strategy_name = "-".join(filter(None, strategy_name_parts))
 
     # Extract validation flags
     is_isomorphic = result.get('is_isomorphic', True)  # Default True if not specified
