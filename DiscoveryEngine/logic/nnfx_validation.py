@@ -85,39 +85,28 @@ class NNFXValidator:
         final_data = {k: v[valid_mask] for k, v in filled_data.items()}
         return final_data
 
-    def apply_one_candle_rule(self, c1_signals: np.ndarray, c2_aligned: np.ndarray, 
+    def apply_alignment_filter(self, c1_signals: np.ndarray, c2_aligned: np.ndarray,
                                vol_aligned: np.ndarray, grace_period: int = 1) -> np.ndarray:
         """
-        One-Candle Rule: If C1 signals but C2/Volume are not aligned,
-        wait up to grace_period candles for them to catch up.
-        
+        Alignment Filter: Signal is valid when C1, C2, and Volume are all aligned.
+        No requirement for the trigger to have "just flipped" - only current alignment matters.
+
         Args:
             c1_signals: Primary confirmation signals (1=buy, -1=sell, 0=none)
             c2_aligned: Boolean array - True if C2 agrees with C1 direction
             vol_aligned: Boolean array - True if Volume indicator confirms
-            grace_period: Number of candles to wait for alignment (default: 1)
-        
+            grace_period: Deprecated, kept for API compatibility
+
         Returns:
-            Filtered signals with delayed entries where applicable
+            Filtered signals where all components are aligned
         """
-        final_signals = np.zeros_like(c1_signals)
-        used = np.zeros(len(c1_signals), dtype=bool)  # Track used candles
-        
-        for i in range(len(c1_signals)):
-            if c1_signals[i] != 0 and not used[i]:
-                # Check immediate alignment
-                if c2_aligned[i] and vol_aligned[i]:
-                    final_signals[i] = c1_signals[i]
-                    used[i] = True
-                else:
-                    # Check within grace period
-                    for j in range(1, grace_period + 1):
-                        if i + j < len(c1_signals):
-                            if c2_aligned[i + j] and vol_aligned[i + j]:
-                                final_signals[i + j] = c1_signals[i]  # Delayed entry
-                                used[i + j] = True
-                                break
-        
+        # Vectorized: Signal is valid when C1 has a direction AND C2+Volume agree
+        final_signals = np.where(
+            (c1_signals != 0) & c2_aligned & vol_aligned,
+            c1_signals,
+            0
+        )
+
         return final_signals
 
     def detect_baseline_cross(self, price: np.ndarray, baseline: np.ndarray) -> np.ndarray:
@@ -182,7 +171,7 @@ class NNFXValidator:
         return filtered
 
     def generate_signals(self, df_or_dict: Union[pd.DataFrame, Dict[str, np.ndarray]], config: Dict) -> np.ndarray:
-        """Vectorized signal generation based on 5 components"""
+        """Vectorized signal generation based on 5 components with 1-ATR Distance Rule"""
         # Helper to get values
         def get_val(key):
             if isinstance(df_or_dict, pd.DataFrame):
@@ -197,19 +186,24 @@ class NNFXValidator:
         # For simplicity in this factory, we assume buffers are already signal-like or we have logic
         # Implementation depends on the specific indicator types
         
-        # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close'
+        # Placeholder: Assume Inputs are 'trigger', 'confirm', 'baseline', 'volume', 'close', 'atr'
         trigger = get_val('trigger')
         confirm = get_val('confirm')
         base = get_val('baseline')
         vol = get_val('volume')
         price = get_val('close')
+        atr = get_val('atr')
         
         # Logic:
         # Buy: Trigger > 0, Confirm > 0, Price > Baseline, Vol > MinVol
         # Sell: Trigger < 0, Confirm < 0, Price < Baseline, Vol > MinVol
+        # 1-ATR Distance Rule: Abs(Price - Baseline) <= 1.0 * ATR
         
-        buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0)
-        sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0)
+        distance = np.abs(price - base)
+        atr_filter = distance <= (1.0 * atr)
+        
+        buy_sig = (trigger > 0) & (confirm > 0) & (price > base) & (vol > 0) & atr_filter
+        sell_sig = (trigger < 0) & (confirm < 0) & (price < base) & (vol > 0) & atr_filter
         
         base_signals = np.zeros(len(price), dtype=int)
         base_signals[buy_sig] = 1
@@ -369,11 +363,15 @@ class NNFXValidator:
             "total_profit": total_pips # Using pips as proxy for profit in discovery
         }
 
-    def calculate_interleaved_metrics(self, trades: List[TradeResult]) -> Dict:
+    def calculate_interleaved_metrics(self, trades: List[TradeResult], timeframe: str = "D1") -> Dict:
         """
         Calculate metrics using Walk-Forward Interleaved validation
         Odd Months = In-Sample (Training)
         Even Months = Out-of-Sample (Validation)
+        
+        Dynamic validation thresholds based on timeframe:
+        - D1: Win Rate > 50%
+        - H1/H4: Win Rate > 35% if Profit Factor > 1.3
         """
         if not trades:
             return {
@@ -397,11 +395,17 @@ class NNFXValidator:
         is_m = self.calculate_metrics(is_trades)
         oos_m = self.calculate_metrics(oos_trades)
         
-        # Robustness Logic
-        # 1. IS Win Rate > 50%
-        # 2. OOS Win Rate > 50%
-        # 3. Variance < 15% (e.g. IS 60%, OOS 55% -> Diff 5% -> OK)
+        # Calculate Profit Factor
+        def calc_profit_factor(trades_list):
+            if not trades_list: return 0
+            gross_profit = sum(t.total_pips for t in trades_list if t.total_pips > 0)
+            gross_loss = abs(sum(t.total_pips for t in trades_list if t.total_pips <= 0))
+            return gross_profit / gross_loss if gross_loss > 0 else 0
         
+        is_pf = calc_profit_factor(is_trades)
+        oos_pf = calc_profit_factor(oos_trades)
+        
+        # Robustness Logic with Dynamic Thresholds
         is_wr = is_m['win_rate']
         oos_wr = oos_m['win_rate']
         
@@ -413,13 +417,28 @@ class NNFXValidator:
             
         robustness_score = 1.0 - abs(variation) # 1.0 is perfect match
         
+        # Dynamic validation based on timeframe
         passed = False
-        if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
-            passed = True
+        if timeframe == "D1":
+            # Daily: Keep strict Win Rate > 50%
+            if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
+                passed = True
+        else:
+            # Intraday (H1/H4): Lower Win Rate threshold if Profit Factor is strong
+            if oos_pf > 1.3:
+                # Allow lower win rate with strong profit factor
+                if is_wr > 0.35 and oos_wr > 0.30 and abs(variation) < 0.25:
+                    passed = True
+            else:
+                # Standard thresholds if PF not strong enough
+                if is_wr > 0.50 and oos_wr > 0.45 and abs(variation) < 0.20:
+                    passed = True
             
         return {
             "is_metrics": is_m,
             "oos_metrics": oos_m,
+            "is_profit_factor": is_pf,
+            "oos_profit_factor": oos_pf,
             "robustness_score": robustness_score,
             "variation_pct": variation,
             "passed": passed

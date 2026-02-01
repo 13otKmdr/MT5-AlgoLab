@@ -22,18 +22,13 @@ Reference for the systematic, rule-based NNFX strategy for FTMO challenge (Swing
 ## Entry Rules
 
 ### Standard Entry Conditions
-All must be true:
-- Baseline Direction agrees with trade
-- C1 Signal agrees with trade
-- C2 Signal agrees with trade
-- Volume Indicator agrees with trade
-- One-Candle Rule and Bridge Too Far checks pass
+All must be true simultaneously:
+- Baseline Direction agrees with trade (price above/below baseline)
+- C1 (Trigger) Signal agrees with trade direction
+- C2 (Confirmation) Signal agrees with trade direction
+- Volume Indicator confirms (active market conditions)
 
-### One-Candle Rule
-When C1 gives a signal, check C2 and Volume. If those secondary indicators are not yet aligned, wait **ONE more candle** for them to catch up. All conditions must be true before entry.
-
-- **Grace Period**: 1 candle
-- **Applies to**: C2 and Volume indicators
+Entry is valid when all indicators are **currently aligned** - no requirement for the trigger to have "just flipped".
 
 ### Bridge Too Far
 Applies to Baseline Entry setups ONLY.
@@ -75,7 +70,7 @@ When Part 1 closes, move Part 2 stop loss to Break Even.
 ## Quick Reference
 
 ```
-Entry = Baseline + C1 + C2 + Volume + (OCR & BTF checks)
+Entry = Baseline + C1 + C2 + Volume (all aligned)
 Exit = Exit Indicator Signal OR BE Stop Hit
 Risk = ATR-based position sizing
 ```

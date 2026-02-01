@@ -1,12 +1,12 @@
 {
-  "generated": "2026-01-26T07:54:13.277138",
+  "generated": "2026-01-30T05:50:08.937095",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 0,
+  "total_strategies": 16,
   "strategies_passed": 0,
   "results": []
 }

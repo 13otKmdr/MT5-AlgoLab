@@ -1,5 +1,5 @@
 {
-  "generated": "2026-01-26T07:56:38.713193",
+  "generated": "2026-01-31T05:19:26.412683",
   "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H4.json",
   "timeframe": "H4",
   "count": 3,
@@ -8,33 +8,31 @@
       "symbol": "EURNOK.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "Momentum",
+        "name": "TRIX",
         "params": {
-          "period": 40
+          "period": 18
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "DMI",
+        "name": "Aroon",
         "params": {
-          "period": 36
+          "period": 48
         },
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "SMA",
+        "name": "HullMA",
         "params": {
-          "period": 300
+          "period": 100
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "name": "KeltnerWidth",
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -43,41 +41,42 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0.3551725920403192,
-      "discovery_win_rate": 0.7,
-      "discovery_timestamp": "2026-01-26T07:56:38.407724"
+      "discovery_bars_tested": 3169,
+      "discovery_score": 0.20774585700283935,
+      "discovery_favorable_rate": 0.5,
+      "discovery_signals": 32,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-31T05:19:25.879821"
     },
     {
       "symbol": "USDZAR.sim",
       "timeframe": "H4",
       "trigger": {
-        "name": "Stochastic",
+        "name": "TRIX",
         "params": {
-          "k_period": 28
+          "period": 22
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "DMI",
+        "name": "Stochastic",
         "params": {
-          "period": 28
+          "k_period": 44
         },
-        "signal_type": "cross_zero",
-        "threshold": 0.0
+        "signal_type": "cross_level",
+        "threshold": 50
       },
       "baseline": {
-        "name": "EMA",
+        "name": "SMMA",
         "params": {
           "period": 100
         }
       },
       "volume": {
         "name": "WAE",
-        "params": {
-          "sensitivity": 100
-        },
+        "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -86,9 +85,12 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0,
-      "discovery_win_rate": 0,
-      "discovery_timestamp": "2026-01-26T07:56:38.434934"
+      "discovery_bars_tested": 3174,
+      "discovery_score": 0.3707622974693149,
+      "discovery_favorable_rate": 0.6129032258064516,
+      "discovery_signals": 31,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-31T05:19:25.967291"
     },
     {
       "symbol": "USDNOK.sim",
@@ -96,29 +98,29 @@
       "trigger": {
         "name": "TRIX",
         "params": {
-          "period": 28
+          "period": 30
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "Stochastic",
+        "name": "Aroon",
         "params": {
-          "k_period": 24
+          "period": 30
         },
-        "signal_type": "cross_level",
-        "threshold": 50.0
+        "signal_type": "cross_zero",
+        "threshold": 0.0
       },
       "baseline": {
-        "name": "EMA",
+        "name": "DEMA",
         "params": {
-          "period": 200
+          "period": 400
         }
       },
       "volume": {
-        "name": "OBV",
+        "name": "KeltnerWidth",
         "params": {},
         "signal_type": "threshold",
-        "threshold": 0.0
+        "threshold": 0
       },
       "exit": null,
       "risk": {
@@ -127,9 +129,12 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 0.8270750810193418,
-      "discovery_win_rate": 0.8333333333333334,
-      "discovery_timestamp": "2026-01-26T07:56:38.474985"
+      "discovery_bars_tested": 3165,
+      "discovery_score": 0.346710620105836,
+      "discovery_favorable_rate": 0.6,
+      "discovery_signals": 30,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-01-31T05:19:26.084943"
     }
   ]
 }

@@ -28,50 +28,54 @@ logger = logging.getLogger(__name__)
 class BacktestEngine:
     """Backtesting engine for strategy evaluation"""
     
-    def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01):
+    def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
+                 trail_mult: float = 1.0, use_trailing: bool = True):
         """
         Initialize backtesting engine
-        
+
         Args:
             strategy: Strategy instance (e.g., TrixAroonEmaStrategy)
             initial_balance: Starting account balance
             lot_size: Position size in lots
+            trail_mult: ATR multiplier for trailing stop (default 1.0)
+            use_trailing: Use trailing stop instead of exit indicator (default True)
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
         self.lot_size = lot_size
-        
+        self.trail_mult = trail_mult
+        self.use_trailing = use_trailing
+
         self.positions = []
         self.current_position = None
         self.balance = initial_balance
         
     def run(self, price_data: pd.DataFrame, 
-            split_ratio: Optional[float] = None, 
-            split_type: str = 'in_sample') -> dict:
+            start_index: int = 0,
+            end_index: Optional[int] = None) -> dict:
         """
-        Run backtest on historical data with optional splitting
+        Run backtest on historical data within a specific window.
         
         Args:
-            price_data: DataFrame with OHLCV data
-            split_ratio: Ratio to split data (e.g., 0.7 for 70% in-sample)
-            split_type: 'in_sample' or 'out_of_sample'
+            price_data: DataFrame with OHLCV data (Full history recommended)
+            start_index: Index to start trading (inclusive)
+            end_index: Index to stop trading (exclusive)
             
         Returns:
             Dictionary with backtest results and metrics
         """
-        # Handle data splitting
-        if split_ratio is not None:
-            split_idx = int(len(price_data) * split_ratio)
-            if split_type == 'in_sample':
-                data = price_data.iloc[:split_idx].copy()
-                logger.info(f"Running IN-SAMPLE test ({split_ratio:.0%}): {len(data)} bars")
-            else:
-                data = price_data.iloc[split_idx:].copy()
-                data.reset_index(drop=True, inplace=True)
-                logger.info(f"Running OUT-OF-SAMPLE test ({1-split_ratio:.0%}): {len(data)} bars")
-        else:
-            data = price_data.copy()
-            logger.info(f"Running FULL DATA test: {len(data)} bars")
+        # Create a working copy to avoid modifying original
+        data = price_data.copy()
+        
+        # Set window defaults
+        if end_index is None:
+            end_index = len(data)
+            
+        # Validate window
+        start_index = max(0, start_index)
+        end_index = min(len(data), end_index)
+        
+        logger.info(f"Running test window: {start_index} to {end_index} ({end_index - start_index} bars)")
             
         logger.info(f"Strategy: {self.strategy.get_strategy_info()['name']}")
         
@@ -83,47 +87,66 @@ class BacktestEngine:
         self.current_position = None
         self.balance = self.initial_balance
         
-        # Iterate through bars
-        for i in range(len(data)):
+        # Iterate through bars in the specified window
+        # Note: indicators are calculated on FULL data above, but we only trade in the window
+        for i in range(start_index, end_index):
             # Check if we have an open position
             if self.current_position is not None:
-                # Check for exit
-                # Need to update strat check_exit signature? No, we inferred direction.
-                
                 # Dynamic Management
                 current_sl = self.current_position.stop_loss
                 current_tp = self.current_position.take_profit
-                
+                runner_mode = False
+
                 # If partial taken, TP is removed (Runner Mode)
                 if self.current_position.is_partial_closed:
                     current_tp = None
-                
+                    runner_mode = self.use_trailing
+
+                    # Update trailing stop if active
+                    if self.current_position.trailing_active:
+                        current_atr = self.strategy.atr[i]
+                        current_sl = self.current_position.update_trailing_stop(
+                            data['high'].iloc[i],
+                            data['low'].iloc[i],
+                            current_atr,
+                            self.trail_mult
+                        )
+
                 exit_triggered, exit_price, exit_reason = self.strategy.check_exit(
                     self.current_position.entry_index,
                     i,
                     self.current_position.entry_price,
                     current_sl,
-                    current_tp
+                    current_tp,
+                    runner_mode=runner_mode
                 )
                 
                 if exit_triggered:
                     # Handle Exits
                     if exit_reason == "take_profit":
-                        # TP1 HIT -> Partial Close + Move SL to BE
+                        # TP1 HIT -> Partial Close + Activate Trailing
                         self.current_position.close_partial(i, exit_price, percent=0.5)
-                        
-                        # Move SL to Breakeven
-                        # Adjust slightly for spread if possible, but pure BE for now
-                        self.current_position.stop_loss = self.current_position.entry_price
-                        
+
+                        # Set direction for trailing
+                        self.current_position.direction = 1 if exit_price > self.current_position.entry_price else -1
+
+                        if self.use_trailing:
+                            # Activate trailing stop mode
+                            self.current_position.trailing_active = True
+                            # Initialize trailing high/low from current bar
+                            self.current_position.trailing_high = data['high'].iloc[i]
+                            self.current_position.trailing_low = data['low'].iloc[i]
+                            # Initialize trailing SL at breakeven
+                            self.current_position.trailing_sl = self.current_position.entry_price
+                            self.current_position.stop_loss = self.current_position.entry_price
+                        else:
+                            # Fallback to breakeven (original behavior)
+                            self.current_position.stop_loss = self.current_position.entry_price
+
                         # Remove TP (Runner runs free)
                         self.current_position.take_profit = None
-                        
-                        # Log/Track?
-                        # Continue holding...
-                        pass
-                        
-                    elif exit_reason in ["stop_loss", "max_hold", "exit_indicator"]:
+
+                    elif exit_reason in ["stop_loss", "max_hold", "exit_indicator", "trailing_stop"]:
                         # Full Close (Remainder)
                         self.current_position.close(i, exit_price, exit_reason)
                         self.balance += self.current_position.profit
@@ -169,7 +192,7 @@ class BacktestEngine:
             "initial_balance": self.initial_balance,
             "final_balance": self.balance,
             "data_info": {
-                "bars": len(data),
-                "split_type": split_type if split_ratio else "full"
+                "bars_total": len(data),
+                "window": f"{start_index}:{end_index}"
             }
         }

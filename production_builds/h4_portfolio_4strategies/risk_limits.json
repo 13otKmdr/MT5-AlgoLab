@@ -1,0 +1,90 @@
+{
+    "risk_limits_version": "1.0.0",
+    "description": "Currency exposure and correlation risk limits for H4 4-strategy portfolio",
+    "currency_exposure_limits": {
+        "USD": {
+            "max_exposure_pct": 6.0,
+            "max_concurrent_trades": 3,
+            "strategies_using": [
+                "NZDUSD",
+                "NZDJPY",
+                "USDMXN"
+            ],
+            "warning": "High exposure - 3 strategies use USD"
+        },
+        "NZD": {
+            "max_exposure_pct": 6.0,
+            "max_concurrent_trades": 2,
+            "strategies_using": [
+                "NZDUSD",
+                "NZDJPY"
+            ]
+        },
+        "EUR": {
+            "max_exposure_pct": 2.0,
+            "max_concurrent_trades": 1,
+            "strategies_using": [
+                "EURCAD"
+            ]
+        },
+        "CAD": {
+            "max_exposure_pct": 2.0,
+            "max_concurrent_trades": 1,
+            "strategies_using": [
+                "EURCAD"
+            ]
+        },
+        "JPY": {
+            "max_exposure_pct": 2.0,
+            "max_concurrent_trades": 1,
+            "strategies_using": [
+                "NZDJPY"
+            ]
+        },
+        "MXN": {
+            "max_exposure_pct": 2.0,
+            "max_concurrent_trades": 1,
+            "strategies_using": [
+                "USDMXN"
+            ]
+        }
+    },
+    "correlation_rules": {
+        "highly_correlated_pairs": [
+            {
+                "pairs": [
+                    "NZDUSD",
+                    "NZDJPY"
+                ],
+                "correlation_coefficient": 0.7,
+                "max_concurrent_positions": 2,
+                "note": "Both involve NZD - manage carefully"
+            }
+        ],
+        "max_concurrent_correlated_positions": 2
+    },
+    "drawdown_limits": {
+        "per_strategy": {
+            "max_drawdown_pct": 20.0,
+            "action": "disable_strategy_temporarily"
+        },
+        "portfolio_wide": {
+            "max_drawdown_pct": 15.0,
+            "action": "halt_all_trading"
+        }
+    },
+    "position_sizing": {
+        "base_risk_per_trade_pct": 2.0,
+        "scaling_rules": {
+            "if_max_currency_exposure_reached": "reduce_position_size_by_50pct",
+            "if_2_correlated_positions_open": "reduce_new_position_by_30pct",
+            "if_portfolio_dd_above_10pct": "reduce_all_new_positions_by_50pct"
+        }
+    },
+    "monitoring_alerts": {
+        "currency_exposure_threshold_pct": 4.0,
+        "correlation_warning_threshold": 2,
+        "daily_trades_warning": 6,
+        "portfolio_dd_warning_pct": 10.0
+    }
+}

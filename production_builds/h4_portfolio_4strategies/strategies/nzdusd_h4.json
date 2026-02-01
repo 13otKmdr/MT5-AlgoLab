@@ -1,0 +1,85 @@
+{
+    "strategy_name": "NZDUSD_H4_Aroon_AO_SMA_WAE",
+    "symbol": "NZDUSD.sim",
+    "timeframe": "H4",
+    "description": "NZDUSD H4 strategy with Sharpe 2.89",
+    "indicators": {
+        "trigger": {
+            "name": "Aroon",
+            "params": {},
+            "signal_type": "cross_zero"
+        },
+        "confirmation": {
+            "name": "AwesomeOscillator",
+            "params": {},
+            "signal_type": "cross_zero"
+        },
+        "baseline": {
+            "name": "SMA",
+            "params": {},
+            "trend_filter": true
+        },
+        "volume": {
+            "name": "WAE",
+            "params": {},
+            "filter_enabled": true
+        },
+        "exit": {
+            "name": "ROC",
+            "params": {
+                "period": 9
+            }
+        }
+    },
+    "entry_rules": {
+        "trigger_confirmation_agreement": true,
+        "baseline_alignment": true,
+        "volume_filter": true,
+        "news_filter": true,
+        "atr_distance_rule": {
+            "enabled": true,
+            "max_distance_atr": 1.0,
+            "description": "Entry rejected if baseline > 1 ATR from price"
+        }
+    },
+    "position_management": {
+        "risk_per_trade_pct": 2.0,
+        "stop_loss": {
+            "type": "atr_multiple",
+            "atr_multiplier": 1.5
+        },
+        "take_profit": {
+            "stage_1": {
+                "type": "atr_multiple",
+                "atr_multiplier": 1.0,
+                "position_close_pct": 50,
+                "move_sl_to_breakeven": true
+            },
+            "stage_2": {
+                "type": "exit_indicator",
+                "indicator": "ROC",
+                "position_close_pct": 50
+            }
+        }
+    },
+    "backtest_results": {
+        "bars_tested": 1085,
+        "trades": 19,
+        "win_rate": 0.579,
+        "profit_factor": 1.56,
+        "sharpe_ratio": 2.89,
+        "max_drawdown_pct": 7.53,
+        "total_return_pct": 5.86,
+        "monte_carlo_risk_of_ruin": 0.0,
+        "os_win_rate": 0.833
+    },
+    "deployment": {
+        "broker_symbols": {
+            "ftmo": "NZDUSD.sim",
+            "local": "NZDUSD",
+            "generic": "NZDUSD"
+        },
+        "minimum_account_balance": 10000,
+        "recommended_account_balance": 25000
+    }
+}

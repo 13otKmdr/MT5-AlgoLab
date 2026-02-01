@@ -252,7 +252,8 @@ class MT5Client:
         timeframe: str,
         name: str,
         params: Any,
-        count: int
+        count: int,
+        extend_with_historical: bool = False
     ) -> Optional[np.ndarray]:
         """
         Get indicator data using Plugin Architecture
@@ -268,7 +269,12 @@ class MT5Client:
                 indicator = IndicatorClass()
                 
                 # Fetch base data for calculations
-                df = self.get_price_data(symbol, timeframe, count + 200) # Increased warmup
+                df = self.get_price_data(
+                    symbol,
+                    timeframe,
+                    count + 200,
+                    extend_with_historical=extend_with_historical
+                )  # Increased warmup
                 if df is None: return None
                 
                 # Prepare kwargs (open_p to avoid Python built-in name conflict)

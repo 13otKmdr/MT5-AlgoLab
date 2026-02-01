@@ -1,0 +1,43 @@
+# Broker Symbol Mappings
+
+This file contains symbol name mappings for different MT5 brokers/environments.
+
+## Strategy Symbols
+
+| Strategy | Local (No Suffix) | FTMO VPS | Generic |
+|----------|-------------------|----------|---------|
+| EURCAD   | EURCAD           | EURCAD.sim | EURCAD |
+| NZDUSD   | NZDUSD           | NZDUSD.sim | NZDUSD |
+| NZDJPY   | NZDJPY           | NZDJPY.sim | NZDJPY |
+| USDMXN   | USDMXN           | USDMXN.sim | USDMXN |
+
+## Symbol Verification
+
+Before deploying, verify all symbols are available in your MT5 terminal:
+
+```bash
+# Run from MT5-AlgoLab directory
+python execution/list_symbols.py | grep -E "EURCAD|NZDUSD|NZDJPY|USDMXN"
+```
+
+## Common Broker Suffixes
+
+- **FTMO:** `.sim`
+- **IC Markets:** no suffix or `.raw`
+- **Pepperstone:** no suffix
+- **FxPro:** no suffix
+- **Admiral Markets:** no suffix or `.a`
+
+## Configuration Update
+
+If your broker uses different symbol names, update the `broker_symbols` section in each strategy JSON file:
+
+```json
+"deployment": {
+  "broker_symbols": {
+    "ftmo": "EURCAD.sim",
+    "local": "EURCAD",
+    "your_broker_name": "EURCAD.your_suffix"
+  }
+}
+```

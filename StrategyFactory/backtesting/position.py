@@ -37,7 +37,43 @@ class Position:
         self.runner_profit = 0.0
         
         self.is_partial_closed = False
+
+        # Trailing stop tracking
+        self.direction = None           # 1 = Long, -1 = Short
+        self.trailing_active = False    # True after TP1 hit
+        self.trailing_high = None       # Highest high since TP1 (longs)
+        self.trailing_low = None        # Lowest low since TP1 (shorts)
+        self.trailing_sl = None         # Current trailing stop level
         
+    def update_trailing_stop(self, high: float, low: float, atr: float, trail_mult: float) -> float:
+        """
+        Update trailing stop based on current bar's high/low and ATR.
+        Returns the updated trailing SL level.
+        """
+        if not self.trailing_active:
+            return self.stop_loss
+
+        if self.direction == 1:  # Long
+            # Track highest high since TP1
+            if self.trailing_high is None or high > self.trailing_high:
+                self.trailing_high = high
+            # Trail below highest high
+            new_sl = self.trailing_high - (trail_mult * atr)
+            # Only ratchet up, never down
+            if self.trailing_sl is None or new_sl > self.trailing_sl:
+                self.trailing_sl = new_sl
+        else:  # Short
+            # Track lowest low since TP1
+            if self.trailing_low is None or low < self.trailing_low:
+                self.trailing_low = low
+            # Trail above lowest low
+            new_sl = self.trailing_low + (trail_mult * atr)
+            # Only ratchet down, never up
+            if self.trailing_sl is None or new_sl < self.trailing_sl:
+                self.trailing_sl = new_sl
+
+        return self.trailing_sl
+
     def close_partial(self, exit_index: int, exit_price: float, percent: float = 0.5):
         """Close a portion of the position (TP1)"""
         self.tp1_exit_index = exit_index
@@ -98,5 +134,7 @@ class Position:
             "profit": float(self.profit) if self.profit is not None else None,
             "hold_time": int(self.get_hold_time()) if self.get_hold_time() is not None else None,
             "is_winner": bool(self.is_winner()) if self.is_winner() is not None else None,
-            "tp1_hit": self.is_partial_closed
+            "tp1_hit": self.is_partial_closed,
+            "trailing_active": self.trailing_active,
+            "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None
         }

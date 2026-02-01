@@ -1,0 +1,65 @@
+{
+  "generated": "2026-01-29T05:53:07.752666",
+  "source": "StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier1_H4.json",
+  "timeframe": "H4",
+  "config": {
+    "is_ratio": 0.7,
+    "mc_iterations": 1000
+  },
+  "total_strategies": 16,
+  "strategies_passed": 2,
+  "results": [
+    {
+      "symbol": "AUDUSD.sim",
+      "timeframe": "H4",
+      "bars_tested": 1079,
+      "trigger": "Vortex",
+      "confirmation": "TRIX",
+      "baseline": "HullMA",
+      "volume": "WAE",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": true,
+      "trades": 96,
+      "win_rate": 0.625,
+      "total_pips": 729.6964285714237,
+      "profit_factor": 1.3419760281553916,
+      "max_drawdown_pct": 0.10805357142857246,
+      "sharpe_ratio": 2.0418433265613345,
+      "pl_percent": 0.2703357142857385,
+      "drawdown": 0.10805357142857246,
+      "os_pips": 563.6142857142823,
+      "os_win_rate": 0.6341463414634146,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.003126492238219542
+    },
+    {
+      "symbol": "NZDUSD.sim",
+      "timeframe": "H4",
+      "bars_tested": 1079,
+      "trigger": "Aroon",
+      "confirmation": "AwesomeOscillator",
+      "baseline": "SMA",
+      "volume": "MFI",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 15
+      },
+      "news_filter": true,
+      "trades": 53,
+      "win_rate": 0.6226415094339622,
+      "total_pips": 318.9928571428569,
+      "profit_factor": 1.4384475865040587,
+      "max_drawdown_pct": 0.16981607142857683,
+      "sharpe_ratio": 2.5012917794723464,
+      "pl_percent": 0.23439642857139917,
+      "drawdown": 0.16981607142857683,
+      "os_pips": 594.8392857142893,
+      "os_win_rate": 0.6956521739130435,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95": 0.002925704715142115
+    }
+  ]
+}

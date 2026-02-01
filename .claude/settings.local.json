@@ -54,7 +54,11 @@
       "Bash(git mv:*)",
       "Read(//c/**)",
       "Bash(find:*)",
-      "Bash(/dev/null -exec rm -rf {} +)"
+      "Bash(/dev/null -exec rm -rf {} +)",
+      "Bash(for f in StrategyFactory/reports/backtest_results_*.json)",
+      "Bash(do echo \"$f:\")",
+      "Bash(done)",
+      "Bash(cd:*)"
     ],
     "deny": [],
     "ask": []
