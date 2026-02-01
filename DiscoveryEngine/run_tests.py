@@ -16,10 +16,11 @@ def main():
     project_root = Path(__file__).parent
     sys.path.insert(0, str(project_root))
     
-    # Run pytest on logic directory
-    print(f"Running tests in {project_root / 'logic'}...")
+    # Run pytest on logic directory and security tests
+    print(f"Running tests in {project_root / 'logic'} and security tests...")
     retcode = pytest.main([
         str(project_root / "logic"),
+        str(project_root.parent / "tests" / "security"),
         "-v",
         "--tb=short"
     ])
