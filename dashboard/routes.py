@@ -1,0 +1,102 @@
+"""
+Flask routes for the Strategy Monitoring Dashboard.
+
+This module provides REST API endpoints for serving account metrics,
+positions, and compliance data to the frontend.
+"""
+
+import json
+import os
+from flask import jsonify, request
+from execution.logger import setup_logger
+from dashboard.models import AccountMetrics, ComplianceMetrics
+
+
+logger = setup_logger(__name__)
+
+
+def load_state_data():
+    """
+    Load dashboard state from state file.
+
+    Returns:
+        dict: State data dictionary or None if not found
+
+    Raises:
+        json.JSONDecodeError: If state file is invalid JSON
+    """
+    state_path = "dashboard/state.json"
+
+    if not os.path.exists(state_path):
+        logger.warning(f"State file not found: {state_path}")
+        return None
+
+    try:
+        with open(state_path, 'r') as f:
+            return json.load(f)
+    except json.JSONDecodeError as e:
+        logger.error(f"Invalid state file: {e}")
+        raise
+
+
+def get_account_metrics():
+    """
+    Get account metrics from state file or return default values.
+
+    Returns:
+        AccountMetrics: Account metrics instance
+    """
+    state_data = load_state_data()
+
+    if state_data and 'account' in state_data:
+        try:
+            return AccountMetrics(**state_data['account'])
+        except Exception as e:
+            logger.error(f"Failed to create AccountMetrics from state: {e}")
+
+    # Return default/zero values if no state data available
+    return AccountMetrics(
+        balance=0.0,
+        equity=0.0,
+        margin=0.0,
+        margin_free=0.0,
+        margin_level=0.0,
+        profit=0.0,
+        daily_pnl=0.0,
+        daily_drawdown_pct=0.0,
+        total_drawdown_pct=0.0,
+        open_positions_count=0,
+        last_update="Not available"
+    )
+
+
+def register_routes(app):
+    """
+    Register all dashboard routes with the Flask application.
+
+    Args:
+        app: Flask application instance
+    """
+    @app.route('/api/account', methods=['GET'])
+    def account_metrics():
+        """
+        Account metrics endpoint.
+
+        Returns current account metrics including balance, equity,
+        drawdown, and daily P&L.
+
+        Returns:
+            JSON response with account metrics or error message
+        """
+        try:
+            metrics = get_account_metrics()
+            return jsonify(metrics.to_dict()), 200
+
+        except Exception as e:
+            logger.error(f"Error fetching account metrics: {e}")
+            return jsonify({
+                'error': 'Failed to fetch account metrics',
+                'message': str(e)
+            }), 500
+
+    logger.info("Dashboard routes registered successfully")

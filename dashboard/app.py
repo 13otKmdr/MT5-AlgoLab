@@ -9,6 +9,7 @@ import json
 import os
 from flask import Flask, jsonify
 from execution.logger import setup_logger
+from dashboard.routes import register_routes
 
 
 def load_config(config_path="dashboard/config.json"):
@@ -66,6 +67,9 @@ def create_app(config_path="dashboard/config.json"):
     # Setup logger
     logger = setup_logger(__name__)
     logger.info("Flask application initialized")
+
+    # Register dashboard routes
+    register_routes(app)
 
     # Health check endpoint
     @app.route('/api/health', methods=['GET'])
