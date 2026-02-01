@@ -447,4 +447,5 @@ def test_sma_comparison_with_ema():
     ema = IndicatorLibrary.ema(prices, period)
 
     # EMA should react faster to the jump at index 4
-    assert ema[-1] > sma[-1]
+    # Note: Check at the jump point (index 4), not the end where SMA might catch up
+    assert ema[4] > sma[4]

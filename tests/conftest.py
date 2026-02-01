@@ -151,6 +151,10 @@ def mock_database_files(tmp_path, monkeypatch):
     if not vol_file.exists():
         vol_file.write_text("{}")
 
+    base_file = db_dir / "baseline_analysis_H1.json"
+    if not base_file.exists():
+        base_file.write_text("{}")
+
     yield db_dir
 
 
