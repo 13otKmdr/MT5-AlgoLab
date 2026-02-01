@@ -16,6 +16,7 @@ from bridge.mt5_client import MT5Client
 from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
+from backtesting.monte_carlo_advanced import AdvancedMonteCarlo
 from utils.param_generator import generate_param_combinations
 from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
@@ -141,21 +142,41 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                 
                 logger.info(f"  PASSED OS Validation: {os_metrics['total_pips']:.1f} pips, WR: {os_metrics['win_rate']:.1%}")
                 
-                # 3. Monte Carlo Stress Test on COMBINED results
+                # 3. Enhanced Monte Carlo Stress Test on COMBINED results
                 full_strategy = DynamicNNFXStrategy(best_is_result['config'])
                 full_engine = BacktestEngine(strategy=full_strategy, initial_balance=10000, lot_size=0.01)
                 full_bt = full_engine.run(full_data)
                 full_metrics = full_bt['metrics']
-                
-                # Get trade profits for MC
+
+                # Get trade profits for Enhanced MC
                 trade_profits = [p['profit'] for p in full_bt['positions']]
-                mc_results = MonteCarloSimulator.run(trade_profits)
-                
-                if mc_results['risk_of_ruin'] > 0.01:
-                    logger.warning(f"  FAILED Monte Carlo: Risk of Ruin {mc_results['risk_of_ruin']:.1%}")
+
+                # Run enhanced Monte Carlo simulations
+                robustness_results = AdvancedMonteCarlo.calculate_robustness_score(
+                    trade_profits, iterations=1000, initial_balance=10000.0
+                )
+                shuffle_results = AdvancedMonteCarlo.trade_shuffle_with_ci(
+                    trade_profits, iterations=1000, initial_balance=10000.0
+                )
+
+                # Validation criteria: robustness score >= 40 or risk of ruin < 1%
+                if (robustness_results['robustness_score'] < 40 and
+                    robustness_results['overall_risk_of_ruin'] > 0.01):
+                    logger.warning(
+                        f"  FAILED Enhanced Monte Carlo: "
+                        f"Robustness={robustness_results['robustness_score']:.0f}/100, "
+                        f"RoR={robustness_results['overall_risk_of_ruin']:.1%}"
+                    )
                     continue
-                
-                logger.info(f"  PASSED Monte Carlo: MaxDD 95%={mc_results['max_drawdown_95pct']:.1%}")
+
+                logger.info(
+                    f"  PASSED Enhanced Monte Carlo: "
+                    f"Robustness={robustness_results['robustness_score']:.0f}/100 "
+                    f"({robustness_results['recommendation']}), "
+                    f"RoR={robustness_results['overall_risk_of_ruin']:.1%}, "
+                    f"MaxDD 95% CI={shuffle_results['max_dd_95pct_ci'][0]:.1%}-"
+                    f"{shuffle_results['max_dd_95pct_ci'][1]:.1%}"
+                )
                 
                 # 4. Final: Add News Filter for <= H4
                 final_config = best_is_result['config'].copy()
@@ -163,7 +184,7 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                     final_config['news_filter'] = True
                     logger.info("  Enabled News Filter flag (Timeframe <= H4)")
                 
-                # Save Best Result
+                # Save Best Result with Enhanced Monte Carlo Metrics
                 results.append({
                     'symbol': symbol,
                     'timeframe': timeframe,
@@ -182,8 +203,21 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                     'sharpe_ratio': full_metrics['sharpe_ratio'],
                     'os_pips': os_metrics['total_pips'],
                     'os_win_rate': os_metrics['win_rate'],
-                    'mc_risk_of_ruin': mc_results['risk_of_ruin'],
-                    'mc_max_dd_95': mc_results['max_drawdown_95pct']
+                    # Enhanced Monte Carlo Metrics
+                    'robustness_score': robustness_results['robustness_score'],
+                    'robustness_recommendation': robustness_results['recommendation'],
+                    'trade_shuffle_score': robustness_results['trade_shuffle_score'],
+                    'equity_randomization_score': robustness_results['equity_randomization_score'],
+                    'parameter_noise_score': robustness_results['parameter_noise_score'],
+                    'mc_risk_of_ruin': robustness_results['overall_risk_of_ruin'],
+                    'mc_max_dd_95_lower': shuffle_results['max_dd_95pct_ci'][0],
+                    'mc_max_dd_95_upper': shuffle_results['max_dd_95pct_ci'][1],
+                    'mc_max_dd_99_lower': shuffle_results['max_dd_99pct_ci'][0],
+                    'mc_max_dd_99_upper': shuffle_results['max_dd_99pct_ci'][1],
+                    'wc_drawdown_95pct': shuffle_results['max_dd_95pct_ci'][1],
+                    'wc_drawdown_99pct': shuffle_results['max_dd_99pct_ci'][1],
+                    'worst_max_drawdown': robustness_results['worst_max_drawdown'],
+                    'median_profit': shuffle_results['median_profit']
                 })
                 
             except Exception as e:
