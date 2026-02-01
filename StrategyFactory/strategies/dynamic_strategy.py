@@ -14,6 +14,10 @@ from typing import Dict, Any, Tuple, Optional
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "execution"))
 from indicators_library import IndicatorLibrary
 
+# Import NewsCalendarLoader for news filtering
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "DiscoveryEngine" / "bridge"))
+from news_calendar_loader import NewsCalendarLoader
+
 logger = logging.getLogger(__name__)
 
 class DynamicNNFXStrategy:
@@ -51,9 +55,24 @@ class DynamicNNFXStrategy:
         self.atr_period = config.get("atr_period", 14)
         self.atr_mult = config.get("atr_multiplier", 1.5)
         self.max_hold_candles = config.get("max_hold", 50)
-        self.news_filter_enabled = config.get("news_filter", False)
 
-        
+        # News filter params
+        self.news_filter_enabled = config.get("news_filter", False)
+        self.news_hours_before = config.get("news_hours_before", 2)
+        self.news_hours_after = config.get("news_hours_after", 2)
+        self.news_impact_filter = config.get("news_impact_filter", ["High", "Medium"])
+
+        # Initialize NewsCalendarLoader if news filter is enabled
+        self.news_calendar_loader = None
+        if self.news_filter_enabled:
+            try:
+                news_data_dir = config.get("news_data_dir", "data/news")
+                self.news_calendar_loader = NewsCalendarLoader(news_data_dir)
+                logger.info(f"News filter enabled: loading calendar from {news_data_dir}")
+            except Exception as e:
+                logger.warning(f"Failed to initialize NewsCalendarLoader: {e}. News filter will be disabled.")
+                self.news_filter_enabled = False
+
     def calculate_indicators(self, price_data: pd.DataFrame):
         """Calculate all indicators"""
         self.high = price_data['high'].values
@@ -279,6 +298,9 @@ class DynamicNNFXStrategy:
             "baseline": self.baseline_cfg.get("name"),
             "volume": self.vol_cfg.get("name"),
             "exit": self.exit_cfg.get("name") if self.exit_cfg else None,
-            "news_filter": self.news_filter_enabled
+            "news_filter": self.news_filter_enabled,
+            "news_hours_before": self.news_hours_before,
+            "news_hours_after": self.news_hours_after,
+            "news_impact_filter": self.news_impact_filter
         }
 
