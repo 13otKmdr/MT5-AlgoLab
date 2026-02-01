@@ -71,7 +71,7 @@ Each stage builds on previous results via progressive filtering.
 |------|---------|
 | Health check | `python DiscoveryEngine/health_check.py` |
 | Category discovery | `python execution/run_discovery.py --category crypto --timeframe H1` |
-| Single pair discovery | `python DiscoveryEngine/run.py --symbol EURUSD --timeframe H1` |
+| Single pair discovery | `python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4` |
 | Run tests | `python DiscoveryEngine/run_tests.py` |
 | Portfolio backtest | `python execution/run_optimized_portfolio.py` |
 | View results | `python execution/show_discovery_results.py --days 7` |
