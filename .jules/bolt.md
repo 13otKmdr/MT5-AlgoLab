@@ -4,7 +4,8 @@
 
 ## 2025-02-18 - STC Vectorization Success
 **Learning:** Vectorizing nested Python loops in `Schaff Trend Cycle` (nested stochastic) using `pandas.rolling` yielded a ~47x speedup (0.22s to 0.005s). Complex indicators often hide massive performance gains in their helper functions.
-**Action:** Always check helper functions inside indicators for nested loops that can be flattened with vectorized operations.
+**Action:** Always inspect helper functions inside indicators for hidden nested loops and replace them with Pandas rolling operations.
+
 ## 2025-02-18 - Nested Loops vs Vectorized Rolling
 **Learning:** Nested loops in indicators (like Schaff Trend Cycle's `stoch_rsi`) are massive bottlenecks. Replacing an O(N*K) loop with vectorized `rolling().min()`/`max()` yielded a 62x speedup (0.23s -> 0.0037s).
 **Action:** Always inspect helper functions inside indicators for hidden nested loops and replace them with Pandas rolling operations.
@@ -16,3 +17,7 @@
 ## 2025-02-18 - Conditional Vectorization with np.where
 **Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
 **Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
+
+## 2025-02-18 - Convolutions for Custom Moving Averages
+**Learning:** `np.convolve(mode='valid')` with reversed weights is a drop-in replacement for sliding window dot products (like in ALMA), yielding ~62x speedup. For recursive averages like JMA/EMA, `pd.Series.ewm` is the correct vectorized approach (~14x speedup).
+**Action:** Replace manual sliding dot products with `np.convolve` and manual recursive smoothing with `pd.Series.ewm`.

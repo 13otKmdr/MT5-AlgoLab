@@ -17,26 +17,29 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
-        result = np.zeros_like(prices)
-        weights = np.zeros(period)
         
-        for i in range(period):
-            weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
+        # Vectorized weights calculation
+        i = np.arange(period)
+        weights = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(prices)):
-            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
+        # Vectorized convolution (replaces loop)
+        # Convolve with reversed weights to match sliding window dot product
+        # mode='valid' returns N - period + 1 values
+        res = np.convolve(prices, weights[::-1], mode='valid')
+
+        # Result array initialized with zeros (matching original behavior)
+        result = np.zeros_like(prices)
+        if len(result) >= period:
+            result[period-1:] = res
+
         return result
     
     @staticmethod
     def jma(prices: np.ndarray, period: int = 14, phase: int = 0) -> np.ndarray:
         """Jurik Moving Average (Simplified)"""
-        alpha = 2 / (period + 1)
-        jma = np.zeros_like(prices)
-        jma[0] = prices[0]
-        for i in range(1, len(prices)):
-            jma[i] = alpha * prices[i] + (1 - alpha) * jma[i - 1]
-        return jma
+        # Vectorized implementation (matches EMA with span=period)
+        return pd.Series(prices).ewm(span=period, adjust=False).mean().values
     
     @staticmethod
     def tema(prices: np.ndarray, period: int = 14) -> np.ndarray:
