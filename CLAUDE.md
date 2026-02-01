@@ -73,13 +73,6 @@ There is **ONE and ONLY ONE** script for running discovery workflows:
 python execution/run_discovery.py --category <CATEGORY> [--timeframe <TF>] [--run-backtest]
 ```
 
-**DO NOT USE** any of these deprecated scripts (they have been archived):
-- ~~run_5stage_discovery.py~~ → DEPRECATED
-- ~~run_ftmo_category_discovery.py~~ → DEPRECATED
-- ~~run_pipeline.py~~ → DEPRECATED
-- ~~run_category_sequence.py~~ → DEPRECATED
-- ~~DiscoveryEngine/run.py~~ → DEPRECATED
-
 ### Discovery Examples
 
 ```bash

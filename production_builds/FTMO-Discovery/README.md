@@ -17,14 +17,11 @@ python execution/scan_ftmo_symbols.py
 # 4. Score instruments by tradability
 python execution/score_instruments.py
 
-# 5. Run discovery on a specific symbol
+# 5. Run discovery on top-ranked symbols
 python execution/discovery_engine.py --symbol EURUSD --timeframe H1
 
-# 6. Optimize a discovered combo
+# 6. Optimize discovered combinations
 python execution/optimizer.py --symbol EURUSD --indicators EMA RSI --timeframe H1
-
-# 7. Or run the full pipeline
-python execution/run_pipeline.py --top-n 10 --timeframes H1 H4
 ```
 
 ## Project Structure
@@ -36,8 +33,7 @@ FTMO-Discovery/
 │   ├── scan_ftmo_symbols.py # Discover available symbols
 │   ├── score_instruments.py # Rank instruments by tradability
 │   ├── discovery_engine.py  # Test indicator combinations
-│   ├── optimizer.py         # Fine-tune parameters
-│   └── run_pipeline.py      # Full pipeline orchestrator
+│   └── optimizer.py         # Fine-tune parameters
 ├── config/              # Configuration files
 │   ├── ftmo_instruments.json    # FTMO symbol list
 │   ├── indicators.json          # Indicator library
@@ -100,3 +96,7 @@ When ready for production, copy to:
 ```
 MT5-AlgoLab/production_builds/FTMO-Discovery/
 ```
+
+## Note
+
+This is a standalone FTMO-specific discovery build. For the main NNFX discovery pipeline supporting all categories (crypto, commodities, indices, forex), use `run_discovery.py` from the parent repository.
