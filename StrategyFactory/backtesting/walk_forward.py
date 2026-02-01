@@ -23,7 +23,8 @@ class WalkForwardAnalyzer:
         train_size_bars: int = 500,
         test_size_bars: int = 200,
         step_bars: int = 100,
-        min_windows: int = 3
+        min_windows: int = 3,
+        threshold_pct: float = 0.3
     ):
         """
         Initialize walk-forward analyzer with window parameters
@@ -33,11 +34,13 @@ class WalkForwardAnalyzer:
             test_size_bars: Number of bars to use for out-of-sample testing
             step_bars: Number of bars to step forward for each window
             min_windows: Minimum number of windows required for valid analysis
+            threshold_pct: Threshold for degradation detection
         """
         self.train_size_bars = train_size_bars
         self.test_size_bars = test_size_bars
         self.step_bars = step_bars
         self.min_windows = min_windows
+        self.threshold_pct = threshold_pct
 
         # Validate parameters
         if train_size_bars <= 0:
@@ -220,14 +223,15 @@ class WalkForwardAnalyzer:
     def detect_degradation(
         self,
         window_results: List[Dict[str, Any]],
-        threshold_pct: float = 0.3
+        threshold_pct: Optional[float] = None
     ) -> Dict[str, Any]:
         """
         Detect performance degradation across walk-forward windows
 
         Args:
             window_results: List of results from each window
-            threshold_pct: Percentage threshold for degradation warning (0.3 = 30%)
+            threshold_pct: Percentage threshold for degradation warning (0.3 = 30%).
+                           If None, uses self.threshold_pct.
 
         Returns:
             Dictionary with degradation analysis
@@ -264,8 +268,11 @@ class WalkForwardAnalyzer:
         else:
             degradation_pct = 0.0
 
+        # Use provided threshold or default from init
+        thresh = threshold_pct if threshold_pct is not None else self.threshold_pct
+
         # Determine trend
-        has_degradation = degradation_pct > threshold_pct
+        has_degradation = degradation_pct > thresh
 
         if has_degradation:
             trend = 'declining'
@@ -273,7 +280,7 @@ class WalkForwardAnalyzer:
                 f"Performance degradation detected: {degradation_pct:.1%} decline "
                 f"from first half (${first_avg:.2f}) to second half (${second_avg:.2f})"
             )
-        elif degradation_pct < -threshold_pct:
+        elif degradation_pct < -thresh:
             trend = 'improving'
             message = (
                 f"Performance improving: {abs(degradation_pct):.1%} improvement "
@@ -293,7 +300,7 @@ class WalkForwardAnalyzer:
             'second_half_avg': second_avg,
             'degradation_pct': degradation_pct,
             'message': message,
-            'threshold_pct': threshold_pct
+            'threshold_pct': thresh
         }
 
     def run(
