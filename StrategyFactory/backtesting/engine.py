@@ -49,6 +49,12 @@ class BacktestEngine:
         self.positions = []
         self.current_position = None
         self.balance = initial_balance
+
+        # Log if news filter is enabled in strategy
+        if hasattr(strategy, 'news_filter_enabled') and strategy.news_filter_enabled:
+            logger.info(f"News filter enabled: {strategy.news_hours_before}h before, "
+                       f"{strategy.news_hours_after}h after, "
+                       f"impacts: {strategy.news_impact_filter}")
         
     def run(self, price_data: pd.DataFrame, 
             start_index: int = 0,

@@ -177,5 +177,14 @@
                 "threshold": 50.0
             }
         }
-    ]
+    ],
+    "news_filter": {
+        "enabled": false,
+        "hours_before": 2,
+        "hours_after": 2,
+        "impact_levels": [
+            "High",
+            "Medium"
+        ]
+    }
 }
