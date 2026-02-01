@@ -20,7 +20,7 @@ def load_state_data():
     Load dashboard state from state file.
 
     Returns:
-        dict: State data dictionary or None if not found
+        dict: State data dictionary with MT5 connection status
 
     Raises:
         json.JSONDecodeError: If state file is invalid JSON
@@ -29,7 +29,12 @@ def load_state_data():
 
     if not os.path.exists(state_path):
         logger.warning(f"State file not found: {state_path}")
-        return None
+        return {
+            'collector_status': {
+                'mt5_connected': False,
+                'running': False
+            }
+        }
 
     try:
         with open(state_path, 'r') as f:
@@ -44,13 +49,14 @@ def get_account_metrics():
     Get account metrics from state file or return default values.
 
     Returns:
-        AccountMetrics: Account metrics instance
+        tuple: (AccountMetrics instance, mt5_connected boolean)
     """
     state_data = load_state_data()
+    mt5_connected = state_data.get('collector_status', {}).get('mt5_connected', False)
 
-    if state_data and 'account' in state_data:
+    if state_data and 'account' in state_data and state_data['account']:
         try:
-            return AccountMetrics(**state_data['account'])
+            return AccountMetrics(**state_data['account']), mt5_connected
         except Exception as e:
             logger.error(f"Failed to create AccountMetrics from state: {e}")
 
@@ -66,8 +72,8 @@ def get_account_metrics():
         daily_drawdown_pct=0.0,
         total_drawdown_pct=0.0,
         open_positions_count=0,
-        last_update="Not available"
-    )
+        last_update="MT5 not connected"
+    ), mt5_connected
 
 
 def get_positions():
@@ -191,20 +197,23 @@ def register_routes(app):
         Account metrics endpoint.
 
         Returns current account metrics including balance, equity,
-        drawdown, and daily P&L.
+        drawdown, and daily P&L. Includes MT5 connection status.
 
         Returns:
             JSON response with account metrics or error message
         """
         try:
-            metrics = get_account_metrics()
-            return jsonify(metrics.to_dict()), 200
+            metrics, mt5_connected = get_account_metrics()
+            response = metrics.to_dict()
+            response['mt5_connected'] = mt5_connected
+            return jsonify(response), 200
 
         except Exception as e:
             logger.error(f"Error fetching account metrics: {e}")
             return jsonify({
                 'error': 'Failed to fetch account metrics',
-                'message': str(e)
+                'message': str(e),
+                'mt5_connected': False
             }), 500
 
     @app.route('/api/positions', methods=['GET'])

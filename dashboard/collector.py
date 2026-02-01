@@ -118,14 +118,47 @@ class DataCollector:
             if not self.fetcher.is_connected:
                 logger.warning("MT5 not connected, attempting reconnection...")
                 if not self.connect():
-                    logger.error("Reconnection failed, skipping cycle")
+                    logger.warning("Reconnection failed - continuing with degraded state")
+                    # Persist degraded state with connection error
+                    degraded_state = {
+                        'last_update': datetime.now().isoformat(),
+                        'daily_pnl': 0.0,
+                        'account': None,
+                        'positions': [],
+                        'compliance': None,
+                        'collector_status': {
+                            'running': True,
+                            'cycles_completed': self._cycles_completed,
+                            'last_cycle_success': False,
+                            'mt5_connected': False,
+                            'last_error': 'MT5 terminal not connected'
+                        }
+                    }
+                    self._persist_state(degraded_state)
+                    # Don't increment cycle count for failed connections
                     return False
 
             # Fetch Account Metrics
             logger.debug("Fetching account metrics...")
             metrics = self.fetcher.fetch_metrics()
             if metrics is None:
-                logger.error("Failed to fetch account metrics")
+                logger.error("Failed to fetch account metrics - continuing with degraded state")
+                # Even if metrics fetch fails, try to persist degraded state
+                degraded_state = {
+                    'last_update': datetime.now().isoformat(),
+                    'daily_pnl': 0.0,
+                    'account': None,
+                    'positions': [],
+                    'compliance': None,
+                    'collector_status': {
+                        'running': True,
+                        'cycles_completed': self._cycles_completed,
+                        'last_cycle_success': False,
+                        'mt5_connected': True,
+                        'last_error': 'Failed to fetch account metrics'
+                    }
+                }
+                self._persist_state(degraded_state)
                 return False
 
             # Fetch Positions
@@ -149,7 +182,8 @@ class DataCollector:
                 'collector_status': {
                     'running': True,
                     'cycles_completed': self._cycles_completed + 1,
-                    'last_cycle_success': True
+                    'last_cycle_success': True,
+                    'mt5_connected': True
                 }
             }
 

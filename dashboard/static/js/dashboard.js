@@ -85,7 +85,9 @@ async function fetchAccountMetrics() {
         return true;
     } catch (error) {
         console.error('Error fetching account metrics:', error);
-        return false;
+        // Update UI with disconnected state on error
+        updateAccountMetrics({ mt5_connected: false });
+        throw error; // Re-throw for Promise.allSettled handling
     }
 }
 
@@ -93,6 +95,31 @@ async function fetchAccountMetrics() {
  * Update account metrics in the UI
  */
 function updateAccountMetrics(data) {
+    // Check MT5 connection status
+    const mt5Connected = data.mt5_connected !== undefined ? data.mt5_connected : true;
+
+    if (!mt5Connected) {
+        // Show MT5 disconnected banner
+        showConnectionBanner('MT5 terminal not connected. Waiting for connection...', 'warning');
+
+        // Display all zeros or placeholder values
+        document.getElementById('balance').textContent = '--';
+        document.getElementById('equity').textContent = '--';
+        document.getElementById('margin').textContent = '--';
+        document.getElementById('margin-free').textContent = '--';
+        document.getElementById('margin-level').textContent = '--';
+        document.getElementById('profit').textContent = '--';
+        document.getElementById('daily-pnl').textContent = '--';
+        document.getElementById('daily-drawdown').textContent = '--';
+        document.getElementById('total-drawdown').textContent = '--';
+        document.getElementById('positions-count').textContent = '0';
+        document.getElementById('last-update').textContent = 'MT5 not connected';
+        return;
+    }
+
+    // MT5 is connected - hide banner if shown
+    hideConnectionBanner();
+
     // Update account overview
     document.getElementById('balance').textContent = formatCurrency(data.balance);
     document.getElementById('equity').textContent = formatCurrency(data.equity);
@@ -147,7 +174,8 @@ async function fetchPositions() {
         return true;
     } catch (error) {
         console.error('Error fetching positions:', error);
-        return false;
+        updatePositionsTable(null);
+        throw error;
     }
 }
 
@@ -156,6 +184,16 @@ async function fetchPositions() {
  */
 function updatePositionsTable(positions) {
     const tbody = document.getElementById('positions-body');
+
+    // Handle MT5 disconnected state
+    if (!isConnected || positions === null || positions === undefined) {
+        tbody.innerHTML = `
+            <tr class="no-positions">
+                <td colspan="7">MT5 not connected - position data unavailable</td>
+            </tr>
+        `;
+        return;
+    }
 
     if (positions.length === 0) {
         tbody.innerHTML = `
@@ -200,7 +238,8 @@ async function fetchComplianceMetrics() {
         return true;
     } catch (error) {
         console.error('Error fetching compliance metrics:', error);
-        return false;
+        updateComplianceMetrics(null);
+        throw error;
     }
 }
 
@@ -210,6 +249,23 @@ async function fetchComplianceMetrics() {
 function updateComplianceMetrics(data) {
     const indicator = document.getElementById('compliance-indicator');
     const text = document.getElementById('compliance-text');
+
+    // Handle MT5 disconnected state
+    if (!isConnected || data === null || data === undefined) {
+        indicator.classList.remove('compliant', 'non-compliant');
+        text.textContent = 'MT5 not connected';
+        text.style.color = '#f39c12';
+
+        // Reset progress bars
+        document.getElementById('daily-loss-progress').style.width = '0%';
+        document.getElementById('daily-loss-used').textContent = '--';
+        document.getElementById('daily-loss-remaining').textContent = '--';
+
+        document.getElementById('max-drawdown-progress').style.width = '0%';
+        document.getElementById('max-drawdown-used').textContent = '--';
+        document.getElementById('max-drawdown-remaining').textContent = '--';
+        return;
+    }
 
     // Update compliance status
     indicator.classList.remove('compliant', 'non-compliant');
@@ -289,11 +345,24 @@ async function refreshDashboard() {
     const healthOk = await checkHealth();
 
     if (healthOk) {
-        await Promise.all([
+        const results = await Promise.allSettled([
             fetchAccountMetrics(),
             fetchPositions(),
             fetchComplianceMetrics()
         ]);
+
+        // Check if any fetch failed
+        const hasErrors = results.some(result => result.status === 'rejected' || result.value === false);
+
+        if (hasErrors) {
+            console.warn('Some data fetches failed, dashboard may show incomplete data');
+        }
+    } else {
+        // If health check fails, ensure we show disconnected state
+        showConnectionBanner('Dashboard service unavailable. Retrying...', 'error');
+        updateAccountMetrics({ mt5_connected: false });
+        updatePositionsTable(null);
+        updateComplianceMetrics(null);
     }
 }
 
