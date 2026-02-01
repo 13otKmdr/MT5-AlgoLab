@@ -17,11 +17,15 @@ def main():
     sys.path.insert(0, str(project_root))
     
     # Run pytest on logic directory
+    # Override coverage fail under because we are only running a subset of tests.
+    # We restrict coverage scope to the logic directory to make the report somewhat meaningful.
     print(f"Running tests in {project_root / 'logic'}...")
     retcode = pytest.main([
         str(project_root / "logic"),
         "-v",
-        "--tb=short"
+        "--tb=short",
+        f"--cov={str(project_root / 'logic')}",
+        "--cov-fail-under=0"
     ])
     
     sys.exit(retcode)
