@@ -15,8 +15,8 @@ pip install -r requirements.txt
 # 2. Verify MT5 connection (MT5 terminal must be running)
 python DiscoveryEngine/health_check.py
 
-# 3. Run discovery for a timeframe
-python execution/run_5stage_discovery.py --timeframe H1
+# 3. Run discovery for a category
+python execution/run_discovery.py --category crypto --timeframe H1
 ```
 
 ---
@@ -38,7 +38,7 @@ MT5-AlgoLab/
 │
 ├── execution/                 # Orchestration scripts
 │   ├── indicators_library.py  # 42 Python-native indicators
-│   ├── run_5stage_discovery.py # 5-stage NNFX pipeline
+│   ├── run_discovery.py       # Unified NNFX discovery pipeline
 │   └── INDEX.md               # Script catalog
 │
 ├── directives/                # Standard Operating Procedures
@@ -70,7 +70,7 @@ Each stage builds on previous results via progressive filtering.
 | Task | Command |
 |------|---------|
 | Health check | `python DiscoveryEngine/health_check.py` |
-| 5-stage discovery | `python execution/run_5stage_discovery.py --timeframe H1` |
+| Category discovery | `python execution/run_discovery.py --category crypto --timeframe H1` |
 | Single pair discovery | `python DiscoveryEngine/run.py --symbol EURUSD --timeframe H1` |
 | Run tests | `python DiscoveryEngine/run_tests.py` |
 | Portfolio backtest | `python execution/run_optimized_portfolio.py` |
@@ -84,13 +84,13 @@ Run discovery in parallel terminals for each timeframe:
 
 ```powershell
 # Terminal 1
-python execution/run_5stage_discovery.py --timeframe H1
+python execution/run_discovery.py --category crypto --timeframe H1
 
 # Terminal 2
-python execution/run_5stage_discovery.py --timeframe H4
+python execution/run_discovery.py --category crypto --timeframe H4
 
 # Terminal 3
-python execution/run_5stage_discovery.py --timeframe D1
+python execution/run_discovery.py --category crypto --timeframe D1
 
 # Merge results
 python execution/merge_candidates.py
