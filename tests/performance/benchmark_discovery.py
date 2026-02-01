@@ -11,8 +11,9 @@ sys.path.append(os.getcwd())
 # Add DiscoveryEngine to path so internal imports like 'from bridge...' work
 sys.path.append(os.path.join(os.getcwd(), 'DiscoveryEngine'))
 
-# Mock MetaTrader5 before importing any project modules
-sys.modules['MetaTrader5'] = MagicMock()
+# MetaTrader5 is already mocked globally in tests/conftest.py
+if 'MetaTrader5' not in sys.modules:
+    sys.modules['MetaTrader5'] = MagicMock()
 
 # Now imports
 # We import main directly because adding DiscoveryEngine to path makes 'main' a top level module

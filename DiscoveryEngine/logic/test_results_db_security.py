@@ -8,8 +8,9 @@ import logging
 # But wait, main.py expects 'bridge' to be importable.
 # If we run this file, we want to mock things.
 
-# Mock MetaTrader5 immediately
-sys.modules['MetaTrader5'] = MagicMock()
+# MetaTrader5 is already mocked globally in tests/conftest.py
+if 'MetaTrader5' not in sys.modules:
+    sys.modules['MetaTrader5'] = MagicMock()
 
 # Determine project root
 current_dir = os.path.dirname(os.path.abspath(__file__))
