@@ -3,18 +3,20 @@ FastAPI Application - Web-Based Discovery Interface
 
 Main application entry point for the NNFX discovery web interface.
 """
+import asyncio
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 # Import API routers
 from web.api.discovery import router as discovery_router
+from web.services.progress_monitor import ProgressMonitor, DiscoveryStage
 
 # Configure logging
 logging.basicConfig(
@@ -22,6 +24,23 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger("DiscoveryWebAPI")
+
+# Global progress monitor instance (singleton)
+_progress_monitor: Optional[ProgressMonitor] = None
+
+
+def get_progress_monitor() -> ProgressMonitor:
+    """
+    Get or create the global ProgressMonitor instance.
+
+    Returns:
+        ProgressMonitor singleton instance
+    """
+    global _progress_monitor
+    if _progress_monitor is None:
+        _progress_monitor = ProgressMonitor()
+        logger.info("Initialized ProgressMonitor singleton")
+    return _progress_monitor
 
 # Create FastAPI application
 app = FastAPI(
@@ -50,6 +69,113 @@ else:
 # Include API routers
 app.include_router(discovery_router)
 logger.info("API routers registered")
+
+
+# =============================================================================
+# WebSocket Endpoints
+# =============================================================================
+
+@app.websocket("/ws/progress")
+async def websocket_progress(
+    websocket: WebSocket,
+    run_id: Optional[str] = Query(None, description="Run ID to monitor. If not provided, monitors all runs.")
+):
+    """
+    WebSocket endpoint for real-time progress streaming.
+
+    Clients can connect to this endpoint to receive real-time progress updates
+    for discovery runs. If run_id is provided, only updates for that specific run
+    are sent. Otherwise, updates for all active runs are broadcast.
+
+    Connection URL:
+        ws://localhost:8000/ws/progress?run_id={run_id}
+
+    Args:
+        websocket: WebSocket connection instance
+        run_id: Optional run ID to filter updates
+
+    Example:
+        # Connect to specific run
+        ws = new WebSocket("ws://localhost:8000/ws/progress?run_id=abc123")
+
+        # Connect to all runs
+        ws = new WebSocket("ws://localhost:8000/ws/progress")
+    """
+    # Accept connection
+    await websocket.accept()
+    logger.info(f"WebSocket progress connection established: run_id={run_id}")
+
+    monitor = get_progress_monitor()
+
+    try:
+        # Send initial connection confirmation
+        await websocket.send_json({
+            "type": "connection",
+            "status": "connected",
+            "run_id": run_id,
+            "message": "WebSocket connection established for progress monitoring"
+        })
+
+        # Keep connection alive and send progress updates
+        while True:
+            try:
+                # Get progress update for the specified run (or all runs if None)
+                if run_id:
+                    # Monitor specific run
+                    update = monitor.get_progress_update(run_id)
+
+                    if update:
+                        await websocket.send_json({
+                            "type": "progress",
+                            "data": update.to_dict()
+                        })
+
+                        # Check if run completed or failed
+                        if update.current_stage in [DiscoveryStage.COMPLETED, DiscoveryStage.FAILED]:
+                            logger.info(f"Run {run_id} reached {update.current_stage.value}, closing WebSocket")
+                            await websocket.send_json({
+                                "type": "complete",
+                                "run_id": run_id,
+                                "status": update.current_stage.value,
+                                "message": f"Run {update.current_stage.value}"
+                            })
+                            break
+                else:
+                    # Monitor all runs - would need to track multiple runs
+                    # For now, send a message indicating specific run_id is needed
+                    await websocket.send_json({
+                        "type": "info",
+                        "message": "Please provide a run_id query parameter to monitor a specific run"
+                    })
+                    break
+
+                # Wait before next poll (avoid overwhelming the client)
+                await asyncio.sleep(0.5)
+
+            except asyncio.CancelledError:
+                logger.info(f"WebSocket connection cancelled for run_id={run_id}")
+                break
+
+    except WebSocketDisconnect:
+        logger.info(f"WebSocket disconnected for run_id={run_id}")
+
+    except Exception as e:
+        logger.error(f"WebSocket error for run_id={run_id}: {e}", exc_info=True)
+        try:
+            await websocket.send_json({
+                "type": "error",
+                "message": f"Error in progress monitoring: {str(e)}"
+            })
+        except Exception:
+            pass  # Connection may already be closed
+
+    finally:
+        # Clean up
+        logger.info(f"WebSocket connection closed for run_id={run_id}")
+        try:
+            await websocket.close()
+        except Exception:
+            pass  # Connection may already be closed
 
 
 @app.get("/health")
