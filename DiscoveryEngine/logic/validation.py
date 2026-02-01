@@ -4,7 +4,7 @@ Vectorized buffer analysis for high-speed strategy testing
 """
 import numpy as np
 import pandas as pd
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional, Union
 import logging
 
 logger = logging.getLogger(__name__)
@@ -17,7 +17,7 @@ class StrategyValidator:
         self.lookforward_candles = lookforward_candles
         self.min_samples = min_samples
 
-    def align_buffers(self, *buffers: List[float], fill_method: str = "ffill") -> Tuple[np.ndarray, ...]:
+    def align_buffers(self, *buffers: Union[List[float], np.ndarray], fill_method: str = "ffill") -> Tuple[np.ndarray, ...]:
         df = pd.DataFrame({f"buffer_{i}": buf for i, buf in enumerate(buffers)})
         if fill_method == "ffill":
             df = df.ffill()
@@ -129,7 +129,7 @@ class StrategyValidator:
         
         return modified_signals
 
-    def test_strategy_combination(self, trigger_buffer: List[float], confirmation_buffer: List[float], price_buffer: List[float], trigger_config: Dict, confirmation_config: Dict, baseline_buffer: Optional[List[float]] = None, use_one_candle_rule: bool = False, use_bridge_too_far: bool = False) -> Optional[Dict]:
+    def test_strategy_combination(self, trigger_buffer: Union[List[float], np.ndarray], confirmation_buffer: Union[List[float], np.ndarray], price_buffer: Union[List[float], np.ndarray], trigger_config: Dict, confirmation_config: Dict, baseline_buffer: Optional[Union[List[float], np.ndarray]] = None, use_one_candle_rule: bool = False, use_bridge_too_far: bool = False) -> Optional[Dict]:
         trigger_arr, confirm_arr, price_arr = self.align_buffers(trigger_buffer, confirmation_buffer, price_buffer)
         if len(trigger_arr) < self.min_samples:
             logger.warning(f"Insufficient data: {len(trigger_arr)} < {self.min_samples}")

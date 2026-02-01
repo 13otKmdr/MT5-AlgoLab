@@ -170,12 +170,12 @@ class DiscoveryEngine:
                         
                         # Run validation with advanced NNFX rules
                         result = self.validator.test_strategy_combination(
-                            trigger_buffer=t_buffer.tolist(),
-                            confirmation_buffer=c_buffer.tolist(),
-                            price_buffer=close_prices.tolist(),
+                            trigger_buffer=t_buffer,
+                            confirmation_buffer=c_buffer,
+                            price_buffer=close_prices,
                             trigger_config=trigger.get("config", {}),
                             confirmation_config=confirmation.get("config", {}),
-                            baseline_buffer=baseline_buffer.tolist() if baseline_buffer is not None else None,
+                            baseline_buffer=baseline_buffer,
                             use_one_candle_rule=self.use_one_candle_rule,
                             use_bridge_too_far=self.use_bridge_too_far
                         )
