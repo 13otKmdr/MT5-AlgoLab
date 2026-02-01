@@ -158,7 +158,8 @@
             "command": "test -f directives/secret_management.md && grep -q 'Secret Management' directives/secret_management.md && echo 'Secret management directive created'",
             "expected": "Secret management directive created"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Created comprehensive secret_management.md directive covering: purpose and scope, what constitutes a secret, storage requirements (environment variables, .env files, .env.example templates), Git exclusion patterns, loading environment variables in Python and shell scripts, CI/CD secret management for GitHub Actions, pre-commit validation patterns, testing requirements with example test cases, rotation and revocation procedures, and incident response checklist. Follows existing directive patterns from the codebase with proper formatting, callout blocks, and practical examples."
         },
         {
           "id": "subtask-3-2",
