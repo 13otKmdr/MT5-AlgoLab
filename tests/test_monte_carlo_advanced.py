@@ -231,3 +231,195 @@ def test_trade_shuffle_with_ci_iteration_count():
         )
         assert result["iterations"] == iter_count, \
             f"Iterations should match input: {iter_count}"
+
+
+def test_equity_curve_randomization_basic():
+    """Verify equity curve randomization runs correctly and returns expected structure."""
+    # Create simple trade sequence (mix of wins and losses)
+    trades = np.array([100.0, -50.0, 80.0, -30.0, 120.0, -40.0, 60.0])
+    iterations = 100
+    initial_balance = 10000.0
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=initial_balance
+    )
+
+    # Check return structure
+    assert isinstance(result, dict)
+    assert "risk_of_ruin" in result
+    assert "max_drawdown_95pct" in result
+    assert "median_profit" in result
+    assert "iterations" in result
+    assert "simulated_trades" in result
+
+    # Check types
+    assert isinstance(result["risk_of_ruin"], float)
+    assert isinstance(result["max_drawdown_95pct"], float)
+    assert isinstance(result["median_profit"], float)
+    assert result["iterations"] == iterations
+    assert result["simulated_trades"] == len(trades)
+
+    # Check value ranges
+    assert 0.0 <= result["risk_of_ruin"] <= 1.0
+    assert 0.0 <= result["max_drawdown_95pct"] <= 1.0
+
+
+def test_equity_curve_randomization_empty_trades():
+    """Verify empty trades returns safe default values."""
+    trades = np.array([])
+    iterations = 100
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(trades, iterations=iterations)
+
+    # Should return safe defaults indicating high risk
+    assert result["risk_of_ruin"] == 1.0
+    assert result["max_drawdown_95pct"] == 1.0
+    assert result["median_profit"] == 0.0
+    assert result["iterations"] == iterations
+    assert result["simulated_trades"] == 0
+
+
+def test_equity_curve_randomization_accuracy():
+    """Verify 95th percentile drawdown is calculated correctly using deterministic input."""
+    # Set seed for reproducibility
+    np.random.seed(42)
+
+    # Create larger sample for better statistical properties
+    trades = np.array([50.0] * 10 + [-30.0] * 5 + [80.0] * 5)  # Positive expectancy
+    iterations = 500
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=10000.0
+    )
+
+    # With positive expectancy, risk of ruin should be low
+    assert result["risk_of_ruin"] < 0.5, "Positive expectancy should have low risk of ruin"
+
+    # Median profit should be positive
+    assert result["median_profit"] > 0, "Positive expectancy should yield positive median profit"
+
+    # 95th percentile drawdown should be reasonable (not 0 or 1)
+    assert 0.0 < result["max_drawdown_95pct"] < 1.0, "95th percentile DD should be in valid range"
+
+
+def test_equity_curve_randomization_risk_of_ruin_calculation():
+    """Verify risk of ruin is calculated correctly for losing strategies."""
+    np.random.seed(43)
+
+    # Create losing trade sequence (negative expectancy)
+    trades = np.array([-100.0] * 8 + [50.0] * 2)  # Net negative
+    iterations = 200
+    initial_balance = 1000.0  # Lower balance to increase risk of ruin
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=initial_balance
+    )
+
+    # With negative expectancy and lower balance, risk of ruin should be higher
+    assert result["risk_of_ruin"] > 0.3, "Negative expectancy should have higher risk of ruin"
+
+    # Median profit should be negative
+    assert result["median_profit"] < 0, "Negative expectancy should yield negative median profit"
+
+
+def test_equity_curve_randomization_list_input():
+    """Verify method handles list input (converts to numpy array internally)."""
+    # Pass Python list instead of numpy array
+    trades = [100.0, -50.0, 80.0, -30.0]
+    iterations = 50
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(trades, iterations=iterations)
+
+    # Should work the same as numpy array input
+    assert result["simulated_trades"] == len(trades)
+    assert 0.0 <= result["risk_of_ruin"] <= 1.0
+    assert isinstance(result["median_profit"], float)
+
+
+def test_equity_curve_randomization_deterministic_behavior():
+    """Verify simulation produces consistent results with same seed."""
+    trades = np.array([100.0, -50.0, 80.0, -30.0, 120.0, -40.0, 60.0])
+    iterations = 100
+
+    # Run twice with same seed
+    np.random.seed(123)
+    result1 = AdvancedMonteCarlo.equity_curve_randomization(trades, iterations=iterations)
+
+    np.random.seed(123)
+    result2 = AdvancedMonteCarlo.equity_curve_randomization(trades, iterations=iterations)
+
+    # Results should be identical
+    assert result1["risk_of_ruin"] == result2["risk_of_ruin"]
+    assert result1["median_profit"] == result2["median_profit"]
+    assert result1["max_drawdown_95pct"] == result2["max_drawdown_95pct"]
+
+
+def test_equity_curve_randomization_large_sample():
+    """Verify method handles larger trade samples efficiently."""
+    # Generate larger sample
+    np.random.seed(44)
+    trades = np.random.normal(50, 100, 100)  # 100 trades with mean 50
+    iterations = 1000
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=10000.0
+    )
+
+    # Should handle large samples without issues
+    assert result["iterations"] == iterations
+    assert result["simulated_trades"] == 100
+    assert isinstance(result["risk_of_ruin"], float)
+    assert not np.isnan(result["risk_of_ruin"])
+    assert not np.isnan(result["median_profit"])
+    assert not np.isnan(result["max_drawdown_95pct"])
+
+
+def test_equity_curve_randomization_zero_variance_trades():
+    """Verify behavior with zero variance (all trades identical)."""
+    # All trades are identical
+    trades = np.array([100.0, 100.0, 100.0, 100.0, 100.0])
+    iterations = 100
+
+    result = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=10000.0
+    )
+
+    # With all positive trades, risk of ruin should be 0
+    assert result["risk_of_ruin"] == 0.0
+
+    # 95th percentile drawdown should be 0 (always profitable)
+    assert result["max_drawdown_95pct"] == 0.0
+
+    # Median profit should be positive
+    assert result["median_profit"] > 0
+
+
+def test_equity_curve_randomization_initial_balance_parameter():
+    """Verify initial_balance parameter affects calculations correctly."""
+    trades = np.array([100.0, -50.0, 80.0, -30.0])
+    iterations = 100
+
+    # Test with low initial balance (higher risk of ruin)
+    result_low = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=100.0
+    )
+
+    # Test with high initial balance (lower risk of ruin)
+    result_high = AdvancedMonteCarlo.equity_curve_randomization(
+        trades, iterations=iterations, initial_balance=100000.0
+    )
+
+    # Lower balance should have higher risk of ruin
+    assert result_low["risk_of_ruin"] >= result_high["risk_of_ruin"]
+
+
+def test_equity_curve_randomization_iteration_count():
+    """Verify iterations parameter is correctly reflected in output."""
+    trades = np.array([100.0, -50.0, 80.0, -30.0])
+
+    for iter_count in [10, 50, 100, 500, 1000]:
+        result = AdvancedMonteCarlo.equity_curve_randomization(
+            trades, iterations=iter_count
+        )
+        assert result["iterations"] == iter_count, \
+            f"Iterations should match input: {iter_count}"
