@@ -230,8 +230,9 @@ class SymbolNormalizer:
         if symbol.endswith('m') and len(symbol) > 6:  # e.g., EURUSDm
             return False
 
-        # Check for futures codes (6 chars ending in F26, H26, G26, etc.)
-        if len(symbol) == 6 and symbol[-3:] in ['F26', 'H26', 'G26', 'J26', 'K26', 'M26', 'N26', 'Q26', 'U26', 'V26', 'X26', 'Z26']:
+        # Check for futures codes (symbols ending in F26, H26, G26, etc.)
+        futures_codes = ['F26', 'H26', 'G26', 'J26', 'K26', 'M26', 'N26', 'Q26', 'U26', 'V26', 'X26', 'Z26']
+        if any(symbol.endswith(code) for code in futures_codes):
             return False
 
         return True
