@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 class SocketClient:
     """Socket client for MT5 LogicLink bridge"""
 
-    FORBIDDEN_CHARS = ["|", "\n", "\r", ","]
+    FORBIDDEN_CHARS = ["|", "\n", "\r", ",", "\\", "/"]
 
     def __init__(self, host: str = "127.0.0.1", port: int = 5556):
         self.host = host
@@ -21,13 +21,17 @@ class SocketClient:
 
     def _validate_input(self, value: Any, field_name: str):
         """
-        Validates that input does not contain protocol delimiters.
-        Strictly forbids '|', newline characters, and commas (as commas are used for param separation).
+        Validates that input does not contain protocol delimiters or path traversal characters.
+        Strictly forbids '|', newline characters, commas, slashes, and '..'.
         """
         s_value = str(value)
         if any(char in s_value for char in self.FORBIDDEN_CHARS):
             logger.error(f"Security: Invalid character found in {field_name}")
             raise ValueError(f"Invalid characters in {field_name}: '{s_value}'")
+
+        if ".." in s_value:
+            logger.error(f"Security: Path traversal attempt found in {field_name}")
+            raise ValueError(f"Path traversal attempt in {field_name}: '{s_value}'")
 
     def connect(self) -> bool:
         """Connect to the LogicLink server with retries"""
