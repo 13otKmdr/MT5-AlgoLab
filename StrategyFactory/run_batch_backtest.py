@@ -214,6 +214,8 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                     'mc_max_dd_95_upper': shuffle_results['max_dd_95pct_ci'][1],
                     'mc_max_dd_99_lower': shuffle_results['max_dd_99pct_ci'][0],
                     'mc_max_dd_99_upper': shuffle_results['max_dd_99pct_ci'][1],
+                    'wc_drawdown_95pct': shuffle_results['max_dd_95pct_ci'][1],
+                    'wc_drawdown_99pct': shuffle_results['max_dd_99pct_ci'][1],
                     'worst_max_drawdown': robustness_results['worst_max_drawdown'],
                     'median_profit': shuffle_results['median_profit']
                 })

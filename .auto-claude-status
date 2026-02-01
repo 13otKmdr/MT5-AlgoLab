@@ -3,23 +3,23 @@
   "spec": "010-enhanced-monte-carlo-stress-testing",
   "state": "building",
   "subtasks": {
-    "completed": 4,
+    "completed": 8,
     "total": 14,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Robustness Scoring and Reporting",
+    "current": "Integration with Batch Backtest",
     "id": null,
-    "total": 3
+    "total": 2
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 6,
+    "number": 10,
     "started_at": "2026-02-01T07:34:40.128397"
   },
-  "last_update": "2026-02-01T08:13:40.893774"
+  "last_update": "2026-02-01T08:40:13.087192"
 }
