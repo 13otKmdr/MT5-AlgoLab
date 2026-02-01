@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "022-run-and-debug-ftmo-discovery-and-strategy-factory-",
+  "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
   "state": "building",
   "subtasks": {
-    "completed": 22,
-    "total": 23,
+    "completed": 5,
+    "total": 20,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Validate Results and Generate Reports",
-    "id": 6,
-    "total": 5
+    "current": "Port Baseline Indicators",
+    "id": null,
+    "total": 4
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 23,
-    "started_at": "2026-02-01T17:41:24.269218"
+    "number": 6,
+    "started_at": "2026-02-01T21:54:51.983247"
   },
-  "last_update": "2026-02-01T20:31:43.260737"
+  "last_update": "2026-02-01T22:21:43.728084"
 }
