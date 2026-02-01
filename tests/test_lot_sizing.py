@@ -3,11 +3,10 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-# Mock MetaTrader5, pandas, and numpy before importing dependent modules
+# Mock MetaTrader5 before importing dependent modules
+# Note: Do not mock pandas/numpy as they are available in the env and global mocking breaks other tests
 mt5_mock = MagicMock()
 sys.modules['MetaTrader5'] = mt5_mock
-sys.modules['pandas'] = MagicMock()
-sys.modules['numpy'] = MagicMock()
 
 # Now we can import the module under test
 from execution.portfolio_executor import PortfolioExecutor
