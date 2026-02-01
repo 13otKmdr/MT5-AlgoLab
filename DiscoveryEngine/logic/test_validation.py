@@ -92,5 +92,5 @@ def test_strategy_combination_numpy_arrays(validator):
     )
 
     assert result is not None
-    assert result["total_trades"] >= 2
+    assert result["total_trades"] == 2
     assert isinstance(result["win_rate"], float)
