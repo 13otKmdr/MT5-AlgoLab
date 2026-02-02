@@ -9,6 +9,7 @@ Welcome to the MT5-AlgoLab Discovery Engine documentation. This system provides 
 
    indicators
    trend
+   momentum
 
 Overview
 ========
