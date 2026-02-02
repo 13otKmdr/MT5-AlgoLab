@@ -1,8 +1,8 @@
 {
   "feature": "MT5 Indicator Python Porting and Integration",
-  "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
+  "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve \u226570% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
   "created_at": "2026-02-02T05:46:50.864Z",
-  "updated_at": "2026-02-02T11:34:49.135Z",
+  "updated_at": "2026-02-02T11:42:39.677Z",
   "status": "in_progress",
   "workflow_type": "feature",
   "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
@@ -626,7 +626,7 @@
             "command": "pytest tests/indicators/volume/ --cov=DiscoveryEngine/indicators/volume --cov-report=term-missing",
             "expected": "70% coverage"
           },
-          "status": "pending"
+          "status": "completed"
         },
         {
           "id": "subtask-8-3",
@@ -788,18 +788,18 @@
     "staging_deployment_required": false,
     "acceptance_criteria": [
       "All 272+ indicators ported to Python",
-      "Test coverage ≥70% across all indicator code (enforced by pytest-cov)",
+      "Test coverage \u226570% across all indicator code (enforced by pytest-cov)",
       "All tests pass: pytest returns exit code 0",
       "Sphinx documentation is buildable",
       "No regressions in existing DiscoveryEngine functionality",
       "RSI exclusion constraint enforced (not in trigger/exit lists)",
-      "Transpiler tool generates valid Python code with ≥60% accuracy"
+      "Transpiler tool generates valid Python code with \u226560% accuracy"
     ],
     "verification_steps": [
       {
         "name": "Unit Tests - Individual Indicators",
         "command": "pytest tests/indicators/ -v --cov=DiscoveryEngine/indicators --cov-report=term-missing",
-        "expected_outcome": "All indicator tests pass with ≥70% coverage",
+        "expected_outcome": "All indicator tests pass with \u226570% coverage",
         "type": "test",
         "required": true,
         "blocking": true
@@ -807,7 +807,7 @@
       {
         "name": "Coverage Enforcement",
         "command": "pytest --cov=DiscoveryEngine --cov-fail-under=70",
-        "expected_outcome": "Exit code 0 (coverage ≥70%)",
+        "expected_outcome": "Exit code 0 (coverage \u226570%)",
         "type": "test",
         "required": true,
         "blocking": true
@@ -853,7 +853,7 @@
         "blocking": true
       }
     ],
-    "reasoning": "High risk change involving 272+ indicators, new infrastructure (transpiler), and core DiscoveryEngine integration. Requires comprehensive testing (unit + integration + e2e), security scanning (no secrets in indicator code), and strict coverage enforcement (≥70%)."
+    "reasoning": "High risk change involving 272+ indicators, new infrastructure (transpiler), and core DiscoveryEngine integration. Requires comprehensive testing (unit + integration + e2e), security scanning (no secrets in indicator code), and strict coverage enforcement (\u226570%)."
   },
   "qa_acceptance": {
     "unit_tests": {
@@ -907,7 +907,7 @@
         {
           "name": "Overall coverage",
           "command": "pytest --cov=DiscoveryEngine --cov-fail-under=70 --cov-report=term-missing",
-          "expected": "≥70% coverage for all indicator code"
+          "expected": "\u226570% coverage for all indicator code"
         }
       ]
     },
