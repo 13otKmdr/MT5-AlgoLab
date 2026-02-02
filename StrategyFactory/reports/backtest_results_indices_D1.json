@@ -1,12 +1,48 @@
 {
-  "generated": "2026-01-27T05:42:26.805365",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_indices_D1.json",
+  "generated": "2026-02-01T21:16:12.417342",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_indices_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
   "total_strategies": 3,
-  "strategies_passed": 0,
-  "results": []
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "US500",
+      "timeframe": "D1",
+      "trigger": "Aroon",
+      "confirmation": "Vortex",
+      "baseline": "EMA",
+      "volume": "ADX",
+      "exit": "TRIX",
+      "exit_params": {
+        "period": 11
+      },
+      "news_filter": false,
+      "trades": 100,
+      "win_rate": 0.62,
+      "total_pips": 63173.57142857115,
+      "profit_factor": 1.517209993593849,
+      "max_drawdown_pct": 60.07821428571427,
+      "sharpe_ratio": 2.1184574457550607,
+      "os_pips": 48679.28571428547,
+      "os_win_rate": 0.6538461538461539,
+      "robustness_score": 49.021434510869,
+      "robustness_recommendation": "fair",
+      "trade_shuffle_score": 60.0,
+      "equity_randomization_score": 50.0,
+      "parameter_noise_score": 35.07144836956333,
+      "mc_risk_of_ruin": 0.104,
+      "mc_max_dd_95_lower": 0.10121703461803107,
+      "mc_max_dd_95_upper": 0.7812352508681404,
+      "mc_max_dd_99_lower": 0.07874802766419647,
+      "mc_max_dd_99_upper": 1.1275641035152182,
+      "wc_drawdown_95pct": 0.7812352508681404,
+      "wc_drawdown_99pct": 1.1275641035152182,
+      "worst_max_drawdown": 0.8382956029730926,
+      "median_profit": 8864.90178571427
+    }
+  ]
 }

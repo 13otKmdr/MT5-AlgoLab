@@ -1,33 +1,35 @@
 {
-  "generated": "2026-01-27T11:58:48.170833",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H1.json",
+  "generated": "2026-02-01T21:23:12.552948",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H1.json",
   "timeframe": "H1",
   "count": 1,
   "strategies": [
     {
-      "symbol": "USDMXN.sim",
+      "symbol": "USDMXN",
       "timeframe": "H1",
       "trigger": {
-        "name": "VolumeOscillator",
-        "params": {},
-        "signal_type": "cross_zero"
-      },
-      "confirmation": {
-        "name": "QQE",
+        "name": "WilliamsR",
         "params": {
           "period": 26
         },
-        "signal_type": "threshold",
-        "threshold": 50
+        "signal_type": "cross_zero"
+      },
+      "confirmation": {
+        "name": "Momentum",
+        "params": {
+          "period": 16
+        },
+        "signal_type": "cross_zero",
+        "threshold": 0.0
       },
       "baseline": {
-        "name": "T3",
+        "name": "EMA",
         "params": {
-          "period": 200
+          "period": 50
         }
       },
       "volume": {
-        "name": "WAE",
+        "name": "OBV",
         "params": {},
         "signal_type": "threshold",
         "threshold": 0
@@ -39,11 +41,11 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 1.5526107482705027,
-      "discovery_win_rate": 0.6666666666666666,
-      "discovery_trades": 12,
+      "discovery_score": 0.4623827435406531,
+      "discovery_win_rate": 1.0,
+      "discovery_trades": 1,
       "discovery_pf": 0.0,
-      "discovery_timestamp": "2026-01-27T11:58:47.730933"
+      "discovery_timestamp": "2026-02-01T21:23:12.212126"
     }
   ]
 }

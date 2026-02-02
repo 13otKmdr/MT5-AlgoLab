@@ -20,7 +20,7 @@ echo.
 echo ============================================================
 echo.
 
-REM Change to MT5-AlgoLab directory
+REM Stay in current directory (this folder is standalone)
 cd /d "%~dp0"
 
 REM Check if MT5 is running
@@ -52,11 +52,11 @@ if %ERRORLEVEL% NEQ 0 (
 REM Verify portfolio config exists
 echo.
 echo [3/4] Verifying portfolio configuration...
-if exist "production_builds\h4_portfolio_4strategies\portfolio_config.json" (
+if exist "portfolio_config.json" (
     echo   [OK] Portfolio config found
 ) else (
     echo   [ERROR] Portfolio config not found!
-    echo   Expected: production_builds\h4_portfolio_4strategies\portfolio_config.json
+    echo   Expected: portfolio_config.json (in this folder)
     pause
     exit /b 1
 )
@@ -74,12 +74,27 @@ echo.
 echo ============================================================
 echo.
 
-python live\run_h4_portfolio.py --portfolio production_builds\h4_portfolio_4strategies\portfolio_config.json
+python main.py
 
-REM If script exits, show error
+REM Check if Python script had an error
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo ============================================================
+    echo   ERROR: Trading system exited with error code %ERRORLEVEL%
+    echo ============================================================
+    echo.
+    echo   Check the error message above.
+    echo.
+    echo   Press any key to close this window...
+    pause >nul
+    exit /b %ERRORLEVEL%
+)
+
+REM If script exits normally
 echo.
 echo ============================================================
-echo   Trading system stopped
+echo   Trading system stopped normally
 echo ============================================================
 echo.
-pause
+echo   Press any key to close this window...
+pause >nul

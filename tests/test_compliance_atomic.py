@@ -5,8 +5,11 @@ import json
 import os
 import glob
 
-# Mock MetaTrader5 before importing the module under test
-sys.modules['MetaTrader5'] = MagicMock()
+# MetaTrader5 is already mocked globally in tests/conftest.py
+# If running this test individually without pytest, ensure we handle the import.
+if 'MetaTrader5' not in sys.modules:
+    sys.modules['MetaTrader5'] = MagicMock()
+
 import MetaTrader5 as mt5
 
 # Adjust path to import live.compliance_manager

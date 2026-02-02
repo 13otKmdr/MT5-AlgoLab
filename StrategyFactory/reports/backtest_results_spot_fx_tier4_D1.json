@@ -1,6 +1,6 @@
 {
-  "generated": "2026-01-27T11:59:24.983758",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_D1.json",
+  "generated": "2026-02-01T21:23:30.393043",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,

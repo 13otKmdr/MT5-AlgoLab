@@ -8,21 +8,48 @@ import logging
 from pathlib import Path
 from datetime import datetime
 
-sys.path.insert(0, str(Path(__file__).parent.parent))  # Project root
+# Debug: Print paths before modification
+import os
+print(f"DEBUG: __file__ = {__file__}", file=__import__('sys').stderr)
+print(f"DEBUG: Path(__file__).parent = {Path(__file__).parent}", file=__import__('sys').stderr)
+print(f"DEBUG: Path(__file__).parent.parent = {Path(__file__).parent.parent}", file=__import__('sys').stderr)
+print(f"DEBUG: PYTHONPATH env var = {os.environ.get('PYTHONPATH', 'NOT SET')}", file=__import__('sys').stderr)
+
+# Add to path - order matters for imports! Last insert(0) wins.
+# We want: DiscoveryEngine, StrategyFactory, ProjectRoot
 sys.path.insert(0, str(Path(__file__).parent.parent / "DiscoveryEngine"))
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))  # Project root
+sys.path.insert(0, str(Path(__file__).parent))  # StrategyFactory (highest priority)
+
+print(f"DEBUG: After sys.path modifications:", file=__import__('sys').stderr)
+print(f"DEBUG: sys.path[0] = {sys.path[0]}", file=__import__('sys').stderr)
+print(f"DEBUG: sys.path[1] = {sys.path[1]}", file=__import__('sys').stderr)
+print(f"DEBUG: sys.path[2] = {sys.path[2]}", file=__import__('sys').stderr)
 
 from bridge.mt5_client import MT5Client
 from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
 from backtesting.monte_carlo_advanced import AdvancedMonteCarlo
-from utils.param_generator import generate_param_combinations
+
+# Import generate_param_combinations directly from file to avoid namespace collision
+import importlib.util
+spec = importlib.util.spec_from_file_location("param_generator", Path(__file__).parent / "utils" / "param_generator.py")
+param_generator_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(param_generator_module)
+generate_param_combinations = param_generator_module.generate_param_combinations
+
 from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+# Debug: Print sys.path
+logger.info(f"sys.path[0]: {sys.path[0]}")
+logger.info(f"StrategyFactory in sys.path: {any('StrategyFactory' in p for p in sys.path)}")
+for i, p in enumerate(sys.path[:5]):
+    logger.info(f"  sys.path[{i}]: {p}")
 
 
 def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000):
