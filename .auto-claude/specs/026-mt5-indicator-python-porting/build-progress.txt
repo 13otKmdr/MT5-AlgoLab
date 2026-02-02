@@ -833,3 +833,112 @@ Notes:
 - Ready for subtask-3-4 (transpiler refinement)
 
 === END SESSION ===
+
+=== SUBTASK COMPLETION: subtask-3-4 ===
+
+Date: 2026-02-02
+Subtask: Refine transpiler based on pilot validation results
+Status: ✅ COMPLETED
+
+Deliverables Created:
+- tools/transpiler/mq5_parser.py (refined with 3 improvements)
+- tools/transpiler/python_ast_generator.py (enhanced name cleaning)
+- DiscoveryEngine/database/transpiler_accuracy_report.json (updated with 100% accuracy)
+
+Transpiler Refinements:
+1. Indicator Name Cleaning (mq5_parser.py)
+   - Fixed trailing parenthesis extraction from MQL5 source
+   - MQL5 sources have names like "Momentum(" which caused syntax errors
+   - Now strips: rstrip('(\'"`').strip() and removes all parentheses
+   - Example: "Momentum(" → "MOMENTUM" (valid Python class name)
+
+2. Parameter Extraction Improvement (mq5_parser.py)
+   - Old regex: r'input\s+...\s*=\s*([^;]+);' matched across multiple lines
+   - New regex: r'input\s+...\s*=\s*([^;\n\r]+);' stops at first semicolon
+   - Added comment removal: split on '//' and take first part
+   - Example: "InpRocPeriod=12; // Period" → "InpRocPeriod=12"
+
+3. Enhanced Name Cleaning (python_ast_generator.py)
+   - Additional cleanup in _extract_indicator_name()
+   - Removes trailing parentheses, quotes, and special characters
+   - Strips parentheses from middle of name: name.replace("(", "").replace(")", "")
+   - Ensures all generated class names are valid Python identifiers
+
+Validation Results (After Refinement):
+Transpiler Accuracy: 100% (10/10 indicators compile successfully)
+Improved from: 70% (7/10 indicators)
+
+Breakdown by Complexity:
+- Simple: 3/3 (100%) - was 33% (1/3)
+  * Momentum ✓ (fixed trailing parenthesis)
+  * ROC ✓ (fixed multi-line parameter extraction)
+  * DEMA ✓ (already working)
+
+- Medium: 4/4 (100%) - was 75% (3/4)
+  * RSI ✓ (fixed trailing parenthesis)
+  * ATR ✓ (already working)
+  * MACD ✓ (already working)
+  * CCI ✓ (already working)
+
+- Complex: 3/3 (100%) - was 100% (3/3)
+  * ALMA ✓ (already working)
+  * Keltner Channel ✓ (already working)
+  * Ichimoku ✓ (already working)
+
+Breakdown by Category:
+- Momentum: 5/5 (100%) - was 40% (2/5)
+- Trend: 3/3 (100%) - was 100% (3/3)
+- Volatility: 2/2 (100%) - was 100% (2/2)
+
+Code Quality Improvements:
+- All generated code compiles without syntax errors
+- Class names are valid Python identifiers
+- Parameter default values are cleaner (no multi-line strings)
+- Name property returns clean indicator names (no trailing punctuation)
+- Proper inheritance: class INDICATOR_NAME(BaseIndicator):
+
+Verification:
+✓ All 10 pilot indicators transpile successfully
+✓ All 10 generated Python files compile without errors
+✓ ALMA regression test passes (no regressions)
+✓ Transpiler accuracy report updated: 100% compilation success
+✓ Code follows DiscoveryEngine patterns (BaseIndicator, properties, calculate method)
+
+Commit: 53a1d1e
+Message: "auto-claude: subtask-3-4 - Refine transpiler based on pilot validation results"
+
+Files Changed:
+- tools/transpiler/mq5_parser.py (2 improvements: name cleaning, parameter extraction)
+- tools/transpiler/python_ast_generator.py (1 improvement: enhanced name cleaning)
+- DiscoveryEngine/database/transpiler_accuracy_report.json (updated metrics)
+
+Quality Checklist:
+✓ Follows patterns from reference files
+✓ No console.log/print debugging statements
+✓ Error handling in place (invalid characters cleaned gracefully)
+✓ Verification passes (100% accuracy achieved)
+✓ Clean commit with descriptive message
+
+Next Steps:
+- Phase 4 (Infrastructure Setup): 5 subtasks
+  * subtask-4-1: Create test infrastructure with pytest fixtures
+  * subtask-4-2: Configure pytest with coverage enforcement
+  * subtask-4-3: Setup Sphinx documentation framework
+  * subtask-4-4: Update requirements.txt with new dependencies
+  * subtask-4-5: Update CI/CD pipeline with coverage gate
+- Phase 5-8: Indicator porting waves (trend, momentum, volatility, volume)
+- Phase 9: Integration and validation
+
+Key Achievements:
+- Transpiler now exceeds 60% target by 40 percentage points
+- All failure modes from pilot validation addressed
+- Semi-automated transpiler approach validated
+- Ready for full-scale indicator porting (262 remaining indicators)
+
+Notes:
+- Manual refinement still required for indicator calculation logic (TODO placeholders)
+- Transpiler generates valid scaffold with correct structure
+- Parameter extraction improved but complex default values may need manual adjustment
+- Ready for production use in indicator porting waves
+
+=== END SESSION ===
