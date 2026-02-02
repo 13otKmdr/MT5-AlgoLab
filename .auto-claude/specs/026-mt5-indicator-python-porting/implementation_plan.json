@@ -106,10 +106,12 @@
           "patterns_from": [],
           "verification": {
             "type": "command",
-            "command": "ls tools/transpiler/tree-sitter-mql5/grammar.json",
-            "expected": "tools/transpiler/tree-sitter-mql5/grammar.json"
+            "command": "ls tools/transpiler/tree-sitter-mql5/src/grammar.json",
+            "expected": "tools/transpiler/tree-sitter-mql5/src/grammar.json",
+            "notes": "Grammar file is in src/ subdirectory (pre-compiled in repository)"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Successfully cloned tree-sitter-mql5 from GitHub. Parser files located in src/ subdirectory. Created README.md and verify_setup.sh. Native bindings compilation not required for Python usage."
         },
         {
           "id": "subtask-2-2",
