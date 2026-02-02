@@ -12,7 +12,7 @@ sys.path.insert(0, '.')
 
 import numpy as np
 import pandas as pd
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 def test_aroon_vectorized():
