@@ -24,7 +24,11 @@ class PerformanceMetrics:
 
         Returns:
             Dictionary of performance metrics including:
-                - total_spread_cost: Total spread costs across all trades
+                - total_entry_spread_cost: Total spread costs on entry
+                - total_exit_spread_cost: Total spread costs on exit
+                - total_spread_cost: Total spread costs across all trades (entry + exit)
+                - avg_entry_spread_cost: Average entry spread cost per trade
+                - avg_exit_spread_cost: Average exit spread cost per trade
                 - avg_spread_cost: Average spread cost per trade
         """
         # Extract news filter metrics with defaults
@@ -51,7 +55,11 @@ class PerformanceMetrics:
                 "max_drawdown_pct": 0.0,
                 "sharpe_ratio": 0.0,
                 "profit_factor": 0.0,
+                "total_entry_spread_cost": 0.0,
+                "total_exit_spread_cost": 0.0,
                 "total_spread_cost": 0.0,
+                "avg_entry_spread_cost": 0.0,
+                "avg_exit_spread_cost": 0.0,
                 "avg_spread_cost": 0.0,
                 "entries_blocked_by_news": int(entries_blocked_by_news),
                 "news_events_encountered": int(news_events_encountered),
@@ -70,9 +78,17 @@ class PerformanceMetrics:
         edge_score = win_rate * 2 - 1
 
         # Spread cost metrics
+        total_entry_spread_cost = sum(
+            getattr(p, 'entry_spread_cost', 0.0) for p in positions
+        )
+        total_exit_spread_cost = sum(
+            getattr(p, 'exit_spread_cost', 0.0) for p in positions
+        )
         total_spread_cost = sum(
             getattr(p, 'total_spread_cost', 0.0) for p in positions
         )
+        avg_entry_spread_cost = total_entry_spread_cost / total_trades if total_trades > 0 else 0
+        avg_exit_spread_cost = total_exit_spread_cost / total_trades if total_trades > 0 else 0
         avg_spread_cost = total_spread_cost / total_trades if total_trades > 0 else 0
 
         # Profit metrics
@@ -132,7 +148,11 @@ class PerformanceMetrics:
             "consecutive_losses": int(consecutive_losses),
             "final_balance": float(equity_curve[-1]),
             "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100),
+            "total_entry_spread_cost": float(total_entry_spread_cost),
+            "total_exit_spread_cost": float(total_exit_spread_cost),
             "total_spread_cost": float(total_spread_cost),
+            "avg_entry_spread_cost": float(avg_entry_spread_cost),
+            "avg_exit_spread_cost": float(avg_exit_spread_cost),
             "avg_spread_cost": float(avg_spread_cost),
             "entries_blocked_by_news": int(entries_blocked_by_news),
             "news_events_encountered": int(news_events_encountered),
