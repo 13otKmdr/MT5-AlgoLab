@@ -49,6 +49,9 @@ class PerformanceMetrics:
                 "max_drawdown_pct": 0.0,
                 "sharpe_ratio": 0.0,
                 "profit_factor": 0.0,
+                "total_slippage": 0.0,
+                "avg_slippage_per_trade": 0.0,
+                "slippage_impact_pct": 0.0,
                 "entries_blocked_by_news": int(entries_blocked_by_news),
                 "news_events_encountered": int(news_events_encountered),
                 "news_filter_effectiveness": float(news_filter_effectiveness)
@@ -99,7 +102,12 @@ class PerformanceMetrics:
         # Consecutive wins/losses
         consecutive_wins = PerformanceMetrics._max_consecutive(positions, True)
         consecutive_losses = PerformanceMetrics._max_consecutive(positions, False)
-        
+
+        # Slippage metrics
+        total_slippage = sum(getattr(p, 'total_slippage', 0.0) for p in positions)
+        avg_slippage_per_trade = total_slippage / total_trades if total_trades > 0 else 0
+        slippage_impact_pct = (total_slippage / abs(total_profit) * 100) if total_profit != 0 else 0
+
         return {
             "total_trades": int(total_trades),
             "wins": int(wins),
@@ -122,6 +130,9 @@ class PerformanceMetrics:
             "consecutive_losses": int(consecutive_losses),
             "final_balance": float(equity_curve[-1]),
             "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100),
+            "total_slippage": float(total_slippage),
+            "avg_slippage_per_trade": float(avg_slippage_per_trade),
+            "slippage_impact_pct": float(slippage_impact_pct),
             "entries_blocked_by_news": int(entries_blocked_by_news),
             "news_events_encountered": int(news_events_encountered),
             "news_filter_effectiveness": float(news_filter_effectiveness)
