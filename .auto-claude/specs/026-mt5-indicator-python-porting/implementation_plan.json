@@ -2,7 +2,7 @@
   "feature": "MT5 Indicator Python Porting and Integration",
   "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
   "created_at": "2026-02-02T05:46:50.864Z",
-  "updated_at": "2026-02-02T09:45:26.438Z",
+  "updated_at": "2026-02-02T09:57:53.874Z",
   "status": "in_progress",
   "workflow_type": "feature",
   "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
@@ -350,7 +350,8 @@
             "command": "pip install -r requirements.txt",
             "expected_status": 0
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Successfully added Sphinx documentation dependencies (sphinx>=7.0.0, sphinx-rtd-theme>=2.0.0, sphinx-autodoc-typehints>=2.0.0) and tree-sitter for transpiler. All packages installed and verified successfully."
         },
         {
           "id": "subtask-4-5",
