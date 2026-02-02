@@ -104,17 +104,35 @@ class RebalanceLogger:
             self.logger.info("\nAllocation Changes:")
             self.logger.info("-" * 80)
             for alloc in allocations:
-                if abs(alloc.get('weight_change', 0.0)) > 0.001:  # Only log significant changes
-                    direction = "INCREASE" if alloc.get('weight_change', 0.0) > 0 else "DECREASE"
+                # Handle both dict and StrategyAllocation dataclass
+                if isinstance(alloc, dict):
+                    weight_change = alloc.get('weight_change', 0.0)
+                    strategy_id = alloc.get('strategy_id', 'unknown')
+                    symbol = alloc.get('symbol', 'unknown')
+                    current_weight = alloc.get('current_weight', 0.0)
+                    target_weight = alloc.get('target_weight', 0.0)
+                    rationale = alloc.get('rationale', 'N/A')
+                    performance_score = alloc.get('performance_score', 0.0)
+                else:  # StrategyAllocation dataclass
+                    weight_change = alloc.weight_change
+                    strategy_id = alloc.strategy_id
+                    symbol = alloc.symbol
+                    current_weight = alloc.current_weight
+                    target_weight = alloc.target_weight
+                    rationale = alloc.rationale
+                    performance_score = alloc.performance_score
+
+                if abs(weight_change) > 0.001:  # Only log significant changes
+                    direction = "INCREASE" if weight_change > 0 else "DECREASE"
                     self.logger.info(
-                        f"  [{direction}] {alloc.get('strategy_id', 'unknown')} "
-                        f"({alloc.get('symbol', 'unknown')}): "
-                        f"{alloc.get('current_weight', 0.0):.2%} → "
-                        f"{alloc.get('target_weight', 0.0):.2%} "
-                        f"({alloc.get('weight_change', 0.0):+.2%})"
+                        f"  [{direction}] {strategy_id} "
+                        f"({symbol}): "
+                        f"{current_weight:.2%} → "
+                        f"{target_weight:.2%} "
+                        f"({weight_change:+.2%})"
                     )
-                    self.logger.info(f"    Rationale: {alloc.get('rationale', 'N/A')}")
-                    self.logger.info(f"    Performance Score: {alloc.get('performance_score', 0.0):.3f}")
+                    self.logger.info(f"    Rationale: {rationale}")
+                    self.logger.info(f"    Performance Score: {performance_score:.3f}")
 
         # Log rationale
         rationale = recommendation.get('rationale', '')
