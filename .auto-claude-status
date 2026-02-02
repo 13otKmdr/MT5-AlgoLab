@@ -3,23 +3,23 @@
   "spec": "008-spread-widening-simulation",
   "state": "building",
   "subtasks": {
-    "completed": 1,
+    "completed": 2,
     "total": 19,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Spread Configuration",
+    "current": "Spread Calculator",
     "id": null,
-    "total": 2
+    "total": 3
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 3,
+    "number": 4,
     "started_at": "2026-02-02T06:49:40.799602"
   },
-  "last_update": "2026-02-02T07:01:10.151332"
+  "last_update": "2026-02-02T07:06:50.051933"
 }
