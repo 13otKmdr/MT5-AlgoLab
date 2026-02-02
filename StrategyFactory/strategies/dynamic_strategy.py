@@ -74,6 +74,12 @@ class DynamicNNFXStrategy:
                 logger.warning(f"Failed to initialize NewsCalendarLoader: {e}. News filter will be disabled.")
                 self.news_filter_enabled = False
 
+        # Slippage config params
+        self.slippage_config = config.get("slippage", {})
+        self.slippage_enabled = self.slippage_config.get("enabled", False)
+        self.slippage_model_name = self.slippage_config.get("model", "fixed")
+        self.slippage_params = self.slippage_config.get("params", {})
+
     def _is_news_event_time(self, current_time: pd.Timestamp) -> bool:
         """
         Check if current time falls within a news event window
@@ -346,6 +352,17 @@ class DynamicNNFXStrategy:
             "news_filter": self.news_filter_enabled,
             "news_hours_before": self.news_hours_before,
             "news_hours_after": self.news_hours_after,
-            "news_impact_filter": self.news_impact_filter
+            "news_impact_filter": self.news_impact_filter,
+            "slippage_enabled": self.slippage_enabled,
+            "slippage_model": self.slippage_model_name if self.slippage_enabled else None
         }
+
+    def get_slippage_config(self) -> dict:
+        """
+        Get slippage configuration for BacktestEngine initialization
+
+        Returns:
+            dict: Slippage configuration with 'enabled', 'model', and 'params' keys
+        """
+        return self.slippage_config
 
