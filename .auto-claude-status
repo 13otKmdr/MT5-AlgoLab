@@ -1,11 +1,11 @@
 {
   "active": true,
   "spec": "025-remove-legacy-indicators-library",
-  "state": "building",
+  "state": "complete",
   "subtasks": {
-    "completed": 18,
+    "completed": 20,
     "total": 20,
-    "in_progress": 1,
+    "in_progress": 0,
     "failed": 0
   },
   "phase": {
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 19,
+    "number": 20,
     "started_at": "2026-02-02T06:47:24.319647"
   },
-  "last_update": "2026-02-02T09:11:11.467385"
+  "last_update": "2026-02-02T09:23:46.360837"
 }
