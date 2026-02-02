@@ -76,7 +76,7 @@ class CMO(BaseIndicator):
             return np.full_like(price, np.nan, dtype=np.float64)
 
         # Calculate price differences (diff[i] = price[i] - price[i-1])
-        diff = np.diff(price)
+        diff = np.diff(price, prepend=price[0])
 
         # Initialize up and down momentum arrays
         cmo1 = np.zeros_like(diff)  # Up momentum
