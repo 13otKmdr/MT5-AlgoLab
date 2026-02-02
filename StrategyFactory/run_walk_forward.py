@@ -9,6 +9,7 @@ import argparse
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
+from typing import Optional
 
 # Add parent directories to path
 sys.path.insert(0, str(Path(__file__).parent.parent)) # Project Root (for execution module)
@@ -18,10 +19,36 @@ sys.path.insert(0, str(Path(__file__).parent))
 from bridge.mt5_client import MT5Client
 from strategies.trix_aroon_ema import TrixAroonEmaStrategy
 from backtesting.walk_forward import WalkForwardAnalyzer
+from backtesting.slippage_models import create_slippage_model
 from DiscoveryEngine.utils.atomic_file import atomic_write_json
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+
+def create_slippage_model_from_config(backtest_config: dict) -> Optional:
+    """Create slippage model from backtest config.
+
+    Args:
+        backtest_config: Backtest configuration dict containing slippage_pips
+
+    Returns:
+        SlippageModel instance if slippage_pips > 0, None otherwise
+    """
+    slippage_pips = backtest_config.get('slippage_pips', 0)
+
+    # If no slippage configured, return None (no slippage)
+    if not slippage_pips or slippage_pips <= 0:
+        return None
+
+    # Create fixed slippage model from slippage_pips value
+    slippage_config = {
+        'model': 'fixed',
+        'enabled': True,
+        'fixed_pips': slippage_pips
+    }
+
+    return create_slippage_model(slippage_config)
 
 
 def run_walk_forward_analysis(config_path: str = None, args: argparse.Namespace = None):
@@ -101,6 +128,13 @@ def run_walk_forward_analysis(config_path: str = None, args: argparse.Namespace 
     timeframe = b_conf['timeframe']
     bars = b_conf['bars']
     initial_balance = b_conf['initial_balance']
+
+    # Create slippage model from config
+    slippage_model = create_slippage_model_from_config(b_conf)
+    if slippage_model:
+        logger.info(f"Slippage Model: {type(slippage_model).__name__} ({b_conf.get('slippage_pips', 0)} pips)")
+    else:
+        logger.info("Slippage Model: Disabled")
 
     # Extract Strategy Config
     s_conf = config['strategy']
@@ -187,7 +221,8 @@ def run_walk_forward_analysis(config_path: str = None, args: argparse.Namespace 
             data=all_data,
             strategy_class=TrixAroonEmaStrategy,
             strategy_params=strategy_params,
-            initial_balance=initial_balance
+            initial_balance=initial_balance,
+            slippage_model=slippage_model
         )
 
         if not results.get('success'):

@@ -301,7 +301,8 @@ class WalkForwardAnalyzer:
         data: pd.DataFrame,
         strategy_class,
         strategy_params: Dict[str, Any],
-        initial_balance: float = 10000.0
+        initial_balance: float = 10000.0,
+        slippage_model = None
     ) -> Dict[str, Any]:
         """
         Execute walk-forward analysis on the provided data
@@ -311,6 +312,7 @@ class WalkForwardAnalyzer:
             strategy_class: Strategy class to instantiate for each window
             strategy_params: Base parameters for strategy (will be optimized on train data)
             initial_balance: Starting account balance
+            slippage_model: Optional slippage model for realistic trade execution
 
         Returns:
             Dictionary with walk-forward results including window-by-window metrics
@@ -356,7 +358,7 @@ class WalkForwardAnalyzer:
             strategy = strategy_class(**strategy_params)
 
             # Run backtest on test data
-            engine = BacktestEngine(strategy, initial_balance=initial_balance)
+            engine = BacktestEngine(strategy, initial_balance=initial_balance, slippage_model=slippage_model)
             test_result = engine.run(test_data)
 
             window_results.append({
