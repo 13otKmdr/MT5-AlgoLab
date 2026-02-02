@@ -16,10 +16,12 @@ from bridge.mt5_client import MT5Client
 try:
     from .position import Position
     from .metrics import PerformanceMetrics
+    from .spread_calculator import SpreadCalculator
 except ImportError:
     # Use full path if relative import fails (e.g. when running from execution/)
     from StrategyFactory.backtesting.position import Position
     from StrategyFactory.backtesting.metrics import PerformanceMetrics
+    from StrategyFactory.backtesting.spread_calculator import SpreadCalculator
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -29,7 +31,8 @@ class BacktestEngine:
     """Backtesting engine for strategy evaluation"""
     
     def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
-                 trail_mult: float = 1.0, use_trailing: bool = True, spread_config: Optional[dict] = None):
+                 trail_mult: float = 1.0, use_trailing: bool = True, spread_config: Optional[dict] = None,
+                 symbol: str = "EURUSD"):
         """
         Initialize backtesting engine
 
@@ -40,6 +43,7 @@ class BacktestEngine:
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
             spread_config: Configuration for spread simulation (default None)
+            symbol: Symbol name for spread lookup (default 'EURUSD')
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
@@ -47,10 +51,17 @@ class BacktestEngine:
         self.trail_mult = trail_mult
         self.use_trailing = use_trailing
         self.spread_config = spread_config
+        self.symbol = symbol
 
         self.positions = []
         self.current_position = None
         self.balance = initial_balance
+
+        # Initialize spread calculator if config provided
+        self.spread_calculator = None
+        if spread_config is not None:
+            self.spread_calculator = SpreadCalculator(config_path=spread_config)
+            logger.info(f"Spread calculator initialized for {symbol}")
 
         # Log if news filter is enabled in strategy
         if hasattr(strategy, 'news_filter_enabled') and strategy.news_filter_enabled:
@@ -171,15 +182,41 @@ class BacktestEngine:
             if self.current_position is None:
                 if self.strategy.get_entry_signal(i):
                     # Open new position
-                    entry_price = data['close'].iloc[i]
-                    stop_loss, take_profit = self.strategy.get_exit_levels(entry_price, i)
-                    
+                    raw_entry_price = data['close'].iloc[i]
+                    stop_loss, take_profit = self.strategy.get_exit_levels(raw_entry_price, i)
+
+                    # Apply spread adjustment if calculator is available
+                    entry_spread = 0.0
+                    if self.spread_calculator is not None:
+                        # Get timestamp for spread calculation
+                        if hasattr(data.index, 'to_pydatetime'):
+                            timestamp = data.index[i]
+                        else:
+                            timestamp = pd.Timestamp(data.index[i])
+
+                        # Determine direction from TP/SL levels
+                        # Long: TP > entry_price, Short: TP < entry_price
+                        direction = 'long' if take_profit > raw_entry_price else 'short'
+
+                        # Adjust entry price for spread
+                        adjusted_entry_price, entry_spread = self.spread_calculator.adjust_entry_price(
+                            self.symbol, raw_entry_price, timestamp, direction
+                        )
+                    else:
+                        adjusted_entry_price = raw_entry_price
+
+                    # Recalculate SL/TP based on adjusted entry price
+                    # (SL/TP should be based on the actual execution price, not the mid price)
+                    if self.spread_calculator is not None and entry_spread > 0:
+                        stop_loss, take_profit = self.strategy.get_exit_levels(adjusted_entry_price, i)
+
                     self.current_position = Position(
                         entry_index=i,
-                        entry_price=entry_price,
+                        entry_price=adjusted_entry_price,
                         stop_loss=stop_loss,
                         take_profit=take_profit,
-                        lot_size=self.lot_size
+                        lot_size=self.lot_size,
+                        entry_spread=entry_spread
                     )
         
         # Close any remaining open position at end of data
