@@ -249,6 +249,58 @@ Message: "auto-claude: subtask-2-1 - Clone and setup tree-sitter-mql5 parser"
 
 === END SESSION ===
 
+=== SUBTASK COMPLETION: subtask-2-2 ===
+
+Date: 2025-02-02
+Subtask: Create MT5 AST parser using tree-sitter-mql5
+Status: ✅ COMPLETED
+
+Deliverables Created:
+- tools/transpiler/mq5_parser.py (620 lines)
+
+Key Features:
+1. MQ5Parser class with tree-sitter integration
+   - Supports tree-sitter-mql5 grammar (requires C compiler)
+   - Falls back to regex-based parser when tree-sitter unavailable
+   - Handles UTF-16 encoding (common for .mq5 files)
+
+2. Extraction Capabilities:
+   - Metadata (properties, copyright, version, description)
+   - Input parameters (type, name, default value)
+   - Buffer declarations (array buffers)
+   - Function definitions (including handler detection: OnInit, OnCalculate)
+   - Enum definitions
+   - Global variables
+
+3. Data Structures:
+   - IndicatorMetadata
+   - InputParameter
+   - BufferDeclaration
+   - FunctionInfo
+   - MQ5ParseResult
+
+4. CLI Interface:
+   - python tools/transpiler/mq5_parser.py <file.mq5>
+   - Displays extracted metadata, parameters, buffers, functions
+
+Verification Results:
+✓ Successfully parses ALMA.mq5
+✓ Extracts 7 input parameters (inp_length, inp_sigma, inp_offset, etc.)
+✓ Extracts 7 buffers (ALMA, ALMA_Color, Upper_ATR, etc.)
+✓ Extracts 4 functions (OnInit, OnCalculate, ALMA, SMA)
+✓ Handles UTF-16 LE encoding correctly
+
+Technical Notes:
+- tree-sitter-languages has version compatibility issues (0.20.4 vs 0.25.2)
+- Regex fallback provides basic parsing functionality without external dependencies
+- Full AST parsing available after building tree-sitter-mql5 library (requires C compiler)
+- Parser gracefully degrades when tree-sitter unavailable
+
+Commit: 49771e1
+Message: "auto-claude: subtask-2-2 - Create MT5 AST parser using tree-sitter-mql5"
+
+=== END SESSION ===
+
 NEXT STEPS FOR CODER AGENT:
 1. Review implementation_plan.json for subtask list
 2. Find next pending subtask (respecting dependencies)

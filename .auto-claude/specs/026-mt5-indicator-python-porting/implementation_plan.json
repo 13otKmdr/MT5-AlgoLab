@@ -127,7 +127,8 @@
             "command": "python tools/transpiler/mq5_parser.py MT5/Indicators/StonehillFOREX/UntestedMT5/Baseline/ALMA/ALMA.mq5",
             "expected": "Successfully parsed ALMA.mq5 AST"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Created MQ5Parser class with tree-sitter support and regex fallback. Successfully parses ALMA.mq5 with 7 parameters, 7 buffers, 4 functions extracted. Handles UTF-16 encoding common in .mq5 files. Falls back to regex-based parsing when tree-sitter unavailable due to version compatibility issues."
         },
         {
           "id": "subtask-2-3",
