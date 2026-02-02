@@ -193,3 +193,181 @@ class IndicatorLibrary:
 
         indicator = VWMA()
         return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    # ========== Momentum Indicators ==========
+    @staticmethod
+    def rsi(prices: np.ndarray, period: int = 14) -> np.ndarray:
+        """Relative Strength Index - Legacy wrapper"""
+        from ..trigger.rsi import RSI
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = RSI()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def impulse_macd(prices: np.ndarray, fast: int = 12, slow: int = 26, signal: int = 9) -> np.ndarray:
+        """Impulse MACD - Legacy wrapper"""
+        from ..trigger.impulse_macd import ImpulseMACD
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = ImpulseMACD()
+        return indicator.calculate(open_p, high, low, close, volume, fast=fast, slow=slow, signal=signal)
+
+    @staticmethod
+    def trix(prices: np.ndarray, period: int = 14) -> np.ndarray:
+        """TRIX - Legacy wrapper"""
+        from ..trigger.trix import TRIX
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = TRIX()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def stochastic(high: np.ndarray, low: np.ndarray, close: np.ndarray, k_period: int = 14) -> np.ndarray:
+        """Stochastic Oscillator - Legacy wrapper"""
+        from ..trigger.stochastic import Stochastic
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = Stochastic()
+        return indicator.calculate(open_p, high, low, close, volume, k_period=k_period)
+
+    @staticmethod
+    def williams_r(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
+        """Williams %R - Legacy wrapper"""
+        from ..trigger.williams_r import WilliamsR
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = WilliamsR()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def cci(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 20) -> np.ndarray:
+        """Commodity Channel Index - Legacy wrapper"""
+        from ..trigger.cci import CCI
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = CCI()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def mfi(high: np.ndarray, low: np.ndarray, close: np.ndarray, volume: np.ndarray, period: int = 14) -> np.ndarray:
+        """Money Flow Index - Legacy wrapper"""
+        from ..volume.mfi import MFI
+
+        # Generate synthetic OHLCV data
+        open_p = close
+
+        indicator = MFI()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def roc(prices: np.ndarray, period: int = 12) -> np.ndarray:
+        """Rate of Change - Legacy wrapper"""
+        from ..trigger.roc import ROC
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = ROC()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def momentum(prices: np.ndarray, period: int = 10) -> np.ndarray:
+        """Momentum - Legacy wrapper"""
+        from ..trigger.momentum import Momentum
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = Momentum()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def qqe(prices: np.ndarray, period: int = 5) -> np.ndarray:
+        """Quantitative Qualitative Estimation - Legacy wrapper"""
+        from ..trigger.qqe import QQE
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = QQE()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def ppo(prices: np.ndarray, fast: int = 12, slow: int = 26) -> np.ndarray:
+        """Percentage Price Oscillator - Legacy wrapper"""
+        from ..trigger.ppo import PPO
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = PPO()
+        return indicator.calculate(open_p, high, low, close, volume, fast=fast, slow=slow)
+
+    @staticmethod
+    def ultimate_oscillator(high: np.ndarray, low: np.ndarray, close: np.ndarray) -> np.ndarray:
+        """Ultimate Oscillator - Legacy wrapper"""
+        from ..trigger.ultimate_oscillator import UltimateOscillator
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = UltimateOscillator()
+        return indicator.calculate(open_p, high, low, close, volume)
+
+    @staticmethod
+    def fisher_transform(high: np.ndarray, low: np.ndarray, period: int = 10) -> np.ndarray:
+        """Fisher Transform - Legacy wrapper"""
+        from ..trigger.fisher_transform import FisherTransform
+
+        # Generate synthetic OHLCV data from high and low
+        close = (high + low) / 2
+        open_p = close
+        volume = np.ones_like(high)
+
+        indicator = FisherTransform()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
