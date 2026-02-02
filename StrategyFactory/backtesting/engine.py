@@ -29,7 +29,7 @@ class BacktestEngine:
     """Backtesting engine for strategy evaluation"""
     
     def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
-                 trail_mult: float = 1.0, use_trailing: bool = True):
+                 trail_mult: float = 1.0, use_trailing: bool = True, spread_config: Optional[dict] = None):
         """
         Initialize backtesting engine
 
@@ -39,12 +39,14 @@ class BacktestEngine:
             lot_size: Position size in lots
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
+            spread_config: Configuration for spread simulation (default None)
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
         self.lot_size = lot_size
         self.trail_mult = trail_mult
         self.use_trailing = use_trailing
+        self.spread_config = spread_config
 
         self.positions = []
         self.current_position = None
