@@ -92,3 +92,70 @@ class FixedSlippageModel(SlippageModel):
     def __repr__(self) -> str:
         """Return string representation of the slippage model"""
         return f"{self.__class__.__name__}(fixed_pips={self.fixed_pips})"
+
+
+class VolatilitySlippageModel(SlippageModel):
+    """
+    Volatility-based slippage model that scales slippage with ATR.
+
+    This model calculates slippage as a percentage of the ATR (Average True Range),
+    allowing slippage to increase during high volatility periods and decrease during
+    low volatility periods. This is more realistic than fixed slippage as market
+    conditions vary significantly throughout the trading day and week.
+    """
+
+    def __init__(self, atr_multiplier: float = 0.1):
+        """
+        Initialize volatility-based slippage model.
+
+        Args:
+            atr_multiplier: Multiplier to apply to ATR value to calculate slippage.
+                           Slippage in pips = ATR * atr_multiplier.
+                           Typical values range from 0.05 to 0.2.
+                           For example, with ATR=0.0010 and multiplier=0.1,
+                           slippage = 0.0010 * 0.1 = 0.0001 (1 pip for most pairs).
+                           Must be non-negative. Default is 0.1.
+
+        Raises:
+            ValueError: If atr_multiplier is negative
+        """
+        if atr_multiplier < 0:
+            raise ValueError(f"atr_multiplier must be non-negative, got {atr_multiplier}")
+
+        self.atr_multiplier = atr_multiplier
+
+    def calculate_slippage(
+        self,
+        entry_price: float,
+        atr: Optional[float] = None,
+        timestamp: Optional[datetime] = None
+    ) -> float:
+        """
+        Calculate slippage based on ATR (Average True Range).
+
+        Slippage scales with volatility: higher ATR = more slippage.
+        This accounts for the reality that during high volatility periods,
+        spreads widen and price moves more between signal and execution.
+
+        Args:
+            entry_price: The entry price of the trade (ignored, kept for interface consistency)
+            atr: ATR (Average True Range) value representing current volatility.
+                 Required for this model. If None, raises ValueError.
+            timestamp: Optional timestamp of the trade (ignored)
+
+        Returns:
+            float: Slippage amount in pips (ATR * atr_multiplier)
+
+        Raises:
+            ValueError: If atr is None or negative
+        """
+        if atr is None:
+            raise ValueError("VolatilitySlippageModel requires atr parameter")
+        if atr < 0:
+            raise ValueError(f"atr must be non-negative, got {atr}")
+
+        return atr * self.atr_multiplier
+
+    def __repr__(self) -> str:
+        """Return string representation of the slippage model"""
+        return f"{self.__class__.__name__}(atr_multiplier={self.atr_multiplier})"
