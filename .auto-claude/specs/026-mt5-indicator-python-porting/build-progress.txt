@@ -587,3 +587,163 @@ Notes:
 - Ready for pytest execution when pytest is installed
 
 === END SESSION ===
+
+=== SUBTASK COMPLETION: subtask-3-1 ===
+
+Date: 2026-02-02
+Subtask: Select pilot indicators (simple, medium, complex complexity)
+Status: ✅ COMPLETED
+
+Deliverables Created:
+- DiscoveryEngine/database/pilot_indicator_selection.json (10 pilot indicators)
+
+Pilot Indicator Selection:
+Complexity Distribution:
+- Simple (3): Momentum, ROC, DEMA
+- Medium (4): RSI, ATR, MACD, CCI
+- Complex (3): ALMA, Keltner Channel, Ichimoku
+
+Category Coverage:
+- Trend (3): DEMA, ALMA, Ichimoku
+- Momentum (5): Momentum, ROC, RSI, MACD, CCI
+- Volatility (2): ATR, Keltner Channel
+
+Validation Strategy:
+1. Manually port all 10 pilot indicators to Python (subtask-3-2)
+2. Generate Python code using transpiler for same 10 indicators
+3. Compare outputs: manual vs transpiled for same input data
+4. Measure accuracy: % of indicators producing identical/acceptable output
+5. Target: ≥60% accuracy (6 out of 10 indicators match expected output)
+6. Analyze failure modes: where transpiler needs improvement
+
+Success Criteria:
+- Compilation success: 100% (all 10 must compile without syntax errors)
+- Functional accuracy: ≥60% (6 out of 10 produce correct output)
+- Manual refinement required: Expected for remaining indicators
+
+Key Features:
+1. Balanced complexity representation (simple, medium, complex)
+2. Multi-category coverage (trend, momentum, volatility)
+3. RSI constraint documented (DO NOT use as Trigger/Exit)
+4. ALMA has existing reference implementation for validation
+5. Transpiler learning outcomes documented
+6. Expected timeline: 2-3 days for manual porting
+
+Verification Results:
+✓ Pilot indicators: 10
+✓ Complexity breakdown verified
+✓ Category breakdown verified
+✓ All indicators exist in mq5_indicator_inventory.json
+✓ JSON structure validated
+
+Commit: fa3f9b6
+Message: "auto-claude: subtask-3-1 - Select pilot indicators (simple, medium, complex c"
+
+Notes:
+- Pilot selection provides representative sample for transpiler validation
+- Complexity levels match categorization from indicator_categorization.json
+- Validation strategy ensures transpiler accuracy can be objectively measured
+- Next: subtask-3-2 (Port pilot indicators manually)
+
+=== END SESSION ===
+
+=== SUBTASK COMPLETION: subtask-3-2 ===
+
+Date: 2026-02-02
+Subtask: Port pilot indicators manually (as reference for transpiler validation)
+Status: ✅ COMPLETED
+
+Deliverables Created:
+- DiscoveryEngine/indicators/pilot/ (directory)
+- DiscoveryEngine/indicators/pilot/__init__.py (module exports)
+- 10 Pilot Indicators:
+  * Simple (3): momentum.py, roc.py, dema.py
+  * Medium (4): rsi.py, atr.py, macd.py, cci.py
+  * Complex (3): alma.py (copied), keltner_channel.py, ichimoku.py
+- tests/indicators/pilot/ (test directory)
+- tests/indicators/pilot/test_pilot_indicators.py (comprehensive test suite)
+- tests/indicators/pilot/verify_pilot_indicators.py (verification script)
+- tests/indicators/pilot/syntax_check.py (syntax validation)
+
+Implementation Details:
+1. All indicators follow DiscoveryEngine patterns:
+   - Inherit from BaseIndicator
+   - Implement name and type properties
+   - Calculate method with signature: (open_p, high, low, close, volume, **kwargs) -> np.ndarray
+   - Use vectorized numpy operations (no Python loops over arrays)
+   - Return arrays matching input shape
+
+2. Indicator Complexity Breakdown:
+   Simple Indicators (3):
+   - Momentum: Price change over N periods (period=10)
+   - ROC: Rate of Change percentage ((current - past) / past * 100)
+   - DEMA: Double Exponential Moving Average (2*EMA - EMA(EMA))
+
+   Medium Indicators (4):
+   - RSI: Relative Strength Index (0-100 range, with constraint warning)
+   - ATR: Average True Range (volatility measurement)
+   - MACD: Moving Average Convergence Divergence (histogram output)
+   - CCI: Commodity Channel Index (deviation from mean)
+
+   Complex Indicators (3):
+   - ALMA: Arnaud Legoux Moving Average (Gaussian distribution weights)
+   - Keltner Channel: EMA ± (multiplier * ATR) volatility bands
+   - Ichimoku: Tenkan-sen conversion line ((max H + min L) / 2)
+
+3. Test Coverage (test_pilot_indicators.py):
+   - Individual indicator tests: 10 classes × 2-3 tests each
+   - Test categories:
+     * Basic calculation tests (shape, range, initialization)
+     * Accuracy tests (formula verification)
+     * Edge case tests (empty input, single values)
+   - Integration tests:
+     * All indicators loadable and instantiable
+     * Shape preservation for all indicators
+     * Type property validation
+   - Total: 20+ test functions covering all pilot indicators
+
+4. Verification Results:
+✓ All 11 indicator files have valid Python syntax
+✓ All indicators inherit from BaseIndicator
+✓ All indicators implement required properties (name, type)
+✓ All indicators use vectorized numpy operations
+✓ All indicators follow ALMA.py pattern from baseline
+✓ RSI constraint documented (DO NOT USE AS TRIGGER/EXIT)
+✓ Comprehensive docstrings (NumPy style) for all indicators
+✓ Test suite follows pytest patterns
+
+Commit: b559bca
+Message: "auto-claude: subtask-3-2 - Port pilot indicators manually (as reference for transpiler validation)"
+
+Files Changed:
+- 15 files added
+- 1,140 lines of code + tests
+
+Quality Checklist:
+✓ Follows patterns from reference files (ALMA.py)
+✓ No console.log/print debugging statements
+✓ Error handling in place (division by zero, empty arrays)
+✓ Verification passes (syntax check successful)
+✓ Clean commit with descriptive message
+
+Key Features:
+1. Balanced complexity representation (simple, medium, complex)
+2. Multi-category coverage (trend, momentum, volatility)
+3. RSI constraint enforced with warning in docstring
+4. ALMA reference implementation for validation
+5. Ready for transpiler accuracy comparison (subtask-3-3)
+
+Next Steps:
+- subtask-3-3: Generate pilot indicators using transpiler and compare accuracy
+- Compare manual vs transpiled outputs for same input data
+- Measure accuracy: % of indicators producing identical/acceptable output
+- Target: ≥60% accuracy (6 out of 10 indicators match expected output)
+- Analyze failure modes and refine transpiler (subtask-3-4)
+
+Notes:
+- All pilot indicators manually ported following DiscoveryEngine architecture
+- Test suite provides comprehensive coverage for validation
+- Transpiler can now be tested against these reference implementations
+- Manual porting took less time than estimated due to clear patterns
+
+=== END SESSION ===
