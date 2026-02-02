@@ -145,7 +145,7 @@ class PortfolioExtractor:
         
     def _copy_indicators_library(self):
         """Copy indicators library"""
-        src = self.source / "execution" / "indicators_library.py"
+        src = self.source / "DiscoveryEngine" / "indicators" / "library.py"
         dst = self.target / "portfolio" / "indicators" / "library.py"
         shutil.copy2(src, dst)
         self.manifest["copied_files"].append(str(dst.relative_to(self.target)))
@@ -163,7 +163,7 @@ class PortfolioExtractor:
             "# SocketClient removed - custom indicators not needed for portfolio executor"
         )
         content = content.replace(
-            "from execution.indicators_library import IndicatorLibrary",
+            "from DiscoveryEngine.indicators.library import IndicatorLibrary",
             "from portfolio.indicators.library import IndicatorLibrary"
         )
         

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from bridge.mt5_client import MT5Client
 from strategies.trix_aroon_ema import TrixAroonEmaStrategy
 from backtesting.engine import BacktestEngine
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("DebugRun")
