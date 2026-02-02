@@ -13,7 +13,7 @@ user_site = os.path.expanduser('~\\AppData\\Roaming\\Python\\Python311\\site-pac
 if os.path.exists(user_site) and user_site not in sys.path:
     sys.path.append(user_site)
 
-from indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 import numpy as np
 import pandas as pd
 
