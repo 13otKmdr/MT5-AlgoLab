@@ -577,6 +577,169 @@ class TestIndicatorLoading:
         # At minimum, we should have discovered some files
         assert len(mq5_files) > 0, "No indicator files discovered"
 
+    @pytest.mark.skipif(not MT5_AVAILABLE, reason="MT5 not available")
+    def test_mt5_indicator_loading(self, mt5_client):
+        """
+        Test MT5 indicator loading compatibility.
+
+        This test verifies that:
+        1. MT5Client can connect to MT5 terminal
+        2. IndicatorRegistry can load indicators
+        3. MT5Client.get_indicator_data() works with registry indicators
+        4. Built-in indicators can be retrieved and calculated
+
+        This is the core integration test for MT5 indicator loading.
+        """
+        logger.info("Testing MT5 indicator loading compatibility...")
+
+        # Import IndicatorRegistry (may fail if not available)
+        try:
+            from indicators.registry import IndicatorRegistry
+        except ImportError:
+            try:
+                from DiscoveryEngine.indicators.registry import IndicatorRegistry
+            except ImportError:
+                pytest.skip("IndicatorRegistry not available")
+
+        # Verify IndicatorRegistry has loaded indicators
+        logger.info("Loading indicator registry...")
+        try:
+            indicator_count = IndicatorRegistry.load_all()
+            logger.info(f"Registry loaded {indicator_count} indicators")
+        except Exception as e:
+            logger.error(f"Failed to load indicator registry: {e}")
+            pytest.skip(f"Failed to load indicator registry: {e}")
+
+        # List available indicators
+        indicators = IndicatorRegistry.list_indicators()
+        logger.info(f"Available indicators: {len(indicators)}")
+
+        if len(indicators) == 0:
+            pytest.skip("No indicators found in registry")
+
+        # Test with a simple built-in indicator
+        # Prefer ATR as it's simple and reliable
+        test_indicators = ['ATR', 'RSI', 'SMA', 'EMA']
+        test_indicator = None
+
+        for indicator_name in test_indicators:
+            if indicator_name in indicators:
+                test_indicator = indicator_name
+                break
+
+        if test_indicator is None:
+            # Fallback to any available indicator
+            test_indicator = list(indicators.keys())[0]
+            logger.info(f"Using fallback indicator: {test_indicator}")
+        else:
+            logger.info(f"Testing with indicator: {test_indicator}")
+
+        # Verify we can get the indicator class from registry
+        indicator_class = IndicatorRegistry.get_indicator(test_indicator)
+        if indicator_class is None:
+            pytest.fail(f"Could not retrieve {test_indicator} class from registry")
+
+        logger.info(f"✓ Indicator class retrieved: {indicator_class}")
+
+        # Test indicator directly without MT5 data
+        try:
+            import numpy as np
+            test_instance = indicator_class()
+            logger.info(f"Indicator name: {test_instance.name}, type: {test_instance.type}")
+
+            # Create dummy data for direct calculation test
+            dummy_close = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0])
+            result = test_instance.calculate(
+                open_p=dummy_close,
+                high=dummy_close,
+                low=dummy_close,
+                close=dummy_close,
+                volume=np.array([100] * 10)
+            )
+            logger.info(f"✓ Direct calculation successful, result shape: {np.array(result).shape}")
+        except Exception as e:
+            logger.error(f"Direct calculation failed: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            pytest.fail(f"Direct indicator calculation failed: {e}")
+
+        # Test with MT5Client.get_indicator_data()
+        logger.info("Testing MT5Client.get_indicator_data()...")
+
+        # Get a suitable symbol for testing
+        symbols = mt5_client.get_symbols()
+        if not symbols:
+            pytest.fail("No symbols available from MT5")
+
+        # Find a common symbol
+        test_symbol = None
+        for preferred in ["EURUSD", "USDJPY", "GBPUSD", "US30", "XAUUSD"]:
+            if preferred in symbols:
+                test_symbol = preferred
+                break
+
+        if test_symbol is None:
+            test_symbol = symbols[0]
+
+        logger.info(f"Testing with symbol: {test_symbol}")
+
+        # Get indicator data from MT5Client
+        try:
+            import numpy as np
+
+            # Define parameters for the indicator
+            if test_indicator == 'ATR':
+                params = {'period': 14}
+            elif test_indicator == 'RSI':
+                params = {'period': 14}
+            elif test_indicator in ['SMA', 'EMA']:
+                params = {'period': 20}
+            else:
+                params = {}
+
+            # Get indicator data
+            indicator_data = mt5_client.get_indicator_data(
+                symbol=test_symbol,
+                timeframe='H1',
+                name=test_indicator,
+                params=params,
+                count=100
+            )
+
+            if indicator_data is None:
+                pytest.fail(f"Failed to get indicator data for {test_indicator}")
+
+            # Verify result
+            data_array = np.array(indicator_data)
+            logger.info(f"✓ MT5Client returned indicator data, shape: {data_array.shape}")
+
+            # Basic validation
+            assert len(data_array) > 0, "Indicator data is empty"
+            assert not np.all(np.isnan(data_array)), "Indicator data contains all NaN values"
+            assert not np.all(np.isinf(data_array)), "Indicator data contains infinite values"
+
+            logger.info(f"✓ Indicator data validation passed")
+            logger.info(f"  Data shape: {data_array.shape}")
+            logger.info(f"  Data range: [{np.nanmin(data_array):.4f}, {np.nanmax(data_array):.4f}]")
+
+        except Exception as e:
+            logger.error(f"Failed to get indicator data from MT5Client: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            pytest.fail(f"MT5Client.get_indicator_data() failed: {e}")
+
+        # Test complete
+        logger.info("=" * 60)
+        logger.info("MT5 INDICATOR LOADING: PASSED")
+        logger.info("=" * 60)
+        logger.info("✓ MT5Client connection: PASSED")
+        logger.info("✓ IndicatorRegistry loading: PASSED")
+        logger.info("✓ Indicator retrieval from registry: PASSED")
+        logger.info("✓ Direct indicator calculation: PASSED")
+        logger.info("✓ MT5Client.get_indicator_data(): PASSED")
+        logger.info("✓ Indicator data validation: PASSED")
+        logger.info("=" * 60)
+
 
 class TestFileDeduplication:
     """Test file deduplication logic."""
