@@ -1,0 +1,365 @@
+{
+    "description": "Spread configuration for backtesting with realistic widening during session transitions and news events",
+    "version": "1.0",
+    "multipliers": {
+        "session_transitions": {
+            "asian_open": {
+                "multiplier": 1.5,
+                "description": "Spread multiplier during Asian session open (00:00-02:00 GMT)",
+                "duration_minutes": 120
+            },
+            "london_open": {
+                "multiplier": 2.0,
+                "description": "Spread multiplier during London session open (07:00-09:00 GMT)",
+                "duration_minutes": 120
+            },
+            "ny_open": {
+                "multiplier": 1.8,
+                "description": "Spread multiplier during New York session open (12:00-14:00 GMT)",
+                "duration_minutes": 120
+            },
+            "overnight": {
+                "multiplier": 1.3,
+                "description": "Spread multiplier during overnight low-liquidity periods (20:00-00:00 GMT)",
+                "duration_minutes": 240
+            }
+        },
+        "news_events": {
+            "high_impact": {
+                "multiplier": 3.0,
+                "description": "Spread multiplier during high-impact news events",
+                "duration_minutes": 15
+            },
+            "medium_impact": {
+                "multiplier": 2.0,
+                "description": "Spread multiplier during medium-impact news events",
+                "duration_minutes": 10
+            }
+        }
+    },
+    "symbols": {
+        "forex_majors": {
+            "EURUSD": {
+                "base_spread": 0.0001,
+                "description": "Euro / US Dollar",
+                "typical_spread_pips": 1.0
+            },
+            "GBPUSD": {
+                "base_spread": 0.0001,
+                "description": "British Pound / US Dollar",
+                "typical_spread_pips": 1.0
+            },
+            "USDJPY": {
+                "base_spread": 0.01,
+                "description": "US Dollar / Japanese Yen",
+                "typical_spread_pips": 1.0
+            },
+            "USDCHF": {
+                "base_spread": 0.0001,
+                "description": "US Dollar / Swiss Franc",
+                "typical_spread_pips": 1.5
+            },
+            "USDCAD": {
+                "base_spread": 0.0001,
+                "description": "US Dollar / Canadian Dollar",
+                "typical_spread_pips": 1.5
+            },
+            "AUDUSD": {
+                "base_spread": 0.0001,
+                "description": "Australian Dollar / US Dollar",
+                "typical_spread_pips": 1.0
+            },
+            "NZDUSD": {
+                "base_spread": 0.0001,
+                "description": "New Zealand Dollar / US Dollar",
+                "typical_spread_pips": 1.5
+            }
+        },
+        "forex_minors": {
+            "EURGBP": {
+                "base_spread": 0.0002,
+                "description": "Euro / British Pound",
+                "typical_spread_pips": 2.0
+            },
+            "EURJPY": {
+                "base_spread": 0.02,
+                "description": "Euro / Japanese Yen",
+                "typical_spread_pips": 2.0
+            },
+            "EURCHF": {
+                "base_spread": 0.0002,
+                "description": "Euro / Swiss Franc",
+                "typical_spread_pips": 2.0
+            },
+            "EURAUD": {
+                "base_spread": 0.0002,
+                "description": "Euro / Australian Dollar",
+                "typical_spread_pips": 2.5
+            },
+            "EURCAD": {
+                "base_spread": 0.0002,
+                "description": "Euro / Canadian Dollar",
+                "typical_spread_pips": 2.5
+            },
+            "EURNZD": {
+                "base_spread": 0.0003,
+                "description": "Euro / New Zealand Dollar",
+                "typical_spread_pips": 3.0
+            },
+            "GBPJPY": {
+                "base_spread": 0.03,
+                "description": "British Pound / Japanese Yen",
+                "typical_spread_pips": 3.0
+            },
+            "GBPCHF": {
+                "base_spread": 0.0003,
+                "description": "British Pound / Swiss Franc",
+                "typical_spread_pips": 3.0
+            },
+            "GBPAUD": {
+                "base_spread": 0.0003,
+                "description": "British Pound / Australian Dollar",
+                "typical_spread_pips": 3.5
+            },
+            "GBPCAD": {
+                "base_spread": 0.0003,
+                "description": "British Pound / Canadian Dollar",
+                "typical_spread_pips": 3.5
+            },
+            "GBPNZD": {
+                "base_spread": 0.0004,
+                "description": "British Pound / New Zealand Dollar",
+                "typical_spread_pips": 4.0
+            },
+            "AUDJPY": {
+                "base_spread": 0.02,
+                "description": "Australian Dollar / Japanese Yen",
+                "typical_spread_pips": 2.5
+            },
+            "AUDCHF": {
+                "base_spread": 0.0002,
+                "description": "Australian Dollar / Swiss Franc",
+                "typical_spread_pips": 2.5
+            },
+            "AUDCAD": {
+                "base_spread": 0.0002,
+                "description": "Australian Dollar / Canadian Dollar",
+                "typical_spread_pips": 3.0
+            },
+            "AUDNZD": {
+                "base_spread": 0.0003,
+                "description": "Australian Dollar / New Zealand Dollar",
+                "typical_spread_pips": 3.0
+            },
+            "NZDJPY": {
+                "base_spread": 0.03,
+                "description": "New Zealand Dollar / Japanese Yen",
+                "typical_spread_pips": 3.0
+            },
+            "NZDCHF": {
+                "base_spread": 0.0003,
+                "description": "New Zealand Dollar / Swiss Franc",
+                "typical_spread_pips": 3.0
+            },
+            "NZDCAD": {
+                "base_spread": 0.0003,
+                "description": "New Zealand Dollar / Canadian Dollar",
+                "typical_spread_pips": 3.5
+            },
+            "CADJPY": {
+                "base_spread": 0.03,
+                "description": "Canadian Dollar / Japanese Yen",
+                "typical_spread_pips": 3.0
+            },
+            "CADCHF": {
+                "base_spread": 0.0003,
+                "description": "Canadian Dollar / Swiss Franc",
+                "typical_spread_pips": 3.0
+            },
+            "CHFJPY": {
+                "base_spread": 0.03,
+                "description": "Swiss Franc / Japanese Yen",
+                "typical_spread_pips": 3.0
+            }
+        },
+        "forex_exotics": {
+            "USDTRY": {
+                "base_spread": 0.001,
+                "description": "US Dollar / Turkish Lira",
+                "typical_spread_pips": 10.0
+            },
+            "USDMXN": {
+                "base_spread": 0.001,
+                "description": "US Dollar / Mexican Peso",
+                "typical_spread_pips": 10.0
+            },
+            "USDZAR": {
+                "base_spread": 0.001,
+                "description": "US Dollar / South African Rand",
+                "typical_spread_pips": 10.0
+            },
+            "USDSGD": {
+                "base_spread": 0.0005,
+                "description": "US Dollar / Singapore Dollar",
+                "typical_spread_pips": 5.0
+            },
+            "USDHKD": {
+                "base_spread": 0.0005,
+                "description": "US Dollar / Hong Kong Dollar",
+                "typical_spread_pips": 5.0
+            },
+            "USDPLN": {
+                "base_spread": 0.0005,
+                "description": "US Dollar / Polish Zloty",
+                "typical_spread_pips": 5.0
+            },
+            "USDSEK": {
+                "base_spread": 0.0005,
+                "description": "US Dollar / Swedish Krona",
+                "typical_spread_pips": 5.0
+            },
+            "USDNOK": {
+                "base_spread": 0.0005,
+                "description": "US Dollar / Norwegian Krone",
+                "typical_spread_pips": 5.0
+            },
+            "EURSEK": {
+                "base_spread": 0.0005,
+                "description": "Euro / Swedish Krona",
+                "typical_spread_pips": 5.0
+            },
+            "EURNOK": {
+                "base_spread": 0.0005,
+                "description": "Euro / Norwegian Krone",
+                "typical_spread_pips": 5.0
+            },
+            "EURTRY": {
+                "base_spread": 0.001,
+                "description": "Euro / Turkish Lira",
+                "typical_spread_pips": 10.0
+            },
+            "EURPLN": {
+                "base_spread": 0.0005,
+                "description": "Euro / Polish Zloty",
+                "typical_spread_pips": 5.0
+            }
+        },
+        "commodities": {
+            "XAUUSD": {
+                "base_spread": 0.30,
+                "description": "Gold",
+                "typical_spread_pips": 30.0
+            },
+            "XAGUSD": {
+                "base_spread": 0.03,
+                "description": "Silver",
+                "typical_spread_pips": 30.0
+            },
+            "USOIL": {
+                "base_spread": 0.03,
+                "description": "US Crude Oil",
+                "typical_spread_pips": 3.0
+            },
+            "UKOIL": {
+                "base_spread": 0.04,
+                "description": "UK Brent Oil",
+                "typical_spread_pips": 4.0
+            },
+            "XPTUSD": {
+                "base_spread": 0.50,
+                "description": "Platinum",
+                "typical_spread_pips": 50.0
+            },
+            "COPPER": {
+                "base_spread": 0.002,
+                "description": "Copper",
+                "typical_spread_pips": 20.0
+            },
+            "NATGAS": {
+                "base_spread": 0.005,
+                "description": "Natural Gas",
+                "typical_spread_pips": 50.0
+            }
+        },
+        "indices": {
+            "US30": {
+                "base_spread": 2.5,
+                "description": "Dow Jones Industrial Average",
+                "typical_spread_pips": 25.0
+            },
+            "US100": {
+                "base_spread": 1.0,
+                "description": "Nasdaq 100",
+                "typical_spread_pips": 10.0
+            },
+            "US500": {
+                "base_spread": 0.5,
+                "description": "S&P 500",
+                "typical_spread_pips": 5.0
+            },
+            "GER40": {
+                "base_spread": 1.5,
+                "description": "Germany DAX 40",
+                "typical_spread_pips": 15.0
+            },
+            "UK100": {
+                "base_spread": 1.5,
+                "description": "UK FTSE 100",
+                "typical_spread_pips": 15.0
+            },
+            "JP225": {
+                "base_spread": 15.0,
+                "description": "Japan Nikkei 225",
+                "typical_spread_pips": 150.0
+            },
+            "AUS200": {
+                "base_spread": 1.5,
+                "description": "Australia ASX 200",
+                "typical_spread_pips": 15.0
+            },
+            "US2000": {
+                "base_spread": 0.5,
+                "description": "Russell 2000",
+                "typical_spread_pips": 5.0
+            },
+            "HK50": {
+                "base_spread": 5.0,
+                "description": "Hong Kong Hang Seng",
+                "typical_spread_pips": 50.0
+            },
+            "SPN35": {
+                "base_spread": 2.0,
+                "description": "Spain IBEX 35",
+                "typical_spread_pips": 20.0
+            }
+        },
+        "crypto": {
+            "BTCUSD": {
+                "base_spread": 10.0,
+                "description": "Bitcoin",
+                "typical_spread_pips": 100.0
+            },
+            "ETHUSD": {
+                "base_spread": 1.0,
+                "description": "Ethereum",
+                "typical_spread_pips": 10.0
+            },
+            "LTCUSD": {
+                "base_spread": 0.5,
+                "description": "Litecoin",
+                "typical_spread_pips": 5.0
+            }
+        }
+    },
+    "defaults": {
+        "base_spread": 0.0001,
+        "session_multiplier": 1.0,
+        "news_multiplier": 1.0,
+        "max_spread_multiplier": 5.0
+    },
+    "notes": {
+        "spread_units": "Spreads are in price units (not pips) for direct calculation",
+        "multiplier_application": "Multipliers are cumulative: final_spread = base_spread * session_multiplier * news_multiplier",
+        "capped_multiplier": "Maximum multiplier prevents unrealistic spread values during extreme conditions"
+    }
+}

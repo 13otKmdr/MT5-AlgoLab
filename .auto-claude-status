@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
-  "state": "complete",
+  "spec": "008-spread-widening-simulation",
+  "state": "planning",
   "subtasks": {
-    "completed": 20,
-    "total": 20,
-    "in_progress": 0,
+    "completed": 0,
+    "total": 0,
+    "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Verification",
+    "current": "Spread Configuration",
     "id": null,
-    "total": 6
+    "total": 2
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 19,
-    "started_at": "2026-02-01T21:54:51.983247"
+    "number": 2,
+    "started_at": "2026-02-02T06:49:40.799602"
   },
-  "last_update": "2026-02-02T00:22:27.917551"
+  "last_update": "2026-02-02T06:57:33.212072"
 }
