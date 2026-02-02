@@ -2,35 +2,15 @@
 Test SocketClient path traversal protection
 Verifies that _validate_input properly blocks path traversal attempts
 """
-import sys
 import pytest
-from unittest.mock import MagicMock, patch
-
+from DiscoveryEngine.bridge.socket_client import SocketClient
 
 @pytest.fixture
 def socket_client():
     """
-    Fixture to safely import SocketClient with mocked numpy dependency,
-    without polluting sys.modules for other tests.
+    Fixture to provide SocketClient instance
     """
-    # Mock numpy since SocketClient imports it
-    mocks = {
-        "numpy": MagicMock(),
-    }
-
-    # We patch sys.modules to inject our mocks
-    with patch.dict(sys.modules, mocks):
-        # Ensure we don't use a cached version
-        if 'DiscoveryEngine.bridge.socket_client' in sys.modules:
-            del sys.modules['DiscoveryEngine.bridge.socket_client']
-
-        from DiscoveryEngine.bridge.socket_client import SocketClient
-        yield SocketClient()
-
-        # Cleanup
-        if 'DiscoveryEngine.bridge.socket_client' in sys.modules:
-            del sys.modules['DiscoveryEngine.bridge.socket_client']
-
+    return SocketClient()
 
 def test_path_traversal_indicators_blocked(socket_client):
     """Test that indicator names with path traversal characters are blocked"""
@@ -65,7 +45,6 @@ def test_valid_indicators_allowed(socket_client):
 
 def test_symbol_validation_stricter(socket_client):
     """Test that symbols also respect the stricter validation"""
-    # Symbols shouldn't have slashes or dots usually, but definitely not ..
     suspicious_symbols = [
         "EUR/USD",  # Standard MT5 symbols are EURUSD, blocking "/" is safe
         "../EURUSD"
