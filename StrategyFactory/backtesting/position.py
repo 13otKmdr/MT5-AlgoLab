@@ -30,7 +30,8 @@ class Position:
         # Spread cost tracking
         self.entry_spread = entry_spread
         self.exit_spread = 0.0
-        self.total_spread_cost = 0.0
+        self.tp1_exit_spread = 0.0
+        self.total_spread_cost = entry_spread  # Entry spread cost incurred immediately
 
         self.tp1_exit_index = None
         self.tp1_exit_price = None
@@ -80,38 +81,69 @@ class Position:
 
         return self.trailing_sl
 
-    def close_partial(self, exit_index: int, exit_price: float, percent: float = 0.5):
-        """Close a portion of the position (TP1)"""
+    def close_partial(self, exit_index: int, exit_price: float, percent: float = 0.5, exit_spread: float = 0.0):
+        """
+        Close a portion of the position (TP1)
+
+        Args:
+            exit_index: Bar index where partial close occurred
+            exit_price: Exit price for partial close
+            percent: Percentage of position to close (default 0.5 = 50%)
+            exit_spread: Spread cost at partial exit (in price units)
+        """
         self.tp1_exit_index = exit_index
         self.tp1_exit_price = exit_price
         self.is_partial_closed = True
-        
+        self.tp1_exit_spread = exit_spread
+
         partial_lots = self.lot_size * percent
-        self.tp1_pips = (exit_price - self.entry_price) * 10000 
+        self.tp1_pips = (exit_price - self.entry_price) * 10000
         if self.entry_price > 10: self.tp1_pips /= 100 # JPY adjustment simplified
+
+        self.tp1_profit = self.tp1_pips * partial_lots * 10
+
+        # Track partial exit spread cost (proportional to position size closed)
+        self.total_spread_cost += exit_spread * percent 
         
-        self.tp1_profit = self.tp1_pips * partial_lots * 10 
-        
-    def close(self, exit_index: int, exit_price: float, exit_reason: str):
-        """Close the remainder of the position"""
+    def close(self, exit_index: int, exit_price: float, exit_reason: str, exit_spread: float = 0.0):
+        """
+        Close the remainder of the position
+
+        Args:
+            exit_index: Bar index where position was closed
+            exit_price: Exit price
+            exit_reason: Reason for exit ('sl', 'tp', 'signal', etc.)
+            exit_spread: Spread cost at exit (in price units)
+        """
         self.exit_index = exit_index
         self.exit_price = exit_price
         self.exit_reason = exit_reason
+        self.exit_spread = exit_spread
         self.is_closed = True
-        
+
         # Calculate Runner P&L (Remaining 50%)
         # Note: If partial open, this closes remainder. If full open, closes all.
         remaining_lots = self.lot_size * 0.5 if self.is_partial_closed else self.lot_size
-        
+
         raw_pips = (exit_price - self.entry_price) * 10000
         if self.entry_price > 10: raw_pips /= 100
-        
+
         self.runner_pips = raw_pips
         self.runner_profit = self.runner_pips * remaining_lots * 10
-        
+
         # Aggregate
         self.pips = self.tp1_pips + self.runner_pips
         self.profit = self.tp1_profit + self.runner_profit
+
+        # Track final exit spread cost
+        # If partial already closed, add remaining portion's exit spread
+        # Otherwise, add full exit spread (entry_spread already tracked in __init__)
+        if self.is_partial_closed:
+            # Remaining 50% exit spread
+            self.total_spread_cost += exit_spread * 0.5
+        else:
+            # Full position exit spread
+            self.total_spread_cost += exit_spread
         
     def get_hold_time(self) -> int:
         """Return number of candles position was held"""
@@ -142,5 +174,9 @@ class Position:
             "is_winner": bool(self.is_winner()) if self.is_winner() is not None else None,
             "tp1_hit": self.is_partial_closed,
             "trailing_active": self.trailing_active,
-            "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None
+            "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None,
+            "entry_spread": float(self.entry_spread),
+            "tp1_exit_spread": float(self.tp1_exit_spread),
+            "exit_spread": float(self.exit_spread),
+            "total_spread_cost": float(self.total_spread_cost)
         }
