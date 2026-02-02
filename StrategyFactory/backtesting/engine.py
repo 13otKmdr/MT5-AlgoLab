@@ -183,7 +183,33 @@ class BacktestEngine:
                     # Open new position
                     entry_price = data['close'].iloc[i]
                     stop_loss, take_profit = self.strategy.get_exit_levels(entry_price, i)
-                    
+
+                    # Apply slippage to entry price if slippage model is enabled
+                    if self.slippage_model is not None:
+                        # Determine trade direction from SL/TP levels
+                        # Long: SL < entry < TP, Short: TP < entry < SL
+                        if stop_loss < entry_price < take_profit:
+                            direction = 1  # Long position
+                        elif take_profit < entry_price < stop_loss:
+                            direction = -1  # Short position
+                        else:
+                            direction = 1  # Default to long if unclear
+
+                        # Get parameters for slippage calculation
+                        atr = self.strategy.atr[i] if hasattr(self.strategy, 'atr') else None
+                        timestamp = data.index[i] if hasattr(data.index, '__getitem__') else None
+
+                        # Calculate slippage amount
+                        slippage_pips = self.slippage_model.calculate_slippage(
+                            entry_price, atr, timestamp
+                        )
+
+                        # Apply slippage against trade direction (worse execution price)
+                        if direction == 1:  # Long - buy higher
+                            entry_price += slippage_pips
+                        else:  # Short - sell lower
+                            entry_price -= slippage_pips
+
                     self.current_position = Position(
                         entry_index=i,
                         entry_price=entry_price,
