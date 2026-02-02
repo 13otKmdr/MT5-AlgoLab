@@ -17,15 +17,24 @@ class IndicatorLibrary:
         """Arnaud Legoux Moving Average"""
         m = offset * (period - 1)
         s = period / sigma
-        result = np.zeros_like(prices)
-        weights = np.zeros(period)
         
-        for i in range(period):
-            weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
+        # Vectorized weight calculation
+        i = np.arange(period)
+        weights = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(prices)):
-            result[i] = np.dot(prices[i - period + 1:i + 1], weights)
+        # Vectorized implementation using convolution
+        # We reverse weights because np.convolve flips the second array
+        # This effectively performs the dot product of the sliding window with weights
+        res = np.convolve(prices, weights[::-1], mode='valid')
+
+        # Initialize result array with zeros (matches original behavior)
+        result = np.zeros_like(prices, dtype=np.float64)
+
+        # The first valid result corresponds to the window ending at index `period - 1`
+        if len(result) >= period:
+            result[period-1:] = res
+
         return result
     
     @staticmethod
