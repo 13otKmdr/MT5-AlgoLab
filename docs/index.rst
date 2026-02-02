@@ -8,6 +8,7 @@ Welcome to the MT5-AlgoLab Discovery Engine documentation. This system provides 
    :caption: Contents:
 
    indicators
+   trend
 
 Overview
 ========
