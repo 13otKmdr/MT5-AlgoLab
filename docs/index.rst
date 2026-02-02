@@ -11,6 +11,7 @@ Welcome to the MT5-AlgoLab Discovery Engine documentation. This system provides 
    trend
    momentum
    volatility
+   volume
 
 Overview
 ========
