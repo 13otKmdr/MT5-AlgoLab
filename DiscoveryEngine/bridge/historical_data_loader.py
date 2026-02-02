@@ -62,6 +62,22 @@ class HistoricalDataLoader:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._cache = {}  # symbol_tf -> DataFrame
 
+    def _validate_filename_input(self, value: str, field_name: str):
+        """
+        Validate input string for path traversal and forbidden characters.
+        Prevents usage of '..', '/', '\' to escape the data directory.
+        """
+        s_value = str(value)
+        if ".." in s_value:
+            logger.error(f"Security: Path traversal attempt found in {field_name}")
+            raise ValueError(f"Path traversal attempt in {field_name}: '{s_value}'")
+
+        # Allow dots for file extensions if needed, but forbidden chars are strict
+        forbidden = ["/", "\\"]
+        if any(char in s_value for char in forbidden):
+             logger.error(f"Security: Invalid character found in {field_name}")
+             raise ValueError(f"Invalid characters in {field_name}: '{s_value}'")
+
     def load_csv(
         self,
         symbol: str,
@@ -81,6 +97,10 @@ class HistoricalDataLoader:
         Returns:
             DataFrame matching MT5 format or None if not found
         """
+        # Validate inputs against path traversal
+        self._validate_filename_input(symbol, "symbol")
+        self._validate_filename_input(timeframe, "timeframe")
+
         # Normalize symbol name (remove broker suffixes like .sim)
         clean_symbol = symbol.split('.')[0].upper()
 
@@ -252,6 +272,10 @@ class HistoricalDataLoader:
         Returns:
             Extended DataFrame (CSV history + MT5 data)
         """
+        # Validate inputs
+        self._validate_filename_input(symbol, "symbol")
+        self._validate_filename_input(timeframe, "timeframe")
+
         if mt5_df is None or len(mt5_df) == 0:
             # No MT5 data - try CSV only
             return self.load_csv(symbol, timeframe)
