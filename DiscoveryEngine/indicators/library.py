@@ -496,3 +496,93 @@ class IndicatorLibrary:
 
         indicator = FisherTransform()
         return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    # ========== Volume Indicators ==========
+    @staticmethod
+    def obv(close: np.ndarray, volume: np.ndarray) -> np.ndarray:
+        """On Balance Volume - Legacy wrapper"""
+        from ..volume.obv import OBV
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        high = close
+        low = close
+
+        indicator = OBV()
+        return indicator.calculate(open_p, high, low, close, volume)
+
+    @staticmethod
+    def cmf(high: np.ndarray, low: np.ndarray, close: np.ndarray, volume: np.ndarray, period: int = 20) -> np.ndarray:
+        """Chaikin Money Flow - Legacy wrapper"""
+        from ..volume.cmf import CMF
+
+        # Generate synthetic OHLCV data
+        open_p = close
+
+        indicator = CMF()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def volume_oscillator(volume: np.ndarray, fast: int = 5, slow: int = 10) -> np.ndarray:
+        """Volume Oscillator - Legacy wrapper"""
+        from ..volume.volume_oscillator import VolumeOscillator
+
+        # Generate synthetic OHLCV data
+        close = volume
+        open_p = close
+        high = close
+        low = close
+
+        indicator = VolumeOscillator()
+        return indicator.calculate(open_p, high, low, close, volume, fast=fast, slow=slow)
+
+    @staticmethod
+    def vortex(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
+        """Vortex Indicator - Legacy wrapper"""
+        from ..trigger.vortex import Vortex
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = Vortex()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def klinger_oscillator(high: np.ndarray, low: np.ndarray, close: np.ndarray, volume: np.ndarray) -> np.ndarray:
+        """Klinger Oscillator - Legacy wrapper"""
+        from ..volume.klinger_oscillator import KlingerOscillator
+
+        # Generate synthetic OHLCV data
+        open_p = close
+
+        indicator = KlingerOscillator()
+        return indicator.calculate(open_p, high, low, close, volume)
+
+    @staticmethod
+    def wae(high: np.ndarray, low: np.ndarray, close: np.ndarray,
+            sensitivity: int = 150, fast: int = 20, slow: int = 40, channel: int = 20, mult: float = 2.0) -> np.ndarray:
+        """Waddah Attar Explosion (WAE) - Legacy wrapper"""
+        from ..volume.wae import WAE
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = WAE()
+        return indicator.calculate(open_p, high, low, close, volume, sensitivity=sensitivity, fast=fast, slow=slow, channel=channel, mult=mult)
+
+    @staticmethod
+    def waddah_attar_explosion(close: np.ndarray, sensitivity: int = 150) -> np.ndarray:
+        """Waddah Attar Explosion (simplified) - Legacy wrapper"""
+        from ..volume.wae import WAE
+
+        # Generate synthetic OHLCV data from close array
+        open_p = close
+        high = close
+        low = close
+        volume = np.ones_like(close)
+
+        indicator = WAE()
+        # Use default parameters for simplified version
+        return indicator.calculate(open_p, high, low, close, volume, sensitivity=sensitivity)
