@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
-  "state": "complete",
+  "spec": "024-indicator-library-integration-and-testing",
+  "state": "building",
   "subtasks": {
-    "completed": 20,
-    "total": 20,
-    "in_progress": 0,
+    "completed": 0,
+    "total": 11,
+    "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Verification",
+    "current": "Directory Setup and File Copy",
     "id": null,
-    "total": 6
+    "total": 3
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 19,
-    "started_at": "2026-02-01T21:54:51.983247"
+    "number": 1,
+    "started_at": "2026-02-02T04:31:01.594797"
   },
-  "last_update": "2026-02-02T00:22:27.917551"
+  "last_update": "2026-02-02T04:31:01.773659"
 }
