@@ -21,6 +21,8 @@ sys.path.insert(0, str(PROJECT_ROOT / "DiscoveryEngine"))
 from DiscoveryEngine.bridge.mt5_client import MT5Client
 from StrategyFactory.strategies.dynamic_strategy import DynamicNNFXStrategy
 from StrategyFactory.risk.exposure_manager import ExposureManager
+from StrategyFactory.risk.rebalancing_engine import RebalancingEngine, RebalanceTrigger
+from StrategyFactory.risk.rebalance_logging import RebalanceLogger
 
 # Configure logging
 log_dir = Path("logs")
@@ -37,14 +39,23 @@ logging.basicConfig(
 logger = logging.getLogger("PortfolioExecutor")
 
 class PortfolioExecutor:
-    def __init__(self, config_path: str, live_mode: bool = False):
+    def __init__(self, config_path: str, live_mode: bool = False, enable_rebalancing: bool = False):
         self.config = self._load_config(config_path)
         self.live_mode = live_mode
+        self.enable_rebalancing = enable_rebalancing
         self.strategies: Dict[str, DynamicNNFXStrategy] = {}
         self.exposure_manager = ExposureManager(max_risk_per_currency=0.02)
         self.mt5_client = MT5Client()
         self.symbols = []
-        
+
+        # Rebalancing components
+        self.rebalancing_engine = None
+        self.rebalance_logger = None
+        self.last_rebalance_time = None
+
+        if self.enable_rebalancing:
+            self._init_rebalancing()
+
         self._init_strategies()
         
     def _load_config(self, path: str) -> dict:
@@ -59,6 +70,25 @@ class PortfolioExecutor:
             self.strategies[symbol] = DynamicNNFXStrategy(strat_cfg)
             self.symbols.append(symbol)
             logger.info(f"Loaded {symbol}: {strat_cfg['trigger']['name']} + {strat_cfg['confirmation']['name']}")
+
+    def _init_rebalancing(self):
+        """Initialize rebalancing engine and logger"""
+        rebalancing_config = self.config.get('rebalancing', {})
+
+        # Initialize rebalancing engine with config parameters
+        self.rebalancing_engine = RebalancingEngine(
+            min_weight_change=rebalancing_config.get('min_weight_change', 0.05),
+            max_single_strategy_weight=rebalancing_config.get('max_single_strategy_weight', 0.30),
+            correlation_penalty_weight=rebalancing_config.get('correlation_penalty_weight', 0.2),
+            performance_weight=rebalancing_config.get('performance_weight', 0.8),
+            min_trades_for_rebalance=rebalancing_config.get('min_trades_for_rebalance', 20)
+        )
+
+        # Initialize rebalancing logger
+        log_dir = rebalancing_config.get('log_dir', 'output/rebalancing_logs')
+        self.rebalance_logger = RebalanceLogger(log_dir=log_dir)
+
+        logger.info("Rebalancing mode enabled")
             
     def connect(self) -> bool:
         """Connect to MT5"""
@@ -66,6 +96,149 @@ class PortfolioExecutor:
             logger.info(f"Connected to MT5. Account: {self.mt5_client.get_account_info().get('login')}")
             return True
         return False
+
+    def _check_rebalance_needed(self) -> bool:
+        """Check if rebalancing is needed based on configuration"""
+        if not self.enable_rebalancing or not self.rebalancing_engine:
+            return False
+
+        rebalancing_config = self.config.get('rebalancing', {})
+        trigger_type = rebalancing_config.get('trigger_type', 'manual')
+
+        # Manual trigger - only rebalance when explicitly called
+        if trigger_type == 'manual':
+            return False
+
+        # Scheduled rebalancing
+        if trigger_type == 'scheduled':
+            if self.last_rebalance_time is None:
+                return True
+
+            interval_hours = rebalancing_config.get('interval_hours', 168)  # Default 1 week
+            hours_since_rebalance = (time.time() - self.last_rebalance_time) / 3600
+
+            if hours_since_rebalance >= interval_hours:
+                logger.info(f"Scheduled rebalancing triggered ({hours_since_rebalance:.1f} hours since last)")
+                return True
+
+        # Threshold-based rebalancing would go here
+        # For now, return False as it requires performance tracking
+
+        return False
+
+    def _get_strategy_metrics(self) -> List[Dict]:
+        """
+        Get performance metrics for all strategies.
+
+        Returns a list of strategy dicts with performance data.
+        This is a placeholder - in production, this would fetch from a performance database.
+        """
+        strategies = []
+        for symbol, strategy in self.strategies.items():
+            # Placeholder: In production, fetch actual metrics from database
+            # For now, use equal weights as baseline
+            strategies.append({
+                'strategy_id': f"{symbol}_{strategy.config.get('trigger', {}).get('name', 'unknown')}",
+                'symbol': symbol,
+                'metrics': {
+                    'win_rate': 0.55,  # Placeholder
+                    'profit_factor': 1.5,  # Placeholder
+                    'total_trades': 25,  # Placeholder
+                    'max_drawdown': 0.10,  # Placeholder
+                    'sharpe_ratio': 1.0  # Placeholder
+                },
+                'enabled': True
+            })
+        return strategies
+
+    def rebalance_portfolio(self, trigger: RebalanceTrigger = RebalanceTrigger.MANUAL) -> bool:
+        """
+        Execute portfolio rebalancing.
+
+        Args:
+            trigger: Type of rebalancing trigger
+
+        Returns:
+            True if rebalancing was successful
+        """
+        if not self.enable_rebalancing or not self.rebalancing_engine or not self.rebalance_logger:
+            logger.warning("Rebalancing not enabled or not initialized")
+            return False
+
+        try:
+            portfolio_id = self.config.get('portfolio_id', 'unknown')
+
+            # Log trigger
+            self.rebalance_logger.log_rebalance_trigger(
+                portfolio_id=portfolio_id,
+                trigger_type=trigger.value
+            )
+
+            # Get strategy metrics
+            strategies = self._get_strategy_metrics()
+
+            # Get current weights from config
+            current_weights = {}
+            for strat_cfg in self.config.get('strategies', []):
+                strategy_id = strat_cfg.get('strategy_id', f"{strat_cfg['symbol']}_strategy")
+                current_weights[strategy_id] = strat_cfg.get('weight', 1.0 / len(self.config.get('strategies', [])))
+
+            # Calculate optimal weights (correlation matrix optional for now)
+            recommendation = self.rebalancing_engine.calculate_optimal_weights(
+                strategies=strategies,
+                correlation_matrix=None,  # Could add correlation analysis later
+                current_weights=current_weights,
+                trigger=trigger
+            )
+
+            # Log recommendation
+            self.rebalance_logger.log_rebalance_recommendation(
+                recommendation=recommendation,
+                portfolio_config=self.config
+            )
+
+            # Check if rebalancing should proceed
+            if not self.rebalancing_engine.should_rebalance(recommendation):
+                self.rebalance_logger.log_rebalance_execution(
+                    portfolio_id=portfolio_id,
+                    executed=False,
+                    executed_by="system",
+                    notes="Rebalancing not recommended based on cost/benefit analysis"
+                )
+                return False
+
+            # Apply rebalancing to config (paper mode - doesn't execute trades)
+            updated_config = self.rebalancing_engine.apply_rebalancing(
+                recommendation=recommendation,
+                portfolio_config=self.config
+            )
+
+            # Update config
+            self.config = updated_config
+
+            # Log execution
+            self.rebalance_logger.log_rebalance_execution(
+                portfolio_id=portfolio_id,
+                executed=True,
+                executed_by="system",
+                notes=f"Rebalanced {recommendation.strategies_adjusted} strategies"
+            )
+
+            # Update last rebalance time
+            self.last_rebalance_time = time.time()
+
+            logger.info(f"Portfolio rebalancing completed: {recommendation.get_summary()}")
+            return True
+
+        except Exception as e:
+            logger.error(f"Rebalancing failed: {e}")
+            if self.rebalance_logger:
+                self.rebalance_logger.log_rebalance_error(
+                    portfolio_id=self.config.get('portfolio_id', 'unknown'),
+                    error=e,
+                    context={'trigger': trigger.value}
+                )
+            return False
 
     def _calculate_lot_size(self, symbol: str, sl_pips: float, risk_percent: float = 0.02) -> float:
         """Calculate dynamic lot size based on equity and SL distance"""
@@ -203,10 +376,15 @@ class PortfolioExecutor:
     def run_cycle(self):
         """Run one execution cycle logic"""
         logger.info("Starting execution cycle...")
-        
+
+        # 0. Check if rebalancing is needed
+        if self._check_rebalance_needed():
+            logger.info("Rebalancing triggered, executing rebalancing cycle...")
+            self.rebalance_portfolio(trigger=RebalanceTrigger.SCHEDULED)
+
         # 1. Sync Exposure
         self.sync_positions()
-        
+
         # 2. Iterate Strategies
         for symbol in self.symbols:
             # Enforce One Position Per Pair Rule
@@ -280,7 +458,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Multi-Strategy Portfolio Executor")
     parser.add_argument("--config", required=True, help="Path to portfolio config JSON")
     parser.add_argument("--live", action="store_true", help="Enable live trading (sends orders)")
+    parser.add_argument("--enable-rebalancing", action="store_true", help="Enable automated portfolio rebalancing")
     args = parser.parse_args()
-    
-    executor = PortfolioExecutor(args.config, args.live)
+
+    executor = PortfolioExecutor(args.config, args.live, args.enable_rebalancing)
     executor.run()
