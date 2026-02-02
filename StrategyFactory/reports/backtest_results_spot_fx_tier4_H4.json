@@ -1,39 +1,12 @@
 {
-  "generated": "2026-01-31T05:19:56.771243",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_H4.json",
+  "generated": "2026-02-01T21:23:22.834249",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_spot_fx_tier4_H4.json",
   "timeframe": "H4",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
   "total_strategies": 1,
-  "strategies_passed": 1,
-  "results": [
-    {
-      "symbol": "USDMXN.sim",
-      "timeframe": "H4",
-      "bars_tested": 1089,
-      "trigger": "TRIX",
-      "confirmation": "DMI",
-      "baseline": "HullMA",
-      "volume": "WAE",
-      "exit": "CCI",
-      "exit_params": {
-        "period": 7
-      },
-      "news_filter": true,
-      "trades": 24,
-      "win_rate": 0.6666666666666666,
-      "total_pips": 27.302714285713847,
-      "profit_factor": 1.9307808840762466,
-      "max_drawdown_pct": 0.023931482142852473,
-      "sharpe_ratio": 4.562427909562474,
-      "pl_percent": 0.03682042857144552,
-      "drawdown": 0.023931482142852473,
-      "os_pips": 5.1639285714284,
-      "os_win_rate": 0.75,
-      "mc_risk_of_ruin": 0.0,
-      "mc_max_dd_95": 0.00034447867586662217
-    }
-  ]
+  "strategies_passed": 0,
+  "results": []
 }

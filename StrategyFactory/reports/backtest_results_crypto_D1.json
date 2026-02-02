@@ -1,12 +1,12 @@
 {
-  "generated": "2026-01-27T05:37:37.968879",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_crypto_D1.json",
+  "generated": "2026-02-01T21:12:44.138419",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_crypto_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 0,
+  "total_strategies": 1,
   "strategies_passed": 0,
   "results": []
 }

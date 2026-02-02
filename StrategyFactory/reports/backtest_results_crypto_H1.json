@@ -1,6 +1,6 @@
 {
-  "generated": "2026-01-27T05:37:20.533123",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_crypto_H1.json",
+  "generated": "2026-02-01T21:12:21.345068",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_crypto_H1.json",
   "timeframe": "H1",
   "config": {
     "is_ratio": 0.7,

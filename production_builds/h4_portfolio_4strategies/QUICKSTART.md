@@ -2,10 +2,10 @@
 
 ## One-Click Launch
 
-Simply **double-click** `run_live.bat` in the MT5-AlgoLab directory to start live trading.
+Simply **double-click** `run_live.bat` in this folder to start live trading.
 
 ```
-C:\Users\Administrator\Documents\MT5-AlgoLab\run_live.bat
+run_live.bat
 ```
 
 ## What It Does
@@ -51,7 +51,7 @@ When running, the console will show:
 
 ### Check Every Day
 - Review open positions in MT5
-- Check `live/h4_portfolio_trading.log` for detailed logs
+- Check `h4_portfolio_trading.log` for detailed logs (in this folder)
 - Verify currency exposure limits not exceeded
 
 ### Emergency Stop
@@ -73,7 +73,7 @@ The system will:
 
 ## Log Files
 
-- **Live trading log:** `live/h4_portfolio_trading.log`
+- **Live trading log:** `h4_portfolio_trading.log` (in this folder)
 - **Error debugging:** Check this log if issues occur
 
 ## Troubleshooting
@@ -85,7 +85,7 @@ The system will:
 **Solution:** Activate your Python environment before running, or install Python 3.9+
 
 ### "Portfolio config not found"
-**Solution:** Ensure you're running from the MT5-AlgoLab directory
+**Solution:** Ensure you're running `run_live.bat` from the h4_portfolio_4strategies folder
 
 ### No trades happening
 **Checklist:**
@@ -97,7 +97,7 @@ The system will:
 
 ## Portfolio Settings
 
-**Configured in:** `production_builds/h4_portfolio_4strategies/portfolio_config.json`
+**Configured in:** `portfolio_config.json` (in this folder)
 
 **Key settings:**
 - Risk per trade: 2%

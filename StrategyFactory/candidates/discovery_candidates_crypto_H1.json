@@ -1,26 +1,26 @@
 {
-  "generated": "2026-01-27T05:37:19.120640",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_crypto_H1.json",
+  "generated": "2026-02-01T21:12:20.011700",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\DiscoveryEngine\\database\\volume_analysis_crypto_H1.json",
   "timeframe": "H1",
   "count": 1,
   "strategies": [
     {
-      "symbol": "BTCF26.sim",
+      "symbol": "BTCUSD",
       "timeframe": "H1",
       "trigger": {
-        "name": "DMI",
+        "name": "CMF",
         "params": {
-          "period": 30
+          "period": 20
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "CMF",
+        "name": "MFI",
         "params": {
-          "period": 40
+          "period": 28
         },
-        "signal_type": "cross_zero",
-        "threshold": 0.0
+        "signal_type": "cross_level",
+        "threshold": 50
       },
       "baseline": {
         "name": "SMA",
@@ -29,10 +29,12 @@
         }
       },
       "volume": {
-        "name": "MFI",
-        "params": {},
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
         "signal_type": "threshold",
-        "threshold": 50
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -41,9 +43,11 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_score": 4.490646040704882,
-      "discovery_win_rate": 1.0,
-      "discovery_timestamp": "2026-01-27T05:37:18.845404"
+      "discovery_score": 4.854238581068376,
+      "discovery_win_rate": 0.5833333333333334,
+      "discovery_trades": 12,
+      "discovery_pf": 0.0,
+      "discovery_timestamp": "2026-02-01T21:12:19.641251"
     }
   ]
 }

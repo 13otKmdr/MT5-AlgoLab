@@ -33,7 +33,7 @@ StrategyFactory/           → TRADE simulation + Exit optimization
 
 execution/                 → Orchestration scripts (see INDEX.md)
 ├── run_discovery.py       → **UNIFIED DISCOVERY ENTRY POINT** (USE THIS!)
-├── indicators_library.py  → 42 Python-native indicators
+├── indicators_library.py  → 66 Python-native indicators
 └── report_discovery_metrics.py → Metrics extraction
 
 output/                    → Generated reports and portfolios
@@ -129,7 +129,7 @@ The script automatically prints a **metrics summary** at the end including:
 
 ### Python Indicators Library
 
-`execution/indicators_library.py` provides 42 native Python indicators for fast discovery without MT5 context switching. Categories:
+`execution/indicators_library.py` provides 66 native Python indicators for fast discovery without MT5 context switching. Categories:
 - Trend: ALMA, JMA, TEMA, DEMA, KAMA, Hull MA, ZLEMA
 - Momentum: RSI, CCI, TRIX, ROC, Williams %R, Stochastic
 - Volatility: ATR, Keltner, Donchian, Bollinger

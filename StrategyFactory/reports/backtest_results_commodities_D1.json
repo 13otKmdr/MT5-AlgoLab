@@ -1,12 +1,48 @@
 {
-  "generated": "2026-01-27T13:49:34.551638",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_commodities_D1.json",
+  "generated": "2026-02-01T21:14:18.577327",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_commodities_D1.json",
   "timeframe": "D1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
-  "total_strategies": 3,
-  "strategies_passed": 0,
-  "results": []
+  "total_strategies": 2,
+  "strategies_passed": 1,
+  "results": [
+    {
+      "symbol": "USOIL",
+      "timeframe": "D1",
+      "trigger": "Stochastic",
+      "confirmation": "CCI",
+      "baseline": "SMA",
+      "volume": "ADX",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": false,
+      "trades": 46,
+      "win_rate": 0.6521739130434783,
+      "total_pips": 10340.31785714285,
+      "profit_factor": 1.2429658803561974,
+      "max_drawdown_pct": 3.0899321428571422,
+      "sharpe_ratio": 1.594416782742514,
+      "os_pips": 4793.992857142853,
+      "os_win_rate": 0.7368421052631579,
+      "robustness_score": 80.79325941330711,
+      "robustness_recommendation": "excellent",
+      "trade_shuffle_score": 100.0,
+      "equity_randomization_score": 100.0,
+      "parameter_noise_score": 35.97753137769036,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95_lower": 0.009144613799653985,
+      "mc_max_dd_95_upper": 0.04918624237305797,
+      "mc_max_dd_99_lower": 0.0073875320873370695,
+      "mc_max_dd_99_upper": 0.06444043893284665,
+      "wc_drawdown_95pct": 0.04918624237305797,
+      "wc_drawdown_99pct": 0.06444043893284665,
+      "worst_max_drawdown": 0.04850276635104916,
+      "median_profit": 167.38830357142888
+    }
+  ]
 }

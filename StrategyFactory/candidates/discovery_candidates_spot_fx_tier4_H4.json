@@ -1,38 +1,40 @@
 {
-  "generated": "2026-01-31T05:19:52.704258",
-  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H4.json",
+  "generated": "2026-02-01T21:23:21.636167",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H4.json",
   "timeframe": "H4",
   "count": 1,
   "strategies": [
     {
-      "symbol": "USDMXN.sim",
+      "symbol": "USDMXN",
       "timeframe": "H4",
       "trigger": {
-        "name": "TRIX",
+        "name": "ElderRayBear",
         "params": {
-          "period": 18
+          "period": 13
         },
         "signal_type": "cross_zero"
       },
       "confirmation": {
-        "name": "DMI",
-        "params": {
-          "period": 52
-        },
+        "name": "KlingerOscillator",
+        "params": {},
         "signal_type": "cross_zero",
         "threshold": 0.0
       },
       "baseline": {
-        "name": "HullMA",
+        "name": "ALMA",
         "params": {
-          "period": 150
+          "period": 400,
+          "sigma": 6,
+          "offset": 0.85
         }
       },
       "volume": {
-        "name": "WAE",
-        "params": {},
+        "name": "ADX",
+        "params": {
+          "period": 14
+        },
         "signal_type": "threshold",
-        "threshold": 0
+        "threshold": 25
       },
       "exit": null,
       "risk": {
@@ -41,12 +43,11 @@
         "atr_multiplier_tp": 1.0,
         "max_hold_candles": 50
       },
-      "discovery_bars_tested": 3173,
-      "discovery_score": 0.41776708565374787,
-      "discovery_favorable_rate": 0.5142857142857142,
-      "discovery_signals": 35,
+      "discovery_score": 1.320300893463941,
+      "discovery_win_rate": 0.65,
+      "discovery_trades": 20,
       "discovery_pf": 0.0,
-      "discovery_timestamp": "2026-01-31T05:19:52.414657"
+      "discovery_timestamp": "2026-02-01T21:23:21.298418"
     }
   ]
 }

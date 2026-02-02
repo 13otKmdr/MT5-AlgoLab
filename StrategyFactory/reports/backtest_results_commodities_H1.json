@@ -1,12 +1,83 @@
 {
-  "generated": "2026-01-28T04:26:24.255593",
-  "source": "c:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\StrategyFactory\\candidates\\discovery_candidates_commodities_H1.json",
+  "generated": "2026-02-01T21:13:24.108501",
+  "source": "C:\\Users\\Administrator\\Documents\\MT5-AlgoLab\\.auto-claude\\worktrees\\tasks\\022-run-and-debug-ftmo-discovery-and-strategy-factory-\\StrategyFactory\\candidates\\discovery_candidates_commodities_H1.json",
   "timeframe": "H1",
   "config": {
     "is_ratio": 0.7,
     "mc_iterations": 1000
   },
   "total_strategies": 2,
-  "strategies_passed": 0,
-  "results": []
+  "strategies_passed": 2,
+  "results": [
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "H1",
+      "trigger": "Stochastic",
+      "confirmation": "TRIX",
+      "baseline": "SMA",
+      "volume": "ADX",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 7
+      },
+      "news_filter": true,
+      "trades": 91,
+      "win_rate": 0.5164835164835165,
+      "total_pips": 96316.0785714288,
+      "profit_factor": 1.127699689181787,
+      "max_drawdown_pct": 19.78436071428581,
+      "sharpe_ratio": 0.8649312428464049,
+      "os_pips": 64009.17142857175,
+      "os_win_rate": 0.6923076923076923,
+      "robustness_score": 63.920991417732864,
+      "robustness_recommendation": "good",
+      "trade_shuffle_score": 80.0,
+      "equity_randomization_score": 80.0,
+      "parameter_noise_score": 26.403304725776223,
+      "mc_risk_of_ruin": 0.004,
+      "mc_max_dd_95_lower": 0.061014958555384954,
+      "mc_max_dd_95_upper": 0.35597857668795463,
+      "mc_max_dd_99_lower": 0.05021060248765812,
+      "mc_max_dd_99_upper": 0.4592287439305177,
+      "wc_drawdown_95pct": 0.35597857668795463,
+      "wc_drawdown_99pct": 0.4592287439305177,
+      "worst_max_drawdown": 0.3598441763904349,
+      "median_profit": 1085.0999107142925
+    },
+    {
+      "symbol": "USOIL",
+      "timeframe": "H1",
+      "trigger": "Aroon",
+      "confirmation": "MFI",
+      "baseline": "SMA",
+      "volume": "ADX",
+      "exit": "CCI",
+      "exit_params": {
+        "period": 14
+      },
+      "news_filter": true,
+      "trades": 121,
+      "win_rate": 0.5867768595041323,
+      "total_pips": 1118.4035714285778,
+      "profit_factor": 1.148778046620689,
+      "max_drawdown_pct": 0.6676517857143153,
+      "sharpe_ratio": 0.8751697233017233,
+      "os_pips": 1095.767857142861,
+      "os_win_rate": 0.7073170731707317,
+      "robustness_score": 79.42332413092068,
+      "robustness_recommendation": "good",
+      "trade_shuffle_score": 100.0,
+      "equity_randomization_score": 100.0,
+      "parameter_noise_score": 31.411080436402273,
+      "mc_risk_of_ruin": 0.0,
+      "mc_max_dd_95_lower": 0.002103416384094999,
+      "mc_max_dd_95_upper": 0.011484735566536368,
+      "mc_max_dd_99_lower": 0.0017103554652239863,
+      "mc_max_dd_99_upper": 0.013746721989409811,
+      "wc_drawdown_95pct": 0.011484735566536368,
+      "wc_drawdown_99pct": 0.013746721989409811,
+      "worst_max_drawdown": 0.011428196972937382,
+      "median_profit": 33.892767857142644
+    }
+  ]
 }
