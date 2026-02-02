@@ -10,8 +10,14 @@ from datetime import datetime
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-def build_portfolio_config(backtest_file: str, output_dir: str):
-    """Select best strategies and build portfolio config"""
+def build_portfolio_config(backtest_file: str, output_dir: str, rebalancing_config: dict = None):
+    """Select best strategies and build portfolio config
+
+    Args:
+        backtest_file: Path to backtest_results.json
+        output_dir: Output directory for portfolio config
+        rebalancing_config: Optional rebalancing settings dict
+    """
     
     # Load backtest results
     with open(backtest_file, 'r') as f:
@@ -132,6 +138,11 @@ def build_portfolio_config(backtest_file: str, output_dir: str):
         },
         "strategies": final_portfolio_config
     }
+
+    # Add rebalancing configuration if provided
+    if rebalancing_config:
+        final_json["rebalancing"] = rebalancing_config
+        logger.info(f"Rebalancing configuration included: {rebalancing_config.get('trigger_type', 'manual')}")
     
     with open(output_path, 'w') as f:
         json.dump(final_json, f, indent=2)
@@ -141,9 +152,47 @@ def build_portfolio_config(backtest_file: str, output_dir: str):
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Build portfolio configuration from backtest results"
+    )
     parser.add_argument('--backtest', required=True, help="Path to backtest_results.json")
     parser.add_argument('--output', required=True, help="Output directory")
+
+    # Rebalancing configuration arguments
+    parser.add_argument('--enable-rebalance', action='store_true',
+                        help="Enable rebalancing in portfolio config")
+    parser.add_argument('--rebalance-trigger', choices=['manual', 'scheduled', 'threshold'],
+                        default='manual', help="Rebalancing trigger type")
+    parser.add_argument('--rebalance-interval-hours', type=int, default=168,
+                        help="Hours between scheduled rebalancing (default: 168 = weekly)")
+    parser.add_argument('--min-weight-change', type=float, default=0.05,
+                        help="Minimum weight change to trigger rebalancing (default: 0.05 = 5%%)")
+    parser.add_argument('--max-single-strategy-weight', type=float, default=0.30,
+                        help="Maximum allocation to single strategy (default: 0.30 = 30%%)")
+    parser.add_argument('--correlation-penalty-weight', type=float, default=0.2,
+                        help="Weight for correlation penalty (default: 0.2)")
+    parser.add_argument('--performance-weight', type=float, default=0.8,
+                        help="Weight for performance score (default: 0.8)")
+    parser.add_argument('--min-trades-for-rebalance', type=int, default=20,
+                        help="Minimum trades before including in rebalancing (default: 20)")
+    parser.add_argument('--rebalance-log-dir', default='output/rebalancing_logs',
+                        help="Directory for rebalancing logs (default: output/rebalancing_logs)")
+
     args = parser.parse_args()
-    
-    build_portfolio_config(args.backtest, args.output)
+
+    # Build rebalancing config if enabled
+    rebalancing_config = None
+    if args.enable_rebalance:
+        rebalancing_config = {
+            "enabled": True,
+            "trigger_type": args.rebalance_trigger,
+            "interval_hours": args.rebalance_interval_hours,
+            "min_weight_change": args.min_weight_change,
+            "max_single_strategy_weight": args.max_single_strategy_weight,
+            "correlation_penalty_weight": args.correlation_penalty_weight,
+            "performance_weight": args.performance_weight,
+            "min_trades_for_rebalance": args.min_trades_for_rebalance,
+            "log_dir": args.rebalance_log_dir
+        }
+
+    build_portfolio_config(args.backtest, args.output, rebalancing_config)
