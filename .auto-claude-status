@@ -3,7 +3,7 @@
   "spec": "026-mt5-indicator-python-porting",
   "state": "building",
   "subtasks": {
-    "completed": 0,
+    "completed": 3,
     "total": 35,
     "in_progress": 1,
     "failed": 0
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 1,
+    "number": 4,
     "started_at": "2026-02-02T07:15:43.878041"
   },
-  "last_update": "2026-02-02T07:15:44.027386"
+  "last_update": "2026-02-02T07:58:42.713327"
 }
