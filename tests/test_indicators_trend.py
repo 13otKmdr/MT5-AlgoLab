@@ -6,7 +6,7 @@ Tests all 12 trend indicators: ALMA, JMA, TEMA, DEMA, KAMA, HULL MA, ZLEMA, T3, 
 import numpy as np
 import pandas as pd
 import pytest
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 def test_alma_vectorized():
