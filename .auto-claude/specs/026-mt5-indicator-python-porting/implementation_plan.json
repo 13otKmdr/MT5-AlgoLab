@@ -2,7 +2,7 @@
   "feature": "MT5 Indicator Python Porting and Integration",
   "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
   "created_at": "2026-02-02T05:46:50.864Z",
-  "updated_at": "2026-02-02T07:05:18.856Z",
+  "updated_at": "2026-02-02T07:25:23.891Z",
   "status": "in_progress",
   "workflow_type": "feature",
   "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
