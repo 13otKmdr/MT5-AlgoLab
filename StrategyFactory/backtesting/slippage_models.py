@@ -300,3 +300,78 @@ class SessionSlippageModel(SlippageModel):
             f"ny_pips={self.ny_pips}, "
             f"overlap_pips={self.overlap_pips})"
         )
+
+
+def create_slippage_model(config: dict) -> SlippageModel:
+    """
+    Factory function to create slippage model instances from configuration.
+
+    This function parses a configuration dictionary and instantiates the appropriate
+    slippage model with the specified parameters. It provides a convenient way to
+    create models from JSON or YAML configuration files.
+
+    Args:
+        config: Configuration dictionary with the following structure:
+                - Required key 'model': str specifying the model type
+                  ('fixed', 'volatility', or 'session')
+                - Optional model-specific parameters:
+                  * For 'fixed': 'fixed_pips' (float, default 0.5)
+                  * For 'volatility': 'atr_multiplier' (float, default 0.1)
+                  * For 'session': 'asian_pips', 'london_pips', 'ny_pips', 'overlap_pips'
+
+    Returns:
+        SlippageModel: An instance of the requested slippage model
+
+    Raises:
+        ValueError: If 'model' key is missing or model type is unknown
+
+    Examples:
+        >>> config = {'model': 'fixed', 'fixed_pips': 0.5}
+        >>> model = create_slippage_model(config)
+        >>> isinstance(model, FixedSlippageModel)
+        True
+
+        >>> config = {'model': 'volatility', 'atr_multiplier': 0.15}
+        >>> model = create_slippage_model(config)
+        >>> isinstance(model, VolatilitySlippageModel)
+        True
+
+        >>> config = {'model': 'session', 'asian_pips': 0.3, 'london_pips': 0.6}
+        >>> model = create_slippage_model(config)
+        >>> isinstance(model, SessionSlippageModel)
+        True
+    """
+    if 'model' not in config:
+        raise ValueError("Config must contain 'model' key specifying slippage model type")
+
+    model_type = config['model'].lower()
+
+    if model_type == 'fixed':
+        # Create FixedSlippageModel with optional fixed_pips parameter
+        fixed_pips = config.get('fixed_pips', 0.5)
+        return FixedSlippageModel(fixed_pips=fixed_pips)
+
+    elif model_type == 'volatility':
+        # Create VolatilitySlippageModel with optional atr_multiplier parameter
+        atr_multiplier = config.get('atr_multiplier', 0.1)
+        return VolatilitySlippageModel(atr_multiplier=atr_multiplier)
+
+    elif model_type == 'session':
+        # Create SessionSlippageModel with optional session-specific parameters
+        asian_pips = config.get('asian_pips', 0.2)
+        london_pips = config.get('london_pips', 0.5)
+        ny_pips = config.get('ny_pips', 0.7)
+        overlap_pips = config.get('overlap_pips', 1.0)
+        return SessionSlippageModel(
+            asian_pips=asian_pips,
+            london_pips=london_pips,
+            ny_pips=ny_pips,
+            overlap_pips=overlap_pips
+        )
+
+    else:
+        # Unknown model type
+        raise ValueError(
+            f"Unknown slippage model type: '{model_type}'. "
+            f"Valid options are: 'fixed', 'volatility', 'session'"
+        )
