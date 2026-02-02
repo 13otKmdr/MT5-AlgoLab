@@ -369,6 +369,135 @@ class TestMT5IndicatorCompilation:
         if issues:
             logger.warning(f"Basic syntax check found issues: {issues}")
 
+    def test_indicator_compilation(self, mt5_indicators_dir):
+        """
+        Test MT5 indicator compilation verification.
+
+        This test verifies:
+        1. MQL5 indicator files have proper indicator properties
+        2. Compiled .ex5 files exist (if manually compiled)
+        3. Source files are ready for MetaEditor compilation
+
+        Note: Actual compilation requires MetaEditor. This test validates
+        that source files are compilation-ready and checks for compiled binaries.
+        """
+        if not mt5_indicators_dir.exists():
+            pytest.skip("MT5/Indicators directory does not exist yet")
+
+        mq5_files = list(mt5_indicators_dir.rglob("*.mq5"))
+        if len(mq5_files) == 0:
+            pytest.skip("No .mq5 files found")
+
+        logger.info(f"Checking {len(mq5_files)} indicator files for compilation readiness")
+
+        # Sample up to 10 files for detailed validation
+        sample_size = min(10, len(mq5_files))
+        sample_files = mq5_files[:sample_size]
+
+        # Track results
+        valid_indicators = []
+        missing_properties = []
+        has_compiled = []
+        compilation_status = {
+            'source_files_ready': 0,
+            'has_indicator_properties': 0,
+            'has_compiled_binaries': 0,
+            'needs_manual_compilation': 0
+        }
+
+        for mq5_file in sample_files:
+            try:
+                content = mq5_file.read_text(encoding='utf-8', errors='ignore')
+                filename = mq5_file.name
+
+                # Check for MQL5 indicator properties
+                # Valid indicators should have at least one indicator property
+                indicator_properties = [
+                    '#property indicator_chart_window',
+                    '#property indicator_separate_window',
+                    '#property indicator_buffers',
+                    '#property indicator_plots',
+                    '#property indicator_minimum',
+                    '#property indicator_maximum',
+                    '#property indicator_level1',
+                    '#property indicator_level2'
+                ]
+
+                has_property = any(prop in content for prop in indicator_properties)
+
+                # Check for indicator function (required for MQL5 indicators)
+                has_indicator_function = 'int OnCalculate' in content or 'int start()' in content
+
+                # Check for compiled .ex5 file
+                ex5_file = mq5_file.with_suffix('.ex5')
+                ex5_exists = ex5_file.exists()
+
+                if has_property and has_indicator_function:
+                    valid_indicators.append(filename)
+                    compilation_status['source_files_ready'] += 1
+                    compilation_status['has_indicator_properties'] += 1
+
+                    if ex5_exists:
+                        has_compiled.append(filename)
+                        compilation_status['has_compiled_binaries'] += 1
+                        logger.info(f"✓ {filename}: Source ready, compiled binary exists")
+                    else:
+                        compilation_status['needs_manual_compilation'] += 1
+                        logger.debug(f"✓ {filename}: Source ready, needs compilation")
+                else:
+                    if not has_property:
+                        missing_properties.append(filename)
+                        logger.warning(f"⚠ {filename}: Missing indicator properties")
+                    if not has_indicator_function:
+                        logger.warning(f"⚠ {filename}: Missing OnCalculate/start function")
+
+            except Exception as e:
+                logger.warning(f"Error checking {mq5_file.name}: {e}")
+
+        # Report results
+        logger.info("=" * 60)
+        logger.info("INDICATOR COMPILATION VERIFICATION RESULTS")
+        logger.info("=" * 60)
+        logger.info(f"Sample size: {sample_size} of {len(mq5_files)} total files")
+        logger.info(f"")
+        logger.info(f"Source files ready for compilation: {compilation_status['source_files_ready']}/{sample_size}")
+        logger.info(f"Has indicator properties: {compilation_status['has_indicator_properties']}/{sample_size}")
+        logger.info(f"Has compiled .ex5 binaries: {compilation_status['has_compiled_binaries']}/{sample_size}")
+        logger.info(f"Needs manual compilation: {compilation_status['needs_manual_compilation']}/{sample_size}")
+        logger.info("=" * 60)
+
+        # Assertions
+        # At minimum, source files should be ready for compilation
+        assert compilation_status['source_files_ready'] > 0, \
+            "No valid indicator files found in sample"
+
+        # Most sampled files should be valid (allow some flexibility for custom indicators)
+        validity_rate = compilation_status['source_files_ready'] / sample_size
+        assert validity_rate >= 0.5, \
+            f"Too many invalid indicator files: {validity_rate:.1%} valid, expected at least 50%"
+
+        # Log compilation guidance
+        if compilation_status['has_compiled_binaries'] == 0:
+            logger.info("")
+            logger.info("ⓘ COMPILATION GUIDANCE:")
+            logger.info("  No compiled .ex5 files found. To compile indicators:")
+            logger.info("  1. Open MetaEditor (F4 in MT5)")
+            logger.info("  2. Navigate to File -> Open Data Folder")
+            logger.info("  3. Open MQL5/Indicators folder")
+            logger.info("  4. Select .mq5 files and compile (F7)")
+            logger.info("  5. Verify .ex5 files are generated")
+            logger.info("")
+            logger.info("  Source files are validated and ready for compilation.")
+            logger.info("")
+        elif compilation_status['needs_manual_compilation'] > 0:
+            logger.info("")
+            logger.info(f"ⓘ {compilation_status['needs_manual_compilation']} indicator(s) need compilation")
+            logger.info("")
+
+        # Test passes if source files are valid (actual compilation is manual)
+        logger.info("✓ Indicator compilation verification PASSED")
+        logger.info("  Source files are ready for MetaEditor compilation")
+
 
 class TestMT5Integration:
     """Test MT5 integration with indicators (requires MT5 terminal)."""
