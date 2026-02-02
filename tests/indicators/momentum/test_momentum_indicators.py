@@ -108,6 +108,27 @@ class TestFibonacciChannel:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result.shape == open_p.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Fibonacci_Channel()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+        ind = Fibonacci_Channel()
+        open_p = np.random.randn(20) * 10 + 100
+        high = open_p + 1
+        low = open_p - 1
+        close = open_p
+        volume = np.ones(20) * 1000
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == open_p.shape
+
 
 class TestPriceMomentumOscillator:
     """Tests for Price_Momentum_Oscillator indicator"""
@@ -145,6 +166,18 @@ class TestPriceMomentumOscillator:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Price_Momentum_Oscillator()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestSqueezeMomentumIndicator:
     """Tests for Squeeze_Momentum_Indicator"""
@@ -167,6 +200,18 @@ class TestSqueezeMomentumIndicator:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Squeeze_Momentum_Indicator()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestTTF:
@@ -191,6 +236,18 @@ class TestTTF:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = TTF()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestTrendilo:
     """Tests for Trendilo indicator"""
@@ -213,6 +270,18 @@ class TestTrendilo:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Trendilo()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestTrendLord:
@@ -237,6 +306,18 @@ class TestTrendLord:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = TrendLord()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestTwiggsMoneyFlow:
     """Tests for Twiggs_Money_Flow indicator"""
@@ -259,6 +340,18 @@ class TestTwiggsMoneyFlow:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Twiggs_Money_Flow()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestVolatilityQuality:
@@ -283,6 +376,18 @@ class TestVolatilityQuality:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Volatility_quality()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestVortex:
     """Tests for Vortex indicator"""
@@ -305,6 +410,18 @@ class TestVortex:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Vortex()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestZeroLagEMA:
@@ -329,6 +446,18 @@ class TestZeroLagEMA:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = ZeroLagEMA()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestZeroLagMA:
     """Tests for Zero_lag_MA indicator"""
@@ -351,6 +480,18 @@ class TestZeroLagMA:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Zero_lag_MA()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestRecursiveMA:
@@ -375,6 +516,18 @@ class TestRecursiveMA:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = RecursiveMA()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestSchaffTrendCycleNlma:
     """Tests for Schaff_trend_cycle___nlma indicator"""
@@ -397,6 +550,18 @@ class TestSchaffTrendCycleNlma:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Schaff_trend_cycle___nlma()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
 
 
 class TestSchaffTrendJurikVoltyAdaptiveRSX:
@@ -421,6 +586,18 @@ class TestSchaffTrendJurikVoltyAdaptiveRSX:
         assert result is not None
         assert result.shape == close.shape
 
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Schaff_trend_Jurik_volty_adaptive_RSX()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
+
 
 class TestPolychromaticMomentumExtended:
     """Tests for Polychromatic_momentum___extended indicator"""
@@ -443,3 +620,15 @@ class TestPolychromaticMomentumExtended:
         result = ind.calculate(open_p, high, low, close, volume)
         assert result is not None
         assert result.shape == close.shape
+
+    def test_empty_input(self):
+        """Test with empty input arrays"""
+        ind = Polychromatic_momentum___extended()
+        open_p = np.array([])
+        high = np.array([])
+        low = np.array([])
+        close = np.array([])
+        volume = np.array([])
+
+        result = ind.calculate(open_p, high, low, close, volume)
+        assert result.shape == (0,)
