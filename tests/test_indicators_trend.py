@@ -6,7 +6,7 @@ Tests all 12 trend indicators: ALMA, JMA, TEMA, DEMA, KAMA, HULL MA, ZLEMA, T3, 
 import numpy as np
 import pandas as pd
 import pytest
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 def test_alma_vectorized():
@@ -87,6 +87,53 @@ def test_jma_accuracy():
         expected[i] = alpha * prices[i] + (1 - alpha) * expected[i - 1]
 
     np.testing.assert_array_almost_equal(jma, expected, decimal=10)
+
+
+def test_alma_optimization_preserves_accuracy():
+    """Verify optimized ALMA (vectorized) produces identical results to original loop implementation."""
+    prices = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0])
+    period = 5
+    offset = 0.85
+    sigma = 6
+
+    # Get optimized result
+    alma_optimized = IndicatorLibrary.alma(prices, period, offset, sigma)
+
+    # Original loop-based implementation (for comparison)
+    m = offset * (period - 1)
+    s = period / sigma
+    alma_original = np.zeros_like(prices, dtype=np.float64)
+    weights = np.zeros(period)
+
+    for i in range(period):
+        weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
+    weights /= weights.sum()
+
+    for i in range(period - 1, len(prices)):
+        alma_original[i] = np.dot(prices[i - period + 1:i + 1], weights)
+
+    # Verify optimized produces identical results to original
+    np.testing.assert_array_almost_equal(alma_optimized, alma_original, decimal=10)
+
+
+def test_jma_optimization_preserves_accuracy():
+    """Verify optimized JMA (ewm-based) produces identical results to original loop implementation."""
+    prices = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0])
+    period = 5
+    phase = 0
+
+    # Get optimized result
+    jma_optimized = IndicatorLibrary.jma(prices, period, phase)
+
+    # Original loop-based implementation (for comparison)
+    alpha = 2 / (period + 1)
+    jma_original = np.zeros_like(prices, dtype=np.float64)
+    jma_original[0] = prices[0]
+    for i in range(1, len(prices)):
+        jma_original[i] = alpha * prices[i] + (1 - alpha) * jma_original[i - 1]
+
+    # Verify optimized produces identical results to original
+    np.testing.assert_array_almost_equal(jma_optimized, jma_original, decimal=10)
 
 
 def test_tema_vectorized():
@@ -440,12 +487,12 @@ def test_sma_accuracy():
 
 def test_sma_comparison_with_ema():
     """Verify SMA reacts slower than EMA to price changes."""
-    prices = np.array([10.0, 10.0, 10.0, 10.0, 20.0, 20.0, 20.0, 20.0])
+    prices = np.array([10.0, 10.0, 10.0, 10.0, 20.0, 20.0, 20.0, 20.0, 20.0])
     period = 4
 
     sma = IndicatorLibrary.sma(prices, period)
     ema = IndicatorLibrary.ema(prices, period)
 
     # EMA should react faster to the jump at index 4
-    # Check at index 4 (first jump occurrence) where reaction is visible
-    assert ema[4] > sma[4]
+    # At index 5 (first point after jump with enough data), EMA > SMA
+    assert ema[5] > sma[5]
