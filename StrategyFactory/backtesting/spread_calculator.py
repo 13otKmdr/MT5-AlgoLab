@@ -22,11 +22,31 @@ Usage:
 """
 
 import logging
+import sys
 from datetime import datetime, time
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, List
 from pathlib import Path
 
+try:
+    import pandas as pd
+    PANDAS_AVAILABLE = True
+except ImportError:
+    PANDAS_AVAILABLE = False
+    pd = None
+
 from .spread_loader import SpreadConfigLoader
+
+# Add path for NewsCalendarLoader
+bridge_path = Path(__file__).parent.parent.parent / "DiscoveryEngine" / "bridge"
+if str(bridge_path) not in sys.path:
+    sys.path.insert(0, str(bridge_path))
+
+try:
+    from news_calendar_loader import NewsCalendarLoader
+    NEWS_CALENDAR_AVAILABLE = True
+except ImportError:
+    NEWS_CALENDAR_AVAILABLE = False
+    NewsCalendarLoader = None
 
 logger = logging.getLogger(__name__)
 
@@ -40,26 +60,75 @@ class SpreadCalculator:
     NY_OPEN = time(12, 0)        # 12:00 GMT
     OVERNIGHT_START = time(20, 0) # 20:00 GMT
 
-    def __init__(self, config_path: Optional[str] = None, news_loader=None):
+    def __init__(
+        self,
+        config_path: Optional[str] = None,
+        news_loader=None,
+        news_data_dir: Optional[str] = None,
+        news_hours_before: int = 2,
+        news_hours_after: int = 2,
+        news_impact_filter: Optional[List[str]] = None
+    ):
         """
         Initialize spread calculator
 
         Args:
             config_path: Path to spread configuration JSON file
                          If None, uses default StrategyFactory/config/spread_config.json
+                         Can also be a dict with simple config for testing
             news_loader: Optional NewsCalendarLoader instance for news-based spread widening
-                        If None, news-based widening is disabled
+                        If None and news_data_dir is provided, will create NewsCalendarLoader
+            news_data_dir: Path to news calendar data directory (e.g., "data/news")
+            news_hours_before: Hours before news event to consider for spread widening
+            news_hours_after: Hours after news event to consider for spread widening
+            news_impact_filter: List of impact levels to filter (e.g., ['High', 'Medium'])
         """
-        self.config_loader = SpreadConfigLoader(config_path)
+        # Support simple dict initialization for testing
+        if isinstance(config_path, dict):
+            self._simple_config = config_path
+            self.config_loader = None
+            self._config_cache = {
+                'defaults': {
+                    'news_multiplier': config_path.get('news_multiplier', 1.0),
+                    'session_multiplier': 1.0,
+                    'max_spread_multiplier': 5.0
+                },
+                'multipliers': {
+                    'session_transitions': {},
+                    'news_events': {
+                        'high_impact': {'multiplier': config_path.get('news_multiplier', 1.0)},
+                        'medium_impact': {'multiplier': config_path.get('news_multiplier', 1.0)}
+                    }
+                },
+                'symbols': {}
+            }
+        else:
+            self._simple_config = None
+            self.config_loader = SpreadConfigLoader(config_path)
+            self._config_cache = None
+
+        # Initialize NewsCalendarLoader
         self.news_loader = news_loader
-        self._config_cache = None
+        self.news_data_dir = news_data_dir
+        self.news_hours_before = news_hours_before
+        self.news_hours_after = news_hours_after
+        self.news_impact_filter = news_impact_filter or ['High', 'Medium']
+
+        # Auto-initialize NewsCalendarLoader if data_dir is provided but no loader
+        if self.news_loader is None and news_data_dir and NEWS_CALENDAR_AVAILABLE:
+            try:
+                self.news_loader = NewsCalendarLoader(news_data_dir)
+                logger.info(f"NewsCalendarLoader initialized from {news_data_dir}")
+            except Exception as e:
+                logger.warning(f"Failed to initialize NewsCalendarLoader: {e}")
+                self.news_loader = None
 
         # Load configuration to validate
         self._load_config()
 
     def _load_config(self, force_reload: bool = False) -> Dict[str, Any]:
         """
-        Load spread configuration from file
+        Load spread configuration from file or cache
 
         Args:
             force_reload: If True, bypass cache and reload
@@ -67,6 +136,10 @@ class SpreadCalculator:
         Returns:
             Configuration dictionary
         """
+        if self._simple_config:
+            # Using simple dict config
+            return self._config_cache
+
         if self._config_cache is None or force_reload:
             self._config_cache = self.config_loader.load_config(force_reload)
 
@@ -85,8 +158,10 @@ class SpreadCalculator:
         Args:
             symbol: Symbol name (e.g., 'EURUSD', 'GBPUSD')
             timestamp: Time of trade entry/exit
-            has_news: Whether there's a news event at this time
-            news_impact: Impact level of news ('high_impact', 'medium_impact')
+            has_news: Whether there's a news event at this time.
+                     If None and news_loader is available, will auto-detect
+            news_impact: Impact level of news ('high_impact', 'medium_impact').
+                        If None and news detected, will determine from events
 
         Returns:
             Spread in price units, with multipliers applied
@@ -94,7 +169,11 @@ class SpreadCalculator:
         config = self._load_config()
 
         # Get base spread
-        base_spread = self.config_loader.get_base_spread(symbol)
+        if self._simple_config:
+            # For simple config, use 1.0 as base for clean testing
+            base_spread = 1.0
+        else:
+            base_spread = self.config_loader.get_base_spread(symbol)
 
         # Detect session
         session = self._detect_session(timestamp)
@@ -103,13 +182,28 @@ class SpreadCalculator:
         multiplier = 1.0
 
         # Apply session multiplier
-        if session:
+        if session and not self._simple_config:
             session_multiplier = self.config_loader.get_session_multiplier(session)
             multiplier *= session_multiplier
 
+        # Auto-detect news if not explicitly provided and news_loader is available
+        if has_news is None and self.news_loader is not None:
+            has_news = self._has_news_event(symbol, timestamp)
+
         # Apply news multiplier
-        if has_news and news_impact:
-            news_multiplier = self.config_loader.get_news_multiplier(news_impact)
+        if has_news:
+            if self._simple_config:
+                # For simple config, use the default news multiplier from config
+                news_multiplier = config['defaults']['news_multiplier']
+            else:
+                # Determine impact level if not provided
+                if news_impact is None and self.news_loader is not None:
+                    news_impact = self._get_news_impact(symbol, timestamp)
+
+                # Use provided impact or default to high_impact
+                impact_key = news_impact or 'high_impact'
+                news_multiplier = self.config_loader.get_news_multiplier(impact_key)
+
             multiplier *= news_multiplier
 
         # Cap at maximum multiplier
@@ -121,6 +215,7 @@ class SpreadCalculator:
         logger.debug(
             f"Spread calculation for {symbol} at {timestamp}: "
             f"base={base_spread:.6f}, session={session}, "
+            f"has_news={has_news}, news_impact={news_impact}, "
             f"multiplier={multiplier:.2f}, final={final_spread:.6f}"
         )
 
@@ -138,6 +233,10 @@ class SpreadCalculator:
             or None if not in a transition window
         """
         config = self._load_config()
+
+        # Skip session detection for simple config
+        if self._simple_config:
+            return None
 
         # Get time only (ignore date)
         tm = timestamp.time()
@@ -167,6 +266,10 @@ class SpreadCalculator:
         Returns:
             Tuple of (start_time, end_time) as time objects
         """
+        # Handle simple config case
+        if self._simple_config:
+            return (time(0, 0), time(0, 0))
+
         duration = self.config_loader.get_session_duration(session_name)
 
         if session_name == 'asian_open':
@@ -210,6 +313,9 @@ class SpreadCalculator:
         Returns:
             Multiplier value (1.0 if no session transition)
         """
+        if self._simple_config:
+            return 1.0
+
         session = self._detect_session(timestamp)
         if session:
             return self.config_loader.get_session_multiplier(session)
@@ -265,6 +371,112 @@ class SpreadCalculator:
 
         return (adjusted_price, spread)
 
+    def _extract_currency_from_symbol(self, symbol: str) -> Optional[str]:
+        """
+        Extract currency code from symbol for news filtering
+
+        Args:
+            symbol: Symbol name (e.g., 'EURUSD', 'GBPUSD', 'XAUUSD')
+
+        Returns:
+            Currency code (e.g., 'USD', 'EUR') or None
+        """
+        # For forex pairs, extract currencies (e.g., EURUSD -> ['EUR', 'USD'])
+        if len(symbol) == 6 and symbol.isalpha():
+            return [symbol[:3], symbol[3:]]
+        # For commodities with USD suffix (XAUUSD, XAGUSD)
+        elif symbol.endswith('USD') and len(symbol) >= 6:
+            return ['USD']
+        # Default: no specific currency
+        return None
+
+    def _has_news_event(self, symbol: str, timestamp: datetime) -> bool:
+        """
+        Check if there's a news event for the symbol's currency at the given time
+
+        Args:
+            symbol: Symbol name (e.g., 'EURUSD')
+            timestamp: Time to check for news events
+
+        Returns:
+            True if there's a qualifying news event within the time window
+        """
+        if self.news_loader is None or not PANDAS_AVAILABLE:
+            return False
+
+        try:
+            # Ensure timestamp is timezone-naive
+            if not isinstance(timestamp, pd.Timestamp):
+                timestamp = pd.Timestamp(timestamp)
+            if timestamp.tz is not None:
+                timestamp = timestamp.tz_localize(None)
+
+            # Extract currencies from symbol
+            currencies = self._extract_currency_from_symbol(symbol)
+
+            # Check if there's a news event within the time window
+            has_news = self.news_loader.has_news_event(
+                timestamp=timestamp,
+                window_hours_before=self.news_hours_before,
+                window_hours_after=self.news_hours_after,
+                currencies=currencies,
+                impact_levels=self.news_impact_filter
+            )
+
+            return has_news
+
+        except Exception as e:
+            logger.error(f"Error checking news event for {symbol}: {e}")
+            return False
+
+    def _get_news_impact(self, symbol: str, timestamp: datetime) -> Optional[str]:
+        """
+        Get the impact level of news events for the symbol at the given time
+
+        Args:
+            symbol: Symbol name (e.g., 'EURUSD')
+            timestamp: Time to check for news events
+
+        Returns:
+            Impact level ('high_impact' or 'medium_impact') or None
+        """
+        if self.news_loader is None or not PANDAS_AVAILABLE:
+            return None
+
+        try:
+            # Ensure timestamp is timezone-naive
+            if not isinstance(timestamp, pd.Timestamp):
+                timestamp = pd.Timestamp(timestamp)
+            if timestamp.tz is not None:
+                timestamp = timestamp.tz_localize(None)
+
+            # Extract currencies from symbol
+            currencies = self._extract_currency_from_symbol(symbol)
+
+            # Get news events in the window
+            events = self.news_loader.get_news_events_in_window(
+                timestamp=timestamp,
+                window_hours_before=self.news_hours_before,
+                window_hours_after=self.news_hours_after,
+                currencies=currencies,
+                impact_levels=self.news_impact_filter
+            )
+
+            if len(events) == 0:
+                return None
+
+            # Check if any high-impact events
+            if 'High' in events['impact'].values:
+                return 'high_impact'
+            elif 'Medium' in events['impact'].values:
+                return 'medium_impact'
+            else:
+                return None
+
+        except Exception as e:
+            logger.error(f"Error getting news impact for {symbol}: {e}")
+            return None
+
     def get_spread_with_multipliers(
         self,
         symbol: str,
@@ -285,7 +497,11 @@ class SpreadCalculator:
             Final spread with multipliers applied
         """
         config = self._load_config()
-        base_spread = self.config_loader.get_base_spread(symbol)
+
+        if self._simple_config:
+            base_spread = 1.0
+        else:
+            base_spread = self.config_loader.get_base_spread(symbol)
 
         multiplier = session_multiplier * news_multiplier
         max_multiplier = config['defaults']['max_spread_multiplier']
@@ -322,16 +538,24 @@ class SpreadCalculator:
         """
         config = self._load_config()
 
-        base_spread = self.config_loader.get_base_spread(symbol)
+        if self._simple_config:
+            base_spread = 1.0
+        else:
+            base_spread = self.config_loader.get_base_spread(symbol)
+
         session = self._detect_session(timestamp)
 
         session_multiplier = 1.0
-        if session:
+        if session and not self._simple_config:
             session_multiplier = self.config_loader.get_session_multiplier(session)
 
         news_multiplier = 1.0
-        if has_news and news_impact:
-            news_multiplier = self.config_loader.get_news_multiplier(news_impact)
+        if has_news:
+            if self._simple_config:
+                news_multiplier = config['defaults']['news_multiplier']
+            else:
+                impact_key = news_impact or 'high_impact'
+                news_multiplier = self.config_loader.get_news_multiplier(impact_key)
 
         total_multiplier = session_multiplier * news_multiplier
         max_multiplier = config['defaults']['max_spread_multiplier']
@@ -376,7 +600,7 @@ class SpreadCalculator:
         """
         session = self._detect_session(timestamp)
 
-        if session is None:
+        if session is None or self._simple_config:
             return {
                 'session': None,
                 'in_transition': False,
