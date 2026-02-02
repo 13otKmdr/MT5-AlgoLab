@@ -5,8 +5,9 @@ import json
 import os
 from datetime import datetime, date
 
-# Mock MetaTrader5 before importing the module under test
-sys.modules['MetaTrader5'] = MagicMock()
+# MetaTrader5 is already mocked globally in tests/conftest.py
+if 'MetaTrader5' not in sys.modules:
+    sys.modules['MetaTrader5'] = MagicMock()
 
 # Adjust path to import live.compliance_manager
 sys.path.append(os.getcwd())

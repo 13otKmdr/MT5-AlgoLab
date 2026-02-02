@@ -8,25 +8,114 @@ import sys
 import pytest
 from unittest.mock import MagicMock, Mock
 import types
+import numpy as np
 
 # Mock MetaTrader5 module before any imports
 mt5_mock = MagicMock()
 
-# Create mock objects for MT5 constants and functions
-mt5_mock.symbol_info = Mock(return_value=None)
-mt5_mock.symbol_info_tick = Mock(return_value=None)
-mt5_mock.copy_rates_from_pos = Mock(return_value=None)
-mt5_mock.copy_rates_from = Mock(return_value=None)
-mt5_mock.copy_rates_range = Mock(return_value=None)
-mt5_mock.order_send = Mock(return_value=None)
-mt5_mock.positions_get = Mock(return_value=[])
-mt5_mock.position_get = Mock(return_value=None)
-mt5_mock.history_orders_get = Mock(return_value=[])
-mt5_mock.history_deals_get = Mock(return_value=[])
+# --- Create Mock Data Structures ---
+
+# Account Info Mock
+class MockAccountInfo:
+    def __init__(self):
+        self.login = 123456
+        self.trade_mode = 0
+        self.leverage = 100
+        self.limit_orders = 200
+        self.margin_so_mode = 0
+        self.trade_allowed = True
+        self.trade_expert = True
+        self.margin_mode = 0
+        self.currency_digits = 2
+        self.fifo_close = False
+        self.balance = 10000.0
+        self.credit = 0.0
+        self.profit = 0.0
+        self.equity = 10000.0
+        self.margin = 0.0
+        self.margin_free = 10000.0
+        self.margin_level = 0.0
+        self.margin_so_call = 50.0
+        self.margin_so_so = 30.0
+        self.margin_initial = 0.0
+        self.margin_maintenance = 0.0
+        self.assets = 0.0
+        self.liabilities = 0.0
+        self.commission_blocked = 0.0
+        self.name = "Demo User"
+        self.server = "MetaQuotes-Demo"
+        self.currency = "USD"
+        self.company = "MetaQuotes Software Corp."
+
+    def _asdict(self):
+        return self.__dict__
+
+# Symbol Info Mock
+class MockSymbolInfo:
+    def __init__(self, name):
+        self.name = name
+        self.digits = 5
+        self.point = 0.00001
+        self.trade_tick_size = 0.00001
+        self.trade_contract_size = 100000.0
+        self.volume_min = 0.01
+        self.volume_max = 100.0
+        self.volume_step = 0.01
+        self.bid = 1.1000
+        self.ask = 1.1002
+        self.spread = 20
+        self.trade_mode = 4  # FULL
+        self.path = f"Forex\\{name}"
+        self.trade_calc_mode = 0 # FOREX
+
+    def _asdict(self):
+        return self.__dict__
+
+# --- Configure Mock Functions ---
+
+mt5_mock.symbol_info = Mock(side_effect=lambda name: MockSymbolInfo(name))
+mt5_mock.symbol_info_tick = Mock(return_value=Mock(bid=1.1000, ask=1.1002, time=1672531200))
+
+# Mock copy_rates to return valid numpy array instead of None/Empty
+def mock_copy_rates(*args, **kwargs):
+    # args: symbol, timeframe, start_pos, count
+    count = args[3] if len(args) > 3 else 100
+    if kwargs.get('count'): count = kwargs['count']
+
+    # Generate structured array as MT5 does
+    dtype = [('time', '<i8'), ('open', '<f8'), ('high', '<f8'), ('low', '<f8'),
+             ('close', '<f8'), ('tick_volume', '<i8'), ('spread', '<i4'), ('real_volume', '<i8')]
+
+    data = np.zeros(count, dtype=dtype)
+    base_price = 1.1000
+    for i in range(count):
+        data[i]['time'] = 1672531200 + (i * 3600)
+        data[i]['open'] = base_price + (i * 0.0001)
+        data[i]['close'] = base_price + ((i+1) * 0.0001)
+        data[i]['high'] = max(data[i]['open'], data[i]['close']) + 0.0005
+        data[i]['low'] = min(data[i]['open'], data[i]['close']) - 0.0005
+        data[i]['tick_volume'] = 100 + i
+        data[i]['spread'] = 10
+        data[i]['real_volume'] = 0
+
+    return data
+
+mt5_mock.copy_rates_from_pos = Mock(side_effect=mock_copy_rates)
+mt5_mock.copy_rates_from = Mock(side_effect=mock_copy_rates)
+mt5_mock.copy_rates_range = Mock(side_effect=mock_copy_rates)
+
+mt5_mock.order_send = Mock(return_value=Mock(retcode=10009, deal=12345, order=67890, comment="Request executed"))
+mt5_mock.positions_get = Mock(return_value=())
+mt5_mock.position_get = Mock(return_value=())
+mt5_mock.history_orders_get = Mock(return_value=())
+mt5_mock.history_deals_get = Mock(return_value=())
 mt5_mock.initialize = Mock(return_value=True)
-mt5_mock.shutdown = Mock(return_value=None)
-mt5_mock.terminal_info = Mock(return_value=None)
-mt5_mock.account_info = Mock(return_value=None)
+mt5_mock.shutdown = Mock(return_value=True)
+mt5_mock.terminal_info = Mock(return_value=Mock(connected=True, trade_allowed=True))
+mt5_mock.account_info = Mock(return_value=MockAccountInfo())
+mt5_mock.symbols_get = Mock(return_value=[MockSymbolInfo("EURUSD"), MockSymbolInfo("GBPUSD")])
+mt5_mock.symbol_select = Mock(return_value=True)
+mt5_mock.last_error = Mock(return_value=(1, "Success"))
 
 # Add MT5 constants
 mt5_mock.TIMEFRAME_M1 = 1
@@ -36,10 +125,16 @@ mt5_mock.TIMEFRAME_M30 = 30
 mt5_mock.TIMEFRAME_H1 = 60
 mt5_mock.TIMEFRAME_H4 = 240
 mt5_mock.TIMEFRAME_D1 = 1440
+mt5_mock.TIMEFRAME_W1 = 10080
+mt5_mock.TIMEFRAME_MN1 = 43200
 
 # Trade action types
 mt5_mock.TRADE_ACTION_DEAL = 1
 mt5_mock.TRADE_ACTION_PENDING = 5
+mt5_mock.TRADE_ACTION_SLTP = 6
+mt5_mock.TRADE_ACTION_MODIFY = 7
+mt5_mock.TRADE_ACTION_REMOVE = 8
+mt5_mock.TRADE_ACTION_CLOSE_BY = 10
 
 # Order types
 mt5_mock.ORDER_TYPE_BUY = 0
@@ -57,6 +152,7 @@ mt5_mock.ORDER_FILLING_RETURN = 2
 # Order time types
 mt5_mock.ORDER_TIME_GTC = 0
 mt5_mock.ORDER_TIME_DAY = 1
+mt5_mock.ORDER_TIME_SPECIFIED = 2
 
 # Position types
 mt5_mock.POSITION_TYPE_BUY = 0
@@ -66,11 +162,12 @@ mt5_mock.POSITION_TYPE_SELL = 1
 mt5_mock.TRADE_DIR_IN = 0
 mt5_mock.TRADE_DIR_OUT = 1
 
+# Trade return codes
+mt5_mock.TRADE_RETCODE_DONE = 10009
+mt5_mock.TRADE_RETCODE_PLACED = 10008
+
 # Install the mock
 sys.modules['MetaTrader5'] = mt5_mock
-
-# Now we can safely import other modules
-import numpy as np
 
 
 @pytest.fixture(scope="session")

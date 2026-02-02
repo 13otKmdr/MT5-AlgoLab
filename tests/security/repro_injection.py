@@ -3,8 +3,9 @@ from unittest.mock import MagicMock
 import sys
 import os
 
-# Mock MetaTrader5 before importing anything else
-sys.modules['MetaTrader5'] = MagicMock()
+# MetaTrader5 is already mocked globally in tests/conftest.py
+if 'MetaTrader5' not in sys.modules:
+    sys.modules['MetaTrader5'] = MagicMock()
 
 # Determine paths
 current_dir = os.path.dirname(os.path.abspath(__file__))
