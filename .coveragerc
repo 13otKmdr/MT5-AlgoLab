@@ -15,7 +15,9 @@ omit =
     */__pycache__/*
     */site-packages/*
     */dist-packages/*
-    */.*
+    # Hidden files and directories
+    ./*
+    */.[!.]*
     *_test.py
     setup.py
     # Omit execution scripts and StrategyFactory from coverage as we only test logic in CI
