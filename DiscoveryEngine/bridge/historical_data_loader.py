@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Optional, List
 from datetime import datetime
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,15 @@ class HistoricalDataLoader:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._cache = {}  # symbol_tf -> DataFrame
 
+    def _validate_input(self, value: str, field_name: str):
+        """
+        Validates that input does not contain path separators or path traversal characters.
+        """
+        if os.sep in value or (os.altsep and os.altsep in value):
+            raise ValueError(f"Invalid characters in {field_name}")
+        if ".." in value:
+            raise ValueError(f"Path traversal attempt in {field_name}")
+
     def load_csv(
         self,
         symbol: str,
@@ -81,6 +91,10 @@ class HistoricalDataLoader:
         Returns:
             DataFrame matching MT5 format or None if not found
         """
+        # Security validation
+        self._validate_input(symbol, "symbol")
+        self._validate_input(timeframe, "timeframe")
+
         # Normalize symbol name (remove broker suffixes like .sim)
         clean_symbol = symbol.split('.')[0].upper()
 
@@ -252,6 +266,10 @@ class HistoricalDataLoader:
         Returns:
             Extended DataFrame (CSV history + MT5 data)
         """
+        # Security validation
+        self._validate_input(symbol, "symbol")
+        self._validate_input(timeframe, "timeframe")
+
         if mt5_df is None or len(mt5_df) == 0:
             # No MT5 data - try CSV only
             return self.load_csv(symbol, timeframe)
