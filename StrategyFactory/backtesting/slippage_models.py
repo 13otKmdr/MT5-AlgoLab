@@ -159,3 +159,144 @@ class VolatilitySlippageModel(SlippageModel):
     def __repr__(self) -> str:
         """Return string representation of the slippage model"""
         return f"{self.__class__.__name__}(atr_multiplier={self.atr_multiplier})"
+
+
+class SessionSlippageModel(SlippageModel):
+    """
+    Time-based slippage model that varies slippage by trading session.
+
+    This model applies different slippage amounts based on the time of day,
+    accounting for liquidity variations across trading sessions. Slippage is
+    typically lowest during the Asian session, higher during London and New York,
+    and highest during session overlaps when liquidity is deepest but volatility
+    is also elevated.
+
+    Trading Sessions (approximate UTC/GMT times):
+    - Asian: 00:00 - 08:00
+    - London: 08:00 - 16:00
+    - New York: 13:00 - 21:00
+    - London-NY Overlap: 13:00 - 16:00
+    """
+
+    def __init__(
+        self,
+        asian_pips: float = 0.2,
+        london_pips: float = 0.5,
+        ny_pips: float = 0.7,
+        overlap_pips: float = 1.0
+    ):
+        """
+        Initialize session-based slippage model.
+
+        Args:
+            asian_pips: Slippage in pips during Asian session (00:00-08:00 UTC).
+                       Typically lowest liquidity, but also lower volatility.
+                       Default is 0.2 pips.
+            london_pips: Slippage in pips during London session (08:00-16:00 UTC).
+                        Default is 0.5 pips.
+            ny_pips: Slippage in pips during New York session (13:00-21:00 UTC).
+                     Default is 0.7 pips.
+            overlap_pips: Slippage in pips during London-NY overlap (13:00-16:00 UTC).
+                         This is typically the highest slippage due to high volume
+                         and volatility during the overlap period. Default is 1.0 pips.
+
+        Raises:
+            ValueError: If any pip value is negative
+        """
+        if asian_pips < 0:
+            raise ValueError(f"asian_pips must be non-negative, got {asian_pips}")
+        if london_pips < 0:
+            raise ValueError(f"london_pips must be non-negative, got {london_pips}")
+        if ny_pips < 0:
+            raise ValueError(f"ny_pips must be non-negative, got {ny_pips}")
+        if overlap_pips < 0:
+            raise ValueError(f"overlap_pips must be non-negative, got {overlap_pips}")
+
+        self.asian_pips = asian_pips
+        self.london_pips = london_pips
+        self.ny_pips = ny_pips
+        self.overlap_pips = overlap_pips
+
+    def _get_session(self, timestamp: datetime) -> str:
+        """
+        Determine the trading session for a given timestamp.
+
+        Args:
+            timestamp: The datetime to analyze
+
+        Returns:
+            str: The session name: 'asian', 'london', 'ny', 'overlap', or 'off_hours'
+        """
+        hour = timestamp.hour
+
+        # London-NY Overlap: 13:00 - 16:00 UTC (highest priority check)
+        if 13 <= hour < 16:
+            return 'overlap'
+
+        # London Session: 08:00 - 16:00 UTC
+        if 8 <= hour < 16:
+            return 'london'
+
+        # New York Session: 13:00 - 21:00 UTC
+        # Note: Overlap period already handled above
+        if 16 <= hour < 21:
+            return 'ny'
+
+        # Asian Session: 00:00 - 08:00 UTC
+        if 0 <= hour < 8:
+            return 'asian'
+
+        # Off-hours (weekend or late NY/early Asian transition)
+        return 'off_hours'
+
+    def calculate_slippage(
+        self,
+        entry_price: float,
+        atr: Optional[float] = None,
+        timestamp: Optional[datetime] = None
+    ) -> float:
+        """
+        Calculate slippage based on the trading session at the time of the trade.
+
+        This method determines which trading session the timestamp falls into
+        and returns the corresponding slippage value. Session overlaps take
+        precedence over individual sessions.
+
+        Args:
+            entry_price: The entry price of the trade (ignored, kept for interface consistency)
+            atr: Optional ATR value (ignored by this model)
+            timestamp: Timestamp of the trade. Required for this model.
+                      If None, raises ValueError.
+
+        Returns:
+            float: Slippage amount in pips based on the trading session
+
+        Raises:
+            ValueError: If timestamp is None
+        """
+        if timestamp is None:
+            raise ValueError("SessionSlippageModel requires timestamp parameter")
+
+        session = self._get_session(timestamp)
+
+        # Return slippage based on session
+        if session == 'overlap':
+            return self.overlap_pips
+        elif session == 'london':
+            return self.london_pips
+        elif session == 'ny':
+            return self.ny_pips
+        elif session == 'asian':
+            return self.asian_pips
+        else:  # off_hours - use Asian session as default
+            return self.asian_pips
+
+    def __repr__(self) -> str:
+        """Return string representation of the slippage model"""
+        return (
+            f"{self.__class__.__name__}("
+            f"asian_pips={self.asian_pips}, "
+            f"london_pips={self.london_pips}, "
+            f"ny_pips={self.ny_pips}, "
+            f"overlap_pips={self.overlap_pips})"
+        )
