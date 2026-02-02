@@ -193,17 +193,19 @@ class CorrelationAnalyzer:
             mean_x = statistics.mean(x)
             mean_y = statistics.mean(y)
 
-            # Calculate covariance and standard deviations
+            # Calculate sum of squared deviations and cross-products
+            ss_x = sum((xi - mean_x) ** 2 for xi in x)
+            ss_y = sum((yi - mean_y) ** 2 for yi in y)
             covariance = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y))
-            std_x = statistics.sqrt(sum((xi - mean_x) ** 2 for xi in x))
-            std_y = statistics.sqrt(sum((yi - mean_y) ** 2 for yi in y))
 
             # Avoid division by zero
-            if std_x == 0 or std_y == 0:
-                logger.warning("Zero standard deviation detected, cannot calculate correlation")
+            if ss_x == 0 or ss_y == 0:
+                logger.warning("Zero variance detected, cannot calculate correlation")
                 return 0.0
 
-            correlation = covariance / (n * std_x * std_y)
+            # Pearson correlation: covariance / (std_x * std_y)
+            # which simplifies to: sum_xy / sqrt(sum_x^2 * sum_y^2)
+            correlation = covariance / statistics.sqrt(ss_x * ss_y)
 
             # Clamp to valid range [-1, 1] (handle floating point errors)
             correlation = max(-1.0, min(1.0, correlation))
