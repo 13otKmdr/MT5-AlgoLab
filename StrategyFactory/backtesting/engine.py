@@ -141,13 +141,41 @@ class BacktestEngine:
                 )
                 
                 if exit_triggered:
+                    # Apply spread adjustment to exit price if calculator is available
+                    exit_spread = 0.0
+                    if self.spread_calculator is not None:
+                        # Get timestamp for spread calculation
+                        if hasattr(data.index, 'to_pydatetime'):
+                            timestamp = data.index[i]
+                        else:
+                            timestamp = pd.Timestamp(data.index[i])
+
+                        # Determine direction from position
+                        # If direction is already set (after TP1), use it
+                        # Otherwise, determine from entry_price vs TP/SL
+                        if self.current_position.direction is not None:
+                            direction = 'long' if self.current_position.direction == 1 else 'short'
+                        elif self.current_position.take_profit is not None:
+                            # TP > entry means long, TP < entry means short
+                            direction = 'long' if self.current_position.take_profit > self.current_position.entry_price else 'short'
+                        else:
+                            # Default to long if we can't determine
+                            direction = 'long'
+
+                        # Adjust exit price for spread
+                        adjusted_exit_price, exit_spread = self.spread_calculator.adjust_exit_price(
+                            self.symbol, exit_price, timestamp, direction
+                        )
+                    else:
+                        adjusted_exit_price = exit_price
+
                     # Handle Exits
                     if exit_reason == "take_profit":
                         # TP1 HIT -> Partial Close + Activate Trailing
-                        self.current_position.close_partial(i, exit_price, percent=0.5)
+                        self.current_position.close_partial(i, adjusted_exit_price, percent=0.5, exit_spread=exit_spread)
 
                         # Set direction for trailing
-                        self.current_position.direction = 1 if exit_price > self.current_position.entry_price else -1
+                        self.current_position.direction = 1 if adjusted_exit_price > self.current_position.entry_price else -1
 
                         if self.use_trailing:
                             # Activate trailing stop mode
@@ -167,13 +195,13 @@ class BacktestEngine:
 
                     elif exit_reason in ["stop_loss", "max_hold", "exit_indicator", "trailing_stop"]:
                         # Full Close (Remainder)
-                        self.current_position.close(i, exit_price, exit_reason)
+                        self.current_position.close(i, adjusted_exit_price, exit_reason, exit_spread=exit_spread)
                         self.balance += self.current_position.profit
                         self.positions.append(self.current_position)
                         self.current_position = None
-                        
+
                     elif exit_reason == "end_of_data": # Fallback
-                        self.current_position.close(i, exit_price, exit_reason)
+                        self.current_position.close(i, adjusted_exit_price, exit_reason, exit_spread=exit_spread)
                         self.balance += self.current_position.profit
                         self.positions.append(self.current_position)
                         self.current_position = None
@@ -223,7 +251,32 @@ class BacktestEngine:
         if self.current_position is not None:
             final_index = len(data) - 1
             final_price = data['close'].iloc[final_index]
-            self.current_position.close(final_index, final_price, "end_of_data")
+
+            # Apply spread adjustment to final exit if calculator is available
+            final_exit_spread = 0.0
+            if self.spread_calculator is not None:
+                # Get timestamp for spread calculation
+                if hasattr(data.index, 'to_pydatetime'):
+                    timestamp = data.index[final_index]
+                else:
+                    timestamp = pd.Timestamp(data.index[final_index])
+
+                # Determine direction from position
+                if self.current_position.direction is not None:
+                    direction = 'long' if self.current_position.direction == 1 else 'short'
+                elif self.current_position.take_profit is not None:
+                    direction = 'long' if self.current_position.take_profit > self.current_position.entry_price else 'short'
+                else:
+                    direction = 'long'
+
+                # Adjust exit price for spread
+                adjusted_final_price, final_exit_spread = self.spread_calculator.adjust_exit_price(
+                    self.symbol, final_price, timestamp, direction
+                )
+            else:
+                adjusted_final_price = final_price
+
+            self.current_position.close(final_index, adjusted_final_price, "end_of_data", exit_spread=final_exit_spread)
             self.balance += self.current_position.profit
             self.positions.append(self.current_position)
         

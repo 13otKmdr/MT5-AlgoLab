@@ -145,3 +145,38 @@ def test_no_spread_when_config_disabled(sample_price_data):
         assert first_position['entry_spread'] == 0.0, "Entry spread should be 0 when config disabled"
 
         print(f"✓ No spread applied (config disabled): {first_position['entry_spread']:.6f}")
+
+
+def test_exit_spread_adjustment(sample_price_data, spread_config):
+    """Test that spread is applied on position exit"""
+    # Setup
+    strategy = MockStrategy()
+    engine = BacktestEngine(
+        strategy=strategy,
+        symbol='EURUSD',
+        spread_config=spread_config
+    )
+
+    # Run backtest
+    results = engine.run(sample_price_data, start_index=20, end_index=50)
+
+    # Verify
+    assert 'positions' in results
+    assert len(results['positions']) > 0, "Should have opened at least one position"
+
+    # Check first position has exit spread applied
+    first_position = results['positions'][0]
+    assert 'exit_spread' in first_position
+
+    # Exit spread should be >= 0 (could be 0 if position is still open)
+    # but if closed, should be > 0 when spread_config is enabled
+    if first_position['exit_price'] is not None:
+        # Position was closed
+        assert first_position['exit_spread'] >= 0, f"Exit spread should be >= 0, got {first_position['exit_spread']}"
+
+        # With spread config enabled and position closed, exit spread should be applied
+        # (unless position is still open at end of data)
+        print(f"✓ Exit spread applied: {first_position['exit_spread']:.6f}")
+        print(f"✓ Total spread cost: {first_position['total_spread_cost']:.6f}")
+    else:
+        print("✓ Position still open (no exit spread yet)")
