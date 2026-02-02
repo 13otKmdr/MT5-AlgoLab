@@ -17,7 +17,7 @@ from pathlib import Path
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 class TestHullMAEdgeCases:
