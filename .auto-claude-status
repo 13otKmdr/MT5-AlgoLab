@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
-  "state": "complete",
+  "spec": "007-slippage-modeling-in-backtests",
+  "state": "building",
   "subtasks": {
-    "completed": 20,
-    "total": 20,
-    "in_progress": 0,
+    "completed": 5,
+    "total": 26,
+    "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Verification",
+    "current": "Configuration Setup",
     "id": null,
-    "total": 6
+    "total": 3
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 19,
-    "started_at": "2026-02-01T21:54:51.983247"
+    "number": 7,
+    "started_at": "2026-02-02T06:36:34.920418"
   },
-  "last_update": "2026-02-02T00:22:27.917551"
+  "last_update": "2026-02-02T07:16:01.860049"
 }
