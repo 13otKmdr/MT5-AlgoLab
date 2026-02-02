@@ -234,14 +234,20 @@ class MQ5Parser:
         if not file_path.exists():
             raise FileNotFoundError(f"File not found: {file_path}")
 
-        # Read source code - try UTF-16 first (common for .mq5 files), fallback to UTF-8
+        # Read source code - try encodings in order, validate content looks like code
         source_code = None
-        for encoding in ['utf-16-le', 'utf-16', 'utf-8']:
+        for encoding in ['utf-8', 'utf-16-le', 'utf-16', 'latin-1']:
             try:
                 with open(file_path, 'r', encoding=encoding) as f:
-                    source_code = f.read()
-                break
-            except UnicodeDecodeError:
+                    test_content = f.read(1000)  # Read first 1000 chars to validate
+                    f.seek(0)  # Reset to start
+
+                    # Validate content looks like MQL5 code (has comments, properties, etc.)
+                    # MQL5 files should have these patterns
+                    if '//' in test_content or '#property' in test_content or 'input' in test_content:
+                        source_code = f.read()
+                        break
+            except (UnicodeDecodeError, UnicodeError):
                 continue
 
         if source_code is None:
