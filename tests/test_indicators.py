@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 def test_hull_ma_vectorized():
     """Verify Hull MA runs correctly and matches expected values for simple input."""

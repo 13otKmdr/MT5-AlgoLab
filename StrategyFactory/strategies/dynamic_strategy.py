@@ -10,9 +10,8 @@ import numpy as np
 import pandas as pd
 from typing import Dict, Any, Tuple, Optional
 
-# Add execution path for IndicatorLibrary
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "execution"))
-from indicators_library import IndicatorLibrary
+# Import IndicatorLibrary from modern location
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 # Import NewsCalendarLoader for news filtering
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "DiscoveryEngine" / "bridge"))

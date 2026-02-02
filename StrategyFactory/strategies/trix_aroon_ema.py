@@ -7,9 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Add parent directories to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "execution"))
-from indicators_library import IndicatorLibrary
+# Import IndicatorLibrary from modern location
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 class TrixAroonEmaStrategy:

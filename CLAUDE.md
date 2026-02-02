@@ -33,7 +33,6 @@ StrategyFactory/           → TRADE simulation + Exit optimization
 
 execution/                 → Orchestration scripts (see INDEX.md)
 ├── run_discovery.py       → **UNIFIED DISCOVERY ENTRY POINT** (USE THIS!)
-├── indicators_library.py  → 66 Python-native indicators
 └── report_discovery_metrics.py → Metrics extraction
 
 output/                    → Generated reports and portfolios
@@ -129,11 +128,24 @@ The script automatically prints a **metrics summary** at the end including:
 
 ### Python Indicators Library
 
-`execution/indicators_library.py` provides 66 native Python indicators for fast discovery without MT5 context switching. Categories:
-- Trend: ALMA, JMA, TEMA, DEMA, KAMA, Hull MA, ZLEMA
-- Momentum: RSI, CCI, TRIX, ROC, Williams %R, Stochastic
-- Volatility: ATR, Keltner, Donchian, Bollinger
-- Volume: OBV, MFI, AD, Force Index
+`DiscoveryEngine/indicators/library.py` provides 50+ native Python indicators for fast discovery without MT5 context switching. The library is organized by category with class-based implementations:
+
+**Import:**
+```python
+from DiscoveryEngine.indicators.library import IndicatorLibrary
+
+# Use static methods for backward-compatible API
+rsi_values = IndicatorLibrary.rsi(prices, period=14)
+atr_values = IndicatorLibrary.atr(high, low, close, period=14)
+```
+
+**Categories:**
+- **Trend (12 indicators):** SMA, EMA, SMMA, Hull MA, ALMA, JMA, TEMA, DEMA, KAMA, ZLEMA, T3, VWMA
+- **Momentum (13 indicators):** RSI, Impulse MACD, TRIX, Stochastic, Williams %R, CCI, MFI, ROC, Momentum, QQE, PPO, Ultimate Oscillator, Fisher Transform
+- **Volatility (10 indicators):** ATR, Keltner Width, Donchian Width, BB Width, Chaikin Volatility, Mass Index, Schaff Trend, Schaff Trend Cycle, Ulcer Index, Historical Volatility
+- **Volume (7 indicators):** OBV, CMF, Volume Oscillator, Vortex, Klinger Oscillator, WAE, Waddah Attar Explosion
+
+For detailed documentation on each indicator, see `DiscoveryEngine/indicators/INDICATOR_MAPPING.md`.
 
 ---
 

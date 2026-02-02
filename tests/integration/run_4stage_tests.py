@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 import numpy as np
 import pandas as pd
 
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 class TestResults:

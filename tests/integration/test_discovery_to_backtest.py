@@ -13,7 +13,7 @@ import json
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 from StrategyFactory.strategies.dynamic_strategy import DynamicNNFXStrategy
 from StrategyFactory.backtesting.engine import BacktestEngine
 

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 
 
 def test_atr_vectorized():

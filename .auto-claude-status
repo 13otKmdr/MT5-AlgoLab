@@ -1,6 +1,6 @@
 {
   "active": true,
-  "spec": "023-integrate-stonehillforex-indicators-from-mt5-indic",
+  "spec": "025-remove-legacy-indicators-library",
   "state": "complete",
   "subtasks": {
     "completed": 20,
@@ -9,17 +9,17 @@
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Verification",
+    "current": "Update Documentation and Final Verification",
     "id": null,
-    "total": 6
+    "total": 5
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 19,
-    "started_at": "2026-02-01T21:54:51.983247"
+    "number": 20,
+    "started_at": "2026-02-02T06:47:24.319647"
   },
-  "last_update": "2026-02-02T00:22:27.917551"
+  "last_update": "2026-02-02T09:23:46.360837"
 }

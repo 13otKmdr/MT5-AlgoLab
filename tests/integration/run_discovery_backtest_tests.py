@@ -14,7 +14,7 @@ import pandas as pd
 import tempfile
 import json
 
-from execution.indicators_library import IndicatorLibrary
+from DiscoveryEngine.indicators.library import IndicatorLibrary
 from StrategyFactory.strategies.dynamic_strategy import DynamicNNFXStrategy
 from StrategyFactory.backtesting.engine import BacktestEngine
 

@@ -38,7 +38,7 @@ def copy_dependencies(build_path: Path):
     root = Path.cwd()
     
     # 1. Indicators Library
-    src_ind = root / "execution" / "indicators_library.py"
+    src_ind = root / "DiscoveryEngine" / "indicators" / "library.py"
     dst_ind = build_path / LIB_DIR / "indicators.py"
     shutil.copy2(src_ind, dst_ind)
     logger.info("Copied IndicatorLibrary -> lib/indicators.py")
