@@ -7,37 +7,37 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from DiscoveryEngine.indicators.momentum import (
-    AnchoredMomentum,
-    Fibonacci_Channel,
-    Price_Momentum_Oscillator,
-    Squeeze_Momentum_Indicator,
-    Polychromatic_momentum___extended,
-    RecursiveMA,
-    Schaff_trend_cycle___nlma,
-    Schaff_trend_Jurik_volty_adaptive_RSX,
-    TTF,
-    Trendilo,
-    TrendLord,
-    Twiggs_Money_Flow,
-    Volatility_quality,
-    Vortex,
-    ZeroLagEMA,
-    Zero_lag_MA,
+    ANCHOREDMOMENTUM,
+    FIBONACCI_DAILY_CHANNELS,
+    PRICE_MOMENTUM_OSCILLATOR,
+    SQUEEZE_MOMENTUM_INDICATOR,
+    POLYCHROMATIC_MOMENTUM___EXTENDED,
+    RECURSIVE_MA,
+    SCHAFF_TREND_CYCLE_NLMA,
+    SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX,
+    TREND_TRIGGER_FACTOR,
+    TRENDILO,
+    TRENDLORD,
+    TWIGGS_MONEY_FLOW,
+    VOLATILITY_QUALITY,
+    VORTEX,
+    ZERO_LAG_EMA,
+    ZERO_LAG_MA,
 )
 
 
 class TestAnchoredMomentum:
-    """Tests for AnchoredMomentum indicator"""
+    """Tests for ANCHOREDMOMENTUM indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = AnchoredMomentum()
+        ind = ANCHOREDMOMENTUM()
         assert ind.name == 'ANCHOREDMOMENTUM'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = AnchoredMomentum()
+        ind = ANCHOREDMOMENTUM()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -50,7 +50,7 @@ class TestAnchoredMomentum:
 
     def test_calculate_with_custom_params(self):
         """Test calculation with custom parameters"""
-        ind = AnchoredMomentum()
+        ind = ANCHOREDMOMENTUM()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -63,7 +63,7 @@ class TestAnchoredMomentum:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = AnchoredMomentum()
+        ind = ANCHOREDMOMENTUM()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -75,17 +75,17 @@ class TestAnchoredMomentum:
 
 
 class TestFibonacciChannel:
-    """Tests for Fibonacci_Channel indicator"""
+    """Tests for FIBONACCI_DAILY_CHANNELS indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         assert ind.name == 'FIBONACCI_CHANNEL'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -98,7 +98,7 @@ class TestFibonacciChannel:
 
     def test_shape_preservation(self):
         """Test output shape matches input shape"""
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         open_p = np.random.randn(20) * 10 + 100
         high = open_p + 1
         low = open_p - 1
@@ -110,7 +110,7 @@ class TestFibonacciChannel:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -119,7 +119,7 @@ class TestFibonacciChannel:
 
         result = ind.calculate(open_p, high, low, close, volume)
         assert result.shape == (0,)
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         open_p = np.random.randn(20) * 10 + 100
         high = open_p + 1
         low = open_p - 1
@@ -131,17 +131,17 @@ class TestFibonacciChannel:
 
 
 class TestPriceMomentumOscillator:
-    """Tests for Price_Momentum_Oscillator indicator"""
+    """Tests for PRICE_MOMENTUM_OSCILLATOR indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Price_Momentum_Oscillator()
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         assert ind.name == 'PRICE_MOMENTUM_OSCILLATOR'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Price_Momentum_Oscillator()
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -154,7 +154,7 @@ class TestPriceMomentumOscillator:
 
     def test_with_trending_data(self):
         """Test with trending price data"""
-        ind = Price_Momentum_Oscillator()
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         # Trending up
         open_p = np.linspace(100, 120, 30)
         high = open_p + 0.5
@@ -168,7 +168,7 @@ class TestPriceMomentumOscillator:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Price_Momentum_Oscillator()
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -180,17 +180,17 @@ class TestPriceMomentumOscillator:
 
 
 class TestSqueezeMomentumIndicator:
-    """Tests for Squeeze_Momentum_Indicator"""
+    """Tests for SQUEEZE_MOMENTUM_INDICATOR"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Squeeze_Momentum_Indicator()
+        ind = SQUEEZE_MOMENTUM_INDICATOR()
         assert ind.name == 'SQUEEZE_MOMENTUM_INDICATOR'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Squeeze_Momentum_Indicator()
+        ind = SQUEEZE_MOMENTUM_INDICATOR()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -203,7 +203,7 @@ class TestSqueezeMomentumIndicator:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Squeeze_Momentum_Indicator()
+        ind = SQUEEZE_MOMENTUM_INDICATOR()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -215,17 +215,17 @@ class TestSqueezeMomentumIndicator:
 
 
 class TestTTF:
-    """Tests for TTF indicator"""
+    """Tests for TREND_TRIGGER_FACTOR indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = TTF()
-        assert ind.name == 'TTF'
+        ind = TREND_TRIGGER_FACTOR()
+        assert ind.name == 'TREND_TRIGGER_FACTOR'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = TTF()
+        ind = TREND_TRIGGER_FACTOR()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -238,7 +238,7 @@ class TestTTF:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = TTF()
+        ind = TREND_TRIGGER_FACTOR()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -250,17 +250,17 @@ class TestTTF:
 
 
 class TestTrendilo:
-    """Tests for Trendilo indicator"""
+    """Tests for TRENDILO indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Trendilo()
+        ind = TRENDILO()
         assert ind.name == 'TRENDILO'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Trendilo()
+        ind = TRENDILO()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -273,7 +273,7 @@ class TestTrendilo:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Trendilo()
+        ind = TRENDILO()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -285,17 +285,17 @@ class TestTrendilo:
 
 
 class TestTrendLord:
-    """Tests for TrendLord indicator"""
+    """Tests for TRENDLORD indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = TrendLord()
+        ind = TRENDLORD()
         assert ind.name == 'TRENDLORD'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = TrendLord()
+        ind = TRENDLORD()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -308,7 +308,7 @@ class TestTrendLord:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = TrendLord()
+        ind = TRENDLORD()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -320,17 +320,17 @@ class TestTrendLord:
 
 
 class TestTwiggsMoneyFlow:
-    """Tests for Twiggs_Money_Flow indicator"""
+    """Tests for TWIGGS_MONEY_FLOW indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Twiggs_Money_Flow()
+        ind = TWIGGS_MONEY_FLOW()
         assert ind.name == 'TWIGGS_MONEY_FLOW'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Twiggs_Money_Flow()
+        ind = TWIGGS_MONEY_FLOW()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -343,7 +343,7 @@ class TestTwiggsMoneyFlow:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Twiggs_Money_Flow()
+        ind = TWIGGS_MONEY_FLOW()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -355,17 +355,17 @@ class TestTwiggsMoneyFlow:
 
 
 class TestVolatilityQuality:
-    """Tests for Volatility_quality indicator"""
+    """Tests for VOLATILITY_QUALITY indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Volatility_quality()
+        ind = VOLATILITY_QUALITY()
         assert ind.name == 'VOLATILITY_QUALITY'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Volatility_quality()
+        ind = VOLATILITY_QUALITY()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -378,7 +378,7 @@ class TestVolatilityQuality:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Volatility_quality()
+        ind = VOLATILITY_QUALITY()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -495,17 +495,17 @@ class TestZeroLagMA:
 
 
 class TestRecursiveMA:
-    """Tests for RecursiveMA indicator"""
+    """Tests for RECURSIVE_MA indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = RecursiveMA()
+        ind = RECURSIVE_MA()
         assert ind.name == 'RECURSIVEMA'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = RecursiveMA()
+        ind = RECURSIVE_MA()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -518,7 +518,7 @@ class TestRecursiveMA:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = RecursiveMA()
+        ind = RECURSIVE_MA()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -530,17 +530,17 @@ class TestRecursiveMA:
 
 
 class TestSchaffTrendCycleNlma:
-    """Tests for Schaff_trend_cycle___nlma indicator"""
+    """Tests for SCHAFF_TREND_CYCLE_NLMA indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Schaff_trend_cycle___nlma()
+        ind = SCHAFF_TREND_CYCLE_NLMA()
         assert ind.name == 'SCHAFF_TREND_CYCLE___NLMA'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Schaff_trend_cycle___nlma()
+        ind = SCHAFF_TREND_CYCLE_NLMA()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -553,7 +553,7 @@ class TestSchaffTrendCycleNlma:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Schaff_trend_cycle___nlma()
+        ind = SCHAFF_TREND_CYCLE_NLMA()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -565,17 +565,17 @@ class TestSchaffTrendCycleNlma:
 
 
 class TestSchaffTrendJurikVoltyAdaptiveRSX:
-    """Tests for Schaff_trend_Jurik_volty_adaptive_RSX indicator"""
+    """Tests for SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Schaff_trend_Jurik_volty_adaptive_RSX()
+        ind = SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX()
         assert ind.name == 'SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Schaff_trend_Jurik_volty_adaptive_RSX()
+        ind = SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -588,7 +588,7 @@ class TestSchaffTrendJurikVoltyAdaptiveRSX:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Schaff_trend_Jurik_volty_adaptive_RSX()
+        ind = SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])
@@ -600,17 +600,17 @@ class TestSchaffTrendJurikVoltyAdaptiveRSX:
 
 
 class TestPolychromaticMomentumExtended:
-    """Tests for Polychromatic_momentum___extended indicator"""
+    """Tests for POLYCHROMATIC_MOMENTUM___EXTENDED indicator"""
 
     def test_initialization(self):
         """Test indicator can be initialized"""
-        ind = Polychromatic_momentum___extended()
+        ind = POLYCHROMATIC_MOMENTUM___EXTENDED()
         assert ind.name == 'POLYCHROMATIC_MOMENTUM___EXTENDED'
         assert ind.type == 'trigger'
 
     def test_calculate_basic(self):
         """Test basic calculation with sample data"""
-        ind = Polychromatic_momentum___extended()
+        ind = POLYCHROMATIC_MOMENTUM___EXTENDED()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         high = open_p + 0.5
         low = open_p - 0.5
@@ -623,7 +623,7 @@ class TestPolychromaticMomentumExtended:
 
     def test_empty_input(self):
         """Test with empty input arrays"""
-        ind = Polychromatic_momentum___extended()
+        ind = POLYCHROMATIC_MOMENTUM___EXTENDED()
         open_p = np.array([])
         high = np.array([])
         low = np.array([])

@@ -1,6 +1,6 @@
 """
 Volume Indicators
-Indicators that analyze volume and volume-related price action.
+Ported from MT5 .mq5 indicators using transpiler tool.
 """
 
 from .bollinger_width import BollingerWidth

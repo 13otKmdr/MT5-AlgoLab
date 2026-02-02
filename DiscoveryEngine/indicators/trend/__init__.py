@@ -1,77 +1,58 @@
 """
-Trend Indicators Module
-
-This module contains trend indicators ported from MT5 to Python during Wave 1.
-Trend indicators are used for trend identification, baseline filtering, and
-market direction analysis.
-
-Indicators:
-    - ALMA: Arnaud Legoux Moving Average
-    - HMA: Hull Moving Average (fully implemented)
-    - JMA: Jurik Moving Average
-    - Supertrend: Trend-following indicator with ATR bands
-    - T3_MA: Tillson T3 Moving Average
-    - McGinley: McGinley Dynamic Average
-    - EDSMA: End Point Moving Average
-    - LSMA: Least Squares Moving Average
-    - VAMA: Volatility Adaptive Moving Average
-    - Vidya: Variable Index Dynamic Average
-    - TMA: Triangular Moving Average
-    - And 15 more specialized trend indicators
+Trend Indicators
+Ported from MT5 .mq5 indicators using transpiler tool.
 """
 
 from .ALMA import ALMA
-from .alma_1_1 import alma_1_1
-from .Camarilla_Channel import Camarilla_Channel
-from .Cronex_TDeMarker_Z_Cross import Cronex_TDeMarker_Z_Cross
-from .CustomATR import CustomATR
-from .DeMark_Channel import DeMark_Channel
+from .Camarilla_Channel import CAMARILLA_CHANNELS
+from .Cronex_TDeMarker_Z_Cross import CRONEX_TDEMARKER_Z_CROSS
+from .CustomATR import CUSTOMATR
+from .DeMark_Channel import DEMARK_CHANNEL
 from .EDSMA import EDSMA
 from .HMA import HMA
-from .Hull_average_2 import Hull_average_2
+from .Hull_average_2 import HULL
 from .JMA import JMA
 from .LSMA import LSMA
-from .MarketProfile import MarketProfile
-from .McGinley import McGinley
-from .McGinley_Dynamic import McGinley_Dynamic
-from .McGinley_dynamic_average__official_ import McGinley_dynamic_average__official_
-from .MurreyMath_Channel import MurreyMath_Channel
-from .Super_smoother import Super_smoother
-from .supertrend import SUPERTREND
+from .MarketProfile import MARKETPROFILE
+from .McGinley import MCGINLEY
+from .McGinley_Dynamic import MCGINLEY_DYNAMIC
+# Skipped: filename has invalid characters
+from .MurreyMath_Channel import MURREY_MATH_CHANNELS
+from .Super_smoother import SUPER_SMOOTHER
 from .T3_MA import T3_MA
 from .TMA import TMA
-from .TrendMagic import TrendMagic
-from .TriMAgen import TriMAgen
-from .twopolesupersmootherfilter import twopolesupersmootherfilter
+from .TrendMagic import TRENDMAGIC
+from .TriMAgen import TRIMAGEN
 from .VAMA import VAMA
-from .Vidya import Vidya
-from .WaveTrend import WaveTrend
+from .Vidya import VIDYA
+from .WaveTrend import WAVETREND
+from .alma_1_1 import ALMA
+from .supertrend import SUPERTREND
+from .twopolesupersmootherfilter import TWOPOLESUPERSMOOTHERFILTER
 
 __all__ = [
     'ALMA',
-    'alma_1_1',
-    'Camarilla_Channel',
-    'Cronex_TDeMarker_Z_Cross',
-    'CustomATR',
-    'DeMark_Channel',
+    'CAMARILLA_CHANNELS',
+    'CRONEX_TDEMARKER_Z_CROSS',
+    'CUSTOMATR',
+    'DEMARK_CHANNEL',
     'EDSMA',
     'HMA',
-    'Hull_average_2',
+    'HULL',
     'JMA',
     'LSMA',
-    'MarketProfile',
-    'McGinley',
-    'McGinley_Dynamic',
-    'McGinley_dynamic_average__official_',
-    'MurreyMath_Channel',
-    'Super_smoother',
+    'MARKETPROFILE',
+    'MCGINLEY',
+    'MCGINLEY_DYNAMIC',
+    'MURREY_MATH_CHANNELS',
     'SUPERTREND',
+    'SUPER_SMOOTHER',
     'T3_MA',
     'TMA',
-    'TrendMagic',
-    'TriMAgen',
-    'twopolesupersmootherfilter',
+    'TRENDMAGIC',
+    'TRIMAGEN',
+    'TWOPOLESUPERSMOOTHERFILTER',
     'VAMA',
-    'Vidya',
-    'WaveTrend',
+    'VIDYA',
+    'WAVETREND',
 ]

@@ -8,22 +8,22 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from DiscoveryEngine.indicators.momentum import (
-    AnchoredMomentum,
-    Fibonacci_Channel,
-    Price_Momentum_Oscillator,
-    Squeeze_Momentum_Indicator,
-    Polychromatic_momentum___extended,
-    RecursiveMA,
-    Schaff_trend_cycle___nlma,
-    Schaff_trend_Jurik_volty_adaptive_RSX,
-    TTF,
-    Trendilo,
-    TrendLord,
-    Twiggs_Money_Flow,
-    Volatility_quality,
-    Vortex,
-    ZeroLagEMA,
-    Zero_lag_MA,
+    ANCHOREDMOMENTUM,
+    FIBONACCI_DAILY_CHANNELS,
+    PRICE_MOMENTUM_OSCILLATOR,
+    SQUEEZE_MOMENTUM_INDICATOR,
+    POLYCHROMATIC_MOMENTUM___EXTENDED,
+    RECURSIVE_MA,
+    SCHAFF_TREND_CYCLE_NLMA,
+    SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX,
+    TREND_TRIGGER_FACTOR,
+    TRENDILO,
+    TRENDLORD,
+    TWIGGS_MONEY_FLOW,
+    VOLATILITY_QUALITY,
+    VORTEX,
+    ZERO_LAG_EMA,
+    ZERO_LAG_MA,
 )
 
 
@@ -44,12 +44,12 @@ class TestMomentumIndicatorsEdgeCases:
     def test_nan_handling_all_indicators(self, sample_data):
         """Test that all indicators handle NaN values gracefully"""
         indicators = [
-            AnchoredMomentum(), Fibonacci_Channel(), Price_Momentum_Oscillator(),
-            Squeeze_Momentum_Indicator(), Polychromatic_momentum___extended(),
-            RecursiveMA(), Schaff_trend_cycle___nlma(),
-            Schaff_trend_Jurik_volty_adaptive_RSX(), TTF(), Trendilo(),
-            TrendLord(), Twiggs_Money_Flow(), Volatility_quality(),
-            Vortex(), ZeroLagEMA(), Zero_lag_MA()
+            ANCHOREDMOMENTUM(), FIBONACCI_DAILY_CHANNELS(), PRICE_MOMENTUM_OSCILLATOR(),
+            SQUEEZE_MOMENTUM_INDICATOR(), POLYCHROMATIC_MOMENTUM___EXTENDED(),
+            RECURSIVE_MA(), SCHAFF_TREND_CYCLE_NLMA(),
+            SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX(), TREND_TRIGGER_FACTOR(), TRENDILO(),
+            TRENDLORD(), TWIGGS_MONEY_FLOW(), VOLATILITY_QUALITY(),
+            VORTEX(), ZERO_LAG_EMA(), ZERO_LAG_MA()
         ]
 
         for ind in indicators:
@@ -72,12 +72,12 @@ class TestMomentumIndicatorsEdgeCases:
     def test_empty_arrays_all_indicators(self, sample_data):
         """Test that all indicators handle empty arrays gracefully"""
         indicators = [
-            AnchoredMomentum(), Fibonacci_Channel(), Price_Momentum_Oscillator(),
-            Squeeze_Momentum_Indicator(), Polychromatic_momentum___extended(),
-            RecursiveMA(), Schaff_trend_cycle___nlma(),
-            Schaff_trend_Jurik_volty_adaptive_RSX(), TTF(), Trendilo(),
-            TrendLord(), Twiggs_Money_Flow(), Volatility_quality(),
-            Vortex(), ZeroLagEMA(), Zero_lag_MA()
+            ANCHOREDMOMENTUM(), FIBONACCI_DAILY_CHANNELS(), PRICE_MOMENTUM_OSCILLATOR(),
+            SQUEEZE_MOMENTUM_INDICATOR(), POLYCHROMATIC_MOMENTUM___EXTENDED(),
+            RECURSIVE_MA(), SCHAFF_TREND_CYCLE_NLMA(),
+            SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX(), TREND_TRIGGER_FACTOR(), TRENDILO(),
+            TRENDLORD(), TWIGGS_MONEY_FLOW(), VOLATILITY_QUALITY(),
+            VORTEX(), ZERO_LAG_EMA(), ZERO_LAG_MA()
         ]
 
         for ind in indicators:
@@ -94,12 +94,12 @@ class TestMomentumIndicatorsEdgeCases:
     def test_single_value_arrays(self, sample_data):
         """Test indicators with single-value arrays"""
         indicators = [
-            AnchoredMomentum(), Fibonacci_Channel(), Price_Momentum_Oscillator(),
-            Squeeze_Momentum_Indicator(), Polychromatic_momentum___extended(),
-            RecursiveMA(), Schaff_trend_cycle___nlma(),
-            Schaff_trend_Jurik_volty_adaptive_RSX(), TTF(), Trendilo(),
-            TrendLord(), Twiggs_Money_Flow(), Volatility_quality(),
-            Vortex(), ZeroLagEMA(), Zero_lag_MA()
+            ANCHOREDMOMENTUM(), FIBONACCI_DAILY_CHANNELS(), PRICE_MOMENTUM_OSCILLATOR(),
+            SQUEEZE_MOMENTUM_INDICATOR(), POLYCHROMATIC_MOMENTUM___EXTENDED(),
+            RECURSIVE_MA(), SCHAFF_TREND_CYCLE_NLMA(),
+            SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX(), TREND_TRIGGER_FACTOR(), TRENDILO(),
+            TRENDLORD(), TWIGGS_MONEY_FLOW(), VOLATILITY_QUALITY(),
+            VORTEX(), ZERO_LAG_EMA(), ZERO_LAG_MA()
         ]
 
         for ind in indicators:
@@ -116,12 +116,12 @@ class TestMomentumIndicatorsEdgeCases:
     def test_small_arrays(self, sample_data):
         """Test indicators with small arrays (< typical period)"""
         indicators = [
-            AnchoredMomentum(), Fibonacci_Channel(), Price_Momentum_Oscillator(),
-            Squeeze_Momentum_Indicator(), Polychromatic_momentum___extended(),
-            RecursiveMA(), Schaff_trend_cycle___nlma(),
-            Schaff_trend_Jurik_volty_adaptive_RSX(), TTF(), Trendilo(),
-            TrendLord(), Twiggs_Money_Flow(), Volatility_quality(),
-            Vortex(), ZeroLagEMA(), Zero_lag_MA()
+            ANCHOREDMOMENTUM(), FIBONACCI_DAILY_CHANNELS(), PRICE_MOMENTUM_OSCILLATOR(),
+            SQUEEZE_MOMENTUM_INDICATOR(), POLYCHROMATIC_MOMENTUM___EXTENDED(),
+            RECURSIVE_MA(), SCHAFF_TREND_CYCLE_NLMA(),
+            SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX(), TREND_TRIGGER_FACTOR(), TRENDILO(),
+            TRENDLORD(), TWIGGS_MONEY_FLOW(), VOLATILITY_QUALITY(),
+            VORTEX(), ZERO_LAG_EMA(), ZERO_LAG_MA()
         ]
 
         small_open = np.array([1.0, 2.0, 3.0])
@@ -142,8 +142,8 @@ class TestMomentumIndicatorsParameterVariations:
     """Test parameter variations across momentum indicators"""
 
     def test_anchored_momentum_periods(self):
-        """Test AnchoredMomentum with different period parameters"""
-        ind = AnchoredMomentum()
+        """Test ANCHOREDMOMENTUM with different period parameters"""
+        ind = ANCHOREDMOMENTUM()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -158,8 +158,8 @@ class TestMomentumIndicatorsParameterVariations:
             assert not np.all(np.isnan(result))
 
     def test_price_momentum_oscillator_periods(self):
-        """Test Price_Momentum_Oscillator with different periods"""
-        ind = Price_Momentum_Oscillator()
+        """Test PRICE_MOMENTUM_OSCILLATOR with different periods"""
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         open_p = np.linspace(100, 120, 40)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -174,8 +174,8 @@ class TestMomentumIndicatorsParameterVariations:
         assert result2.shape == close.shape
 
     def test_squeeze_momentum_bollinger_params(self):
-        """Test Squeeze_Momentum_Indicator with Bollinger Band parameters"""
-        ind = Squeeze_Momentum_Indicator()
+        """Test SQUEEZE_MOMENTUM_INDICATOR with Bollinger Band parameters"""
+        ind = SQUEEZE_MOMENTUM_INDICATOR()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 1.0
         low = open_p - 1.0
@@ -189,8 +189,8 @@ class TestMomentumIndicatorsParameterVariations:
             assert result.shape == close.shape
 
     def test_zero_lag_ema_periods(self):
-        """Test ZeroLagEMA with different periods"""
-        ind = ZeroLagEMA()
+        """Test ZERO_LAG_EMA with different periods"""
+        ind = ZERO_LAG_EMA()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -203,8 +203,8 @@ class TestMomentumIndicatorsParameterVariations:
             assert result.shape == close.shape
 
     def test_vortex_periods(self):
-        """Test Vortex indicator with different periods"""
-        ind = Vortex()
+        """Test VORTEX indicator with different periods"""
+        ind = VORTEX()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 1.0
         low = open_p - 1.0
@@ -222,7 +222,7 @@ class TestMomentumIndicatorsDataTypes:
 
     def test_float32_arrays(self):
         """Test indicators with float32 arrays"""
-        ind = Price_Momentum_Oscillator()
+        ind = PRICE_MOMENTUM_OSCILLATOR()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0], dtype=np.float32)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -234,7 +234,7 @@ class TestMomentumIndicatorsDataTypes:
 
     def test_float64_arrays(self):
         """Test indicators with float64 arrays"""
-        ind = Vortex()
+        ind = VORTEX()
         open_p = np.array([1.0, 2.0, 3.0, 4.0, 5.0], dtype=np.float64)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -246,7 +246,7 @@ class TestMomentumIndicatorsDataTypes:
 
     def test_integer_arrays(self):
         """Test indicators with integer arrays (should work)"""
-        ind = Zero_lag_MA()
+        ind = ZERO_LAG_MA()
         open_p = np.array([1, 2, 3, 4, 5], dtype=int)
         high = open_p + 1
         low = open_p - 1
@@ -262,7 +262,7 @@ class TestMomentumIndicatorsInvariants:
 
     def test_determinism(self):
         """Test that indicators produce deterministic output"""
-        ind = Squeeze_Momentum_Indicator()
+        ind = SQUEEZE_MOMENTUM_INDICATOR()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -277,7 +277,7 @@ class TestMomentumIndicatorsInvariants:
 
     def test_input_non_modification(self):
         """Test that indicators don't modify input arrays"""
-        ind = TrendLord()
+        ind = TRENDLORD()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -312,11 +312,11 @@ class TestMomentumIndicatorsTrendingMarkets:
         volume = np.ones(30) * 1000
 
         indicators = [
-            Price_Momentum_Oscillator(),
-            ZeroLagEMA(),
-            Vortex(),
-            TrendLord(),
-            Trendilo()
+            PRICE_MOMENTUM_OSCILLATOR(),
+            ZERO_LAG_EMA(),
+            VORTEX(),
+            TRENDLORD(),
+            TRENDILO()
         ]
 
         for ind in indicators:
@@ -334,11 +334,11 @@ class TestMomentumIndicatorsTrendingMarkets:
         volume = np.ones(30) * 1000
 
         indicators = [
-            Price_Momentum_Oscillator(),
-            ZeroLagEMA(),
-            Vortex(),
-            TrendLord(),
-            Trendilo()
+            PRICE_MOMENTUM_OSCILLATOR(),
+            ZERO_LAG_EMA(),
+            VORTEX(),
+            TRENDLORD(),
+            TRENDILO()
         ]
 
         for ind in indicators:
@@ -355,9 +355,9 @@ class TestMomentumIndicatorsTrendingMarkets:
         volume = np.ones(30) * 1000
 
         indicators = [
-            Squeeze_Momentum_Indicator(),
-            Volatility_quality(),
-            Twiggs_Money_Flow()
+            SQUEEZE_MOMENTUM_INDICATOR(),
+            VOLATILITY_QUALITY(),
+            TWIGGS_MONEY_FLOW()
         ]
 
         for ind in indicators:
@@ -370,8 +370,8 @@ class TestMomentumIndicatorsVolumeUsage:
     """Test indicators that use volume data"""
 
     def test_twiggs_money_flow_with_volume(self):
-        """Test Twiggs_Money_Flow with varying volume"""
-        ind = Twiggs_Money_Flow()
+        """Test TWIGGS_MONEY_FLOW with varying volume"""
+        ind = TWIGGS_MONEY_FLOW()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -389,7 +389,7 @@ class TestMomentumIndicatorsVolumeUsage:
 
     def test_volume_with_zeros(self):
         """Test indicators with zero volume values"""
-        ind = Twiggs_Money_Flow()
+        ind = TWIGGS_MONEY_FLOW()
         open_p = np.linspace(100, 110, 30)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -409,8 +409,8 @@ class TestMomentumIndicatorsSpecific:
     """Tests specific to individual momentum indicators"""
 
     def test_vortex_calculation(self):
-        """Test Vortex indicator specific calculation"""
-        ind = Vortex()
+        """Test VORTEX indicator specific calculation"""
+        ind = VORTEX()
         open_p = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0])
         high = open_p + 1.0
         low = open_p - 1.0
@@ -429,8 +429,8 @@ class TestMomentumIndicatorsSpecific:
         assert not np.isnan(result[-1])
 
     def test_recursive_ma_smoothing(self):
-        """Test RecursiveMA smoothing effect"""
-        ind = RecursiveMA()
+        """Test RECURSIVE_MA smoothing effect"""
+        ind = RECURSIVE_MA()
         noisy_close = np.linspace(100, 110, 30) + np.random.randn(30) * 0.5
         open_p = noisy_close
         high = noisy_close + 0.5
@@ -445,7 +445,7 @@ class TestMomentumIndicatorsSpecific:
 
     def test_schaff_trend_cycle_range(self):
         """Test Schaff Trend Cycle stays in expected range"""
-        ind = Schaff_trend_cycle___nlma()
+        ind = SCHAFF_TREND_CYCLE_NLMA()
         open_p = np.linspace(100, 120, 50)
         high = open_p + 0.5
         low = open_p - 0.5
@@ -460,7 +460,7 @@ class TestMomentumIndicatorsSpecific:
 
     def test_fibonacci_channel_levels(self):
         """Test Fibonacci Channel calculates support/resistance"""
-        ind = Fibonacci_Channel()
+        ind = FIBONACCI_DAILY_CHANNELS()
         open_p = np.linspace(100, 120, 40)
         high = open_p + 1.0
         low = open_p - 1.0

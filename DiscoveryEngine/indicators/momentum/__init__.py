@@ -1,43 +1,40 @@
 """
-Momentum Indicators (Wave 2)
+Momentum Indicators
 Ported from MT5 .mq5 indicators using transpiler tool.
-
-Note on RSI: RSI is NOT included as a trigger/exit indicator per
-directives/DO_NOT_USE_RSI.md - it generates zero-trade strategies.
 """
 
-from .anchoredmomentum import AnchoredMomentum
-from .fibonacci_channel import Fibonacci_Channel
-from .price_momentum_oscillator import Price_Momentum_Oscillator
-from .squeeze_momentum_indicator import Squeeze_Momentum_Indicator
-from .polychromatic_momentum___extended import Polychromatic_momentum___extended
-from .recursivema import RecursiveMA
-from .schaff_trend_cycle___nlma import Schaff_trend_cycle___nlma
-from .schaff_trend_jurik_volty_adaptive_rsx import Schaff_trend_Jurik_volty_adaptive_RSX
-from .ttf import TTF
-from .trendilo import Trendilo
-from .trendlord import TrendLord
-from .twiggs_money_flow import Twiggs_Money_Flow
-from .volatility_quality import Volatility_quality
-from .vortex import Vortex
-from .zerolagema import ZeroLagEMA
-from .zero_lag_ma import Zero_lag_MA
+from .anchoredmomentum import ANCHOREDMOMENTUM
+from .fibonacci_channel import FIBONACCI_DAILY_CHANNELS
+from .polychromatic_momentum___extended import POLYCHROMATIC_MOMENTUM___EXTENDED
+from .price_momentum_oscillator import PRICE_MOMENTUM_OSCILLATOR
+from .recursivema import RECURSIVE_MA
+from .schaff_trend_cycle___nlma import SCHAFF_TREND_CYCLE_NLMA
+from .schaff_trend_jurik_volty_adaptive_rsx import SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX
+from .squeeze_momentum_indicator import SQUEEZE_MOMENTUM_INDICATOR
+from .trendilo import TRENDILO
+from .trendlord import TRENDLORD
+from .ttf import TREND_TRIGGER_FACTOR
+from .twiggs_money_flow import TWIGGS_MONEY_FLOW
+from .volatility_quality import VOLATILITY_QUALITY
+from .vortex import VORTEX
+from .zero_lag_ma import ZERO_LAG_MA
+from .zerolagema import ZERO_LAG_EMA
 
 __all__ = [
-    'AnchoredMomentum',
-    'Fibonacci_Channel',
-    'Price_Momentum_Oscillator',
-    'Squeeze_Momentum_Indicator',
-    'Polychromatic_momentum___extended',
-    'RecursiveMA',
-    'Schaff_trend_cycle___nlma',
-    'Schaff_trend_Jurik_volty_adaptive_RSX',
-    'TTF',
-    'Trendilo',
-    'TrendLord',
-    'Twiggs_Money_Flow',
-    'Volatility_quality',
-    'Vortex',
-    'ZeroLagEMA',
-    'Zero_lag_MA',
+    'ANCHOREDMOMENTUM',
+    'FIBONACCI_DAILY_CHANNELS',
+    'POLYCHROMATIC_MOMENTUM___EXTENDED',
+    'PRICE_MOMENTUM_OSCILLATOR',
+    'RECURSIVE_MA',
+    'SCHAFF_TREND_CYCLE_NLMA',
+    'SCHAFF_TREND_JURIK_VOLTY_ADAPTIVE_RSX',
+    'SQUEEZE_MOMENTUM_INDICATOR',
+    'TRENDILO',
+    'TRENDLORD',
+    'TREND_TRIGGER_FACTOR',
+    'TWIGGS_MONEY_FLOW',
+    'VOLATILITY_QUALITY',
+    'VORTEX',
+    'ZERO_LAG_MA',
+    'ZERO_LAG_EMA',
 ]

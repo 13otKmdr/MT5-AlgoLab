@@ -8,7 +8,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from DiscoveryEngine.indicators.trend.HMA import HMA
-from DiscoveryEngine.indicators.trend.supertrend import supertrend
+from DiscoveryEngine.indicators.trend.supertrend import SUPERTREND
 from DiscoveryEngine.indicators.trend.JMA import JMA
 from DiscoveryEngine.indicators.trend.ALMA import ALMA
 from DiscoveryEngine.indicators.trend.EDSMA import EDSMA
@@ -143,27 +143,27 @@ class TestSupertrend:
 
     def test_supertrend_initialization(self):
         """Test Supertrend indicator initialization."""
-        st = supertrend()
+        st = SUPERTREND()
         assert st.name == 'SUPERTREND'
         assert st.type == 'baseline'
 
     def test_supertrend_calculate_shape(self, sample_data):
         """Test Supertrend returns correct shape."""
-        st = supertrend()
+        st = SUPERTREND()
         result = st.calculate(**sample_data)
 
         assert result.shape == sample_data['close'].shape
 
     def test_supertrend_custom_parameters(self, sample_data):
         """Test Supertrend with custom parameters."""
-        st = supertrend()
+        st = SUPERTREND()
         result = st.calculate(**sample_data, Periode=14, Multiplier=2.5)
 
         assert result.shape == sample_data['close'].shape
 
     def test_supertrend_empty_input(self):
         """Test Supertrend with empty input."""
-        st = supertrend()
+        st = SUPERTREND()
         empty_data = {
             'open_p': np.array([]),
             'high': np.array([]),

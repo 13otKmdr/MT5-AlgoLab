@@ -11,7 +11,7 @@ import pytest
 import numpy as np
 
 from DiscoveryEngine.indicators.trend.HMA import HMA
-from DiscoveryEngine.indicators.trend.supertrend import supertrend
+from DiscoveryEngine.indicators.trend.supertrend import SUPERTREND
 from DiscoveryEngine.indicators.trend.JMA import JMA
 from DiscoveryEngine.indicators.trend.ALMA import ALMA
 from DiscoveryEngine.indicators.trend.EDSMA import EDSMA
@@ -139,7 +139,7 @@ class TestParameterVariations:
 
     def test_supertrend_multiplier_variations(self, sample_data):
         """Test Supertrend with different multipliers."""
-        st = supertrend()
+        st = SUPERTREND()
 
         multipliers = [1.0, 2.0, 3.0, 4.0, 5.0]
         for mult in multipliers:
@@ -184,7 +184,7 @@ class TestIndicatorProperties:
         """Test all indicators have correct names."""
         indicators = [
             (HMA, 'HMA'),
-            (supertrend, 'SUPERTREND'),
+            (SUPERTREND, 'SUPERTREND'),
             (JMA, 'JMA'),
             (ALMA, 'ALMA'),
             (EDSMA, 'EDSMA'),
@@ -205,7 +205,7 @@ class TestIndicatorProperties:
     def test_all_indicator_types(self):
         """Test all indicators have correct type."""
         indicators = [
-            HMA(), supertrend(), JMA(), ALMA(), EDSMA(), LSMA(),
+            HMA(), SUPERTREND(), JMA(), ALMA(), EDSMA(), LSMA(),
             T3_MA(), MCGINLEY(), VAMA(), VIDYA(), TRENDMAGIC(), WAVETREND()
         ]
 
@@ -244,7 +244,7 @@ class TestDataTypes:
         """Test all indicators with float32 arrays."""
         float32_data = {k: v.astype(np.float32) for k, v in sample_data.items()}
 
-        indicators = [HMA(), supertrend(), JMA(), ALMA()]
+        indicators = [HMA(), SUPERTREND(), JMA(), ALMA()]
         for indicator in indicators:
             result = indicator.calculate(**float32_data)
             assert result.shape == sample_data['close'].shape
@@ -275,7 +275,7 @@ class TestSmallData:
             'volume': np.array([1000])
         }
 
-        indicators = [HMA(), supertrend(), JMA(), ALMA(), EDSMA(), LSMA()]
+        indicators = [HMA(), SUPERTREND(), JMA(), ALMA(), EDSMA(), LSMA()]
         for indicator in indicators:
             result = indicator.calculate(**data)
             assert len(result) == 1
@@ -290,7 +290,7 @@ class TestSmallData:
             'volume': np.array([1000, 1100])
         }
 
-        indicators = [HMA(), supertrend(), JMA(), ALMA()]
+        indicators = [HMA(), SUPERTREND(), JMA(), ALMA()]
         for indicator in indicators:
             result = indicator.calculate(**data)
             assert len(result) == 2

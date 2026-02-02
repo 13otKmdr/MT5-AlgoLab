@@ -1,27 +1,18 @@
 """
-Volatility indicators for DiscoveryEngine.
-
-This module contains ported MT5 volatility indicators including:
-- ATR (Average True Range)
-- Keltner Channel
-- Donchian Channel
-- ATR Kijun-Sen
-- And other volatility-based indicators
-
-Volatility indicators measure the rate and magnitude of price changes,
-helping traders identify market conditions and potential breakouts.
+Volatility Indicators
+Ported from MT5 .mq5 indicators using transpiler tool.
 """
 
 from .atr import ATR
 from .atr_kijun import ATRKijunSen
-from .keltner_channel import KeltnerChannel
-from .donchian_channel import DonchianChannel
 from .bollinger_bands import BollingerBands
+from .donchian_channel import DonchianChannel
+from .keltner_channel import KeltnerChannel
 
 __all__ = [
     'ATR',
     'ATRKijunSen',
-    'KeltnerChannel',
-    'DonchianChannel',
     'BollingerBands',
+    'DonchianChannel',
+    'KeltnerChannel',
 ]
