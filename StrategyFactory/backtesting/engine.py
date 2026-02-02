@@ -16,10 +16,12 @@ from bridge.mt5_client import MT5Client
 try:
     from .position import Position
     from .metrics import PerformanceMetrics
+    from .slippage_models import SlippageModel, create_slippage_model
 except ImportError:
     # Use full path if relative import fails (e.g. when running from execution/)
     from StrategyFactory.backtesting.position import Position
     from StrategyFactory.backtesting.metrics import PerformanceMetrics
+    from StrategyFactory.backtesting.slippage_models import SlippageModel, create_slippage_model
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -29,7 +31,8 @@ class BacktestEngine:
     """Backtesting engine for strategy evaluation"""
     
     def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
-                 trail_mult: float = 1.0, use_trailing: bool = True):
+                 trail_mult: float = 1.0, use_trailing: bool = True,
+                 slippage_model: Optional[SlippageModel] = None):
         """
         Initialize backtesting engine
 
@@ -39,12 +42,15 @@ class BacktestEngine:
             lot_size: Position size in lots
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
+            slippage_model: Optional slippage model for realistic trade execution simulation
+                           (default None for no slippage)
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
         self.lot_size = lot_size
         self.trail_mult = trail_mult
         self.use_trailing = use_trailing
+        self.slippage_model = slippage_model
 
         self.positions = []
         self.current_position = None
@@ -55,6 +61,12 @@ class BacktestEngine:
             logger.info(f"News filter enabled: {strategy.news_hours_before}h before, "
                        f"{strategy.news_hours_after}h after, "
                        f"impacts: {strategy.news_impact_filter}")
+
+        # Log slippage model
+        if self.slippage_model is not None:
+            logger.info(f"Slippage model enabled: {self.slippage_model}")
+        else:
+            logger.info("Slippage model disabled (no slippage applied)")
         
     def run(self, price_data: pd.DataFrame, 
             start_index: int = 0,
