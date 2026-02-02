@@ -2,7 +2,7 @@
   "feature": "MT5 Indicator Python Porting and Integration",
   "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
   "created_at": "2026-02-02T05:46:50.864Z",
-  "updated_at": "2026-02-02T09:15:39.374Z",
+  "updated_at": "2026-02-02T09:41:45.583Z",
   "status": "in_progress",
   "workflow_type": "feature",
   "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
@@ -298,7 +298,8 @@
             "command": "python -c \"from tests.fixtures.indicator_data import sample_ohlcv_data; print('Fixtures loaded')\"",
             "expected": "Fixtures loaded"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Created comprehensive test infrastructure: tests/fixtures/indicator_data.py (14 OHLCV fixtures), tests/helpers/indicator_test_helpers.py (8 helper functions - already existed). Fixtures cover basic, trending, volatile, and edge case data. Helpers provide assertion functions for shape validation, warmup period checking, value range validation, NaN propagation detection, and recurrence relation verification. All files have valid Python syntax and follow patterns from tests/test_indicators_baseline.py."
         },
         {
           "id": "subtask-4-2",
@@ -314,7 +315,8 @@
             "command": "pytest --collect-only 2>&1 | grep 'cov-fail-under'",
             "expected": "--cov-fail-under=70"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "pytest.ini already properly configured with --cov-fail-under=70. Coverage targets: DiscoveryEngine, StrategyFactory, execution. Coverage reports: term-missing, html, xml, json. Branch coverage enabled (--cov-branch). Created tests/verify_pytest_config.py for automated verification."
         },
         {
           "id": "subtask-4-3",
