@@ -23,7 +23,9 @@ class PerformanceMetrics:
                 - news_filter_effectiveness: float
 
         Returns:
-            Dictionary of performance metrics
+            Dictionary of performance metrics including:
+                - total_spread_cost: Total spread costs across all trades
+                - avg_spread_cost: Average spread cost per trade
         """
         # Extract news filter metrics with defaults
         if news_filter_data:
@@ -49,6 +51,8 @@ class PerformanceMetrics:
                 "max_drawdown_pct": 0.0,
                 "sharpe_ratio": 0.0,
                 "profit_factor": 0.0,
+                "total_spread_cost": 0.0,
+                "avg_spread_cost": 0.0,
                 "entries_blocked_by_news": int(entries_blocked_by_news),
                 "news_events_encountered": int(news_events_encountered),
                 "news_filter_effectiveness": float(news_filter_effectiveness)
@@ -64,7 +68,13 @@ class PerformanceMetrics:
         total_pips = sum(p.pips for p in positions)
         avg_pips = total_pips / total_trades if total_trades > 0 else 0
         edge_score = win_rate * 2 - 1
-        
+
+        # Spread cost metrics
+        total_spread_cost = sum(
+            getattr(p, 'total_spread_cost', 0.0) for p in positions
+        )
+        avg_spread_cost = total_spread_cost / total_trades if total_trades > 0 else 0
+
         # Profit metrics
         total_profit = sum(p.profit for p in positions)
         gross_profit = sum(p.profit for p in positions if p.profit > 0)
@@ -122,6 +132,8 @@ class PerformanceMetrics:
             "consecutive_losses": int(consecutive_losses),
             "final_balance": float(equity_curve[-1]),
             "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100),
+            "total_spread_cost": float(total_spread_cost),
+            "avg_spread_cost": float(avg_spread_cost),
             "entries_blocked_by_news": int(entries_blocked_by_news),
             "news_events_encountered": int(news_events_encountered),
             "news_filter_effectiveness": float(news_filter_effectiveness)
