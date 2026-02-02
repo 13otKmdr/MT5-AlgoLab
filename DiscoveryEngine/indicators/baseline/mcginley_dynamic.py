@@ -20,7 +20,7 @@ class McGinleyDynamic(BaseIndicator):
         Parameters:
         - period: Lookback period for the base moving average (default: 12)
         - constant: The McGinley constant k, controls adaptation speed (default: 5.0)
-        - ma_method: Base MA method - 'sma', 'ema', 'sma', 'lwma', or 'generic' (default: 'ema')
+        - ma_method: Base MA method - 'sma', 'ema', 'smma', 'lwma', or 'generic' (default: 'ema')
         """
         # Handle edge case: empty input
         if len(close) == 0:
