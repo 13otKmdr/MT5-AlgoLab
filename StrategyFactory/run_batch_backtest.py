@@ -31,6 +31,7 @@ from strategies.dynamic_strategy import DynamicNNFXStrategy
 from backtesting.engine import BacktestEngine
 from backtesting.robustness import MonteCarloSimulator
 from backtesting.monte_carlo_advanced import AdvancedMonteCarlo
+from backtesting.slippage_models import create_slippage_model
 
 # Import generate_param_combinations directly from file to avoid namespace collision
 import importlib.util
@@ -50,6 +51,30 @@ logger.info(f"sys.path[0]: {sys.path[0]}")
 logger.info(f"StrategyFactory in sys.path: {any('StrategyFactory' in p for p in sys.path)}")
 for i, p in enumerate(sys.path[:5]):
     logger.info(f"  sys.path[{i}]: {p}")
+
+
+def create_slippage_model_from_config(strategy_config, default_slippage_config):
+    """Create slippage model from strategy config or default config.
+
+    Args:
+        strategy_config: Strategy configuration dict (may contain slippage section)
+        default_slippage_config: Default slippage config to use if strategy doesn't have one
+
+    Returns:
+        SlippageModel instance if enabled, None otherwise
+    """
+    # Get slippage config from strategy or use default
+    slippage_config = strategy_config.get('slippage', default_slippage_config)
+
+    # If no config available, return None (no slippage)
+    if not slippage_config:
+        return None
+
+    # Create slippage model if enabled
+    if slippage_config.get('enabled', False):
+        return create_slippage_model(slippage_config)
+    else:
+        return None
 
 
 def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000):
@@ -80,10 +105,29 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
     else:
         logger.warning(f"Exit options not found at {exit_options_path}, using default TRIX")
         exit_options = [{"name": "TRIX", "params": {"period": 7}, "signal_type": "cross_zero"}]
-        
+
     # Count total exit parameter combinations
     total_exit_combos = sum(len(generate_param_combinations(e)) for e in exit_options)
     logger.info(f"Loaded {len(exit_options)} exit indicators with {total_exit_combos} total parameter combinations")
+
+    # Load default slippage config (optional, can be overridden per strategy)
+    slippage_config_path = Path(__file__).parent / "config" / "slippage_config.json"
+    default_slippage_config = None
+    if slippage_config_path.exists():
+        with open(slippage_config_path, 'r') as f:
+            slippage_data = json.load(f)
+            # Get default model from config
+            default_model_name = slippage_data.get('default_model', 'fixed')
+            default_model = next((m for m in slippage_data['models'] if m['name'] == default_model_name), None)
+            if default_model:
+                default_slippage_config = {
+                    'enabled': False,  # Disabled by default for backward compatibility
+                    'model': default_model['name'],
+                    'params': default_model['params']
+                }
+                logger.info(f"Loaded default slippage config: {default_model['name']} model (disabled by default)")
+    else:
+        logger.info(f"No slippage config found at {slippage_config_path}, slippage disabled")
 
     # Results storage
     results = []
@@ -133,7 +177,8 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
 
                     try:
                         strategy = DynamicNNFXStrategy(current_strat)
-                        engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01)
+                        slippage_model = create_slippage_model_from_config(current_strat, default_slippage_config)
+                        engine = BacktestEngine(strategy=strategy, initial_balance=10000, lot_size=0.01, slippage_model=slippage_model)
                         bt_result = engine.run(is_data)
                         metrics = bt_result['metrics']
 
@@ -159,7 +204,8 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
             logger.info(f"  Validating on OS data...")
             try:
                 os_strategy = DynamicNNFXStrategy(best_is_result['config'])
-                os_engine = BacktestEngine(strategy=os_strategy, initial_balance=10000, lot_size=0.01)
+                os_slippage_model = create_slippage_model_from_config(best_is_result['config'], default_slippage_config)
+                os_engine = BacktestEngine(strategy=os_strategy, initial_balance=10000, lot_size=0.01, slippage_model=os_slippage_model)
                 os_result = os_engine.run(os_data)
                 os_metrics = os_result['metrics']
                 
@@ -168,10 +214,11 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                     continue
                 
                 logger.info(f"  PASSED OS Validation: {os_metrics['total_pips']:.1f} pips, WR: {os_metrics['win_rate']:.1%}")
-                
+
                 # 3. Enhanced Monte Carlo Stress Test on COMBINED results
                 full_strategy = DynamicNNFXStrategy(best_is_result['config'])
-                full_engine = BacktestEngine(strategy=full_strategy, initial_balance=10000, lot_size=0.01)
+                full_slippage_model = create_slippage_model_from_config(best_is_result['config'], default_slippage_config)
+                full_engine = BacktestEngine(strategy=full_strategy, initial_balance=10000, lot_size=0.01, slippage_model=full_slippage_model)
                 full_bt = full_engine.run(full_data)
                 full_metrics = full_bt['metrics']
 
@@ -230,6 +277,12 @@ def run_batch_backtest(candidates_file: str, output_file: str, bars: int = 5000)
                     'sharpe_ratio': full_metrics['sharpe_ratio'],
                     'os_pips': os_metrics['total_pips'],
                     'os_win_rate': os_metrics['win_rate'],
+                    # Slippage Metrics
+                    'slippage_enabled': full_slippage_model is not None,
+                    'slippage_model': type(full_slippage_model).__name__ if full_slippage_model else None,
+                    'total_slippage': full_metrics['total_slippage'],
+                    'avg_slippage_per_trade': full_metrics['avg_slippage_per_trade'],
+                    'slippage_impact_pct': full_metrics['slippage_impact_pct'],
                     # Enhanced Monte Carlo Metrics
                     'robustness_score': robustness_results['robustness_score'],
                     'robustness_recommendation': robustness_results['recommendation'],
