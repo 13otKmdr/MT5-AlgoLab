@@ -44,7 +44,7 @@ class IndicatorRegistry:
         """
         Recursively discover and load all indicator plugins.
 
-        Built-in indicators are loaded from DiscoveryEngine/indicators/{trigger,baseline,volume,trend,momentum,volatility}/
+        Built-in indicators are loaded from DiscoveryEngine/indicators/{trigger,baseline,volume,trend,momentum,volatility,pilot}/
         Custom indicators are loaded from ~/.mt5algolab/indicators/
 
         USER_INDICATORS_LOADED - Custom indicators from user directory are auto-discovered
@@ -61,7 +61,7 @@ class IndicatorRegistry:
         cls._ensure_user_dir()
 
         current_dir = Path(__file__).parent
-        categories = ['trigger', 'baseline', 'volume', 'trend', 'momentum', 'volatility']
+        categories = ['trigger', 'baseline', 'volume', 'trend', 'momentum', 'volatility', 'pilot']
         builtin_count = 0
 
         # Load built-in indicators
