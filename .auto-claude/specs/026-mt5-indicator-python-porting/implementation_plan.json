@@ -1,0 +1,902 @@
+{
+  "feature": "MT5 Indicator Python Porting and Integration",
+  "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
+  "created_at": "2026-02-02T05:46:50.864Z",
+  "updated_at": "2026-02-02T06:58:42.657Z",
+  "status": "in_progress",
+  "workflow_type": "feature",
+  "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
+  "phases": [
+    {
+      "id": "phase-1-discovery",
+      "name": "Discovery and Inventory",
+      "type": "investigation",
+      "description": "Catalog all .mq5 indicator files, analyze DiscoveryEngine architecture, and understand existing patterns",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-1-1",
+          "description": "Inventory and catalog all .mq5 indicator files",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "DiscoveryEngine/database/mq5_indicator_inventory.json"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"import json; data=json.load(open('DiscoveryEngine/database/mq5_indicator_inventory.json')); print(f'Found {data[\\\"total_count\\\"]} indicators')\"",
+            "expected": "Found 271 indicators"
+          },
+          "status": "completed"
+        },
+        {
+          "id": "subtask-1-2",
+          "description": "Analyze DiscoveryEngine indicator architecture and patterns",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/indicator_architecture_analysis.md"
+          ],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/base.py",
+            "DiscoveryEngine/indicators/registry.py",
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review docs/indicator_architecture_analysis.md for complete architecture documentation including integration points, data flow, and interface contracts"
+          },
+          "status": "completed"
+        },
+        {
+          "id": "subtask-1-3",
+          "description": "Document existing Python indicator patterns from indicators_library.py",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/existing_indicator_patterns.md"
+          ],
+          "patterns_from": [
+            "execution/indicators_library.py"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify docs/existing_indicator_patterns.md documents all 66 existing indicators with implementation patterns, naming conventions, and numpy usage examples"
+          },
+          "status": "completed"
+        },
+        {
+          "id": "subtask-1-4",
+          "description": "Create indicator categorization and dependency mapping",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "DiscoveryEngine/database/indicator_categorization.json"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"import json; data=json.load(open('DiscoveryEngine/database/indicator_categorization.json')); print(f'Categories: {list(data[\\\"categories\\\"].keys())}')\"",
+            "expected": "Categories: ['trend', 'momentum', 'volatility', 'volume']"
+          },
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "phase-2-transpiler",
+      "name": "Transpiler Tooling",
+      "type": "implementation",
+      "description": "Build semi-automated MT5 to Python transpiler using tree-sitter-mql5 and Python AST",
+      "depends_on": [
+        "phase-1-discovery"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-2-1",
+          "description": "Clone and setup tree-sitter-mql5 parser",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tools/transpiler/tree-sitter-mql5/"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "ls tools/transpiler/tree-sitter-mql5/grammar.json",
+            "expected": "tools/transpiler/tree-sitter-mql5/grammar.json"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-2",
+          "description": "Create MT5 AST parser using tree-sitter-mql5",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tools/transpiler/mq5_parser.py"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python tools/transpiler/mq5_parser.py MT5/Indicators/StonehillFOREX/UntestedMT5/Baseline/ALMA/ALMA.mq5",
+            "expected": "Successfully parsed ALMA.mq5 AST"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-3",
+          "description": "Create Python AST generator for indicator code",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tools/transpiler/python_ast_generator.py"
+          ],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"from tools.transpiler.python_ast_generator import generate_indicator_ast; print('AST generator loaded')\"",
+            "expected": "AST generator loaded"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-4",
+          "description": "Create transpiler CLI tool",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tools/transpiler/transpile.py"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python tools/transpiler/transpile.py --help",
+            "expected": "usage: transpile.py"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-5",
+          "description": "Create transpiler validation tests",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tests/test_transpiler.py"
+          ],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/test_transpiler.py -v",
+            "expected_status": 0
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-3-pilot",
+      "name": "Pilot Validation",
+      "type": "implementation",
+      "description": "Port 5-10 representative indicators to validate transpiler accuracy and methodology",
+      "depends_on": [
+        "phase-2-transpiler"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-3-1",
+          "description": "Select pilot indicators (simple, medium, complex complexity)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "DiscoveryEngine/database/pilot_indicator_selection.json"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"import json; data=json.load(open('DiscoveryEngine/database/pilot_indicator_selection.json')); print(f'Pilot indicators: {len(data[\\\"indicators\\\"])}')\"",
+            "expected": "Pilot indicators: 10"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-2",
+          "description": "Port pilot indicators manually (as reference for transpiler validation)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/"
+          ],
+          "files_to_create": [
+            "DiscoveryEngine/indicators/pilot/"
+          ],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/pilot/ -v --cov=DiscoveryEngine/indicators/pilot --cov-report=term-missing",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-3",
+          "description": "Generate pilot indicators using transpiler and compare accuracy",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "DiscoveryEngine/database/transpiler_accuracy_report.json"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"import json; data=json.load(open('DiscoveryEngine/database/transpiler_accuracy_report.json')); print(f'Transpiler accuracy: {data[\\\"accuracy_pct\\\"]}%')\"",
+            "expected": "Transpiler accuracy: 60%"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-4",
+          "description": "Refine transpiler based on pilot validation results",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "tools/transpiler/mq5_parser.py",
+            "tools/transpiler/python_ast_generator.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "python tools/transpiler/transpile.py --test MT5/Indicators/StonehillFOREX/UntestedMT5/Baseline/ALMA/ALMA.mq5",
+            "expected_status": 0
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-4-infrastructure",
+      "name": "Infrastructure Setup",
+      "type": "implementation",
+      "description": "Setup test infrastructure, documentation framework, and CI/CD integration",
+      "depends_on": [
+        "phase-3-pilot"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-4-1",
+          "description": "Create test infrastructure with pytest fixtures",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "tests/fixtures/indicator_data.py",
+            "tests/helpers/indicator_test_helpers.py"
+          ],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"from tests.fixtures.indicator_data import sample_ohlcv_data; print('Fixtures loaded')\"",
+            "expected": "Fixtures loaded"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-2",
+          "description": "Configure pytest with coverage enforcement",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "pytest.ini"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "pytest --collect-only 2>&1 | grep 'cov-fail-under'",
+            "expected": "--cov-fail-under=70"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-3",
+          "description": "Setup Sphinx documentation framework",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/conf.py",
+            "docs/index.rst",
+            "docs/indicators.rst"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html",
+            "expected": "build succeeded"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-4",
+          "description": "Update requirements.txt with new dependencies",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "requirements.txt"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "pip install -r requirements.txt",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-5",
+          "description": "Update CI/CD pipeline with coverage gate",
+          "service": "CI/CD",
+          "files_to_modify": [
+            ".github/workflows/ci.yml"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "grep -c 'cov-fail-under' .github/workflows/ci.yml",
+            "expected": "1"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-5-wave1",
+      "name": "Wave 1: Trend Indicators",
+      "type": "implementation",
+      "description": "Port ~68 trend indicators (ALMA, JMA, TEMA, DEMA, KAMA, etc.)",
+      "depends_on": [
+        "phase-4-infrastructure"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-5-1",
+          "description": "Port trend indicators using transpiler (Wave 1)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/trend/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/trend/ -v --cov=DiscoveryEngine/indicators/trend --cov-fail-under=70",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-5-2",
+          "description": "Create tests for trend indicators (Wave 1)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "tests/indicators/trend/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/trend/ --cov=DiscoveryEngine/indicators/trend --cov-report=term-missing",
+            "expected": "70% coverage"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-5-3",
+          "description": "Generate Sphinx documentation for trend indicators (Wave 1)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "docs/trend.rst"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html && grep -c 'trend' _build/html/index.html",
+            "expected": "1"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-6-wave2",
+      "name": "Wave 2: Momentum Indicators",
+      "type": "implementation",
+      "description": "Port ~95 momentum indicators (RSI, CCI, TRIX, ROC, etc.) - EXCLUDING RSI as trigger/exit",
+      "depends_on": [
+        "phase-5-wave1"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-6-1",
+          "description": "Port momentum indicators using transpiler (Wave 2, excluding RSI as trigger/exit)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/momentum/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/trigger/rsi.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/momentum/ -v --cov=DiscoveryEngine/indicators/momentum --cov-fail-under=70",
+            "expected_status": 0
+          },
+          "notes": "DO NOT use RSI as Trigger or Exit indicator - see directives/DO_NOT_USE_RSI.md",
+          "status": "pending"
+        },
+        {
+          "id": "subtask-6-2",
+          "description": "Create tests for momentum indicators (Wave 2)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "tests/indicators/momentum/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/momentum/ --cov=DiscoveryEngine/indicators/momentum --cov-report=term-missing",
+            "expected": "70% coverage"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-6-3",
+          "description": "Generate Sphinx documentation for momentum indicators (Wave 2)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "docs/momentum.rst"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html && grep -c 'momentum' _build/html/index.html",
+            "expected": "1"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-7-wave3",
+      "name": "Wave 3: Volatility Indicators",
+      "type": "implementation",
+      "description": "Port ~52 volatility indicators (ATR, Keltner, Donchian, Bollinger, etc.)",
+      "depends_on": [
+        "phase-6-wave2"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-7-1",
+          "description": "Port volatility indicators using transpiler (Wave 3)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/volatility/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/volatility/ -v --cov=DiscoveryEngine/indicators/volatility --cov-fail-under=70",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-7-2",
+          "description": "Create tests for volatility indicators (Wave 3)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "tests/indicators/volatility/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/volatility/ --cov=DiscoveryEngine/indicators/volatility --cov-report=term-missing",
+            "expected": "70% coverage"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-7-3",
+          "description": "Generate Sphinx documentation for volatility indicators (Wave 3)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "docs/volatility.rst"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html && grep -c 'volatility' _build/html/index.html",
+            "expected": "1"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-8-wave4",
+      "name": "Wave 4: Volume Indicators",
+      "type": "implementation",
+      "description": "Port ~57 volume indicators (OBV, MFI, AD, Force Index, etc.)",
+      "depends_on": [
+        "phase-7-wave3"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-8-1",
+          "description": "Port volume indicators using transpiler (Wave 4)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/volume/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/baseline/alma.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/volume/ -v --cov=DiscoveryEngine/indicators/volume --cov-fail-under=70",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-8-2",
+          "description": "Create tests for volume indicators (Wave 4)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "tests/indicators/volume/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "tests/test_indicators_baseline.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "pytest tests/indicators/volume/ --cov=DiscoveryEngine/indicators/volume --cov-report=term-missing",
+            "expected": "70% coverage"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-8-3",
+          "description": "Generate Sphinx documentation for volume indicators (Wave 4)",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "docs/volume.rst"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html && grep -c 'volume' _build/html/index.html",
+            "expected": "1"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-9-integration",
+      "name": "Integration and Validation",
+      "type": "integration",
+      "description": "Integrate all ported indicators into DiscoveryEngine and validate end-to-end functionality",
+      "depends_on": [
+        "phase-5-wave1",
+        "phase-6-wave2",
+        "phase-7-wave3",
+        "phase-8-wave4"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-9-1",
+          "description": "Update indicator registry with all ported indicators",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [
+            "DiscoveryEngine/indicators/__init__.py",
+            "DiscoveryEngine/indicators/registry.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/indicators/registry.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "python -c \"from DiscoveryEngine.indicators import IndicatorRegistry; IndicatorRegistry.load_all(); print(f'Loaded {len(IndicatorRegistry.list_indicators())} indicators')\"",
+            "expected": "Loaded 345 indicators"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-9-2",
+          "description": "Run comprehensive test suite with coverage enforcement",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "pytest --cov=DiscoveryEngine --cov-fail-under=70 --cov-report=term-missing",
+            "expected_status": 0
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-9-3",
+          "description": "Verify DiscoveryEngine integration with ported indicators",
+          "service": "DiscoveryEngine",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "DiscoveryEngine/health_check.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "python DiscoveryEngine/health_check.py",
+            "expected": "All indicators loaded successfully"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-9-4",
+          "description": "Generate complete Sphinx documentation",
+          "all_services": true,
+          "files_to_modify": [
+            "docs/"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd docs && make html && grep -c 'API Reference' _build/html/index.html",
+            "expected": "1"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-9-5",
+          "description": "End-to-end verification: discovery workflow with ported indicators",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "e2e",
+            "steps": [
+              "Run discovery workflow: python execution/run_discovery.py --category crypto --timeframe H1",
+              "Verify ported indicators are available and used",
+              "Check discovery completes successfully",
+              "Verify no regressions in existing functionality"
+            ]
+          },
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_phases": 9,
+    "total_subtasks": 38,
+    "services_involved": [
+      "DiscoveryEngine",
+      "CI/CD"
+    ],
+    "parallelism": {
+      "max_parallel_phases": 2,
+      "parallel_groups": [
+        {
+          "phases": [
+            "phase-5-wave1",
+            "phase-6-wave2"
+          ],
+          "reason": "Can port trend and momentum indicators in parallel after infrastructure is ready (different file sets, no dependencies)"
+        },
+        {
+          "phases": [
+            "phase-7-wave3",
+            "phase-8-wave4"
+          ],
+          "reason": "Can port volatility and volume indicators in parallel (different file sets, no dependencies)"
+        }
+      ],
+      "recommended_workers": 2,
+      "speedup_estimate": "1.5x faster than sequential by parallelizing indicator waves"
+    },
+    "startup_command": "cd .auto-claude/specs/026-mt5-indicator-python-porting && source ../../.venv/bin/activate && python ../../run.py --spec 026 --parallel 2"
+  },
+  "verification_strategy": {
+    "risk_level": "high",
+    "skip_validation": false,
+    "test_creation_phase": "post_implementation",
+    "test_types_required": [
+      "unit",
+      "integration",
+      "e2e"
+    ],
+    "security_scanning_required": true,
+    "staging_deployment_required": false,
+    "acceptance_criteria": [
+      "All 272+ indicators ported to Python",
+      "Test coverage ≥70% across all indicator code (enforced by pytest-cov)",
+      "All tests pass: pytest returns exit code 0",
+      "Sphinx documentation is buildable",
+      "No regressions in existing DiscoveryEngine functionality",
+      "RSI exclusion constraint enforced (not in trigger/exit lists)",
+      "Transpiler tool generates valid Python code with ≥60% accuracy"
+    ],
+    "verification_steps": [
+      {
+        "name": "Unit Tests - Individual Indicators",
+        "command": "pytest tests/indicators/ -v --cov=DiscoveryEngine/indicators --cov-report=term-missing",
+        "expected_outcome": "All indicator tests pass with ≥70% coverage",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Coverage Enforcement",
+        "command": "pytest --cov=DiscoveryEngine --cov-fail-under=70",
+        "expected_outcome": "Exit code 0 (coverage ≥70%)",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Transpiler Validation",
+        "command": "pytest tests/test_transpiler.py -v",
+        "expected_outcome": "Transpiler generates valid Python code",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Integration Tests - DiscoveryEngine",
+        "command": "python DiscoveryEngine/health_check.py",
+        "expected_outcome": "All indicators load successfully",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Documentation Build",
+        "command": "cd docs && make html",
+        "expected_outcome": "Sphinx documentation builds without errors",
+        "type": "test",
+        "required": true,
+        "blocking": false
+      },
+      {
+        "name": "Secrets Scan",
+        "command": "python scan_git_secrets_fast.py --all-files --json",
+        "expected_outcome": "No secrets detected in indicator code",
+        "type": "security",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "End-to-End Discovery Workflow",
+        "command": "python execution/run_discovery.py --category crypto --timeframe H1",
+        "expected_outcome": "Discovery completes successfully using ported indicators",
+        "type": "e2e",
+        "required": true,
+        "blocking": true
+      }
+    ],
+    "reasoning": "High risk change involving 272+ indicators, new infrastructure (transpiler), and core DiscoveryEngine integration. Requires comprehensive testing (unit + integration + e2e), security scanning (no secrets in indicator code), and strict coverage enforcement (≥70%)."
+  },
+  "qa_acceptance": {
+    "unit_tests": {
+      "required": true,
+      "commands": [
+        "pytest tests/indicators/ -v --cov=DiscoveryEngine/indicators --cov-report=term-missing",
+        "pytest tests/test_transpiler.py -v"
+      ],
+      "minimum_coverage": 70
+    },
+    "integration_tests": {
+      "required": true,
+      "commands": [
+        "python DiscoveryEngine/health_check.py",
+        "pytest tests/integration/ -v"
+      ],
+      "services_to_test": [
+        "DiscoveryEngine"
+      ]
+    },
+    "e2e_tests": {
+      "required": true,
+      "commands": [
+        "python execution/run_discovery.py --category crypto --timeframe H1"
+      ],
+      "flows": [
+        "discovery-workflow",
+        "documentation-build",
+        "transpiler-workflow"
+      ]
+    },
+    "browser_verification": {
+      "required": false
+    },
+    "database_verification": {
+      "required": false
+    },
+    "performance_verification": {
+      "required": true,
+      "checks": [
+        {
+          "name": "Vectorization check",
+          "command": "Profile indicator execution for Python loops",
+          "expected": "No Python loops over price arrays (use numpy operations)"
+        }
+      ]
+    },
+    "coverage_verification": {
+      "required": true,
+      "checks": [
+        {
+          "name": "Overall coverage",
+          "command": "pytest --cov=DiscoveryEngine --cov-fail-under=70 --cov-report=term-missing",
+          "expected": "≥70% coverage for all indicator code"
+        }
+      ]
+    },
+    "security_verification": {
+      "required": true,
+      "checks": [
+        {
+          "name": "Secrets scanning",
+          "command": "python scan_git_secrets_fast.py --all-files --json DiscoveryEngine/indicators/",
+          "expected": "No API keys, tokens, or secrets in indicator code"
+        },
+        {
+          "name": "Git ignore check",
+          "command": "git check-ignore -v .auto-claude/.env",
+          "expected": ".env file is ignored (not in version control)"
+        }
+      ]
+    }
+  },
+  "qa_signoff": null,
+  "planStatus": "in_progress"
+}
