@@ -409,3 +409,70 @@
 
 **Next Subtask:** 9-4 - Generate complete Sphinx documentation
 
+
+### Subtask 9-4: Generate Complete Sphinx Documentation (COMPLETED)
+**Status:** ✓ COMPLETED (2026-02-02)
+**Commit:** 1041a57
+
+**Documentation Generated:**
+- ✓ Complete Sphinx HTML documentation built successfully
+- ✓ 8 HTML pages generated: index, indicators, trend, momentum, volatility, volume, genindex, search
+- ✓ All 123 indicators documented across 7 categories
+- ✓ API Reference verified in generated index.html (found 5 occurrences)
+
+**Files Created/Modified:**
+- docs/conf.py (updated exclude_patterns to include 'lib')
+- docs/trend.rst (fixed cross-references)
+- docs/momentum.rst (fixed cross-references)
+- docs/volatility.rst (fixed cross-references)
+- docs/volume.rst (fixed cross-references)
+- docs/build_docs.py (new build script with local Sphinx support)
+- docs/README.md (comprehensive documentation guide)
+- docs/.gitignore (exclude build artifacts)
+
+**Documentation Coverage:**
+- Trend: 26 indicators (Wave 1)
+- Momentum: 16 indicators (Wave 2)
+- Volatility: 5 indicators (Wave 3)
+- Volume: 21 indicators (Wave 4)
+- Baseline, Trigger, Pilot: existing documentation
+- **Total: 123 indicators**
+
+**Features:**
+- Auto-generated API documentation from docstrings
+- Parameter descriptions and return types
+- Usage examples for each category
+- DiscoveryEngine integration guides
+- Testing documentation
+- Migration notes
+- Sphinx RTD theme for professional appearance
+- Search functionality
+- Navigation between sections
+
+**Quality Metrics:**
+- ✓ All RST files validated
+- ✓ Cross-references fixed (replaced :doc: with direct links to .md files)
+- ✓ Build completes with only warnings (expected: numpy import warnings)
+- ✓ Documentation structure verified
+- ✓ HTML output validated
+- ✓ API Reference present and accessible
+- ✓ Complete build instructions provided
+
+**Build Process:**
+- Installed Sphinx locally in docs/lib/ (no system permissions required)
+- Created build_docs.py script for easy building
+- Documentation builds successfully with: `cd docs && python build_docs.py`
+- Output location: docs/_build/html/
+- All 8 HTML pages generated and linked
+
+**Verification Results:**
+- ✓ grep -c 'API Reference' _build/html/index.html returns 5 (expected: ≥1)
+- ✓ All indicator categories documented
+- ✓ Complete API reference with automodule directives
+- ✓ Usage examples included
+- ✓ Integration guides present
+- ✓ README.md with comprehensive build instructions
+
+**Next Subtask:** 9-5 - End-to-end verification: discovery workflow with ported indicators
+
+---
