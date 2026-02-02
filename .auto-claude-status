@@ -3,14 +3,14 @@
   "spec": "007-slippage-modeling-in-backtests",
   "state": "building",
   "subtasks": {
-    "completed": 21,
+    "completed": 23,
     "total": 26,
-    "in_progress": 1,
+    "in_progress": 0,
     "failed": 0
   },
   "phase": {
     "current": "Documentation and Examples",
-    "id": null,
+    "id": "subtask-6-2",
     "total": 5
   },
   "workers": {
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 23,
+    "number": 24,
     "started_at": "2026-02-02T06:36:34.920418"
   },
-  "last_update": "2026-02-02T09:11:56.195298"
+  "last_update": "2026-02-02T09:30:00.000000"
 }
