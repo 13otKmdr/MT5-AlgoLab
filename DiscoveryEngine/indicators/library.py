@@ -14,6 +14,131 @@ class IndicatorLibrary:
         tr = np.maximum(tr1, np.maximum(tr2, tr3))
         return pd.Series(tr).rolling(period).mean().values
 
+    @staticmethod
+    def keltner_width(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 20) -> np.ndarray:
+        """Keltner Channel Width - Legacy wrapper"""
+        from ..volume.keltner_width import KeltnerWidth
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        volume = np.ones_like(close)
+
+        indicator = KeltnerWidth()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def donchian_width(high: np.ndarray, low: np.ndarray, period: int = 20) -> np.ndarray:
+        """Donchian Channel Width - Legacy wrapper"""
+        from ..volume.donchian_width import DonchianWidth
+
+        # Generate synthetic OHLCV data
+        close = (high + low) / 2
+        open_p = close
+        volume = np.ones_like(high)
+
+        indicator = DonchianWidth()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def bb_width(prices: np.ndarray, period: int = 20, std_dev: float = 2.0) -> np.ndarray:
+        """Bollinger Bands Width - Legacy wrapper"""
+        from ..volume.bollinger_width import BollingerWidth
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = BollingerWidth()
+        return indicator.calculate(open_p, high, low, close, volume, period=period, std_dev=std_dev)
+
+    @staticmethod
+    def chaikin_volatility(high: np.ndarray, low: np.ndarray, period: int = 10) -> np.ndarray:
+        """Chaikin Volatility - Legacy wrapper"""
+        from ..volume.chaikin_volatility import ChaikinVolatility
+
+        # Generate synthetic OHLCV data
+        close = (high + low) / 2
+        open_p = close
+        volume = np.ones_like(high)
+
+        indicator = ChaikinVolatility()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def mass_index(high: np.ndarray, low: np.ndarray, period: int = 25) -> np.ndarray:
+        """Mass Index - Legacy wrapper"""
+        from ..volume.mass_index import MassIndex
+
+        # Generate synthetic OHLCV data
+        close = (high + low) / 2
+        open_p = close
+        volume = np.ones_like(high)
+
+        indicator = MassIndex()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def schaff_trend(prices: np.ndarray, fast: int = 23, slow: int = 50, cycle: int = 10) -> np.ndarray:
+        """Schaff Trend Cycle - Legacy wrapper"""
+        from ..trigger.schaff_trend_cycle import SchaffTrendCycle
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = SchaffTrendCycle()
+        return indicator.calculate(open_p, high, low, close, volume, period=cycle, fast=fast, slow=slow)
+
+    @staticmethod
+    def schaff_trend_cycle(close: np.ndarray, period: int = 10, fast: int = 23, slow: int = 50) -> np.ndarray:
+        """Schaff Trend Cycle (STC) - Legacy wrapper"""
+        from ..trigger.schaff_trend_cycle import SchaffTrendCycle
+
+        # Generate synthetic OHLCV data
+        open_p = close
+        high = close
+        low = close
+        volume = np.ones_like(close)
+
+        indicator = SchaffTrendCycle()
+        return indicator.calculate(open_p, high, low, close, volume, period=period, fast=fast, slow=slow)
+
+    @staticmethod
+    def ulcer_index(prices: np.ndarray, period: int = 14) -> np.ndarray:
+        """Ulcer Index - Legacy wrapper"""
+        from ..volume.ulcer_index import UlcerIndex
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = UlcerIndex()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    @staticmethod
+    def historical_volatility(prices: np.ndarray, period: int = 20) -> np.ndarray:
+        """Historical Volatility - Legacy wrapper"""
+        from ..volume.historical_volatility import HistoricalVolatility
+
+        # Generate synthetic OHLCV data from prices array
+        open_p = prices
+        high = prices
+        low = prices
+        close = prices
+        volume = np.ones_like(prices)
+
+        indicator = HistoricalVolatility()
+        return indicator.calculate(open_p, high, low, close, volume, period=period)
+
     # ========== Baseline/Trend Indicators ==========
     @staticmethod
     def sma(prices: np.ndarray, period: int = 14) -> np.ndarray:
