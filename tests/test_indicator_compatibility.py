@@ -1,9 +1,9 @@
 """
 Unit tests for the DiscoveryEngine indicator compatibility layer.
 
-This test file verifies that the new IndicatorLibrary in DiscoveryEngine/indicators/library.py
-correctly wraps the modern class-based indicators and provides a drop-in replacement for the
-legacy execution.indicators_library implementation.
+This test file verifies that the IndicatorLibrary in DiscoveryEngine/indicators/library.py
+correctly wraps the modern class-based indicators and provides backward-compatible
+static methods for all 49 indicators.
 """
 
 import numpy as np

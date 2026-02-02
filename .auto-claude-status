@@ -3,23 +3,23 @@
   "spec": "025-remove-legacy-indicators-library",
   "state": "building",
   "subtasks": {
-    "completed": 11,
+    "completed": 14,
     "total": 20,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Migrate Import Statements",
+    "current": "Remove Legacy Implementation",
     "id": null,
-    "total": 6
+    "total": 3
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 12,
+    "number": 15,
     "started_at": "2026-02-02T06:47:24.319647"
   },
-  "last_update": "2026-02-02T08:20:03.023505"
+  "last_update": "2026-02-02T08:39:07.294124"
 }
