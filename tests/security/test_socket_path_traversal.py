@@ -1,78 +1,101 @@
-
-import unittest
+"""
+Test SocketClient path traversal protection
+Verifies that _validate_input properly blocks path traversal attempts
+"""
 import sys
-from unittest.mock import MagicMock
+import pytest
+from unittest.mock import MagicMock, patch
 
-# Mock dependencies before import
-sys.modules['numpy'] = MagicMock()
 
-# Import the class under test
-# We need to ensure we can import even if DiscoveryEngine is not in path
-import os
-sys.path.append(os.getcwd())
+@pytest.fixture
+def socket_client():
+    """
+    Fixture to safely import SocketClient with mocked numpy dependency,
+    without polluting sys.modules for other tests.
+    """
+    # Mock numpy since SocketClient imports it
+    mocks = {
+        "numpy": MagicMock(),
+    }
 
-try:
-    from DiscoveryEngine.bridge.socket_client import SocketClient
-except ImportError:
-    # If run directly from tests dir
-    sys.path.append(os.path.join(os.getcwd(), '../..'))
-    from DiscoveryEngine.bridge.socket_client import SocketClient
+    # We patch sys.modules to inject our mocks
+    with patch.dict(sys.modules, mocks):
+        # Ensure we don't use a cached version
+        if 'DiscoveryEngine.bridge.socket_client' in sys.modules:
+            del sys.modules['DiscoveryEngine.bridge.socket_client']
 
-class TestSocketPathTraversal(unittest.TestCase):
-    def setUp(self):
-        self.client = SocketClient()
+        from DiscoveryEngine.bridge.socket_client import SocketClient
+        yield SocketClient()
 
-    def test_path_traversal_indicators_blocked(self):
-        """Test that indicator names with path traversal characters are blocked"""
-        suspicious_names = [
-            "../secret",
-            "..\\secret",
-            "/etc/passwd",
-            "C:\\Windows\\System32\\calc.exe",
-            "normal/../../traversal",
-            "indicator..name" # Suspicious double dot
-        ]
+        # Cleanup
+        if 'DiscoveryEngine.bridge.socket_client' in sys.modules:
+            del sys.modules['DiscoveryEngine.bridge.socket_client']
 
-        for name in suspicious_names:
-            with self.subTest(name=name):
-                with self.assertRaises(ValueError, msg=f"Should block {name}"):
-                    self.client._validate_input(name, "indicator_name")
 
-    def test_valid_indicators_allowed(self):
-        """Test that valid indicator names are allowed"""
-        valid_names = [
-            "RSI",
-            "MACD",
-            "MyCustomIndicator",
-            "Indicator_123",
-            "Momentum"
-        ]
+def test_path_traversal_indicators_blocked(socket_client):
+    """Test that indicator names with path traversal characters are blocked"""
+    suspicious_names = [
+        "../secret",
+        "..\\secret",
+        "/etc/passwd",
+        "C:\\Windows\\System32\\calc.exe",
+        "normal/../../traversal",
+        "indicator..name",  # Suspicious double dot
+    ]
 
-        for name in valid_names:
-            with self.subTest(name=name):
-                try:
-                    self.client._validate_input(name, "indicator_name")
-                except ValueError as e:
-                    self.fail(f"Should allow {name} but raised {e}")
+    for name in suspicious_names:
+        with pytest.raises(ValueError, match=f"Invalid characters|Path traversal"):
+            socket_client._validate_input(name, "indicator_name")
 
-    def test_symbol_validation_stricter(self):
-        """Test that symbols also respect the stricter validation"""
-        # Symbols shouldn't have slashes or dots usually, but definitely not ..
-        suspicious_symbols = [
-            "EUR/USD", # If we block slash, this might be blocked.
-                       # Standard MT5 symbols are EURUSD.
-                       # If user uses "EUR/USD", it will now fail.
-            "../EURUSD"
-        ]
 
-        # We assume standard MT5 symbols for now.
-        # If "EUR/USD" is required, we might need different validation for symbols.
-        # But given config uses "EURUSD", blocking "/" is safe.
+def test_valid_indicators_allowed(socket_client):
+    """Test that valid indicator names are allowed"""
+    valid_names = [
+        "RSI",
+        "MACD",
+        "MyCustomIndicator",
+        "Indicator_123",
+        "Momentum"
+    ]
 
-        for symbol in suspicious_symbols:
-             with self.subTest(symbol=symbol):
-                with self.assertRaises(ValueError, msg=f"Should block {symbol}"):
-                    self.client._validate_input(symbol, "symbol")
+    for name in valid_names:
+        # Should not raise any exception
+        socket_client._validate_input(name, "indicator_name")
 
-if __name__ == '__main__':
-    unittest.main()
+
+def test_symbol_validation_stricter(socket_client):
+    """Test that symbols also respect the stricter validation"""
+    # Symbols shouldn't have slashes or dots usually, but definitely not ..
+    suspicious_symbols = [
+        "EUR/USD",  # Standard MT5 symbols are EURUSD, blocking "/" is safe
+        "../EURUSD"
+    ]
+
+    for symbol in suspicious_symbols:
+        with pytest.raises(ValueError, match=f"Invalid characters|Path traversal"):
+            socket_client._validate_input(symbol, "symbol")
+
+
+def test_forbidden_characters_blocked(socket_client):
+    """Test that all forbidden characters are individually blocked"""
+    # Test each forbidden character individually
+    forbidden_chars = ["|", "\n", "\r", ",", "\\", "/"]
+
+    for char in forbidden_chars:
+        test_input = f"test{char}input"
+        with pytest.raises(ValueError, match="Invalid characters"):
+            socket_client._validate_input(test_input, "field_name")
+
+
+def test_double_dot_traversal_blocked(socket_client):
+    """Test that double-dot sequences are blocked even with valid chars"""
+    test_cases = [
+        "test..name",
+        "..test",
+        "test..",
+        "a..b..c",
+    ]
+
+    for test_input in test_cases:
+        with pytest.raises(ValueError, match="Path traversal"):
+            socket_client._validate_input(test_input, "field_name")
