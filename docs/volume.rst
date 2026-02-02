@@ -320,5 +320,5 @@ Related Documentation
 * :doc:`trend` - Trend indicators documentation (Wave 1)
 * :doc:`momentum` - Momentum indicators documentation (Wave 2)
 * :doc:`volatility` - Volatility indicators documentation (Wave 3)
-* :doc:`indicator_architecture_analysis` - DiscoveryEngine indicator architecture
-* :doc:`existing_indicator_patterns` - Patterns from 66 existing Python indicators
+* `indicator_architecture_analysis.md` - DiscoveryEngine indicator architecture
+* `existing_indicator_patterns.md` - Patterns from 66 existing Python indicators

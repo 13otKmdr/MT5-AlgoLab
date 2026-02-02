@@ -257,5 +257,5 @@ Related Documentation
 =====================
 
 * :doc:`indicators` - General indicators API reference
-* :doc:`indicator_architecture_analysis` - DiscoveryEngine indicator architecture
-* :doc:`existing_indicator_patterns` - Patterns from 66 existing Python indicators
+* `indicator_architecture_analysis.md` - DiscoveryEngine indicator architecture
+* `existing_indicator_patterns.md` - Patterns from 66 existing Python indicators
