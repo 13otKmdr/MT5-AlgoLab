@@ -250,10 +250,16 @@ class BaselineAnalyzer:
             if isinstance(range_def, list) and len(range_def) == 3:
                 min_val, max_val, step = range_def
                 # Heuristic: if step is reasonable for the range, treat as [start, end, step]
+                # Also handle single-value range where min == max
                 # Otherwise, treat as direct value list
-                if step > 0 and step <= (max_val - min_val):
+                if step > 0 and (step <= (max_val - min_val) or min_val == max_val):
                     # Range format: [start, end, step]
-                    values = list(range(min_val, max_val + 1, step))
+                    # Use np.arange to support floats
+                    if isinstance(min_val, float) or isinstance(max_val, float) or isinstance(step, float):
+                        # Add small epsilon to include max_val
+                        values = np.arange(min_val, max_val + step/1000.0, step).tolist()
+                    else:
+                        values = list(range(min_val, max_val + 1, step))
                     param_names.append(param_name)
                     param_values.append(values)
                 else:
@@ -277,6 +283,10 @@ class BaselineAnalyzer:
         return param_sets
 
     def _score_signals(self, signals, close, high, low, forward_bars):
+        if forward_bars <= 0:
+            return {'signal_count': 0, 'average_score': 0, 'win_rate': 0,
+                    'signal_weighted_score': 0, 'opportunity_score': 0, 'total_score': 0}
+
         scores = []
         for i in range(len(signals) - forward_bars):
             if signals[i] == 0: continue

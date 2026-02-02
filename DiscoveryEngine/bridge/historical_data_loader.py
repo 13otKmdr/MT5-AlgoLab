@@ -62,6 +62,24 @@ class HistoricalDataLoader:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._cache = {}  # symbol_tf -> DataFrame
 
+    def _validate_filename_input(self, value: str, field_name: str):
+        """
+        Validate that input is a safe filename component and not a path.
+        Rejects inputs containing path separators or parent directory references.
+        """
+        if not value:
+            return # Empty value handled elsewhere or acceptable as empty string? No, usually not.
+
+        # Check for path separators
+        if '/' in value or '\\' in value:
+            logger.error(f"Security: Path traversal attempt detected in {field_name}: {value}")
+            raise ValueError(f"Invalid characters in {field_name}. Path separators are not allowed.")
+
+        # Check for null bytes
+        if '\0' in value:
+            logger.error(f"Security: Null byte detected in {field_name}")
+            raise ValueError(f"Invalid characters in {field_name}")
+
     def load_csv(
         self,
         symbol: str,
@@ -81,6 +99,10 @@ class HistoricalDataLoader:
         Returns:
             DataFrame matching MT5 format or None if not found
         """
+        # Validate inputs against path traversal
+        self._validate_filename_input(symbol, "symbol")
+        self._validate_filename_input(timeframe, "timeframe")
+
         # Normalize symbol name (remove broker suffixes like .sim)
         clean_symbol = symbol.split('.')[0].upper()
 

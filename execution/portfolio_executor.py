@@ -26,14 +26,6 @@ from StrategyFactory.risk.exposure_manager import ExposureManager
 log_dir = Path("logs")
 log_dir.mkdir(exist_ok=True)
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler(log_dir / "portfolio_executor.log"),
-        logging.StreamHandler()
-    ]
-)
 logger = logging.getLogger("PortfolioExecutor")
 
 class PortfolioExecutor:
@@ -277,6 +269,15 @@ class PortfolioExecutor:
             self.mt5_client.disconnect()
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        handlers=[
+            logging.FileHandler(log_dir / "portfolio_executor.log"),
+            logging.StreamHandler()
+        ]
+    )
+
     parser = argparse.ArgumentParser(description="Multi-Strategy Portfolio Executor")
     parser.add_argument("--config", required=True, help="Path to portfolio config JSON")
     parser.add_argument("--live", action="store_true", help="Enable live trading (sends orders)")

@@ -440,12 +440,12 @@ def test_sma_accuracy():
 
 def test_sma_comparison_with_ema():
     """Verify SMA reacts slower than EMA to price changes."""
-    prices = np.array([10.0, 10.0, 10.0, 10.0, 20.0, 20.0, 20.0, 20.0, 20.0])
+    prices = np.array([10.0, 10.0, 10.0, 10.0, 20.0, 20.0, 20.0, 20.0])
     period = 4
 
     sma = IndicatorLibrary.sma(prices, period)
     ema = IndicatorLibrary.ema(prices, period)
 
     # EMA should react faster to the jump at index 4
-    # At index 5 (first point after jump with enough data), EMA > SMA
-    assert ema[5] > sma[5]
+    # Note: Check at the jump point (index 4), not the end where SMA might catch up
+    assert ema[4] > sma[4]
