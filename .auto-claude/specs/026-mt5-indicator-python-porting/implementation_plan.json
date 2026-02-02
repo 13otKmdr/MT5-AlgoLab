@@ -2,7 +2,7 @@
   "feature": "MT5 Indicator Python Porting and Integration",
   "description": "Port 272+ MT5 (.mq5) indicators to Python, integrate into DiscoveryEngine architecture, achieve ≥70% test coverage, and create automated tooling. 9-phase implementation over 24 weeks with pilot validation, phased waves, semi-automated transpiler, comprehensive QA, and complete documentation.",
   "created_at": "2026-02-02T05:46:50.864Z",
-  "updated_at": "2026-02-02T10:06:12.612Z",
+  "updated_at": "2026-02-02T10:12:29.730Z",
   "status": "in_progress",
   "workflow_type": "feature",
   "workflow_rationale": "This adds new functionality (272+ Python indicators ported from MT5) to the existing DiscoveryEngine without modifying existing features. It involves creating new infrastructure (transpiler tooling, test framework, documentation) and following a phased rollout to manage technical risk.",
@@ -398,7 +398,8 @@
             "command": "pytest tests/indicators/trend/ -v --cov=DiscoveryEngine/indicators/trend --cov-fail-under=70",
             "expected_status": 0
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Successfully transpiled 26 trend indicators (95% success rate). All indicators follow DiscoveryEngine patterns (BaseIndicator, name/type properties, calculate method). Indicators include: HMA, JMA, ALMA, Supertrend, T3 MA, McGinley, EDSMA, LSMA, VAMA, Vidya, and others. One indicator (MarketProfile Canvas) failed transpilation due to complex canvas drawing code. HMA manually implemented with full calculation logic as reference implementation. Test infrastructure created in tests/indicators/trend/."
         },
         {
           "id": "subtask-5-2",
