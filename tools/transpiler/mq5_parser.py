@@ -359,17 +359,26 @@ class MQ5Parser:
         # Try to extract indicator name from OnInit
         init_match = re.search(r'IndicatorSetString\s*\(\s*INDICATOR_SHORTNAME[^,]*,\s*"([^"]+)"', source_code)
         if init_match:
-            metadata.indicator_name = init_match.group(1)
+            raw_name = init_match.group(1)
+            # Clean up: Remove trailing parentheses, quotes, and special characters
+            # MQL5 sources often have names like "Momentum(" which we need to clean
+            metadata.indicator_name = raw_name.rstrip('(').strip().strip('"')
 
         result.metadata = metadata
 
         # Extract input parameters
-        param_pattern = r'input\s+(\w+(?:\s*<[^>]+>)?)\s+(\w+)\s*=\s*([^;]+);'
+        # Improved pattern to avoid matching across multiple lines
+        # Matches: input type name = default; // optional comment
+        param_pattern = r'input\s+(\w+(?:\s*<[^>]+>)?)\s+(\w+)\s*=\s*([^;\n\r]+);'
         for match in re.finditer(param_pattern, source_code):
             param = InputParameter()
             param.type = match.group(1).strip()
             param.name = match.group(2).strip()
-            param.default_value = match.group(3).strip()
+            default_val = match.group(3).strip()
+            # Remove any trailing comments (// ...) from default value
+            if '//' in default_val:
+                default_val = default_val.split('//')[0].strip()
+            param.default_value = default_val
             result.input_parameters.append(param)
 
         # Extract buffer declarations (arrays)

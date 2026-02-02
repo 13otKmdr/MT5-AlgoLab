@@ -112,8 +112,12 @@ def _extract_indicator_name(parse_result: MQ5ParseResult, config: GeneratorConfi
     # Try metadata first
     if parse_result.metadata.indicator_name:
         name = parse_result.metadata.indicator_name
-        # Clean up: remove spaces, special characters
+        # Clean up: remove spaces, special characters, and trailing punctuation
         name = name.replace(" ", "_").replace("-", "_")
+        # Remove trailing parentheses, quotes, and other punctuation
+        name = name.rstrip('(\'"`').strip()
+        # Remove any remaining parentheses from the middle
+        name = name.replace("(", "").replace(")", "")
         return name.upper()
 
     # Try to extract from file path
