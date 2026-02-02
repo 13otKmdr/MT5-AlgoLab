@@ -8,34 +8,40 @@ from datetime import datetime
 class Position:
     """Represents a single trading position"""
     
-    def __init__(self, entry_index: int, entry_price: float, stop_loss: float, 
-                 take_profit: float, lot_size: float = 0.01):
+    def __init__(self, entry_index: int, entry_price: float, stop_loss: float,
+                 take_profit: float, lot_size: float = 0.01, entry_spread: float = 0.0):
         """
         Initialize a new position
-        
+
         Args:
             entry_index: Bar index where position was entered
             entry_price: Entry price
             stop_loss: Stop loss level
             take_profit: Take profit level
             lot_size: Position size in lots
+            entry_spread: Spread cost at entry (in price units)
         """
         self.entry_index = entry_index
         self.entry_price = entry_price
         self.stop_loss = stop_loss
         self.take_profit = take_profit
         self.lot_size = lot_size
-        
+
+        # Spread cost tracking
+        self.entry_spread = entry_spread
+        self.exit_spread = 0.0
+        self.total_spread_cost = 0.0
+
         self.tp1_exit_index = None
         self.tp1_exit_price = None
         self.tp1_pips = 0.0
         self.tp1_profit = 0.0
-        
+
         self.runner_exit_index = None
         self.runner_exit_price = None
         self.runner_pips = 0.0
         self.runner_profit = 0.0
-        
+
         self.is_partial_closed = False
 
         # Trailing stop tracking
