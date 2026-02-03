@@ -17,11 +17,13 @@ try:
     from .position import Position
     from .metrics import PerformanceMetrics
     from .slippage_models import SlippageModel, create_slippage_model
+    from .spread_calculator import SpreadCalculator
 except ImportError:
     # Use full path if relative import fails (e.g. when running from execution/)
     from StrategyFactory.backtesting.position import Position
     from StrategyFactory.backtesting.metrics import PerformanceMetrics
     from StrategyFactory.backtesting.slippage_models import SlippageModel, create_slippage_model
+    from StrategyFactory.backtesting.spread_calculator import SpreadCalculator
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -32,7 +34,9 @@ class BacktestEngine:
     
     def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
                  trail_mult: float = 1.0, use_trailing: bool = True,
-                 slippage_model: Optional[SlippageModel] = None):
+                 slippage_model: Optional[SlippageModel] = None,
+                 spread_config: Optional[str] = None,
+                 symbol: str = "EURUSD"):
         """
         Initialize backtesting engine
 
@@ -42,8 +46,11 @@ class BacktestEngine:
             lot_size: Position size in lots
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
-            slippage_model: Optional slippage model for realistic trade execution simulation
-                           (default None for no slippage)
+            slippage_model: Optional slippage model for realistic trade execution simulation.
+                           Can be used alone or combined with spread_config (default None)
+            spread_config: Optional path to spread configuration file for realistic spread simulation
+                          Can be used alone or combined with slippage_model (default None)
+            symbol: Symbol name for spread lookup (default 'EURUSD')
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
@@ -51,17 +58,25 @@ class BacktestEngine:
         self.trail_mult = trail_mult
         self.use_trailing = use_trailing
         self.slippage_model = slippage_model
+        self.spread_config = spread_config
+        self.symbol = symbol
 
         self.positions = []
         self.current_position = None
         self.balance = initial_balance
+
+        # Initialize spread calculator if config provided
+        self.spread_calculator = None
+        if spread_config is not None:
+            self.spread_calculator = SpreadCalculator(config_path=spread_config)
+            logger.info(f"Spread calculator initialized for {symbol}")
 
         # Log if news filter is enabled in strategy
         if hasattr(strategy, 'news_filter_enabled') and strategy.news_filter_enabled:
             logger.info(f"News filter enabled: {strategy.news_hours_before}h before, "
                        f"{strategy.news_hours_after}h after, "
                        f"impacts: {strategy.news_impact_filter}")
-
+        
         # Log slippage model
         if self.slippage_model is not None:
             logger.info(f"Slippage model enabled: {self.slippage_model}")
@@ -140,7 +155,39 @@ class BacktestEngine:
                 )
                 
                 if exit_triggered:
-                    # Apply slippage to exit price if slippage model is enabled
+                    # START INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
+                    
+                    # Step 1: Apply spread adjustment to exit price if calculator is available
+                    adjusted_exit_price = exit_price
+                    exit_spread = 0.0
+                    
+                    if self.spread_calculator is not None:
+                        # Get timestamp for spread calculation
+                        if hasattr(data.index, 'to_pydatetime'):
+                            timestamp = data.index[i]
+                        else:
+                            timestamp = pd.Timestamp(data.index[i])
+
+                        # Determine direction from position
+                        # If direction is already set (after TP1), use it
+                        # Otherwise, determine from entry_price vs TP/SL
+                        if self.current_position.direction is not None:
+                            direction_str = 'long' if self.current_position.direction == 1 else 'short'
+                        elif self.current_position.take_profit is not None:
+                            # TP > entry means long, TP < entry means short
+                            direction_str = 'long' if self.current_position.take_profit > self.current_position.entry_price else 'short'
+                        else:
+                            # Default to long if we can't determine
+                            direction_str = 'long'
+
+                        # Adjust exit price for spread
+                        adjusted_exit_price, exit_spread = self.spread_calculator.adjust_exit_price(
+                            self.symbol, exit_price, timestamp, direction_str
+                        )
+                    else:
+                        adjusted_exit_price = exit_price
+                    
+                    # Step 2: Apply slippage to the spread-adjusted exit price if slippage model is enabled
                     if self.slippage_model is not None:
                         # Determine position direction if not already set
                         if self.current_position.direction is None:
@@ -162,23 +209,25 @@ class BacktestEngine:
 
                         # Calculate slippage amount
                         slippage_pips = self.slippage_model.calculate_slippage(
-                            exit_price, atr, timestamp
+                            adjusted_exit_price, atr, timestamp
                         )
 
                         # Apply slippage against trade direction (worse exit price)
                         # Long: sell lower, Short: buy higher
                         if direction == 1:  # Long - sell lower
-                            exit_price -= slippage_pips
+                            adjusted_exit_price -= slippage_pips
                         else:  # Short - buy higher
-                            exit_price += slippage_pips
+                            adjusted_exit_price += slippage_pips
 
+                    # END INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
+                    
                     # Handle Exits
                     if exit_reason == "take_profit":
                         # TP1 HIT -> Partial Close + Activate Trailing
-                        self.current_position.close_partial(i, exit_price, percent=0.5)
+                        self.current_position.close_partial(i, adjusted_exit_price, percent=0.5, exit_spread=exit_spread)
 
                         # Set direction for trailing
-                        self.current_position.direction = 1 if exit_price > self.current_position.entry_price else -1
+                        self.current_position.direction = 1 if adjusted_exit_price > self.current_position.entry_price else -1
 
                         if self.use_trailing:
                             # Activate trailing stop mode
@@ -198,110 +247,187 @@ class BacktestEngine:
 
                     elif exit_reason in ["stop_loss", "max_hold", "exit_indicator", "trailing_stop"]:
                         # Full Close (Remainder)
-                        self.current_position.close(i, exit_price, exit_reason)
-                        self.balance += self.current_position.profit
-                        self.positions.append(self.current_position)
-                        self.current_position = None
+                        self.current_position.close(i, adjusted_exit_price, exit_reason, exit_spread=exit_spread)
 
-                    elif exit_reason == "end_of_data": # Fallback
-                        self.current_position.close(i, exit_price, exit_reason)
-                        self.balance += self.current_position.profit
+                        # Reset state
+                        self.balance += self.current_position.total_profit
                         self.positions.append(self.current_position)
                         self.current_position = None
-            
-            # Check for new entry (only if no open position)
+                        
+                        logger.debug(f"Closed position at index {i} ({exit_reason}): "
+                                   f"Price={adjusted_exit_price:.5f}, PnL=${self.positions[-1].total_profit:.2f}, "
+                                   f"Balance=${self.balance:.2f}")
+
+            # Entry Logic
             if self.current_position is None:
-                if self.strategy.get_entry_signal(i):
-                    # Open new position
-                    entry_price = data['close'].iloc[i]
-                    stop_loss, take_profit = self.strategy.get_exit_levels(entry_price, i)
-
-                    # Apply slippage to entry price if slippage model is enabled
-                    if self.slippage_model is not None:
-                        # Determine trade direction from SL/TP levels
-                        # Long: SL < entry < TP, Short: TP < entry < SL
-                        if stop_loss < entry_price < take_profit:
-                            direction = 1  # Long position
-                        elif take_profit < entry_price < stop_loss:
-                            direction = -1  # Short position
+                entry_triggered, entry_type = self.strategy.check_entry(i)
+                
+                if entry_triggered:
+                    # START INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
+                    
+                    # Step 1: Get raw entry price from close
+                    raw_entry_price = data['close'].iloc[i]
+                    
+                    # Step 2: Get initial SL/TP levels from strategy based on raw price
+                    stop_loss, take_profit = self.strategy.get_exit_levels(raw_entry_price, i)
+                    
+                    # Step 3: Apply spread adjustment if calculator is available
+                    entry_price = raw_entry_price
+                    entry_spread = 0.0
+                    
+                    if self.spread_calculator is not None:
+                        # Get timestamp for spread calculation
+                        if hasattr(data.index, 'to_pydatetime'):
+                            timestamp = data.index[i]
                         else:
-                            direction = 1  # Default to long if unclear
+                            timestamp = pd.Timestamp(data.index[i])
 
-                        # Get parameters for slippage calculation
-                        atr = self.strategy.atr[i] if hasattr(self.strategy, 'atr') else None
-                        timestamp = data.index[i] if hasattr(data.index, '__getitem__') else None
+                        # Determine direction from TP/SL levels
+                        # Long: TP > entry_price, Short: TP < entry_price
+                        direction_str = 'long' if take_profit > raw_entry_price else 'short'
 
-                        # Calculate slippage amount
+                        # Adjust entry price for spread
+                        entry_price, entry_spread = self.spread_calculator.adjust_entry_price(
+                            self.symbol, raw_entry_price, timestamp, direction_str
+                        )
+                        
+                        # Recalculate SL/TP based on adjusted entry price
+                        # (SL/TP should be based on the actual execution price, not the mid price)
+                        if entry_spread > 0:
+                            stop_loss, take_profit = self.strategy.get_exit_levels(entry_price, i)
+                    else:
+                        entry_price = raw_entry_price
+                    
+                    # Step 4: Apply slippage to entry price if slippage model is enabled
+                    if self.slippage_model is not None:
+                        # Determine direction from TP/SL levels
+                        direction = 1 if take_profit > entry_price else -1
+                        
+                        # Get timestamp for slippage calculation
+                        if hasattr(data.index, 'to_pydatetime'):
+                            timestamp = data.index[i]
+                        else:
+                            timestamp = pd.Timestamp(data.index[i])
+
+                        # Calculate slippage
                         slippage_pips = self.slippage_model.calculate_slippage(
-                            entry_price, atr, timestamp
+                            entry_price, direction='entry', timestamp=timestamp
                         )
 
-                        # Apply slippage against trade direction (worse execution price)
+                        # Apply slippage (worsen execution price)
                         if direction == 1:  # Long - buy higher
                             entry_price += slippage_pips
                         else:  # Short - sell lower
                             entry_price -= slippage_pips
-
+                    
+                    # END INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
+                    
                     self.current_position = Position(
                         entry_index=i,
                         entry_price=entry_price,
                         stop_loss=stop_loss,
                         take_profit=take_profit,
-                        lot_size=self.lot_size
+                        lot_size=self.lot_size,
+                        entry_spread=entry_spread
                     )
-        
-        # Close any remaining open position at end of data
+                    
+                    logger.debug(f"Position opened at index {i} ({entry_type}): Price={entry_price:.5f}, "
+                               f"SL={stop_loss:.5f}, TP={take_profit:.5f}")
+
+        # Close any remaining position at end of window
         if self.current_position is not None:
-            final_index = len(data) - 1
-            final_price = data['close'].iloc[final_index]
-
-            # Apply slippage to final exit price if slippage model is enabled
-            if self.slippage_model is not None:
-                # Determine position direction
-                if self.current_position.direction is None:
-                    # Determine from SL/TP levels
-                    if (self.current_position.stop_loss < self.current_position.entry_price and
-                        self.current_position.entry_price < self.current_position.take_profit):
-                        direction = 1  # Long
-                    elif (self.current_position.take_profit < self.current_position.entry_price and
-                          self.current_position.entry_price < self.current_position.stop_loss):
-                        direction = -1  # Short
-                    else:
-                        direction = 1  # Default to long
-                else:
-                    direction = self.current_position.direction
-
-                # Get parameters for slippage calculation
-                atr = self.strategy.atr[final_index] if hasattr(self.strategy, 'atr') else None
-                timestamp = data.index[final_index] if hasattr(data.index, '__getitem__') else None
-
-                # Calculate slippage amount
-                slippage_pips = self.slippage_model.calculate_slippage(
-                    final_price, atr, timestamp
+            final_price = data['close'].iloc[end_index - 1]
+            
+            # Apply spread and slippage to final exit price if enabled
+            adjusted_final_price = final_price
+            final_exit_spread = 0.0
+            
+            if self.spread_calculator is not None:
+                # Determine direction
+                direction_str = 'long' if self.current_position.direction == 1 else 'short'
+                timestamp = data.index[end_index - 1]
+                adjusted_final_price, final_exit_spread = self.spread_calculator.adjust_exit_price(
+                    self.symbol, final_price, timestamp, direction_str
                 )
-
-                # Apply slippage against trade direction (worse exit price)
-                # Long: sell lower, Short: buy higher
-                if direction == 1:  # Long - sell lower
-                    final_price -= slippage_pips
-                else:  # Short - buy higher
-                    final_price += slippage_pips
-
-            self.current_position.close(final_index, final_price, "end_of_data")
-            self.balance += self.current_position.profit
+            
+            if self.slippage_model is not None:
+                direction = self.current_position.direction if self.current_position.direction is not None else 1
+                atr = self.strategy.atr[end_index - 1] if hasattr(self.strategy, 'atr') else None
+                timestamp = data.index[end_index - 1]
+                slippage_pips = self.slippage_model.calculate_slippage(
+                    adjusted_final_price, atr, timestamp
+                )
+                if direction == 1:
+                    adjusted_final_price -= slippage_pips
+                else:
+                    adjusted_final_price += slippage_pips
+            
+            self.current_position.close(end_index - 1, adjusted_final_price, "end_of_window", exit_spread=final_exit_spread)
+            self.balance += self.current_position.total_profit
             self.positions.append(self.current_position)
+            self.current_position = None
+
+        # Calculate final metrics
+        total_profit = sum(pos.total_profit for pos in self.positions)
+        total_profit_pct = (total_profit / self.initial_balance) * 100
+        final_balance = self.balance
         
-        # Calculate metrics
-        metrics = PerformanceMetrics.calculate_metrics(self.positions, self.initial_balance)
+        logger.info(f"Backtest complete: {len(self.positions)} trades, "
+                   f"Total Profit: ${total_profit:.2f} ({total_profit_pct:.2f}%), "
+                   f"Final Balance: ${final_balance:.2f}")
         
         return {
-            "strategy_info": self.strategy.get_strategy_info(),
-            "metrics": metrics,
-            "positions": [p.to_dict() for p in self.positions],
-            "initial_balance": self.initial_balance,
-            "final_balance": self.balance,
-            "data_info": {
-                "bars_total": len(data),
-                "window": f"{start_index}:{end_index}"
-            }
+            'initial_balance': self.initial_balance,
+            'final_balance': final_balance,
+            'total_profit': total_profit,
+            'total_profit_pct': total_profit_pct,
+            'num_trades': len(self.positions),
+            'positions': self.positions
         }
+    
+    def calculate_metrics(self) -> dict:
+        """
+        Calculate performance metrics using PerformanceMetrics class
+        
+        Returns:
+            Dictionary with performance metrics
+        """
+        if not self.positions:
+            return {}
+        
+        metrics_calculator = PerformanceMetrics(self.positions)
+        return metrics_calculator.calculate_metrics()
+    
+    def get_trades_df(self) -> pd.DataFrame:
+        """
+        Convert trades to pandas DataFrame for analysis
+        
+        Returns:
+            DataFrame with trade details
+        """
+        if not self.positions:
+            return pd.DataFrame()
+        
+        trades_data = []
+        for pos in self.positions:
+            trades_data.append({
+                'entry_index': pos.entry_index,
+                'exit_index': pos.exit_index,
+                'entry_price': pos.entry_price,
+                'exit_price': pos.exit_price,
+                'stop_loss': pos.stop_loss,
+                'take_profit': pos.take_profit,
+                'lot_size': pos.lot_size,
+                'profit': pos.total_profit,
+                'profit_pct': pos.profit_pct,
+                'exit_reason': pos.exit_reason,
+                'bars_held': pos.bars_held,
+                'is_partial_closed': pos.is_partial_closed,
+                'trailing_active': pos.trailing_active,
+                'direction': pos.direction,
+                'entry_spread': pos.entry_spread,
+                'exit_spread': pos.exit_spread,
+                'total_slippage': pos.total_slippage
+            })
+        
+        return pd.DataFrame(trades_data)
