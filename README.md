@@ -109,6 +109,17 @@ python execution/merge_candidates.py
 | **Volatility** | ATR, Keltner, Donchian, Bollinger |
 | **Volume** | OBV, MFI, AD, Force Index |
 
+### 🔌 Custom Indicators
+
+Extend the built-in library with your own custom Python indicators without modifying core code. Custom indicators are automatically discovered from `~/.mt5algolab/indicators/` and appear alongside built-in indicators in discovery results.
+
+**Use Cases:**
+- Test proprietary indicator strategies
+- Replicate specific NNFX methodologies
+- Experiment with custom signal calculations
+
+📖 **[See Custom Indicators Guide](docs/CUSTOM_INDICATORS.md)** for setup instructions, templates, and examples.
+
 ---
 
 ## ⚠️ Requirements

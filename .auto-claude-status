@@ -1,5 +1,6 @@
 {
   "active": true,
+<<<<<<< HEAD
   "spec": "017-web-based-discovery-interface",
   "state": "complete",
   "subtasks": {
@@ -12,14 +13,36 @@
     "current": "Complete - Merged to master",
     "id": null,
     "total": 6
+=======
+  "spec": "019-custom-indicator-import-system",
+  "state": "building",
+  "subtasks": {
+    "completed": 10,
+    "total": 14,
+    "in_progress": 1,
+    "failed": 0
+  },
+  "phase": {
+    "current": "Integration and Testing",
+    "id": null,
+    "total": 4
+>>>>>>> auto-claude/019-custom-indicator-import-system
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
+<<<<<<< HEAD
     "number": 16,
     "started_at": "2026-02-01T05:54:08.932663"
   },
   "last_update": "2026-02-03T04:21:30.000000"
 }
+=======
+    "number": 12,
+    "started_at": "2026-02-01T07:30:43.434474"
+  },
+  "last_update": "2026-02-01T09:02:00.059720"
+}
+>>>>>>> auto-claude/019-custom-indicator-import-system
