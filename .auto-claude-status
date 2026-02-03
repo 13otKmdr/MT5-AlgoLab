@@ -1,88 +1,25 @@
 {
   "active": true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-  "spec": "017-web-based-discovery-interface",
-=======
-  "spec": "025-remove-legacy-indicators-library",
->>>>>>> auto-claude/025-remove-legacy-indicators-library
-  "state": "complete",
-  "subtasks": {
-    "completed": 21,
-    "total": 21,
-=======
-  "spec": "024-indicator-library-integration-and-testing",
-  "state": "complete",
-  "subtasks": {
-    "completed": 11,
-    "total": 11,
->>>>>>> auto-claude/024-indicator-library-integration-and-testing
-    "in_progress": 0,
-    "failed": 0
-  },
-  "phase": {
-<<<<<<< HEAD
-<<<<<<< HEAD
-    "current": "Complete - Merged to master",
-    "id": null,
-    "total": 6
-=======
-  "spec": "019-custom-indicator-import-system",
+  "spec": "026-mt5-indicator-python-porting",
   "state": "building",
   "subtasks": {
-    "completed": 10,
-    "total": 14,
+    "completed": 34,
+    "total": 35,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration and Testing",
-    "id": null,
-    "total": 4
->>>>>>> auto-claude/019-custom-indicator-import-system
-=======
-    "current": "Integration and End-to-End Verification",
-    "id": null,
-    "total": 3
->>>>>>> auto-claude/024-indicator-library-integration-and-testing
-=======
-    "current": "Update Documentation and Final Verification",
+    "current": "Integration and Validation",
     "id": null,
     "total": 5
->>>>>>> auto-claude/025-remove-legacy-indicators-library
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    "number": 16,
-    "started_at": "2026-02-01T05:54:08.932663"
+    "number": 35,
+    "started_at": "2026-02-02T07:15:43.878041"
   },
-  "last_update": "2026-02-03T04:21:30.000000"
+  "last_update": "2026-02-02T13:59:18.100599"
 }
-=======
-    "number": 12,
-    "started_at": "2026-02-01T07:30:43.434474"
-  },
-  "last_update": "2026-02-01T09:02:00.059720"
-}
->>>>>>> auto-claude/019-custom-indicator-import-system
-=======
-    "number": 11,
-    "started_at": "2026-02-02T04:31:01.594797"
-  },
-  "last_update": "2026-02-02T05:47:59.356202"
-}
->>>>>>> auto-claude/024-indicator-library-integration-and-testing
-=======
-    "number": 20,
-    "started_at": "2026-02-02T06:47:24.319647"
-  },
-  "last_update": "2026-02-02T09:23:46.360837"
-}
->>>>>>> auto-claude/025-remove-legacy-indicators-library

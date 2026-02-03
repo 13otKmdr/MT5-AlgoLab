@@ -1,0 +1,70 @@
+from ..base import BaseIndicator
+import numpy as np
+
+class HMA(BaseIndicator):
+    """Hull Moving Average (HMA).
+
+    The Hull Moving Average is a fast moving average with minimal lag.
+    It uses weighted moving averages of different periods to achieve
+    smoothness and responsiveness.
+
+    Parameters
+    ----------
+    InpPeriod : int, default=21
+        The period for the HMA calculation.
+    InpPrice : str, default='PRICE_CLOSE'
+        Price type to use (not currently used, always close).
+
+    Returns
+    -------
+    np.ndarray
+        HMA values with same shape as input.
+    """
+
+    @property
+    def name(self):
+        return 'HMA'
+
+    @property
+    def type(self):
+        return 'baseline'
+
+    def calculate(self, open_p, high, low, close, volume, **kwargs):
+        InpPeriod = kwargs.get('InpPeriod', 21)
+        InpPrice = kwargs.get('InpPrice', 'PRICE_CLOSE')
+
+        n = len(close)
+        result = np.full(n, np.nan)
+
+        if n < InpPeriod:
+            return result
+
+        # HMA formula: WMA(2 * WMA(n/2) - WMA(n), sqrt(n))
+        half_period = int(InpPeriod / 2)
+        sqrt_period = int(np.sqrt(InpPeriod))
+
+        # Helper function for WMA
+        def wma(prices, period):
+            wma_result = np.full(len(prices), np.nan)
+            if len(prices) < period:
+                return wma_result
+
+            weights = np.arange(1, period + 1)
+            weights_sum = weights.sum()
+
+            for i in range(period - 1, len(prices)):
+                wma_result[i] = np.dot(prices[i - period + 1:i + 1], weights) / weights_sum
+
+            return wma_result
+
+        # Calculate WMAs
+        wma_n = wma(close, InpPeriod)
+        wma_half = wma(close, half_period)
+
+        # Calculate 2 * WMA(n/2) - WMA(n)
+        raw_hma = 2 * wma_half - wma_n
+
+        # Final WMA with sqrt(n) period
+        result = wma(raw_hma, sqrt_period)
+
+        return result

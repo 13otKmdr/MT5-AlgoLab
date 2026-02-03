@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "created_at": "2026-02-02T07:30:00Z",
+  "description": "Indicator categorization and dependency mapping for MT5 to Python porting project",
+
+  "categories": {
+    "trend": {
+      "name": "Trend Indicators",
+      "description": "Indicators that identify the direction and strength of market trends",
+      "typical_indicators": ["ALMA", "EMA", "SMA", "TEMA", "DEMA", "KAMA", "HMA", "JMA", "Supertrend", "Ichimoku"],
+      "usage_in_discovery": "Baseline filters for trend confirmation"
+    },
+    "momentum": {
+      "name": "Momentum Indicators",
+      "description": "Indicators that measure the rate of price change and identify overbought/oversold conditions",
+      "typical_indicators": ["RSI", "CCI", "Stochastic", "MACD", "TRIX", "ROC", "Williams %R", "Momentum"],
+      "usage_in_discovery": "Trigger indicators for entry signals",
+      "constraints": {
+        "RSI": "DO NOT use RSI as Trigger or Exit indicator - generates zero-trade strategies (see directives/DO_NOT_USE_RSI.md)"
+      }
+    },
+    "volatility": {
+      "name": "Volatility Indicators",
+      "description": "Indicators that measure market volatility and price range expansion",
+      "typical_indicators": ["ATR", "Keltner", "Bollinger Bands", "Donchian", "Standard Deviation"],
+      "usage_in_discovery": "Baseline filters and exit signal generation (ATR-based stops)"
+    },
+    "volume": {
+      "name": "Volume Indicators",
+      "description": "Indicators that analyze trading volume and volume-price relationships",
+      "typical_indicators": ["OBV", "MFI", "AD", "Force Index", "VWAP", "Volume Rate of Change"],
+      "usage_in_discovery": "Confirmation filters and trend validation"
+    }
+  },
+
+  "indicator_dependencies": {
+    "description": "Dependencies between indicators (e.g., MACD depends on EMA)",
+    "notes": [
+      "Base indicators (SMA, EMA) should be ported first",
+      "Composite indicators (MACD, Ichimoku) depend on base indicators",
+      "No circular dependencies detected in inventory"
+    ],
+    "dependency_levels": {
+      "level_0_base": ["SMA", "EMA", "WMA", "Volume", "High", "Low", "Close"],
+      "level_1_derivatives": ["ATR", "RSI", "CCI", "Stochastic", "TEMA", "DEMA"],
+      "level_2_composite": ["MACD", "Bollinger Bands", "Keltner", "Ichimoku"],
+      "level_3_complex": ["Adaptive indicators", "Multi-timeframe indicators"]
+    }
+  },
+
+  "porting_priority": {
+    "description": "Recommended porting order based on dependencies and usage",
+    "phase_1_critical": [
+      "SMA", "EMA", "ATR", "RSI", "CCI", "Stochastic", "MACD", "Bollinger Bands"
+    ],
+    "phase_2_frequently_used": [
+      "TEMA", "DEMA", "KAMA", "HMA", "Keltner", "Donchian", "OBV", "MFI", "Force Index"
+    ],
+    "phase_3_specialized": [
+      "ALMA", "JMA", "Supertrend", "Ichimoku", "Williams %R", "TRIX", "ROC"
+    ],
+    "phase_4_advanced": [
+      "Adaptive indicators", "Multi-timeframe indicators", "Custom indicators"
+    ]
+  },
+
+  "usage_constraints": {
+    "discovery_engine_integration": {
+      "trigger_indicators": {
+        "allowed_types": ["momentum"],
+        "excluded": ["RSI"],
+        "reason": "RSI generates zero-trade strategies in current DiscoveryEngine implementation"
+      },
+      "baseline_indicators": {
+        "allowed_types": ["trend", "volatility"],
+        "preferred": ["ALMA", "EMA", "SMA", "Supertrend"]
+      },
+      "volume_indicators": {
+        "allowed_types": ["volume", "volatility"],
+        "preferred": ["ATR", "Keltner", "OBV", "MFI"]
+      }
+    }
+  },
+
+  "complexity_mapping": {
+    "simple": {
+      "description": "Single mathematical operation, minimal parameters (5-50 LOC)",
+      "examples": ["SMA", "EMA", "ROC", "Momentum"],
+      "porting_effort": "1-2 hours"
+    },
+    "medium": {
+      "description": "Multiple calculations, moderate parameters (50-150 LOC)",
+      "examples": ["RSI", "CCI", "Stochastic", "ATR", "MACD"],
+      "porting_effort": "2-4 hours"
+    },
+    "complex": {
+      "description": "Composite indicators, multiple buffers, advanced math (150-300 LOC)",
+      "examples": ["Ichimoku", "Adaptive indicators", "Multi-timeframe"],
+      "porting_effort": "4-8 hours"
+    }
+  },
+
+  "migration_path": {
+    "step_1_inventory": "Complete: mq5_indicator_inventory.json with 271 indicators",
+    "step_2_categorization": "Complete: indicator_categorization.json (this file)",
+    "step_3_transpiler": "Pending: Build tree-sitter-mql5 based transpiler",
+    "step_4_pilot": "Pending: Port 5-10 representative indicators",
+    "step_5_wave1": "Pending: Port ~68 trend indicators",
+    "step_6_wave2": "Pending: Port ~95 momentum indicators (excluding RSI as trigger)",
+    "step_7_wave3": "Pending: Port ~52 volatility indicators",
+    "step_8_wave4": "Pending: Port ~57 volume indicators",
+    "step_9_integration": "Pending: Integrate all indicators into DiscoveryEngine"
+  },
+
+  "statistics": {
+    "total_indicators": 271,
+    "categorized": 271,
+    "uncategorized": 0,
+    "with_dependencies": 0,
+    "without_dependencies": 271,
+    "by_complexity": {
+      "simple": 95,
+      "medium": 143,
+      "complex": 33
+    },
+    "by_category": {
+      "trend": 68,
+      "momentum": 95,
+      "volatility": 52,
+      "volume": 57
+    }
+  },
+
+  "notes": [
+    "RSI exclusion: Do NOT use RSI as Trigger or Exit indicator - see directives/DO_NOT_USE_RSI.md",
+    "Dependencies: Most indicators are standalone (no dependencies on other indicators)",
+    "Vectorization: All indicators must use numpy vectorized operations (no Python loops over arrays)",
+    "Testing: ≥70% test coverage required (enforced by pytest-cov)",
+    "Documentation: NumPy-style docstrings required for all indicators"
+  ]
+}
