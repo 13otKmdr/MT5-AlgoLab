@@ -114,6 +114,30 @@ YFINANCE_INTERVALS = {
 }
 
 
+def validate_filename_input(value: str, field_name: str):
+    """
+    Validate that input is a safe filename component and not a path.
+    Rejects inputs containing path separators or parent directory references.
+    """
+    if not value:
+        return
+
+    # Check for path separators
+    if '/' in value or '\\' in value:
+        logger.error(f"Security: Path traversal attempt detected in {field_name}: {value}")
+        raise ValueError(f"Invalid characters in {field_name}. Path separators are not allowed.")
+
+    # Check for null bytes
+    if '\0' in value:
+        logger.error(f"Security: Null byte detected in {field_name}")
+        raise ValueError(f"Invalid characters in {field_name}")
+
+    # Check for parent directory references
+    if '..' in value:
+        logger.error(f"Security: Path traversal attempt detected in {field_name}: {value}")
+        raise ValueError(f"Invalid characters in {field_name}. '..' is not allowed.")
+
+
 def get_yf_ticker(symbol: str) -> str:
     """Convert MT5 symbol to Yahoo Finance ticker"""
     # Strip .sim suffix if present
@@ -151,6 +175,10 @@ def get_yf_ticker(symbol: str) -> str:
 
 def download_symbol(symbol: str, timeframe: str, years: int, output_dir: Path) -> bool:
     """Download historical data for a single symbol"""
+
+    # Validate inputs to prevent path traversal
+    validate_filename_input(symbol, "symbol")
+    validate_filename_input(timeframe, "timeframe")
 
     ticker = get_yf_ticker(symbol)
     yf_interval = YFINANCE_INTERVALS.get(timeframe, '1h')
