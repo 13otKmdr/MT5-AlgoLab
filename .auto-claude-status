@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "025-remove-legacy-indicators-library",
+  "spec": "007-slippage-modeling-in-backtests",
   "state": "complete",
   "subtasks": {
-    "completed": 20,
-    "total": 20,
+    "completed": 25,
+    "total": 26,
     "in_progress": 0,
     "failed": 0
   },
   "phase": {
-    "current": "Update Documentation and Final Verification",
+    "current": "Complete - Merged to Master",
     "id": null,
     "total": 5
   },
-  "workers": {
-    "active": 0,
+  "priority": {
+    "level": "critical",
     "max": 1
   },
   "session": {
-    "number": 20,
-    "started_at": "2026-02-02T06:47:24.319647"
+    "number": 27,
+    "started_at": "2026-02-02T06:36:34.920418"
   },
-  "last_update": "2026-02-02T09:23:46.360837"
+  "last_update": "2026-02-03T04:01:00.000000"
 }

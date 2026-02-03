@@ -17,7 +17,7 @@
         "timeframe": "H1",
         "initial_balance": 10000,
         "lot_size": 0.01,
-        "slippage_pips": 0,
+        "slippage_pips": 0.5,
         "spread_pips": 0
     },
     "performance_metrics": {

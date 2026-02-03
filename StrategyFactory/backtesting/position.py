@@ -44,6 +44,11 @@ class Position:
         self.trailing_high = None       # Highest high since TP1 (longs)
         self.trailing_low = None        # Lowest low since TP1 (shorts)
         self.trailing_sl = None         # Current trailing stop level
+
+        # Slippage tracking
+        self.entry_slippage = 0.0       # Slippage on entry (price units)
+        self.exit_slippage = 0.0        # Slippage on exit (price units)
+        self.total_slippage = 0.0       # Total slippage (sum)
         
     def update_trailing_stop(self, high: float, low: float, atr: float, trail_mult: float) -> float:
         """
@@ -109,13 +114,13 @@ class Position:
         
     def get_hold_time(self) -> int:
         """Return number of candles position was held"""
-        if not self.is_closed:
+        if not getattr(self, 'is_closed', False):
             return None
         return self.exit_index - self.entry_index
     
     def is_winner(self) -> bool:
         """Return True if position was profitable"""
-        if not self.is_closed:
+        if not getattr(self, 'is_closed', False):
             return None
         return self.profit > 0
     
@@ -124,17 +129,20 @@ class Position:
         return {
             "entry_index": int(self.entry_index),
             "entry_price": float(self.entry_price),
-            "exit_index": int(self.exit_index) if self.exit_index is not None else None,
-            "exit_price": float(self.exit_price) if self.exit_price is not None else None,
-            "exit_reason": self.exit_reason,
+            "exit_index": int(self.exit_index) if hasattr(self, 'exit_index') and self.exit_index is not None else None,
+            "exit_price": float(self.exit_price) if hasattr(self, 'exit_price') and self.exit_price is not None else None,
+            "exit_reason": getattr(self, 'exit_reason', None),
             "stop_loss": float(self.stop_loss) if self.stop_loss else 0.0,
             "take_profit": float(self.take_profit) if self.take_profit else 0.0,
             "lot_size": float(self.lot_size),
-            "pips": float(self.pips) if self.pips is not None else None,
-            "profit": float(self.profit) if self.profit is not None else None,
+            "pips": float(self.pips) if hasattr(self, 'pips') and self.pips is not None else None,
+            "profit": float(self.profit) if hasattr(self, 'profit') and self.profit is not None else None,
             "hold_time": int(self.get_hold_time()) if self.get_hold_time() is not None else None,
             "is_winner": bool(self.is_winner()) if self.is_winner() is not None else None,
             "tp1_hit": self.is_partial_closed,
             "trailing_active": self.trailing_active,
-            "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None
+            "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None,
+            "entry_slippage": float(self.entry_slippage),
+            "exit_slippage": float(self.exit_slippage),
+            "total_slippage": float(self.total_slippage)
         }

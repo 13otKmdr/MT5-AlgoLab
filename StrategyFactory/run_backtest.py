@@ -101,7 +101,12 @@ def run_backtest():
         logger.info(f"  Sharpe Ratio: {metrics['sharpe_ratio']:.2f}")
         logger.info(f"  Profit Factor: {metrics['profit_factor']:.2f}")
         logger.info(f"  Recovery Factor: {metrics['recovery_factor']:.2f}")
-        
+
+        logger.info(f"\nSlippage Metrics:")
+        logger.info(f"  Total Slippage: {metrics['total_slippage']:.2f} pips")
+        logger.info(f"  Avg Slippage/Trade: {metrics['avg_slippage_per_trade']:.2f} pips")
+        logger.info(f"  Slippage Impact: {metrics['slippage_impact_pct']:.2f}% of profit")
+
         logger.info(f"\nAccount Metrics:")
         logger.info(f"  Initial Balance: ${results['initial_balance']:.2f}")
         logger.info(f"  Final Balance: ${results['final_balance']:.2f}")

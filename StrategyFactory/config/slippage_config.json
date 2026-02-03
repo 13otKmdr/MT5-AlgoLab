@@ -1,0 +1,53 @@
+{
+    "models": [
+        {
+            "name": "fixed",
+            "description": "Fixed slippage model that applies a constant pip amount to all trades regardless of market conditions",
+            "params": {
+                "fixed_pips": 0.5
+            },
+            "param_ranges": {
+                "fixed_pips": [0.1, 2.0, 0.1]
+            },
+            "use_case": "Best for simulating consistent slippage costs, ideal for initial backtesting and comparison scenarios"
+        },
+        {
+            "name": "volatility",
+            "description": "Volatility-based slippage model that scales slippage with ATR (Average True Range). Higher volatility = more slippage.",
+            "params": {
+                "atr_multiplier": 0.1
+            },
+            "param_ranges": {
+                "atr_multiplier": [0.05, 0.3, 0.05]
+            },
+            "use_case": "Most realistic model as it accounts for varying market conditions. Slippage increases during high volatility periods."
+        },
+        {
+            "name": "session",
+            "description": "Time-based slippage model that varies slippage by trading session (Asian, London, New York, overlaps)",
+            "params": {
+                "asian_pips": 0.2,
+                "london_pips": 0.5,
+                "ny_pips": 0.7,
+                "overlap_pips": 1.0
+            },
+            "param_ranges": {
+                "asian_pips": [0.1, 0.5, 0.1],
+                "london_pips": [0.3, 1.0, 0.1],
+                "ny_pips": [0.5, 1.5, 0.1],
+                "overlap_pips": [0.7, 2.0, 0.1]
+            },
+            "use_case": "Accounts for liquidity variations across trading sessions. Highest slippage during London-NY overlap when volatility is elevated."
+        }
+    ],
+    "default_model": "fixed",
+    "notes": {
+        "slippage_direction": "Slippage is always applied against the trade direction (worse entry for longs, worse entry for shorts)",
+        "pip_definition": "For most forex pairs, 1 pip = 0.0001. For JPY pairs, 1 pip = 0.01. Adjust fixed_pips accordingly for different instruments.",
+        "optimization": "param_ranges format is [min, max, step]. Use these ranges when running parameter optimization sweeps.",
+        "atr_requirements": "Volatility model requires ATR data. Ensure your backtest data includes ATR calculations or the engine will raise ValueError.",
+        "timestamp_requirements": "Session model requires timestamp data. Ensure your backtest data includes datetime information.",
+        "ftmo_recommendation": "For FTMO challenge backtests, start with fixed slippage of 0.5-1.0 pips on major pairs, 1.0-2.0 pips on exotics.",
+        "combination_models": "Models cannot be combined. Choose one model type per backtest configuration."
+    }
+}

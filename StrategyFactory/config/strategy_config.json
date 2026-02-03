@@ -34,6 +34,13 @@
         "risk_percent": 2.0,
         "max_risk_per_trade": 100
     },
+    "slippage": {
+        "enabled": true,
+        "model": "fixed",
+        "params": {
+            "fixed_pips": 0.5
+        }
+    },
     "expected_performance": {
         "win_rate": 0.5471,
         "total_pips": 60.1,

@@ -16,10 +16,12 @@ from bridge.mt5_client import MT5Client
 try:
     from .position import Position
     from .metrics import PerformanceMetrics
+    from .slippage_models import SlippageModel, create_slippage_model
 except ImportError:
     # Use full path if relative import fails (e.g. when running from execution/)
     from StrategyFactory.backtesting.position import Position
     from StrategyFactory.backtesting.metrics import PerformanceMetrics
+    from StrategyFactory.backtesting.slippage_models import SlippageModel, create_slippage_model
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -29,7 +31,8 @@ class BacktestEngine:
     """Backtesting engine for strategy evaluation"""
     
     def __init__(self, strategy, initial_balance: float = 10000, lot_size: float = 0.01,
-                 trail_mult: float = 1.0, use_trailing: bool = True):
+                 trail_mult: float = 1.0, use_trailing: bool = True,
+                 slippage_model: Optional[SlippageModel] = None):
         """
         Initialize backtesting engine
 
@@ -39,12 +42,15 @@ class BacktestEngine:
             lot_size: Position size in lots
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
+            slippage_model: Optional slippage model for realistic trade execution simulation
+                           (default None for no slippage)
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
         self.lot_size = lot_size
         self.trail_mult = trail_mult
         self.use_trailing = use_trailing
+        self.slippage_model = slippage_model
 
         self.positions = []
         self.current_position = None
@@ -55,6 +61,12 @@ class BacktestEngine:
             logger.info(f"News filter enabled: {strategy.news_hours_before}h before, "
                        f"{strategy.news_hours_after}h after, "
                        f"impacts: {strategy.news_impact_filter}")
+
+        # Log slippage model
+        if self.slippage_model is not None:
+            logger.info(f"Slippage model enabled: {self.slippage_model}")
+        else:
+            logger.info("Slippage model disabled (no slippage applied)")
         
     def run(self, price_data: pd.DataFrame, 
             start_index: int = 0,
@@ -128,6 +140,38 @@ class BacktestEngine:
                 )
                 
                 if exit_triggered:
+                    # Apply slippage to exit price if slippage model is enabled
+                    if self.slippage_model is not None:
+                        # Determine position direction if not already set
+                        if self.current_position.direction is None:
+                            # Determine from SL/TP levels
+                            if (self.current_position.stop_loss < self.current_position.entry_price and
+                                self.current_position.entry_price < self.current_position.take_profit):
+                                direction = 1  # Long
+                            elif (self.current_position.take_profit < self.current_position.entry_price and
+                                  self.current_position.entry_price < self.current_position.stop_loss):
+                                direction = -1  # Short
+                            else:
+                                direction = 1  # Default to long
+                        else:
+                            direction = self.current_position.direction
+
+                        # Get parameters for slippage calculation
+                        atr = self.strategy.atr[i] if hasattr(self.strategy, 'atr') else None
+                        timestamp = data.index[i] if hasattr(data.index, '__getitem__') else None
+
+                        # Calculate slippage amount
+                        slippage_pips = self.slippage_model.calculate_slippage(
+                            exit_price, atr, timestamp
+                        )
+
+                        # Apply slippage against trade direction (worse exit price)
+                        # Long: sell lower, Short: buy higher
+                        if direction == 1:  # Long - sell lower
+                            exit_price -= slippage_pips
+                        else:  # Short - buy higher
+                            exit_price += slippage_pips
+
                     # Handle Exits
                     if exit_reason == "take_profit":
                         # TP1 HIT -> Partial Close + Activate Trailing
@@ -158,7 +202,7 @@ class BacktestEngine:
                         self.balance += self.current_position.profit
                         self.positions.append(self.current_position)
                         self.current_position = None
-                        
+
                     elif exit_reason == "end_of_data": # Fallback
                         self.current_position.close(i, exit_price, exit_reason)
                         self.balance += self.current_position.profit
@@ -171,7 +215,33 @@ class BacktestEngine:
                     # Open new position
                     entry_price = data['close'].iloc[i]
                     stop_loss, take_profit = self.strategy.get_exit_levels(entry_price, i)
-                    
+
+                    # Apply slippage to entry price if slippage model is enabled
+                    if self.slippage_model is not None:
+                        # Determine trade direction from SL/TP levels
+                        # Long: SL < entry < TP, Short: TP < entry < SL
+                        if stop_loss < entry_price < take_profit:
+                            direction = 1  # Long position
+                        elif take_profit < entry_price < stop_loss:
+                            direction = -1  # Short position
+                        else:
+                            direction = 1  # Default to long if unclear
+
+                        # Get parameters for slippage calculation
+                        atr = self.strategy.atr[i] if hasattr(self.strategy, 'atr') else None
+                        timestamp = data.index[i] if hasattr(data.index, '__getitem__') else None
+
+                        # Calculate slippage amount
+                        slippage_pips = self.slippage_model.calculate_slippage(
+                            entry_price, atr, timestamp
+                        )
+
+                        # Apply slippage against trade direction (worse execution price)
+                        if direction == 1:  # Long - buy higher
+                            entry_price += slippage_pips
+                        else:  # Short - sell lower
+                            entry_price -= slippage_pips
+
                     self.current_position = Position(
                         entry_index=i,
                         entry_price=entry_price,
@@ -184,6 +254,39 @@ class BacktestEngine:
         if self.current_position is not None:
             final_index = len(data) - 1
             final_price = data['close'].iloc[final_index]
+
+            # Apply slippage to final exit price if slippage model is enabled
+            if self.slippage_model is not None:
+                # Determine position direction
+                if self.current_position.direction is None:
+                    # Determine from SL/TP levels
+                    if (self.current_position.stop_loss < self.current_position.entry_price and
+                        self.current_position.entry_price < self.current_position.take_profit):
+                        direction = 1  # Long
+                    elif (self.current_position.take_profit < self.current_position.entry_price and
+                          self.current_position.entry_price < self.current_position.stop_loss):
+                        direction = -1  # Short
+                    else:
+                        direction = 1  # Default to long
+                else:
+                    direction = self.current_position.direction
+
+                # Get parameters for slippage calculation
+                atr = self.strategy.atr[final_index] if hasattr(self.strategy, 'atr') else None
+                timestamp = data.index[final_index] if hasattr(data.index, '__getitem__') else None
+
+                # Calculate slippage amount
+                slippage_pips = self.slippage_model.calculate_slippage(
+                    final_price, atr, timestamp
+                )
+
+                # Apply slippage against trade direction (worse exit price)
+                # Long: sell lower, Short: buy higher
+                if direction == 1:  # Long - sell lower
+                    final_price -= slippage_pips
+                else:  # Short - buy higher
+                    final_price += slippage_pips
+
             self.current_position.close(final_index, final_price, "end_of_data")
             self.balance += self.current_position.profit
             self.positions.append(self.current_position)
