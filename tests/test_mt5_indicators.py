@@ -536,7 +536,9 @@ class TestMT5Integration:
         account_info = mt5_connection.account_info()
         if account_info is None:
             pytest.skip("MT5 account info not available (no account logged in)")
-        logger.info(f"MT5 Account: {account_info.get('login', 'Unknown')}")
+        # account_info is a named tuple (or mock thereof), use getattr
+        login = getattr(account_info, 'login', 'Unknown')
+        logger.info(f"MT5 Account: {login}")
 
     @pytest.mark.skipif(not MT5_AVAILABLE, reason="MT5 not available")
     def test_mt5_symbols_available(self, mt5_connection):
