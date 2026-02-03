@@ -58,28 +58,29 @@ class EhlersCG(BaseIndicator):
             return np.full_like(close, np.nan, dtype=np.float64)
 
         # Calculate median price (High + Low) / 2
+        # Ensure float64
         price = (high + low) / 2.0
 
-        # Initialize result array
+        # Vectorized implementation using convolution
+        # Numerator corresponds to weighted sum with weights [1, 2, ..., Length]
+        # applied to [price[i], price[i-1], ..., price[i-(L-1)]]
+        weights = np.arange(1, length + 1, dtype=np.float64)
+        numerator_valid = np.convolve(price, weights, mode='valid')
+
+        # Denominator is simple sum over window
+        weights_ones = np.ones(length, dtype=np.float64)
+        denominator_valid = np.convolve(price, weights_ones, mode='valid')
+
+        # Calculate CG for valid range
+        cg_valid = np.zeros_like(denominator_valid)
+        mask = denominator_valid != 0
+
+        # Formula: CG = -Numerator / Denominator + (Length + 1) / 2
+        cg_valid[mask] = -numerator_valid[mask] / denominator_valid[mask] + (length + 1.0) / 2.0
+
+        # Construct full result array
         result = np.full_like(close, np.nan, dtype=np.float64)
-
-        # Calculate CG for each bar
-        for i in range(length - 1, n):
-            numerator = 0.0
-            denominator = 0.0
-
-            # Sum over the lookback period
-            for count in range(length):
-                idx = i - count  # Go back in time
-                if idx >= 0:
-                    numerator += (1.0 + count) * price[idx]
-                    denominator += price[idx]
-
-            # Calculate CG value
-            if denominator != 0:
-                cg = -numerator / denominator + (length + 1.0) / 2.0
-                result[i] = cg
-            else:
-                result[i] = 0.0
+        # Valid values start at index 'length - 1'
+        result[length-1:] = cg_valid
 
         return result
