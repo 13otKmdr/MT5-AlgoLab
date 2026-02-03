@@ -13,6 +13,8 @@ class SocketClient:
     """Socket client for MT5 LogicLink bridge"""
 
     FORBIDDEN_CHARS = ["|", "\n", "\r", ",", "\\", "/"]
+    MAX_RESPONSE_SIZE = 50 * 1024 * 1024  # 50MB limit to prevent DoS
+    MAX_REQUEST_SIZE = 1 * 1024 * 1024    # 1MB limit for requests
 
     def __init__(self, host: str = "127.0.0.1", port: int = 5556):
         self.host = host
@@ -105,6 +107,11 @@ class SocketClient:
         params_str = ",".join(safe_params)
         request = f"GET_CUSTOM|{symbol}|{timeframe_minutes}|{indicator_name}|{buffer_index}|{count}|{params_str}"
         
+        # Check request size
+        if len(request) > self.MAX_REQUEST_SIZE:
+            logger.error(f"Security: Request size ({len(request)} bytes) exceeds limit ({self.MAX_REQUEST_SIZE} bytes)")
+            raise ValueError(f"Request too large: {len(request)} bytes")
+
         try:
             self.sock.sendall(request.encode('utf-8'))
             
@@ -116,6 +123,12 @@ class SocketClient:
                 if not chunk:
                     break
                 data += chunk
+
+                # Security: Prevent DoS via memory exhaustion
+                if len(data) > self.MAX_RESPONSE_SIZE:
+                    logger.error(f"Security: Response size exceeds limit ({self.MAX_RESPONSE_SIZE} bytes)")
+                    raise BufferError(f"Response too large, exceeding {self.MAX_RESPONSE_SIZE} bytes")
+
                 if b"\x00" in chunk or len(chunk) < 65536: # Simple check for end of stream if EA closes or sends all
                     # Note: In MQL5 SocketWrite might not send null terminator unless we add it
                     # For simplicity, we assume we get enough data or timeout
