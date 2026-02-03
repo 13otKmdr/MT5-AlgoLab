@@ -38,6 +38,7 @@
 | `merge_portfolio_results.py` | Merge parallel backtest reports. | `python execution/merge_portfolio_results.py` |
 | `portfolio_executor.py` | Run the live portfolio execution logic. | `--live` |
 | `extract_portfolio_strategy.py` | Extract specific subset for deployment. | `--output ./deploy/` |
+| `rebalance_portfolio.py` | **AUTOMATED REBALANCING.** Adjust position sizes based on performance, correlation, and risk limits. | `--config portfolio.json --threshold 0.05` |
 
 ## Environment Management
 
