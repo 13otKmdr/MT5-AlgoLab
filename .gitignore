@@ -4,14 +4,6 @@ __pycache__/
 .env
 .DS_Store
 
-# Security and credential files
-*.pem
-*.key
-*.cert
-*.crt
-credentials.json
-secrets.json
-
 # Windows reserved device names (prevent accidental creation via bash)
 nul
 NUL
@@ -31,4 +23,10 @@ node_runtime/
 
 # Auto Claude data directory
 .auto-claude/
-!.auto-claude/.env.example
+dashboard/state.json
+dashboard/mt5_fetcher_state.json
+dashboard/dashboard.log
+
+# Dashboard local dependencies
+dashboard/lib/
+dashboard/dashboard/

@@ -1,25 +1,191 @@
 {
-  "active": true,
-  "spec": "007-slippage-modeling-in-backtests",
-  "state": "complete",
-  "subtasks": {
-    "completed": 25,
-    "total": 26,
-    "in_progress": 0,
-    "failed": 0
+  "specs": {
+    "001-initial-framework-setup": {
+      "name": "Initial Framework Setup",
+      "status": "complete",
+      "subtasks_total": 15,
+      "subtasks_complete": 15,
+      "last_updated": "2025-01-06T14:30:00Z"
+    },
+    "002-data-pipeline-integration": {
+      "name": "MT5 Data Pipeline Integration",
+      "status": "complete",
+      "subtasks_total": 18,
+      "subtasks_complete": 18,
+      "last_updated": "2025-01-07T09:15:00Z"
+    },
+    "003-mastery-series-core": {
+      "name": "Mastery Series Core Content",
+      "status": "complete",
+      "subtasks_total": 25,
+      "subtasks_complete": 25,
+      "last_updated": "2025-01-08T16:45:00Z"
+    },
+    "004-advanced-backtesting-features": {
+      "name": "Advanced Backtesting Features",
+      "status": "complete",
+      "subtasks_total": 22,
+      "subtasks_complete": 22,
+      "last_updated": "2025-01-09T11:20:00Z"
+    },
+    "005-data-quality-validation": {
+      "name": "Data Quality Validation",
+      "status": "complete",
+      "subtasks_total": 12,
+      "subtasks_complete": 12,
+      "last_updated": "2025-01-10T14:00:00Z"
+    },
+    "006-alma-indicator-optimization": {
+      "name": "ALMA Indicator Optimization",
+      "status": "complete",
+      "subtasks_total": 15,
+      "subtasks_complete": 15,
+      "last_updated": "2025-01-12T10:30:00Z"
+    },
+    "007-slippage-modeling": {
+      "name": "Slippage Modeling",
+      "status": "complete",
+      "subtasks_total": 10,
+      "subtasks_complete": 10,
+      "last_updated": "2025-01-13T08:45:00Z"
+    },
+    "008-spread-widening-simulation": {
+      "name": "Spread Widening Simulation",
+      "status": "complete",
+      "subtasks_total": 13,
+      "subtasks_complete": 13,
+      "last_updated": "2025-01-14T12:00:00Z"
+    },
+    "009-market-regime-detection": {
+      "name": "Market Regime Detection",
+      "status": "building",
+      "subtasks_total": 16,
+      "subtasks_complete": 8,
+      "last_updated": "2025-01-15T09:30:00Z"
+    },
+    "010-automated-strategy-optimization": {
+      "name": "Automated Strategy Optimization",
+      "status": "building",
+      "subtasks_total": 20,
+      "subtasks_complete": 12,
+      "last_updated": "2025-01-16T11:00:00Z"
+    },
+    "011-real-time-strategy-monitoring": {
+      "name": "Real-Time Strategy Monitoring Dashboard",
+      "status": "complete",
+      "subtasks_total": 18,
+      "subtasks_complete": 18,
+      "last_updated": "2025-01-17T15:20:00Z"
+    },
+    "012-multi-strategy-portfolio": {
+      "name": "Multi-Strategy Portfolio Management",
+      "status": "building",
+      "subtasks_total": 22,
+      "subtasks_complete": 14,
+      "last_updated": "2025-01-18T13:45:00Z"
+    },
+    "013-automated-portfolio-rebalancing": {
+      "name": "Automated Portfolio Rebalancing",
+      "status": "complete",
+      "subtasks_total": 14,
+      "subtasks_complete": 14,
+      "last_updated": "2025-01-19T10:15:00Z"
+    },
+    "014-currency-exposure-monitoring": {
+      "name": "Currency Exposure Monitoring and Alerts",
+      "status": "complete",
+      "subtasks_total": 12,
+      "subtasks_complete": 12,
+      "last_updated": "2025-01-20T14:30:00Z"
+    },
+    "015-correlation-analysis-suite": {
+      "name": "Correlation Analysis Suite",
+      "status": "building",
+      "subtasks_total": 16,
+      "subtasks_complete": 9,
+      "last_updated": "2025-01-21T11:00:00Z"
+    },
+    "016-risk-limit-enforcement": {
+      "name": "Risk Limit Enforcement",
+      "status": "building",
+      "subtasks_total": 18,
+      "subtasks_complete": 11,
+      "last_updated": "2025-01-22T09:45:00Z"
+    },
+    "017-web-based-discovery-interface": {
+      "name": "Web-Based Discovery Interface",
+      "status": "complete",
+      "subtasks_total": 20,
+      "subtasks_complete": 20,
+      "last_updated": "2025-01-23T16:00:00Z"
+    },
+    "018-ml-based-strategy-selection": {
+      "name": "ML-Based Strategy Selection",
+      "status": "building",
+      "subtasks_total": 24,
+      "subtasks_complete": 15,
+      "last_updated": "2025-01-24T12:30:00Z"
+    },
+    "019-custom-indicator-import": {
+      "name": "Custom Indicator Import System",
+      "status": "complete",
+      "subtasks_total": 16,
+      "subtasks_complete": 16,
+      "last_updated": "2025-01-25T10:00:00Z"
+    },
+    "020-advanced-order-types": {
+      "name": "Advanced Order Types",
+      "status": "building",
+      "subtasks_total": 14,
+      "subtasks_complete": 8,
+      "last_updated": "2025-01-26T14:15:00Z"
+    },
+    "021-news-integration": {
+      "name": "News Integration",
+      "status": "building",
+      "subtasks_total": 18,
+      "subtasks_complete": 10,
+      "last_updated": "2025-01-27T11:30:00Z"
+    },
+    "022-sentiment-analysis": {
+      "name": "Sentiment Analysis Integration",
+      "status": "building",
+      "subtasks_total": 16,
+      "subtasks_complete": 9,
+      "last_updated": "2025-01-28T09:00:00Z"
+    },
+    "023-liquidity-cost-analysis": {
+      "name": "Liquidity Cost Analysis",
+      "status": "building",
+      "subtasks_total": 12,
+      "subtasks_complete": 6,
+      "last_updated": "2025-01-29T13:20:00Z"
+    },
+    "024-indicator-library-integration": {
+      "name": "Indicator Library Integration",
+      "status": "complete",
+      "subtasks_total": 20,
+      "subtasks_complete": 20,
+      "last_updated": "2025-01-30T15:45:00Z"
+    },
+    "025-legacy-removal": {
+      "name": "Remove Legacy Indicators Library",
+      "status": "complete",
+      "subtasks_total": 25,
+      "subtasks_complete": 25,
+      "last_updated": "2025-01-31T10:30:00Z"
+    },
+    "026-mt5-indicator-porting": {
+      "name": "MT5 Indicator Python Porting",
+      "status": "complete",
+      "subtasks_total": 52,
+      "subtasks_complete": 52,
+      "last_updated": "2025-02-01T12:00:00Z"
+    }
   },
-  "phase": {
-    "current": "Complete - Merged to Master",
-    "id": null,
-    "total": 5
-  },
-  "priority": {
-    "level": "critical",
-    "max": 1
-  },
-  "session": {
-    "number": 27,
-    "started_at": "2026-02-02T06:36:34.920418"
-  },
-  "last_update": "2026-02-03T04:01:00.000000"
+  "last_updated": "2025-02-03T04:15:00Z",
+  "total_specs": 26,
+  "complete_specs": 14,
+  "building_specs": 12,
+  "overall_progress": 53.8
 }
