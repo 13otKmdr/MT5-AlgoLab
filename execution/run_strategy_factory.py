@@ -321,6 +321,10 @@ class StrategyFactoryWorkflow:
                     baseline = cfg.get('baseline', {}).get('name', 'N/A')
                     volume = cfg.get('volume', {}).get('name', 'N/A')
                     exit_ind = cfg.get('exit', {}).get('name', 'Default') if cfg.get('exit') else 'Default'
+                    
+                    # Defensive: ensure metrics is valid before accessing
+                    if not m or not isinstance(m, dict) or 'total_trades' not in m:
+                        continue
 
                     f.write(f"| {s['symbol']} | {trigger} | {confirm} | {baseline} | "
                            f"{volume} | {exit_ind} | {m['total_trades']} | {m['win_rate']:.1%} | "
