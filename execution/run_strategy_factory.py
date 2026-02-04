@@ -204,10 +204,10 @@ class StrategyFactoryWorkflow:
         filtered = []
 
         for result in results:
-            # Skip if no metrics (e.g., 0 trades)
-            if 'metrics' not in result or not result['metrics']:
+            # Skip if no metrics (e.g., 0 trades or empty dict)
+            if 'metrics' not in result or not result['metrics'] or not isinstance(result['metrics'], dict) or not result['metrics']:
                 continue
-            
+
             m = result['metrics']
 
             # Apply filters

@@ -1,0 +1,117 @@
+{
+  "generated": "2026-02-04T21:03:28.893574",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier3_H1.json",
+  "total_tested": 2,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURNOK.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "VolumeOscillator",
+          "params": {
+            "fast": 5,
+            "slow": 10
+          }
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "T3",
+          "params": {
+            "period": 175
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDNOK.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Vortex",
+          "params": {
+            "period": 26
+          }
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 20
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}
