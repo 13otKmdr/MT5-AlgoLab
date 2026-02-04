@@ -13,7 +13,10 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 
-from StrategyFactory.backtesting.engine import BacktestEngine
+# Avoid importing BacktestEngine (which imports MT5) at module level
+# unless running as script
+if __name__ == '__main__':
+    from StrategyFactory.backtesting.engine import BacktestEngine
 
 
 class MockStrategy:
@@ -94,6 +97,8 @@ def test_entry_spread_adjustment():
     }
 
     strategy = MockStrategy()
+    # Import locally to prevent module-level import during pytest collection
+    from StrategyFactory.backtesting.engine import BacktestEngine
     engine = BacktestEngine(
         strategy=strategy,
         symbol='EURUSD',
@@ -158,6 +163,8 @@ def test_no_spread_when_config_disabled():
 
     # Setup
     strategy = MockStrategy()
+    # Import locally to prevent module-level import during pytest collection
+    from StrategyFactory.backtesting.engine import BacktestEngine
     engine = BacktestEngine(
         strategy=strategy,
         symbol='EURUSD',
