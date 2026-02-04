@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-02-04 - Path Traversal in File Download Script
+**Vulnerability:** `execution/download_historical_data.py` accepted arbitrary `symbol` and `timeframe` strings and used them to construct a filename in `output_dir`. A malicious input like `../evil` allowed writing files outside the intended directory.
+**Learning:** Standalone utility scripts are often overlooked for security, but can be dangerous if wrapped by automation or web interfaces. `pathlib.Path` alone does not prevent traversal if the filename component itself contains `..`.
+**Prevention:** Explicitly validate any user-controlled string that becomes part of a filename. Block path separators (`/`, `\`) and parent directory references (`..`) before file operations.
