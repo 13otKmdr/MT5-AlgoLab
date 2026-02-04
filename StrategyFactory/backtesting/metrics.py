@@ -55,18 +55,12 @@ class PerformanceMetrics:
                 "max_drawdown_pct": 0.0,
                 "sharpe_ratio": 0.0,
                 "profit_factor": 0.0,
-<<<<<<< HEAD
-                "total_slippage": 0.0,
-                "avg_slippage_per_trade": 0.0,
-                "slippage_impact_pct": 0.0,
-=======
                 "total_entry_spread_cost": 0.0,
                 "total_exit_spread_cost": 0.0,
                 "total_spread_cost": 0.0,
                 "avg_entry_spread_cost": 0.0,
                 "avg_exit_spread_cost": 0.0,
                 "avg_spread_cost": 0.0,
->>>>>>> auto-claude/008-spread-widening-simulation
                 "entries_blocked_by_news": int(entries_blocked_by_news),
                 "news_events_encountered": int(news_events_encountered),
                 "news_filter_effectiveness": float(news_filter_effectiveness)
@@ -159,18 +153,12 @@ class PerformanceMetrics:
             "consecutive_losses": int(consecutive_losses),
             "final_balance": float(equity_curve[-1]),
             "return_pct": float(((equity_curve[-1] - initial_balance) / initial_balance) * 100),
-<<<<<<< HEAD
-            "total_slippage": float(total_slippage),
-            "avg_slippage_per_trade": float(avg_slippage_per_trade),
-            "slippage_impact_pct": float(slippage_impact_pct),
-=======
             "total_entry_spread_cost": float(total_entry_spread_cost),
             "total_exit_spread_cost": float(total_exit_spread_cost),
             "total_spread_cost": float(total_spread_cost),
             "avg_entry_spread_cost": float(avg_entry_spread_cost),
             "avg_exit_spread_cost": float(avg_exit_spread_cost),
             "avg_spread_cost": float(avg_spread_cost),
->>>>>>> auto-claude/008-spread-widening-simulation
             "entries_blocked_by_news": int(entries_blocked_by_news),
             "news_events_encountered": int(news_events_encountered),
             "news_filter_effectiveness": float(news_filter_effectiveness)

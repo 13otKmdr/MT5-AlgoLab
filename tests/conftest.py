@@ -1,5 +1,6 @@
-"""
-Pytest configuration and fixtures for MT5-AlgoLab tests.
+﻿"""
+MT5 AlgoLab Test Configuration
+========================================
 
 This file provides common fixtures and mocks for testing.
 """
@@ -49,6 +50,10 @@ class MockAccountInfo:
 
     def _asdict(self):
         return self.__dict__
+    
+    def get(self, key, default=None):
+        """Support dict-like get() method for compatibility."""
+        return getattr(self, key, default)
 
 # Symbol Info Mock
 class MockSymbolInfo:
@@ -153,113 +158,66 @@ mt5_mock.ORDER_FILLING_RETURN = 2
 mt5_mock.ORDER_TIME_GTC = 0
 mt5_mock.ORDER_TIME_DAY = 1
 mt5_mock.ORDER_TIME_SPECIFIED = 2
+mt5_mock.ORDER_TIME_SPECIFIED_DAY = 3
 
-# Position types
-mt5_mock.POSITION_TYPE_BUY = 0
-mt5_mock.POSITION_TYPE_SELL = 1
+# Symbol properties
+mt5_mock.SYMBOL_BID = 14
+mt5_mock.SYMBOL_ASK = 15
+mt5_mock.SYMBOL_POINT = 17
+mt5_mock.SYMBOL_DIGITS = 18
+mt5_mock.SYMBOL_SPREAD = 22
+mt5_mock.SYMBOL_VOLUME_MIN = 33
+mt5_mock.SYMBOL_VOLUME_MAX = 34
+mt5_mock.SYMBOL_VOLUME_STEP = 35
+mt5_mock.SYMBOL_TRADE_CONTRACT_SIZE = 49
+mt5_mock.SYMBOL_TRADE_TICK_SIZE = 50
 
-# Trade direction
-mt5_mock.TRADE_DIR_IN = 0
-mt5_mock.TRADE_DIR_OUT = 1
+# Account properties
+mt5_mock.ACCOUNT_BALANCE = 8
+mt5_mock.ACCOUNT_EQUITY = 9
+mt5_mock.ACCOUNT_PROFIT = 10
+mt5_mock.ACCOUNT_MARGIN = 11
+mt5_mock.ACCOUNT_MARGIN_FREE = 12
+mt5_mock.ACCOUNT_MARGIN_LEVEL = 13
 
-# Trade return codes
-mt5_mock.TRADE_RETCODE_DONE = 10009
-mt5_mock.TRADE_RETCODE_PLACED = 10008
-
-# Install the mock
-sys.modules['MetaTrader5'] = mt5_mock
-
-
-@pytest.fixture(scope="session")
+# Pytest fixtures
+@pytest.fixture(scope="session", autouse=True)
 def mock_mt5():
-    """Mock MetaTrader5 module for testing."""
-    return mt5_mock
+    """Mock the MetaTrader5 module for all tests."""
+    sys.modules["MetaTrader5"] = mt5_mock
+    yield mt5_mock
 
+@pytest.fixture
+def mock_mt5_account():
+    """Provide a mock account info object."""
+    return MockAccountInfo()
 
-@pytest.fixture(scope="session")
-def sample_price_data_100():
-    """Generate sample price data for testing (100 bars)."""
-    np.random.seed(42)
+@pytest.fixture
+def mock_mt5_symbol():
+    """Provide a mock symbol info object."""
+    return MockSymbolInfo("EURUSD")
+
+@pytest.fixture
+def sample_bar_data():
+    """Generate sample OHLCV bar data for testing."""
+    count = 100
+    data = np.zeros(count, dtype=[
+        ('time', '<i8'), ('open', '<f8'), ('high', '<f8'), ('low', '<f8'),
+        ('close', '<f8'), ('tick_volume', '<i8'), ('spread', '<i4'), ('real_volume', '<i8')
+    ])
+    
     base_price = 1.1000
-    trend = np.linspace(0, 0.01, 100)
-    noise = np.random.randn(100) * 0.0005
-
-    close = base_price + trend + noise
-    high = close + np.abs(np.random.randn(100) * 0.0003)
-    low = close - np.abs(np.random.randn(100) * 0.0003)
-    open_price = np.roll(close, 1)
-    open_price[0] = close[0]
-
-    return {
-        'open': open_price,
-        'high': high,
-        'low': low,
-        'close': close,
-        'volume': np.random.randint(1000, 10000, 100)
-    }
+    for i in range(count):
+        data[i]['time'] = 1672531200 + (i * 3600)
+        data[i]['open'] = base_price + (i * 0.0001)
+        data[i]['close'] = base_price + ((i+1) * 0.0001)
+        data[i]['high'] = max(data[i]['open'], data[i]['close']) + 0.0005
+        data[i]['low'] = min(data[i]['open'], data[i]['close']) - 0.0005
+        data[i]['tick_volume'] = 100 + i
+        data[i]['spread'] = 10
+        data[i]['real_volume'] = 0
+    
+    return data
 
 
-@pytest.fixture(scope="session")
-def sample_ohlc_data():
-    """Generate synthetic OHLC data for testing."""
-    np.random.seed(42)
-    n = 100
 
-    # Generate monotonically increasing prices with some noise
-    close = np.cumsum(np.random.randn(n) * 0.001) + 1.1000
-    open_price = np.roll(close, 1)
-    open_price[0] = 1.1000
-    high = np.maximum(open_price, close) + np.abs(np.random.randn(n)) * 0.0005
-    low = np.minimum(open_price, close) - np.abs(np.random.randn(n)) * 0.0005
-
-    return {
-        'open': open_price,
-        'high': high,
-        'low': low,
-        'close': close,
-        'volume': np.random.randint(100, 1000, n)
-    }
-
-
-@pytest.fixture(autouse=True)
-def mock_database_files(tmp_path, monkeypatch):
-    """
-    Create mock database files for testing.
-
-    This fixture automatically creates the required database files that
-    BaselineAnalyzer tries to read. It prevents FileNotFoundError in tests.
-    """
-    # Create the database directory in the actual project location
-    from pathlib import Path
-    project_root = Path(__file__).parent.parent
-    db_dir = project_root / "DiscoveryEngine" / "database"
-    db_dir.mkdir(parents=True, exist_ok=True)
-
-    # Create empty confirmation analysis file if it doesn't exist
-    conf_file = db_dir / "confirmation_analysis_H1.json"
-    if not conf_file.exists():
-        conf_file.write_text("{}")
-
-    trig_file = db_dir / "trigger_analysis_H1.json"
-    if not trig_file.exists():
-        trig_file.write_text("{}")
-
-    vol_file = db_dir / "volume_analysis_H1.json"
-    if not vol_file.exists():
-        vol_file.write_text("{}")
-
-    base_file = db_dir / "baseline_analysis_H1.json"
-    if not base_file.exists():
-        base_file.write_text("{}")
-
-    yield db_dir
-
-
-def pytest_configure(config):
-    """Configure pytest with custom markers."""
-    config.addinivalue_line("markers", "unit: Unit tests")
-    config.addinivalue_line("markers", "integration: Integration tests")
-    config.addinivalue_line("markers", "slow: Slow-running tests")
-    config.addinivalue_line("markers", "indicator: Tests for indicator functions")
-    config.addinivalue_line("markers", "discovery: Tests for discovery engine")
-    config.addinivalue_line("markers", "backtesting: Tests for backtesting")

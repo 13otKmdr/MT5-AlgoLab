@@ -181,10 +181,12 @@ class TriggerAnalyzer:
         
         # Keep top N per symbol (or all if top_n <= 0)
         if symbol_results:
-            # Get ranking method from config (default: signal_weighted_score)
-            ranking_method = self.config.get('ranking_method', 'signal_weighted_score')
-            if ranking_method not in ['average_score', 'signal_weighted_score', 'opportunity_score', 'total_score']:
-                ranking_method = 'signal_weighted_score'
+            # Get ranking method from config (default: trend_score for trend strategies)
+            ranking_method = self.config.get('ranking_method', 'trend_score')
+            valid_methods = ['average_score', 'signal_weighted_score', 'opportunity_score', 
+                           'total_score', 'positive_signal_count', 'trend_score']
+            if ranking_method not in valid_methods:
+                ranking_method = 'trend_score'
 
             symbol_results.sort(key=lambda x: x['score'].get(ranking_method, x['score']['average_score']), reverse=True)
 
@@ -352,6 +354,10 @@ class TriggerAnalyzer:
         opportunity_score = win_rate * len(scores)
         # total_score: average_score * signal_count - total expected value
         total_score = avg_score * len(scores)
+        # positive_signal_count: number of signals with positive outcomes (trend strategy priority)
+        positive_signal_count = sum(1 for s in scores if s['signal_score'] > 0)
+        # trend_score: positive_signal_count * avg_magnitude - prioritizes signal volume with positive outcomes
+        trend_score = positive_signal_count * max(avg_magnitude, 0.01)
 
         return {
             'signal_count': len(scores),
@@ -361,7 +367,9 @@ class TriggerAnalyzer:
             'avg_magnitude': avg_magnitude,
             'signal_weighted_score': signal_weighted_score,
             'opportunity_score': opportunity_score,
-            'total_score': total_score
+            'total_score': total_score,
+            'positive_signal_count': positive_signal_count,
+            'trend_score': trend_score
         }
     
     def _save_results(self):

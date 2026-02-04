@@ -1,0 +1,39 @@
+{
+    "description": "EURUSD Trigger Analysis Demo",
+    "symbol_settings": {
+        "symbols": ["EURUSD.sim"],
+        "timeframe": "H4",
+        "data_count": 1000,
+        "forward_bars": 14,
+        "use_historical_data": true
+    },
+    "output_file": "trigger_analysis_EURUSD_demo.json",
+    "top_n_per_symbol": 100,
+    "ranking_method": "average_score",
+    "indicators": [
+        {"name": "RSI", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {"period": [7, 21, 2]}},
+        {"name": "CCI", "signal_type": "cross_zero", "param_ranges": {"period": [14, 28, 2]}},
+        {"name": "TRIX", "signal_type": "cross_zero", "param_ranges": {"period": [10, 42, 4]}},
+        {"name": "ImpulseMACD", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "FisherTransform", "signal_type": "cross_zero", "param_ranges": {"period": [8, 14, 2]}},
+        {"name": "AwesomeOscillator", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "Momentum", "signal_type": "cross_zero", "param_ranges": {"period": [10, 40, 5]}},
+        {"name": "ROC", "signal_type": "cross_zero", "param_ranges": {"period": [9, 21, 3]}},
+        {"name": "WilliamsR", "signal_type": "cross_level", "threshold": -50.0, "param_ranges": {"period": [14, 56, 6]}},
+        {"name": "Stochastic", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {"k_period": [10, 60, 8]}},
+        {"name": "QQE", "signal_type": "threshold", "threshold": 50.0, "param_ranges": {"period": [10, 56, 8]}},
+        {"name": "Aroon", "signal_type": "cross_zero", "param_ranges": {"period": [14, 50, 4]}},
+        {"name": "DMI", "signal_type": "cross_zero", "param_ranges": {"period": [14, 60, 6]}},
+        {"name": "Vortex", "signal_type": "cross_zero", "param_ranges": {"period": [14, 48, 6]}},
+        {"name": "ADX", "signal_type": "threshold", "threshold": 25, "param_ranges": {"period": [14, 28, 2]}},
+        {"name": "MFI", "signal_type": "cross_level", "threshold": 50.0, "param_ranges": {"period": [14, 28, 2]}},
+        {"name": "OBV", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "CMF", "signal_type": "cross_zero", "param_ranges": {"period": [20, 70, 10]}},
+        {"name": "ForceIndex", "signal_type": "cross_zero", "param_ranges": {"period": [13, 13, 1]}},
+        {"name": "ElderRayBull", "signal_type": "cross_zero", "param_ranges": {"period": [13, 13, 1]}},
+        {"name": "ElderRayBear", "signal_type": "cross_zero", "param_ranges": {"period": [13, 13, 1]}},
+        {"name": "KlingerOscillator", "signal_type": "cross_zero", "param_ranges": {}},
+        {"name": "VolumeOscillator", "signal_type": "cross_zero", "param_ranges": {"fast": [5, 5, 1], "slow": [10, 10, 1]}},
+        {"name": "SchaffTrendCycle", "signal_type": "cross_zero", "param_ranges": {"period": [10, 10, 1], "fast": [23, 23, 1], "slow": [50, 50, 1]}}
+    ]
+}

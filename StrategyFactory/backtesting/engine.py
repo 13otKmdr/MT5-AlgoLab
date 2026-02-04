@@ -250,18 +250,18 @@ class BacktestEngine:
                         self.current_position.close(i, adjusted_exit_price, exit_reason, exit_spread=exit_spread)
 
                         # Reset state
-                        self.balance += self.current_position.total_profit
+                        self.balance += self.current_position.profit
                         self.positions.append(self.current_position)
                         self.current_position = None
                         
                         logger.debug(f"Closed position at index {i} ({exit_reason}): "
-                                   f"Price={adjusted_exit_price:.5f}, PnL=${self.positions[-1].total_profit:.2f}, "
+                                   f"Price={adjusted_exit_price:.5f}, PnL=${self.positions[-1].profit:.2f}, "
                                    f"Balance=${self.balance:.2f}")
 
             # Entry Logic
             if self.current_position is None:
-                entry_triggered, entry_type = self.strategy.check_entry(i)
-                
+                entry_triggered = self.strategy.get_entry_signal(i)
+
                 if entry_triggered:
                     # START INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
                     
@@ -330,8 +330,8 @@ class BacktestEngine:
                         lot_size=self.lot_size,
                         entry_spread=entry_spread
                     )
-                    
-                    logger.debug(f"Position opened at index {i} ({entry_type}): Price={entry_price:.5f}, "
+
+                    logger.debug(f"Position opened at index {i}: Price={entry_price:.5f}, "
                                f"SL={stop_loss:.5f}, TP={take_profit:.5f}")
 
         # Close any remaining position at end of window
@@ -363,24 +363,24 @@ class BacktestEngine:
                     adjusted_final_price += slippage_pips
             
             self.current_position.close(end_index - 1, adjusted_final_price, "end_of_window", exit_spread=final_exit_spread)
-            self.balance += self.current_position.total_profit
+            self.balance += self.current_position.profit
             self.positions.append(self.current_position)
             self.current_position = None
 
         # Calculate final metrics
-        total_profit = sum(pos.total_profit for pos in self.positions)
-        total_profit_pct = (total_profit / self.initial_balance) * 100
+        profit = sum(pos.profit for pos in self.positions)
+        profit_pct = (profit / self.initial_balance) * 100
         final_balance = self.balance
         
         logger.info(f"Backtest complete: {len(self.positions)} trades, "
-                   f"Total Profit: ${total_profit:.2f} ({total_profit_pct:.2f}%), "
+                   f"Total Profit: ${profit:.2f} ({profit_pct:.2f}%), "
                    f"Final Balance: ${final_balance:.2f}")
         
         return {
             'initial_balance': self.initial_balance,
             'final_balance': final_balance,
-            'total_profit': total_profit,
-            'total_profit_pct': total_profit_pct,
+            'profit': profit,
+            'profit_pct': profit_pct,
             'num_trades': len(self.positions),
             'positions': self.positions
         }
@@ -388,15 +388,14 @@ class BacktestEngine:
     def calculate_metrics(self) -> dict:
         """
         Calculate performance metrics using PerformanceMetrics class
-        
+
         Returns:
             Dictionary with performance metrics
         """
         if not self.positions:
             return {}
-        
-        metrics_calculator = PerformanceMetrics(self.positions)
-        return metrics_calculator.calculate_metrics()
+
+        return PerformanceMetrics.calculate_metrics(self.positions, self.initial_balance)
     
     def get_trades_df(self) -> pd.DataFrame:
         """
@@ -418,7 +417,7 @@ class BacktestEngine:
                 'stop_loss': pos.stop_loss,
                 'take_profit': pos.take_profit,
                 'lot_size': pos.lot_size,
-                'profit': pos.total_profit,
+                'profit': pos.profit,
                 'profit_pct': pos.profit_pct,
                 'exit_reason': pos.exit_reason,
                 'bars_held': pos.bars_held,

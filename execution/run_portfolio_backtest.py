@@ -78,6 +78,10 @@ def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
             engine = BacktestEngine(strategy, initial_balance=initial_balance)
             result = engine.run(price_data)
 
+            # Calculate performance metrics
+            metrics = engine.calculate_metrics()
+            result['metrics'] = metrics
+
             # Add context
             result['symbol'] = symbol
             result['timeframe'] = timeframe
@@ -87,7 +91,6 @@ def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
             results.append(result)
 
             # Log metrics
-            metrics = result['metrics']
             logger.info(f"  -> Trades: {metrics['total_trades']}, Win Rate: {metrics['win_rate']:.1%}, "
                        f"Profit: ${metrics['total_profit']:.2f}, Sharpe: {metrics['sharpe_ratio']:.2f}")
 

@@ -180,14 +180,8 @@ class Position:
             "tp1_hit": self.is_partial_closed,
             "trailing_active": self.trailing_active,
             "trailing_sl": float(self.trailing_sl) if self.trailing_sl else None,
-<<<<<<< HEAD
-            "entry_slippage": float(self.entry_slippage),
-            "exit_slippage": float(self.exit_slippage),
-            "total_slippage": float(self.total_slippage)
-=======
             "entry_spread": float(self.entry_spread),
             "tp1_exit_spread": float(self.tp1_exit_spread),
             "exit_spread": float(self.exit_spread),
             "total_spread_cost": float(self.total_spread_cost)
->>>>>>> auto-claude/008-spread-widening-simulation
         }
