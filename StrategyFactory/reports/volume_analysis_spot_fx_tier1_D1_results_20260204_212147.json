@@ -1,0 +1,860 @@
+{
+  "generated": "2026-02-04T21:21:47.503248",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier1_D1.json",
+  "total_tested": 16,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 79
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 49
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 79
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 118
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                78,
+                118,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 49
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 97
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDSEK",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 49
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 49
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 108
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                78,
+                118,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 97
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "CADCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 79
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 78
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                78,
+                118,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURAUD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 49
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 49
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 59
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 49
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURNZD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 69
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 78
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                78,
+                118,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURSEK",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 69
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                59,
+                98,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 79
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 59
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 59
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 79
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                59,
+                88,
+                10
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 245
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 49
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

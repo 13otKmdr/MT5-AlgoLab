@@ -1,0 +1,174 @@
+{
+  "description": "H4 Winners - Unified Portfolio for FTMO Challenge",
+  "timeframe": "H4",
+  "generated": "2026-02-04T22:30:00",
+  "source": "Manual selection from H4 discovery + D1 analysis",
+  "strategies": [
+    {
+      "symbol": "AUDCAD.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 26
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 60
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "threshold": 0.0,
+            "param_ranges": {
+              "period": [40, 60, 4]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 250
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "signal_type": "threshold",
+          "threshold": 0
+        },
+        "exit": {
+          "name": "TRIX",
+          "params": {
+            "period": 15
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50,
+        "news_filter": true
+      }
+    },
+    {
+      "symbol": "GBPJPY.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 48
+          },
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 56
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "threshold": 0.0,
+            "param_ranges": {
+              "period": [40, 60, 4]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 400
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [12, 18, 2]
+            }
+          }
+        },
+        "exit": {
+          "name": "CCI",
+          "params": {
+            "period": 21
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50,
+        "news_filter": true
+      }
+    },
+    {
+      "symbol": "NZDJPY.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ImpulseMACD",
+          "params": {},
+          "signal_type": "cross_zero"
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 52
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 80.0,
+            "param_ranges": {
+              "k_period": [40, 60, 4]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 400
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [12, 18, 2]
+            }
+          }
+        },
+        "exit": {
+          "name": "ROC",
+          "params": {
+            "period": 9
+          }
+        },
+        "atr_period": 14,
+        "atr_multiplier_sl": 1.5,
+        "atr_multiplier_tp": 1.0,
+        "max_hold_candles": 50,
+        "news_filter": true
+      }
+    }
+  ]
+}
