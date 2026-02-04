@@ -40,3 +40,8 @@
 **Vulnerability:** Found `execution/download_historical_data.py` was vulnerable to path traversal via the `--symbol` argument, allowing file writes outside the intended directory.
 **Learning:** Even internal CLI scripts intended for operators can be vectors for attack if wrapped by other systems or if arguments are supplied from untrusted sources.
 **Prevention:** Always validate file path components using a strict allowlist or blocklist (blocking `/`, `\`, `..`, `\0`) before constructing file paths, even in scripts.
+
+## 2026-02-04 - Test Runner Recursive Execution
+**Vulnerability:** Found `tests/run_mt5_indicators_test.py` executed test logic on import. When `pytest` collected tests, it imported this script, causing recursive test execution and a premature `sys.exit`.
+**Learning:** Python scripts in test directories must always wrap execution logic in `if __name__ == "__main__":` to prevent side effects during test collection.
+**Prevention:** Linter rules or code review checklists should enforce `if __name__ == "__main__":` for all executable scripts, especially in test folders.
