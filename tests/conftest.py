@@ -13,6 +13,14 @@ import numpy as np
 
 # Mock MetaTrader5 module before any imports
 mt5_mock = MagicMock()
+# Apply mock immediately to ensure it exists during test collection
+sys.modules["MetaTrader5"] = mt5_mock
+
+# Mock tree_sitter if not available (for transpiler tests)
+try:
+    import tree_sitter
+except ImportError:
+    sys.modules["tree_sitter"] = MagicMock()
 
 # --- Create Mock Data Structures ---
 
@@ -184,6 +192,7 @@ mt5_mock.ACCOUNT_MARGIN_LEVEL = 13
 @pytest.fixture(scope="session", autouse=True)
 def mock_mt5():
     """Mock the MetaTrader5 module for all tests."""
+    # Already applied at top level, but ensuring it persists
     sys.modules["MetaTrader5"] = mt5_mock
     yield mt5_mock
 
