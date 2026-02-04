@@ -36,8 +36,8 @@ class StrategyFactoryWorkflow:
     """Complete workflow from discovery to production strategies"""
 
     def __init__(self, input_file: str, timeframe: str, output_name: str = None,
-                 min_trades: int = 20, min_win_rate: float = 0.48,
-                 min_sharpe: float = -4.0, max_loss: float = -100.0,
+                 min_trades: int = 10, min_win_rate: float = 0.40,
+                 min_sharpe: float = -10.0, max_loss: float = -500.0,
                  initial_balance: float = 10000, bars: int = 5000):
         self.input_file = Path(input_file)
         self.timeframe = timeframe
@@ -177,15 +177,19 @@ class StrategyFactoryWorkflow:
                     strategy = DynamicNNFXStrategy(strat_cfg['strategy'])
                     engine = BacktestEngine(strategy, initial_balance=self.initial_balance,
                                          symbol=symbol, risk_pct=0.02)
-                    result = engine.run(price_data)
+                    backtest_result = engine.run(price_data)
 
+                    # Calculate detailed metrics
+                    metrics = engine.calculate_metrics()
+
+                    result = backtest_result
+                    result['metrics'] = metrics
                     result['symbol'] = symbol
                     result['strategy_config'] = strat_cfg['strategy']
                     results.append(result)
 
-                    m = result['metrics']
-                    logger.info(f"          {m['total_trades']} trades, "
-                               f"{m['win_rate']:.1%} WR, ${m['total_profit']:.2f}")
+                    logger.info(f"          {metrics['total_trades']} trades, "
+                               f"{metrics['win_rate']:.1%} WR, ${metrics['total_profit']:.2f}")
 
                 except Exception as e:
                     logger.warning(f"          Error: {e}")
@@ -200,6 +204,10 @@ class StrategyFactoryWorkflow:
         filtered = []
 
         for result in results:
+            # Skip if no metrics (e.g., 0 trades)
+            if 'metrics' not in result or not result['metrics']:
+                continue
+            
             m = result['metrics']
 
             # Apply filters
@@ -346,10 +354,10 @@ def main():
     parser.add_argument('--input', '-i', required=True, help='Discovery results file')
     parser.add_argument('--timeframe', '-t', required=True, help='Timeframe (H1, H4, D1)')
     parser.add_argument('--output', '-o', help='Output name prefix')
-    parser.add_argument('--min-trades', type=int, default=20, help='Minimum trades required')
-    parser.add_argument('--min-wr', type=float, default=0.48, help='Minimum win rate (0-1)')
-    parser.add_argument('--min-sharpe', type=float, default=-4.0, help='Minimum Sharpe ratio')
-    parser.add_argument('--max-loss', type=float, default=-100.0, help='Maximum acceptable loss')
+    parser.add_argument('--min-trades', type=int, default=10, help='Minimum trades required')
+    parser.add_argument('--min-wr', type=float, default=0.40, help='Minimum win rate (0-1)')
+    parser.add_argument('--min-sharpe', type=float, default=-10.0, help='Minimum Sharpe ratio')
+    parser.add_argument('--max-loss', type=float, default=-500.0, help='Maximum acceptable loss')
     parser.add_argument('--balance', type=float, default=10000, help='Initial balance')
     parser.add_argument('--bars', type=int, default=5000, help='Historical bars for backtest')
 

@@ -1,0 +1,60 @@
+{
+  "description": "volume_analysis_spot_fx_tier2_H1 - Production Portfolio",
+  "timeframe": "H1",
+  "generated": "2026-02-04T18:52:19.125873",
+  "filter_criteria": {
+    "min_trades": 10,
+    "min_win_rate": 0.4,
+    "min_sharpe": -10.0,
+    "max_loss": -500.0
+  },
+  "strategies": [
+    {
+      "symbol": "CADJPY.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

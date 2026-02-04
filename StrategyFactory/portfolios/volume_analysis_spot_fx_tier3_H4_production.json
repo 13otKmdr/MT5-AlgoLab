@@ -1,0 +1,60 @@
+{
+  "description": "volume_analysis_spot_fx_tier3_H4 - Production Portfolio",
+  "timeframe": "H4",
+  "generated": "2026-02-04T18:51:11.032221",
+  "filter_criteria": {
+    "min_trades": 10,
+    "min_win_rate": 0.4,
+    "min_sharpe": -10.0,
+    "max_loss": -500.0
+  },
+  "strategies": [
+    {
+      "symbol": "USDZAR.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CCI",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 400
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 40
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

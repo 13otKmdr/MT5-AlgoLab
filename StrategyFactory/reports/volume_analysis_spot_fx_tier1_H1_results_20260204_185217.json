@@ -1,0 +1,1140 @@
+{
+  "generated": "2026-02-04T18:52:17.172743",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier1_H1.json",
+  "total_tested": 13,
+  "total_passed": 1,
+  "filtered": [
+    {
+      "symbol": "EURNZD",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 15
+          }
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 75
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      },
+      "metrics": {
+        "total_trades": 103,
+        "wins": 46,
+        "losses": 57,
+        "win_rate": 0.44660194174757284,
+        "total_pips": 754.9571428571312,
+        "avg_pips": 7.3296809986129245,
+        "edge_score": -0.10679611650485432,
+        "total_profit": -186.80892857151093,
+        "gross_profit": 6224.628214285607,
+        "gross_loss": 6411.437142857118,
+        "profit_factor": 0.970863173979701,
+        "max_drawdown": 1731.148392857196,
+        "max_drawdown_pct": 17.31148392857196,
+        "sharpe_ratio": -0.1862018240970464,
+        "recovery_factor": -0.10791040753195613,
+        "avg_hold_time": 3.5728155339805827,
+        "max_hold_time": 24.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 8,
+        "final_balance": 9813.191071428499,
+        "return_pct": -1.8680892857150138,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      }
+    }
+  ],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          }
+        },
+        "c2": {
+          "name": "Aroon",
+          "params": {
+            "period": 21
+          },
+          "config": {
+            "name": "Aroon",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                14,
+                25,
+                1
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ALMA",
+          "params": {
+            "period": 200,
+            "sigma": 6,
+            "offset": 0.85
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 18
+          }
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 40
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "PPO",
+          "params": {
+            "fast": 12,
+            "slow": 26
+          }
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 13
+          },
+          "config": {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                9,
+                21,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 75
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "CMF",
+          "params": {
+            "period": 30
+          }
+        },
+        "c2": {
+          "name": "QQE",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "QQE",
+            "signal_type": "threshold",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 125
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 20
+          }
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 35
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 150
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 23
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 30
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                14,
+                30,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 75
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDSEK.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "VolumeOscillator",
+          "params": {
+            "fast": 5,
+            "slow": 10
+          }
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 25
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 75
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 26
+          }
+        },
+        "c2": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 13
+          },
+          "config": {
+            "name": "ElderRayBear",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                13
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "KAMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "CADCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "KlingerOscillator",
+          "params": {}
+        },
+        "c2": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 13
+          },
+          "config": {
+            "name": "ElderRayBear",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                13
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "KAMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURAUD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 14
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                14,
+                30,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ALMA",
+          "params": {
+            "period": 125,
+            "sigma": 6,
+            "offset": 0.85
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 9241.189821428467,
+      "profit": -758.8101785715359,
+      "profit_pct": -7.588101785715358,
+      "num_trades": 199,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC19B850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF6CA9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CF10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F4D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75C510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D3D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CE50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34E10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CCD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34E90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D610>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75D7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC345850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DA90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DAD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DB10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC345910>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DA10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DB50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DC10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DC50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DC90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35B90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DD10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DE10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DBD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35D90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35D50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35790>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35F10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35F50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35E90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC360D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC361D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DF90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC32E790>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAEA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC3B6AD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36A90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75C9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36DD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36C90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36FD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36BD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F1D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36D90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC370D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC375D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75D2D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC378D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37A50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2FC50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75D9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37B50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37F10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37FD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAFDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C1D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C3D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C4D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC345D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF75C6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CA90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CB10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CB90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C590>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34D50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2CDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34ED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34F50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34FD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CE90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35590>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35610>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CF10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC358D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC359D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35A50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35AD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35B50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35BD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35C50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DD50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35DD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DE50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35ED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2DF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35FD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FC32EB90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC362D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DF10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC364D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E3D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2E950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC369D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36A50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36AD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36B50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3EC10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36D50>"
+      ],
+      "metrics": {
+        "total_trades": 199,
+        "wins": 96,
+        "losses": 103,
+        "win_rate": 0.4824120603015075,
+        "total_pips": 374.5464285713959,
+        "avg_pips": 1.882142857142693,
+        "edge_score": -0.035175879396984966,
+        "total_profit": -758.8101785715359,
+        "gross_profit": 16589.32624999997,
+        "gross_loss": 17348.136428571503,
+        "profit_factor": 0.9562598448717632,
+        "max_drawdown": 3352.437500000058,
+        "max_drawdown_pct": 33.52437500000058,
+        "sharpe_ratio": -0.3259132148652318,
+        "recovery_factor": -0.2263458091527501,
+        "avg_hold_time": 6.592964824120603,
+        "max_hold_time": 50.0,
+        "consecutive_wins": 8,
+        "consecutive_losses": 8,
+        "final_balance": 9241.189821428467,
+        "return_pct": -7.588101785715335,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      },
+      "symbol": "EURCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 17
+          }
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "config": {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                9,
+                21,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 9813.191071428499,
+      "profit": -186.80892857151093,
+      "profit_pct": -1.8680892857151095,
+      "num_trades": 103,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF9E0290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF9E0350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC357D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBA7C50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2EF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC36ED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBA7410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F2D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC374D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2F690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F610>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAF150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2FA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37AD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3FA10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2FC10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37C90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37DD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FF247E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37ED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2FF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBAFFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37D50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3FBD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3F550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC37F90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2C390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC34410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC54290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3C950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC54690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CA90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CB10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CB90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC54A10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CCD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CD50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CE50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3CFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC54250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC54C50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC353D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D4D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC2D550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC355D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC356D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC35750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFBA57D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3D9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DAD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DB50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DBD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DC50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DCD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DD50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DE50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DF50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3DFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x000001B0FFC3E1D0>"
+      ],
+      "metrics": {
+        "total_trades": 103,
+        "wins": 46,
+        "losses": 57,
+        "win_rate": 0.44660194174757284,
+        "total_pips": 754.9571428571312,
+        "avg_pips": 7.3296809986129245,
+        "edge_score": -0.10679611650485432,
+        "total_profit": -186.80892857151093,
+        "gross_profit": 6224.628214285607,
+        "gross_loss": 6411.437142857118,
+        "profit_factor": 0.970863173979701,
+        "max_drawdown": 1731.148392857196,
+        "max_drawdown_pct": 17.31148392857196,
+        "sharpe_ratio": -0.1862018240970464,
+        "recovery_factor": -0.10791040753195613,
+        "avg_hold_time": 3.5728155339805827,
+        "max_hold_time": 24.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 8,
+        "final_balance": 9813.191071428499,
+        "return_pct": -1.8680892857150138,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      },
+      "symbol": "EURNZD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 15
+          }
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 75
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {
+            "period": 14
+          },
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Aroon",
+          "params": {
+            "period": 18
+          }
+        },
+        "c2": {
+          "name": "ROC",
+          "params": {
+            "period": 15
+          },
+          "config": {
+            "name": "ROC",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                9,
+                21,
+                3
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "KeltnerWidth",
+          "params": {
+            "period": 20
+          },
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

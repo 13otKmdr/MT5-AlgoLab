@@ -1,0 +1,853 @@
+{
+  "generated": "2026-02-04T17:59:48.843388",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier1_H4.json",
+  "total_tested": 13,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 9716.87803571429,
+      "profit": -283.1219642857078,
+      "profit_pct": -2.831219642857078,
+      "num_trades": 16,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEB4B8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190ED9A9150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD4D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFCC10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE91B7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFC550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDF10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDE90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDDD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDC10>"
+      ],
+      "symbol": "AUDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10329.813928571431,
+      "profit": 329.8139285714326,
+      "profit_pct": 3.298139285714326,
+      "num_trades": 20,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFE390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDE10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFE690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE35C110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEBC3F90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFE550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF4D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFEA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFC310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFEFD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFC990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF8D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF910>"
+      ],
+      "symbol": "USDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 28
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 40
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 300
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 200
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10135.32267857143,
+      "profit": 135.32267857142983,
+      "profit_pct": 1.3532267857142983,
+      "num_trades": 10,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008A50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190ED99E850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEBDAC90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190ED932CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008790>"
+      ],
+      "symbol": "NZDUSD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "CCI",
+          "params": {
+            "period": 48
+          },
+          "config": {
+            "name": "CCI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                32,
+                48,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "AUDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 20
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 40
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 9715.646071428575,
+      "profit": -284.3539285714262,
+      "profit_pct": -2.8435392857142623,
+      "num_trades": 22,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008E10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008A10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFF810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009790>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F00096D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB531310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190ED922B90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0008290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009D90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009F10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009E90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009DD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A0D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A210>"
+      ],
+      "symbol": "USDSEK",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 32
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 9571.067857142823,
+      "profit": -428.93214285717806,
+      "profit_pct": -4.289321428571781,
+      "num_trades": 41,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009A90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000AA90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEC44E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEB4BA10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB749710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000ADD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE4F1750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000B190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000BA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFEB850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB51BC90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB71A150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000A710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB51BE90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB51BE10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000B910>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000BCD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000BE50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F000BF90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB6EA3D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB6EABD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE937810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB578250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190E2F38950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190ED8EAED0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE326990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0011510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0011350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0009310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F00115D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0011550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0010090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0010410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0010250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0011210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0011110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EEB49B50>"
+      ],
+      "symbol": "AUDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 24
+          }
+        },
+        "c2": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 24
+          },
+          "config": {
+            "name": "Stochastic",
+            "signal_type": "cross_level",
+            "threshold": 50.0,
+            "param_ranges": {
+              "k_period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "EURAUD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 28
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 30
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "EURCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 20
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 150
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "EURCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBear",
+          "params": {
+            "period": 28
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 28
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 40
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "EURNZD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "ElderRayBull",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 32
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 30
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000.893905357143,
+      "profit": 0.8939053571430027,
+      "profit_pct": 0.008939053571430027,
+      "num_trades": 14,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EB58A290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0013CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C5D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C2D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0013250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C3D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EE934650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C050>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C790>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C810>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009C890>"
+      ],
+      "symbol": "EURSEK",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "DMI",
+          "params": {
+            "period": 24
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 32
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 8992.966249999992,
+      "profit": -1007.0337500000111,
+      "profit_pct": -10.070337500000111,
+      "num_trades": 31,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0013850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0013310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFCF10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F0013F90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D2D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D6D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFC450>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD1D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD7D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D590>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFC1D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD9D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009DA50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009DAD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009DB50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009DBD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDC90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDCD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190F009D990>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDD90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFD710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x00000190EFFFDC50>"
+      ],
+      "symbol": "NZDCAD",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Momentum",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "DMI",
+          "params": {
+            "period": 36
+          },
+          "config": {
+            "name": "DMI",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                24,
+                36,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "HullMA",
+          "params": {
+            "period": 160
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {
+            "period": 30
+          },
+          "threshold": 50.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "symbol": "NZDCHF",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 32
+          }
+        },
+        "c2": {
+          "name": "ADX",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "ADX",
+            "signal_type": "threshold",
+            "threshold": 25.0,
+            "param_ranges": {
+              "period": [
+                24,
+                40,
+                4
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {
+            "sensitivity": 100
+          },
+          "threshold": 0.0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}

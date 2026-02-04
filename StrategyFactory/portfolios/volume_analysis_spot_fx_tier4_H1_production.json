@@ -1,0 +1,12 @@
+{
+  "description": "volume_analysis_spot_fx_tier4_H1 - Production Portfolio",
+  "timeframe": "H1",
+  "generated": "2026-02-04T18:52:23.157128",
+  "filter_criteria": {
+    "min_trades": 10,
+    "min_win_rate": 0.4,
+    "min_sharpe": -10.0,
+    "max_loss": -500.0
+  },
+  "strategies": []
+}

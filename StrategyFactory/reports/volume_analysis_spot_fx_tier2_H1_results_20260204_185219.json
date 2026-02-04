@@ -1,0 +1,874 @@
+{
+  "generated": "2026-02-04T18:52:19.125873",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier2_H1.json",
+  "total_tested": 12,
+  "total_passed": 1,
+  "filtered": [
+    {
+      "symbol": "CADJPY.sim",
+      "strategy": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      },
+      "metrics": {
+        "total_trades": 41,
+        "wins": 20,
+        "losses": 21,
+        "win_rate": 0.4878048780487805,
+        "total_pips": 224.71428571428618,
+        "avg_pips": 5.4808362369338095,
+        "edge_score": -0.024390243902439046,
+        "total_profit": 168.2742857143006,
+        "gross_profit": 2566.698214285712,
+        "gross_loss": 2398.4239285714116,
+        "profit_factor": 1.0701603597719818,
+        "max_drawdown": 985.6582142857187,
+        "max_drawdown_pct": 9.856582142857187,
+        "sharpe_ratio": 0.4260984926568362,
+        "recovery_factor": 0.17072275488136082,
+        "avg_hold_time": 5.0,
+        "max_hold_time": 50.0,
+        "consecutive_wins": 2,
+        "consecutive_losses": 3,
+        "final_balance": 10168.274285714291,
+        "return_pct": 1.6827428571429117,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      }
+    }
+  ],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "GBPAUD.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "Aroon",
+          "params": {
+            "period": 25
+          },
+          "config": {
+            "name": "Aroon",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                14,
+                25,
+                1
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "KeltnerWidth",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 8878.49928571431,
+      "profit": -1121.5007142856896,
+      "profit_pct": -11.215007142856896,
+      "num_trades": 42,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD836A750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D39210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D409D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808710>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD836A150>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D40350>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98081D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D38250>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D403D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808A50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98087D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D280D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808B50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD95C0C10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808B10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4F406D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808C50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808D50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808DD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808E50>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4F405D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D40550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808BD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808F10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98089D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9808D10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98091D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809550>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D39CD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4D41950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809650>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809A10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809AD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98098D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809850>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9809B50>"
+      ],
+      "metrics": {
+        "total_trades": 42,
+        "wins": 17,
+        "losses": 25,
+        "win_rate": 0.40476190476190477,
+        "total_pips": -4.792857142852299,
+        "avg_pips": -0.11411564625838806,
+        "edge_score": -0.19047619047619047,
+        "total_profit": -1121.5007142856896,
+        "gross_profit": 2648.240178571418,
+        "gross_loss": 3769.740892857107,
+        "profit_factor": 0.7024992575986574,
+        "max_drawdown": 1718.9458928571294,
+        "max_drawdown_pct": 17.189458928571295,
+        "sharpe_ratio": -2.692930940171298,
+        "recovery_factor": -0.6524351458332397,
+        "avg_hold_time": 7.476190476190476,
+        "max_hold_time": 42.0,
+        "consecutive_wins": 4,
+        "consecutive_losses": 5,
+        "final_balance": 8878.49928571431,
+        "return_pct": -11.215007142856903,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      },
+      "symbol": "GBPCAD.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "SchaffTrendCycle",
+          "params": {},
+          "config": {
+            "name": "SchaffTrendCycle",
+            "signal_type": "cross_level",
+            "threshold": 0,
+            "param_ranges": {
+              "period": [
+                10
+              ],
+              "fast": [
+                23
+              ],
+              "slow": [
+                50
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 100
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "GBPJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 25
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {},
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "GBPNZD.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 24
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "T3",
+          "params": {
+            "period": 125
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "GBPUSD.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "CMF",
+          "params": {
+            "period": 25
+          },
+          "config": {
+            "name": "CMF",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                20,
+                40,
+                5
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {},
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "GBPCHF.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "config": {
+            "name": "TRIX",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                9,
+                21,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMMA",
+          "params": {
+            "period": 175
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURGBP.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "KlingerOscillator",
+          "params": {},
+          "config": {
+            "name": "KlingerOscillator",
+            "signal_type": "cross_zero",
+            "param_ranges": {}
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "MFI",
+          "params": {},
+          "threshold": 50
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "EURJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "Stochastic",
+          "params": {
+            "k_period": 14
+          },
+          "signal_type": "cross_level",
+          "threshold": 50
+        },
+        "c2": {
+          "name": "SchaffTrendCycle",
+          "params": {},
+          "config": {
+            "name": "SchaffTrendCycle",
+            "signal_type": "cross_level",
+            "threshold": 0,
+            "param_ranges": {
+              "period": [
+                10
+              ],
+              "fast": [
+                23
+              ],
+              "slow": [
+                50
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 200
+          }
+        },
+        "volume": {
+          "name": "ADX",
+          "params": {},
+          "threshold": 25
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "AUDJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 20
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "KeltnerWidth",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10168.274285714291,
+      "profit": 168.2742857143006,
+      "profit_pct": 1.6827428571430059,
+      "num_trades": 41,
+      "positions": [
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD980AD10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815910>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815750>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9814910>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4ECD090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815B10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815A90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815C10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815C90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815D10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815D90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815E10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815E90>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815F10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815BD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816010>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816090>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816110>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816190>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816210>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816290>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816310>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816390>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816410>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816490>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816510>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816590>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD4CF6610>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815FD0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98166D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9815A10>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816690>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816890>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD98168D0>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD9816950>",
+        "<StrategyFactory.backtesting.position.Position object at 0x0000023AD792E310>"
+      ],
+      "metrics": {
+        "total_trades": 41,
+        "wins": 20,
+        "losses": 21,
+        "win_rate": 0.4878048780487805,
+        "total_pips": 224.71428571428618,
+        "avg_pips": 5.4808362369338095,
+        "edge_score": -0.024390243902439046,
+        "total_profit": 168.2742857143006,
+        "gross_profit": 2566.698214285712,
+        "gross_loss": 2398.4239285714116,
+        "profit_factor": 1.0701603597719818,
+        "max_drawdown": 985.6582142857187,
+        "max_drawdown_pct": 9.856582142857187,
+        "sharpe_ratio": 0.4260984926568362,
+        "recovery_factor": 0.17072275488136082,
+        "avg_hold_time": 5.0,
+        "max_hold_time": 50.0,
+        "consecutive_wins": 2,
+        "consecutive_losses": 3,
+        "final_balance": 10168.274285714291,
+        "return_pct": 1.6827428571429117,
+        "total_entry_spread_cost": 0.0,
+        "total_exit_spread_cost": 0.0,
+        "total_spread_cost": 0.0,
+        "avg_entry_spread_cost": 0.0,
+        "avg_exit_spread_cost": 0.0,
+        "avg_spread_cost": 0.0,
+        "entries_blocked_by_news": 0,
+        "news_events_encountered": 0,
+        "news_filter_effectiveness": 0.0
+      },
+      "symbol": "CADJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 21
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "MFI",
+          "params": {
+            "period": 14
+          },
+          "config": {
+            "name": "MFI",
+            "signal_type": "cross_level",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "CHFJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "QQE",
+          "params": {
+            "period": 26
+          },
+          "config": {
+            "name": "QQE",
+            "signal_type": "threshold",
+            "threshold": 50,
+            "param_ranges": {
+              "period": [
+                14,
+                28,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "SMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "KeltnerWidth",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    },
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "NZDJPY.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "TRIX",
+          "params": {
+            "period": 19
+          },
+          "signal_type": "cross_zero",
+          "threshold": 0.0
+        },
+        "c2": {
+          "name": "Momentum",
+          "params": {
+            "period": 10
+          },
+          "config": {
+            "name": "Momentum",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                10,
+                20,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "ZLEMA",
+          "params": {
+            "period": 150
+          }
+        },
+        "volume": {
+          "name": "WAE",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}
