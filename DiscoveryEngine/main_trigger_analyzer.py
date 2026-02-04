@@ -104,9 +104,12 @@ class TriggerAnalyzer:
         close = price_data['close'].values
         high = price_data['high'].values
         low = price_data['low'].values
+        
+        # Use actual bar count for indicator calculations
+        actual_bar_count = len(close)
 
         data_source = "MT5 + Historical" if use_historical else "MT5 only"
-        logger.info(f"  Loaded {len(close)} bars of price data ({data_source})")
+        logger.info(f"  Loaded {actual_bar_count} bars of price data ({data_source})")
         
         symbol_results = []
         
@@ -143,9 +146,10 @@ class TriggerAnalyzer:
             
             for params in param_sets:
                 try:
-                    # Get indicator data
+                    # Get indicator data - use actual bar count from price data
                     ind_data = self.client.get_indicator_data(
-                        symbol, timeframe, ind_name, params, count
+                        symbol, timeframe, ind_name, params, actual_bar_count,
+                        extend_with_historical=use_historical
                     )
                     
                     if ind_data is None:
@@ -178,6 +182,17 @@ class TriggerAnalyzer:
                 except Exception as e:
                     logger.error(f"      Error testing {ind_name} with params {params}: {e}")
                     continue
+        
+        # Apply minimum signal filter (default: 5% of total bars)
+        min_signal_pct = self.config.get('min_signal_pct', 0.05)
+        min_signals = int(len(close) * min_signal_pct)
+        
+        before_filter = len(symbol_results)
+        symbol_results = [r for r in symbol_results if r['score']['signal_count'] >= min_signals]
+        after_filter = len(symbol_results)
+        
+        if before_filter > after_filter:
+            logger.info(f"  Filtered: {before_filter - after_filter} results dropped (min {min_signals} signals required, {min_signal_pct:.0%} of {len(close)} bars)")
         
         # Keep top N per symbol (or all if top_n <= 0)
         if symbol_results:
