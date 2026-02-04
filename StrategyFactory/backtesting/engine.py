@@ -36,14 +36,15 @@ class BacktestEngine:
                  trail_mult: float = 1.0, use_trailing: bool = True,
                  slippage_model: Optional[SlippageModel] = None,
                  spread_config: Optional[str] = None,
-                 symbol: str = "EURUSD"):
+                 symbol: str = "EURUSD",
+                 risk_pct: float = None):
         """
         Initialize backtesting engine
 
         Args:
             strategy: Strategy instance (e.g., TrixAroonEmaStrategy)
             initial_balance: Starting account balance
-            lot_size: Position size in lots
+            lot_size: Position size in lots (ignored if risk_pct is set)
             trail_mult: ATR multiplier for trailing stop (default 1.0)
             use_trailing: Use trailing stop instead of exit indicator (default True)
             slippage_model: Optional slippage model for realistic trade execution simulation.
@@ -51,6 +52,7 @@ class BacktestEngine:
             spread_config: Optional path to spread configuration file for realistic spread simulation
                           Can be used alone or combined with slippage_model (default None)
             symbol: Symbol name for spread lookup (default 'EURUSD')
+            risk_pct: Risk percentage per trade (e.g., 0.02 for 2%). If set, lot_size is calculated dynamically.
         """
         self.strategy = strategy
         self.initial_balance = initial_balance
@@ -60,6 +62,7 @@ class BacktestEngine:
         self.slippage_model = slippage_model
         self.spread_config = spread_config
         self.symbol = symbol
+        self.risk_pct = risk_pct
 
         self.positions = []
         self.current_position = None
@@ -82,6 +85,62 @@ class BacktestEngine:
             logger.info(f"Slippage model enabled: {self.slippage_model}")
         else:
             logger.info("Slippage model disabled (no slippage applied)")
+        
+        # Log risk-based sizing
+        if self.risk_pct is not None:
+            logger.info(f"Risk-based position sizing enabled: {self.risk_pct*100:.1f}% per trade")
+        else:
+            logger.info(f"Fixed lot sizing: {self.lot_size} lots per trade")
+    
+    def calculate_lot_size(self, entry_price: float, stop_loss: float, direction: int) -> float:
+        """
+        Calculate position size based on risk percentage.
+        
+        Args:
+            entry_price: Entry price
+            stop_loss: Stop loss price
+            direction: 1 for long, -1 for short
+            
+        Returns:
+            Lot size (minimum 0.01, maximum 10.0)
+        """
+        if self.risk_pct is None:
+            return self.lot_size
+        
+        # Calculate stop loss distance in pips
+        sl_distance = abs(entry_price - stop_loss)
+        
+        if sl_distance == 0:
+            return self.lot_size  # Fallback to default
+        
+        # Risk amount in account currency
+        risk_amount = self.balance * self.risk_pct
+        
+        # Pip value calculation (approximate for forex)
+        # For JPY pairs, pip is 0.01; for others, pip is 0.0001
+        symbol_upper = self.symbol.upper()
+        if 'JPY' in symbol_upper:
+            pip_size = 0.01
+            # For JPY pairs, pip value per standard lot is approximately $1000/rate
+            pip_value_per_lot = 1000.0 / entry_price if entry_price > 0 else 10.0
+        else:
+            pip_size = 0.0001
+            # For non-JPY pairs, pip value per standard lot is approximately $10
+            pip_value_per_lot = 10.0
+        
+        # SL distance in pips
+        sl_pips = sl_distance / pip_size
+        
+        # Calculate lot size: risk_amount / (sl_pips * pip_value_per_lot)
+        if sl_pips * pip_value_per_lot > 0:
+            lot_size = risk_amount / (sl_pips * pip_value_per_lot)
+        else:
+            lot_size = self.lot_size
+        
+        # Clamp to reasonable bounds
+        lot_size = max(0.01, min(10.0, lot_size))
+        
+        return round(lot_size, 2)
         
     def run(self, price_data: pd.DataFrame, 
             start_index: int = 0,
@@ -298,11 +357,11 @@ class BacktestEngine:
                     else:
                         entry_price = raw_entry_price
                     
+                    # Determine direction from TP/SL levels (needed for slippage and lot sizing)
+                    direction = 1 if take_profit > entry_price else -1
+                    
                     # Step 4: Apply slippage to entry price if slippage model is enabled
                     if self.slippage_model is not None:
-                        # Determine direction from TP/SL levels
-                        direction = 1 if take_profit > entry_price else -1
-                        
                         # Get timestamp for slippage calculation
                         if hasattr(data.index, 'to_pydatetime'):
                             timestamp = data.index[i]
@@ -322,17 +381,20 @@ class BacktestEngine:
                     
                     # END INTEGRATED SPREAD + SLIPPAGE ADJUSTMENT
                     
+                    # Calculate lot size (risk-based or fixed)
+                    position_lot_size = self.calculate_lot_size(entry_price, stop_loss, direction)
+                    
                     self.current_position = Position(
                         entry_index=i,
                         entry_price=entry_price,
                         stop_loss=stop_loss,
                         take_profit=take_profit,
-                        lot_size=self.lot_size,
+                        lot_size=position_lot_size,
                         entry_spread=entry_spread
                     )
 
                     logger.debug(f"Position opened at index {i}: Price={entry_price:.5f}, "
-                               f"SL={stop_loss:.5f}, TP={take_profit:.5f}")
+                               f"SL={stop_loss:.5f}, TP={take_profit:.5f}, Lots={position_lot_size}")
 
         # Close any remaining position at end of window
         if self.current_position is not None:

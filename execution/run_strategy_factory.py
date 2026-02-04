@@ -175,7 +175,8 @@ class StrategyFactoryWorkflow:
                 # Create and run strategy
                 try:
                     strategy = DynamicNNFXStrategy(strat_cfg['strategy'])
-                    engine = BacktestEngine(strategy, initial_balance=self.initial_balance)
+                    engine = BacktestEngine(strategy, initial_balance=self.initial_balance,
+                                         symbol=symbol, risk_pct=0.02)
                     result = engine.run(price_data)
 
                     result['symbol'] = symbol

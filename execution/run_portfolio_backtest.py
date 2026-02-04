@@ -22,7 +22,8 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger("PortfolioBacktest")
 
 
-def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, bars: int = 5000):
+def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
+                           bars: int = 5000, risk_pct: float = 0.02):
     """
     Run backtest on all strategies in a portfolio.
 
@@ -30,6 +31,7 @@ def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
         portfolio_file: Path to portfolio JSON file
         initial_balance: Starting account balance
         bars: Number of historical bars to fetch
+        risk_pct: Risk percentage per trade (default 2%)
     """
     portfolio_path = Path(portfolio_file)
 
@@ -46,7 +48,7 @@ def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
 
     logger.info("=" * 80)
     logger.info(f"PORTFOLIO BACKTEST: {description}")
-    logger.info(f"Timeframe: {timeframe} | Strategies: {len(strategies)} | Bars: {bars}")
+    logger.info(f"Timeframe: {timeframe} | Strategies: {len(strategies)} | Bars: {bars} | Risk: {risk_pct*100:.1f}%")
     logger.info("=" * 80)
 
     # Connect to MT5
@@ -74,8 +76,9 @@ def run_portfolio_backtest(portfolio_file: str, initial_balance: float = 10000, 
             # Create strategy
             strategy = DynamicNNFXStrategy(strat_cfg['strategy'])
 
-            # Run backtest
-            engine = BacktestEngine(strategy, initial_balance=initial_balance)
+            # Run backtest with risk-based position sizing
+            engine = BacktestEngine(strategy, initial_balance=initial_balance, 
+                                   symbol=symbol, risk_pct=risk_pct)
             result = engine.run(price_data)
 
             # Calculate performance metrics
@@ -172,7 +175,8 @@ if __name__ == "__main__":
     parser.add_argument('--portfolio', '-p', required=True, help='Path to portfolio JSON file')
     parser.add_argument('--balance', '-b', type=float, default=10000, help='Initial balance')
     parser.add_argument('--bars', type=int, default=5000, help='Number of historical bars')
+    parser.add_argument('--risk', '-r', type=float, default=0.02, help='Risk per trade (default 0.02 = 2%)')
 
     args = parser.parse_args()
 
-    run_portfolio_backtest(args.portfolio, args.balance, args.bars)
+    run_portfolio_backtest(args.portfolio, args.balance, args.bars, args.risk)
