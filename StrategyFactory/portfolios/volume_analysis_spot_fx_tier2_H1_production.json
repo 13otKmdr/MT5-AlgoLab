@@ -1,7 +1,7 @@
 {
   "description": "volume_analysis_spot_fx_tier2_H1 - Production Portfolio",
   "timeframe": "H1",
-  "generated": "2026-02-04T21:03:04.862328",
+  "generated": "2026-02-04T21:04:50.846737",
   "filter_criteria": {
     "min_trades": 10,
     "min_win_rate": 0.4,

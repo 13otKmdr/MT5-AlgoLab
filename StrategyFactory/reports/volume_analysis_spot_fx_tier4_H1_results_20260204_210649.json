@@ -1,0 +1,60 @@
+{
+  "generated": "2026-02-04T21:06:49.643634",
+  "input": "DiscoveryEngine\\database\\volume_analysis_spot_fx_tier4_H1.json",
+  "total_tested": 1,
+  "total_passed": 0,
+  "filtered": [],
+  "all_results": [
+    {
+      "initial_balance": 10000,
+      "final_balance": 10000,
+      "profit": 0,
+      "profit_pct": 0.0,
+      "num_trades": 0,
+      "positions": [],
+      "metrics": {},
+      "symbol": "USDMXN.sim",
+      "strategy_config": {
+        "name": "DynamicNNFX",
+        "c1": {
+          "name": "WilliamsR",
+          "params": {
+            "period": 26
+          }
+        },
+        "c2": {
+          "name": "Momentum",
+          "params": {
+            "period": 16
+          },
+          "config": {
+            "name": "Momentum",
+            "signal_type": "cross_zero",
+            "param_ranges": {
+              "period": [
+                10,
+                20,
+                2
+              ]
+            }
+          }
+        },
+        "baseline": {
+          "name": "EMA",
+          "params": {
+            "period": 50
+          }
+        },
+        "volume": {
+          "name": "OBV",
+          "params": {},
+          "threshold": 0
+        },
+        "exit": null,
+        "atr_period": 14,
+        "atr_multiplier": 1.5,
+        "tp1_multiplier": 1.0
+      }
+    }
+  ]
+}
