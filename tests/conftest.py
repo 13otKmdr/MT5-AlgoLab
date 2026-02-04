@@ -1,4 +1,4 @@
-﻿"""
+"""
 MT5 AlgoLab Test Configuration
 ========================================
 
@@ -11,8 +11,14 @@ from unittest.mock import MagicMock, Mock
 import types
 import numpy as np
 
-# Mock MetaTrader5 module before any imports
-mt5_mock = MagicMock()
+# --- EARLY MOCKING FOR MT5 ---
+# This must happen immediately on import to prevent ImportErrors during test collection
+# when other modules import 'MetaTrader5' at top level.
+if "MetaTrader5" not in sys.modules:
+    mt5_mock = MagicMock()
+    sys.modules["MetaTrader5"] = mt5_mock
+else:
+    mt5_mock = sys.modules["MetaTrader5"]
 
 # --- Create Mock Data Structures ---
 
@@ -184,7 +190,9 @@ mt5_mock.ACCOUNT_MARGIN_LEVEL = 13
 @pytest.fixture(scope="session", autouse=True)
 def mock_mt5():
     """Mock the MetaTrader5 module for all tests."""
-    sys.modules["MetaTrader5"] = mt5_mock
+    # Ensure sys.modules is updated if somehow cleared
+    if "MetaTrader5" not in sys.modules:
+        sys.modules["MetaTrader5"] = mt5_mock
     yield mt5_mock
 
 @pytest.fixture
@@ -218,6 +226,3 @@ def sample_bar_data():
         data[i]['real_volume'] = 0
     
     return data
-
-
-

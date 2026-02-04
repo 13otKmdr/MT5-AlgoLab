@@ -45,3 +45,8 @@
 **Vulnerability:** Found `tests/run_mt5_indicators_test.py` executed test logic on import. When `pytest` collected tests, it imported this script, causing recursive test execution and a premature `sys.exit`.
 **Learning:** Python scripts in test directories must always wrap execution logic in `if __name__ == "__main__":` to prevent side effects during test collection.
 **Prevention:** Linter rules or code review checklists should enforce `if __name__ == "__main__":` for all executable scripts, especially in test folders.
+
+## 2026-02-04 - Import-Time Dependencies in Tests
+**Vulnerability:** Found `ModuleNotFoundError` during test collection because tests imported modules that imported `MetaTrader5` or `tree_sitter` at top level.
+**Learning:** Tests must be robust against missing optional dependencies during collection. `pytest` collects *all* tests, so even integration tests must be importable without their dependencies.
+**Prevention:** Use `conftest.py` to mock dependencies in `sys.modules` *immediately* at top level, or wrap imports in `try...except` blocks within the test files.

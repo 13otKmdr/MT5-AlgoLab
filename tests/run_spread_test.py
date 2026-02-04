@@ -3,15 +3,13 @@ Simple test runner for spread integration tests
 """
 import sys
 from pathlib import Path
+import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
 
 # Add project root to path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
-
-# Now import test
-import pandas as pd
-import numpy as np
-from datetime import datetime, timedelta
 
 from StrategyFactory.backtesting.engine import BacktestEngine
 
