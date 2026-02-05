@@ -20,6 +20,7 @@ from fastapi import Request
 from web.api.discovery import router as discovery_router
 from web.api.results import router as results_router
 from web.services.progress_monitor import ProgressMonitor, DiscoveryStage
+from web.middleware.security_headers import SecurityHeadersMiddleware
 
 # Configure logging
 logging.basicConfig(
@@ -52,10 +53,20 @@ app = FastAPI(
     version="0.1.0"
 )
 
+# Add Security Headers Middleware
+app.add_middleware(SecurityHeadersMiddleware)
+
 # Configure CORS
+origins = [
+    "http://localhost",
+    "http://localhost:8000",
+    "http://127.0.0.1",
+    "http://127.0.0.1:8000",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for development
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],  # Allow all HTTP methods
     allow_headers=["*"],  # Allow all headers
