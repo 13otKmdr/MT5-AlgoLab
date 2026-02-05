@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Optional
 
+import os
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -45,6 +46,9 @@ def get_progress_monitor() -> ProgressMonitor:
         logger.info("Initialized ProgressMonitor singleton")
     return _progress_monitor
 
+# Import Security Middleware
+from web.middleware.security_headers import SecurityHeadersMiddleware
+
 # Create FastAPI application
 app = FastAPI(
     title="MT5-AlgoLab Discovery Interface",
@@ -52,10 +56,17 @@ app = FastAPI(
     version="0.1.0"
 )
 
+# Add Security Headers Middleware
+app.add_middleware(SecurityHeadersMiddleware)
+
 # Configure CORS
+# In production, ALLOWED_ORIGINS should be set to specific domains
+# Default to localhost:8000 if not set, preventing unrestricted access
+origins = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:8000").split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for development
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],  # Allow all HTTP methods
     allow_headers=["*"],  # Allow all headers
