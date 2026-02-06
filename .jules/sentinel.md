@@ -40,3 +40,8 @@
 **Vulnerability:** The web interface (`web/main.py`) was configured with `allow_origins=["*"]` (allowing any site to access the API) and `reload=True` (enabled code reloading in production). It also lacked essential security headers (CSP, HSTS, X-Frame-Options).
 **Learning:** Default "developer convenience" settings often make their way into production code if not explicitly guarded or separated.
 **Prevention:** Implemented `SecurityHeadersMiddleware` to enforce secure headers. Configured CORS to read allowed origins from environment variables (`ALLOWED_ORIGINS`). Disabled auto-reload in production.
+
+## 2026-01-29 - Insecure Web Defaults
+**Vulnerability:** The web interface (`web/main.py`) was configured with `allow_origins=["*"]` (allowing any site to access the API) and `reload=True` (enabled code reloading in production). It also lacked essential security headers (CSP, HSTS, X-Frame-Options).
+**Learning:** Default "developer convenience" settings often make their way into production code if not explicitly guarded or separated.
+**Prevention:** Implemented `SecurityHeadersMiddleware` to enforce secure headers. Configured CORS to read allowed origins from environment variables (`ALLOWED_ORIGINS`). Disabled auto-reload in production.
