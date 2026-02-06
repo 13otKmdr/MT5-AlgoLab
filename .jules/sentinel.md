@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-02-06 - Argument Injection via API
+**Vulnerability:** The Discovery API accepted arbitrary strings for `symbol` and `category` which were passed to `subprocess.exec`. While `shell=False` prevented shell injection, a malicious user could pass flags (e.g., `--symbol "--dangerous-flag"`) that `argparse` in the subprocess would misinterpret, potentially altering execution flow or bypassing checks.
+**Learning:** `subprocess` argument lists are safe from shell injection but NOT from argument parsing confusion in the target application. If user input becomes a command-line flag, it changes the meaning of the command.
+**Prevention:** Strictly validate API inputs against allowlists (for enums) or strict regex patterns (for identifiers) before passing them to subprocesses. Ensure inputs cannot start with `-`.
