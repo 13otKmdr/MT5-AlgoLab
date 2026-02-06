@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-01-28 - Insecure Web Defaults
+**Vulnerability:** The web interface (`web/main.py`) was configured with `allow_origins=["*"]` (allowing any site to access the API) and `reload=True` (enabled code reloading in production). It also lacked essential security headers (CSP, HSTS, X-Frame-Options).
+**Learning:** Default "developer convenience" settings often make their way into production code if not explicitly guarded or separated.
+**Prevention:** Implemented `SecurityHeadersMiddleware` to enforce secure headers. Configured CORS to read allowed origins from environment variables (`ALLOWED_ORIGINS`). Disabled auto-reload in production.
