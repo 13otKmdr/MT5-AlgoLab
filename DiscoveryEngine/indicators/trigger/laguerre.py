@@ -1,5 +1,9 @@
-from ..base import BaseIndicator
+"""
+Laguerre Indicator Implementation
+"""
 import numpy as np
+import pandas as pd
+from ..base import BaseIndicator
 
 
 class Laguerre(BaseIndicator):
@@ -50,69 +54,69 @@ class Laguerre(BaseIndicator):
             numpy array: Laguerre values (0 to 1)
         """
         # Edge case: empty arrays
-        if len(close) == 0:
-            return np.array([])
-
         n = len(close)
+        if n == 0:
+            return np.array([])
 
         # Edge case: insufficient data
         if n < 4:
             return np.full_like(close, np.nan, dtype=np.float64)
 
-        # Initialize filter arrays
-        L0 = np.zeros(n, dtype=np.float64)
-        L1 = np.zeros(n, dtype=np.float64)
-        L2 = np.zeros(n, dtype=np.float64)
-        L3 = np.zeros(n, dtype=np.float64)
-        result = np.full_like(close, np.nan, dtype=np.float64)
+        # L0 calculation: simple EMA with alpha = 1 - gamma
+        # L0[i] = (1 - gamma) * close[i] + gamma * L0[i-1]
+        l0 = pd.Series(close).ewm(alpha=1 - gamma, adjust=False).mean().values
 
-        # Initialize with first price
-        if n > 0:
-            L0[0] = close[0]
-            L1[0] = close[0]
-            L2[0] = close[0]
-            L3[0] = close[0]
+        # Helper function for subsequent filters L1, L2, L3
+        # L_next[i] = -gamma * L_curr[i] + L_curr[i-1] + gamma * L_next[i-1]
+        def apply_filter(source_l, prev_l_init):
+            # Calculate input term: -gamma * source_l[i] + source_l[i-1]
+            source_l_prev = np.roll(source_l, 1)
+            # source_l_prev[0] is source_l[-1], which is incorrect, but we override index 0 later
 
-        # Calculate Laguerre filter for each bar
-        for i in range(1, n):
-            # Get previous values
-            L0A = L0[i - 1]
-            L1A = L1[i - 1]
-            L2A = L2[i - 1]
-            L3A = L3[i - 1]
+            input_term = -gamma * source_l + source_l_prev
 
-            # Calculate current filter values
-            L0[i] = (1 - gamma) * close[i] + gamma * L0A
-            L1[i] = -gamma * L0[i] + L0A + gamma * L1A
-            L2[i] = -gamma * L1[i] + L1A + gamma * L2A
-            L3[i] = -gamma * L2[i] + L2A + gamma * L3A
+            # We want y[i] = input_term[i] + gamma * y[i-1]
+            # pd.ewm(alpha=1-gamma) computes: y[i] = (1-gamma)*x[i] + gamma*y[i-1]
+            # So we set x[i] = input_term[i] / (1-gamma)
 
-            # Calculate cumulative upward/downward movement
-            CU = 0.0  # Cumulative upward
-            CD = 0.0  # Cumulative downward
+            ewm_input = input_term / (1 - gamma)
 
-            if L0[i] >= L1[i]:
-                CU += L0[i] - L1[i]
-            else:
-                CD += L1[i] - L0[i]
+            # Initialization: L_next[0] = prev_l_init (usually close[0])
+            # Since ewm(adjust=False) sets y[0] = x[0], we force x[0] = prev_l_init
+            ewm_input[0] = prev_l_init
 
-            if L1[i] >= L2[i]:
-                CU += L1[i] - L2[i]
-            else:
-                CD += L2[i] - L1[i]
+            return pd.Series(ewm_input).ewm(alpha=1 - gamma, adjust=False).mean().values
 
-            if L2[i] >= L3[i]:
-                CU += L2[i] - L3[i]
-            else:
-                CD += L3[i] - L2[i]
+        l1 = apply_filter(l0, close[0])
+        l2 = apply_filter(l1, close[0])
+        l3 = apply_filter(l2, close[0])
 
-            # Calculate Laguerre RSI
-            if CU + CD != 0:
-                result[i] = CU / (CU + CD)
-            else:
-                result[i] = 0.5  # Neutral
+        # Calculate RSI
+        # CU/CD calculation vectorized
+
+        # We need to sum differences for pairs (L0, L1), (L1, L2), (L2, L3)
+        diffs = [
+            l0 - l1,
+            l1 - l2,
+            l2 - l3
+        ]
+
+        cu = np.zeros(n)
+        cd = np.zeros(n)
+
+        for diff in diffs:
+            # Add positive diffs to CU, absolute value of negative diffs to CD
+            cu += np.maximum(diff, 0)
+            cd += np.maximum(-diff, 0)
+
+        denominator = cu + cd
+
+        # Avoid division by zero
+        # Original logic: if denominator != 0, result = cu / denominator, else 0.5 (neutral)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            rsi = np.where(denominator != 0, cu / denominator, 0.5)
 
         # First value is NaN (insufficient filter history)
-        result[0] = np.nan
+        rsi[0] = np.nan
 
-        return result
+        return rsi

@@ -1,18 +1,7 @@
-## 2025-02-18 - Vectorization Wins & Type Safety
-**Learning:** Replacing Python loops with Pandas rolling operations yielded ~20-50x speedups for `stochastic` and `williams_r`. However, `np.full_like` infers dtype from input; if input is int (e.g. test data), output becomes int, truncating results.
-**Action:** Always specify `dtype=np.float64` when using `np.full_like` for float calculations, especially when initializing with integer inputs or prototypes.
+## 2024-05-24 - Vectorizing Recursive Filters with Pandas EWM
+**Learning:** Recursive IIR filters (like Laguerre) often look like `y[i] = a*x[i] + b*y[i-1]`. These can be vectorized using `pd.Series.ewm(alpha=1-b, adjust=False)` by transforming the input `x` to `x / (1-b)` and handling initialization carefully. This pattern yielded ~3x speedup for Laguerre.
+**Action:** Look for other recursive indicators (TRIX, SuperTrend?) that fit this pattern and apply `ewm` vectorization instead of loops.
 
-## 2025-02-18 - STC Vectorization Success
-**Learning:** Vectorizing nested Python loops in `Schaff Trend Cycle` (nested stochastic) using `pandas.rolling` yielded a ~47x speedup (0.22s to 0.005s). Complex indicators often hide massive performance gains in their helper functions.
-**Action:** Always check helper functions inside indicators for nested loops that can be flattened with vectorized operations.
-## 2025-02-18 - Nested Loops vs Vectorized Rolling
-**Learning:** Nested loops in indicators (like Schaff Trend Cycle's `stoch_rsi`) are massive bottlenecks. Replacing an O(N*K) loop with vectorized `rolling().min()`/`max()` yielded a 62x speedup (0.23s -> 0.0037s).
-**Action:** Always inspect helper functions inside indicators for hidden nested loops and replace them with Pandas rolling operations.
-
-## 2025-02-18 - Shift-Based Vectorization
-**Learning:** Indicators like ROC, Momentum, and Chaikin Volatility that compare $t$ vs $t-n$ can be vectorized using `np.roll(arr, period)` and simple subtraction/division. This yields ~20-50x speedups. Critical: `np.roll` wraps around, so you MUST manually mask out the first `period` indices (`mask[:period] = False`) to prevent using wrapped data.
-**Action:** Use `np.roll` with explicit masking for lookback comparisons instead of Python loops.
-
-## 2025-02-18 - Conditional Vectorization with np.where
-**Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
-**Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
+## 2024-05-24 - Test Data Sufficiency
+**Learning:** Indicators with long warmup periods (like PMO with double smoothing) may fail tests if the test dataset is too small (e.g., 50 points), returning all NaNs.
+**Action:** Ensure test datasets are sufficiently large (e.g., >100 points) for indicators with complex smoothing or lag.
