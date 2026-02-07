@@ -6,11 +6,12 @@ Following pattern from execution/run_discovery.py
 """
 
 import logging
+import re
 from typing import Optional, List, Dict
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 
 from web.services.discovery_runner import DiscoveryRunner, RunStatus
 
@@ -39,6 +40,16 @@ def get_discovery_runner() -> DiscoveryRunner:
         logger.info("Initialized DiscoveryRunner singleton")
     return _runner
 
+
+# =============================================================================
+# Constants
+# =============================================================================
+
+VALID_CATEGORIES = [
+    'test', 'crypto', 'commodities', 'indices',
+    'spot_fx_tier1', 'spot_fx_tier2',
+    'spot_fx_tier3', 'spot_fx_tier4'
+]
 
 # =============================================================================
 # Request/Response Models
@@ -71,6 +82,19 @@ class LaunchDiscoveryRequest(BaseModel):
         False,
         description="Whether to run Strategy Factory backtest after discovery"
     )
+
+    @validator('symbol')
+    def validate_symbol(cls, v):
+        if v is not None:
+            if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
+                raise ValueError('Invalid symbol format')
+        return v
+
+    @validator('category')
+    def validate_category(cls, v):
+        if v is not None and v not in VALID_CATEGORIES:
+            raise ValueError(f'Invalid category. Must be one of: {", ".join(VALID_CATEGORIES)}')
+        return v
 
     class Config:
         json_schema_extra = {
