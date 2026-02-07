@@ -8,6 +8,7 @@ Following pattern from execution/run_discovery.py
 import logging
 from typing import Optional, List, Dict
 from datetime import datetime
+import re
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
@@ -21,6 +22,17 @@ router = APIRouter(
     prefix="/api/discovery",
     tags=["discovery"]
 )
+
+# Validation Constants
+VALID_CATEGORIES = {
+    'test', 'crypto', 'commodities', 'indices',
+    'spot_fx_tier1', 'spot_fx_tier2',
+    'spot_fx_tier3', 'spot_fx_tier4'
+}
+
+# Regex for valid symbol names (alphanumeric start, then alphanumeric/dot/underscore/hyphen)
+# Prevents argument injection (starting with -) and path traversal
+SYMBOL_REGEX = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 
 # Global runner instance (singleton)
 _runner: Optional[DiscoveryRunner] = None
@@ -148,6 +160,23 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Must provide either 'category' or 'symbol' parameter"
         )
+
+    # Validate category against whitelist
+    if request.category and request.category not in VALID_CATEGORIES:
+        logger.warning(f"Invalid category: {request.category}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid category '{request.category}'. Must be one of: {', '.join(sorted(VALID_CATEGORIES))}"
+        )
+
+    # Validate symbol format to prevent argument injection and path traversal
+    if request.symbol:
+        if not SYMBOL_REGEX.match(request.symbol):
+            logger.warning(f"Invalid symbol format: {request.symbol}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid symbol format '{request.symbol}'. Must start with alphanumeric and contain only A-Z, a-z, 0-9, ., _, -"
+            )
 
     # Validate timeframe format (basic check)
     valid_timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"]

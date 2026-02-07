@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-02-01 - API Input Validation Mismatch
+**Vulnerability:** The `web/api/discovery.py` endpoint accepted arbitrary strings for `category` and `symbol`, passing them to a subprocess. While the subprocess had some validation, the API layer allowed malformed data and potential argument injection (e.g., symbols starting with `-`).
+**Learning:** API layers must strictly validate inputs (allow-lists, regex) before passing them to internal components or subprocesses. Relying on downstream validation is insufficient and brittle.
+**Prevention:** Implemented strict input validation (whitelist for categories, regex for symbols) in the API layer to reject invalid requests early (400 Bad Request).
