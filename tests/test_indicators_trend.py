@@ -449,3 +449,33 @@ def test_sma_comparison_with_ema():
     # EMA should react faster to the jump at index 4
     # Note: Check at the jump point (index 4), not the end where SMA might catch up
     assert ema[4] > sma[4]
+
+
+def test_hull_ma_accuracy():
+    """Verify Hull MA accuracy against manual calculation (slow reference)."""
+    prices = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0])
+    period = 4
+
+    # Calculate using IndicatorLibrary (which will be optimized)
+    hma = IndicatorLibrary.hull_ma(prices, period)
+
+    # Manual calculation using pandas rolling apply (the slow reference implementation)
+    half_period = int(period / 2)
+    sqrt_period = int(np.sqrt(period))
+
+    def wma(series, n):
+        return series.rolling(n).apply(
+            lambda x: np.dot(x, np.arange(1, n + 1)) / np.arange(1, n + 1).sum()
+        )
+
+    s = pd.Series(prices)
+    wma_half = wma(s, half_period)
+    wma_full = wma(s, period)
+    raw_hma = 2 * wma_half - wma_full
+    expected = wma(raw_hma, sqrt_period).values
+
+    # Check alignment (NaNs)
+    mask = ~np.isnan(expected)
+
+    # Verify values match
+    np.testing.assert_array_almost_equal(hma[mask], expected[mask], decimal=10)
