@@ -8,9 +8,10 @@ Following pattern from execution/run_discovery.py
 import logging
 from typing import Optional, List, Dict
 from datetime import datetime
+import re
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from web.services.discovery_runner import DiscoveryRunner, RunStatus
 
@@ -71,6 +72,26 @@ class LaunchDiscoveryRequest(BaseModel):
         False,
         description="Whether to run Strategy Factory backtest after discovery"
     )
+
+    @field_validator('category')
+    @classmethod
+    def validate_category(cls, v):
+        if v is None:
+            return v
+        allowed = ['test', 'crypto', 'commodities', 'indices',
+                   'spot_fx_tier1', 'spot_fx_tier2', 'spot_fx_tier3', 'spot_fx_tier4']
+        if v not in allowed:
+            raise ValueError(f"Category must be one of: {', '.join(allowed)}")
+        return v
+
+    @field_validator('symbol')
+    @classmethod
+    def validate_symbol(cls, v):
+        if v is None:
+            return v
+        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
+            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens.")
+        return v
 
     class Config:
         json_schema_extra = {
