@@ -8,9 +8,8 @@ Following pattern from execution/run_discovery.py
 import logging
 import re
 from typing import Optional, List, Dict
-from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status as http_status
 from pydantic import BaseModel, Field, field_validator
 
 from web.services.discovery_runner import DiscoveryRunner, RunStatus
@@ -153,7 +152,7 @@ class DiscoveryListResponse(BaseModel):
 # API Endpoints
 # =============================================================================
 
-@router.post("/launch", response_model=LaunchDiscoveryResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post("/launch", response_model=LaunchDiscoveryResponse, status_code=http_status.HTTP_202_ACCEPTED)
 async def launch_discovery(request: LaunchDiscoveryRequest):
     """
     Launch a new discovery run as a background process.
@@ -175,7 +174,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
     if not request.category and not request.symbol:
         logger.warning("Launch attempt without category or symbol")
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail="Must provide either 'category' or 'symbol' parameter"
         )
 
@@ -184,7 +183,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
     if request.timeframe not in valid_timeframes:
         logger.warning(f"Invalid timeframe: {request.timeframe}")
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid timeframe '{request.timeframe}'. Must be one of: {', '.join(valid_timeframes)}"
         )
 
@@ -224,7 +223,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         # Validation errors from runner
         logger.error(f"Validation error launching discovery: {e}")
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
 
@@ -232,7 +231,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         # Discovery script not found
         logger.error(f"Discovery script not found: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Discovery script not found. Ensure execution/run_discovery.py exists."
         )
 
@@ -240,7 +239,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         # Unexpected errors
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to launch discovery: {str(e)}"
         )
 
@@ -265,7 +264,7 @@ async def get_discovery_status(run_id: str):
     if status_dict is None:
         logger.warning(f"Status requested for unknown run_id: {run_id}")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=http_status.HTTP_404_NOT_FOUND,
             detail=f"Run '{run_id}' not found"
         )
 
@@ -293,7 +292,7 @@ async def list_discovery_runs(status: Optional[str] = None):
         except ValueError:
             valid_statuses = [s.value for s in RunStatus]
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
+                status_code=http_status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status '{status}'. Must be one of: {', '.join(valid_statuses)}"
             )
 
@@ -325,14 +324,14 @@ async def get_discovery_output(run_id: str, last_n: Optional[int] = None):
 
     if output is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=http_status.HTTP_404_NOT_FOUND,
             detail=f"Run '{run_id}' not found"
         )
 
     return output
 
 
-@router.delete("/runs/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/runs/{run_id}", status_code=http_status.HTTP_204_NO_CONTENT)
 async def cancel_discovery_run(run_id: str):
     """
     Cancel a running discovery run.
@@ -350,7 +349,7 @@ async def cancel_discovery_run(run_id: str):
     status_dict = runner.get_status(run_id)
     if status_dict is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=http_status.HTTP_404_NOT_FOUND,
             detail=f"Run '{run_id}' not found"
         )
 
@@ -359,7 +358,7 @@ async def cancel_discovery_run(run_id: str):
 
     if not success:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail=f"Run '{run_id}' cannot be cancelled (may have already completed)"
         )
 
@@ -389,7 +388,7 @@ async def get_discovery_progress(run_id: str):
     status_dict = runner.get_status(run_id)
     if status_dict is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=http_status.HTTP_404_NOT_FOUND,
             detail=f"Run '{run_id}' not found"
         )
 
