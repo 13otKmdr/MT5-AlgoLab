@@ -8,11 +8,13 @@ Following pattern from execution/run_discovery.py
 import logging
 from typing import Optional, List, Dict
 from datetime import datetime
+import re
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from web.services.discovery_runner import DiscoveryRunner, RunStatus
+from execution.run_discovery import CATEGORY_SYMBOLS
 
 logger = logging.getLogger("DiscoveryAPI")
 
@@ -63,6 +65,28 @@ class LaunchDiscoveryRequest(BaseModel):
         None,
         description="Single symbol to analyze (alternative to category)"
     )
+
+    @field_validator('category')
+    @classmethod
+    def validate_category(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        if v not in CATEGORY_SYMBOLS:
+            # Sort for consistent error message
+            valid_categories = sorted(CATEGORY_SYMBOLS.keys())
+            raise ValueError(f"Invalid category '{v}'. Must be one of: {', '.join(valid_categories)}")
+        return v
+
+    @field_validator('symbol')
+    @classmethod
+    def validate_symbol(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        # Allow only alphanumeric, dots, underscores, hyphens
+        if not re.match(r'^[A-Za-z0-9._-]+$', v):
+             raise ValueError(f"Invalid symbol '{v}'. Must contain only alphanumeric characters, dots, underscores, or hyphens.")
+        return v
+
     timeframe: str = Field(
         "H1",
         description="Timeframe for analysis (M1, M5, M15, M30, H1, H4, D1, W1, MN1)"
