@@ -7,7 +7,6 @@ Following pattern from execution/run_discovery.py
 
 import logging
 from typing import Optional, List, Dict
-from datetime import datetime
 import re
 
 from fastapi import APIRouter, HTTPException, status
@@ -19,10 +18,7 @@ from execution.run_discovery import CATEGORY_SYMBOLS
 logger = logging.getLogger("DiscoveryAPI")
 
 # Create router
-router = APIRouter(
-    prefix="/api/discovery",
-    tags=["discovery"]
-)
+router = APIRouter(prefix="/api/discovery", tags=["discovery"])
 
 # Global runner instance (singleton)
 _runner: Optional[DiscoveryRunner] = None
@@ -46,6 +42,7 @@ def get_discovery_runner() -> DiscoveryRunner:
 # Request/Response Models
 # =============================================================================
 
+
 class LaunchDiscoveryRequest(BaseModel):
     """
     Request model for launching a discovery run.
@@ -57,16 +54,16 @@ class LaunchDiscoveryRequest(BaseModel):
             "run_backtest": false
         }
     """
+
     category: Optional[str] = Field(
         None,
-        description="Discovery category (crypto, commodities, indices, spot_fx_tier1, etc.)"
+        description="Discovery category (crypto, commodities, indices, spot_fx_tier1, etc.)",
     )
     symbol: Optional[str] = Field(
-        None,
-        description="Single symbol to analyze (alternative to category)"
+        None, description="Single symbol to analyze (alternative to category)"
     )
 
-    @field_validator('category')
+    @field_validator("category")
     @classmethod
     def validate_category(cls, v: Optional[str]) -> Optional[str]:
         if v is None:
@@ -74,47 +71,45 @@ class LaunchDiscoveryRequest(BaseModel):
         if v not in CATEGORY_SYMBOLS:
             # Sort for consistent error message
             valid_categories = sorted(CATEGORY_SYMBOLS.keys())
-            raise ValueError(f"Invalid category '{v}'. Must be one of: {', '.join(valid_categories)}")
+            raise ValueError(
+                f"Invalid category '{v}'. "
+                f"Must be one of: {', '.join(valid_categories)}"
+            )
         return v
 
-    @field_validator('symbol')
+    @field_validator("symbol")
     @classmethod
     def validate_symbol(cls, v: Optional[str]) -> Optional[str]:
         if v is None:
             return v
         # Allow only alphanumeric, dots, underscores, hyphens
-        if not re.match(r'^[A-Za-z0-9._-]+$', v):
-             raise ValueError(f"Invalid symbol '{v}'. Must contain only alphanumeric characters, dots, underscores, or hyphens.")
+        if not re.match(r"^[A-Za-z0-9._-]+$", v):
+            raise ValueError(
+                f"Invalid symbol '{v}'. Must contain only alphanumeric characters, "
+                "dots, underscores, or hyphens."
+            )
         return v
 
     timeframe: str = Field(
         "H1",
-        description="Timeframe for analysis (M1, M5, M15, M30, H1, H4, D1, W1, MN1)"
+        description="Timeframe for analysis (M1, M5, M15, M30, H1, H4, D1, W1, MN1)",
     )
     run_backtest: bool = Field(
-        False,
-        description="Whether to run Strategy Factory backtest after discovery"
+        False, description="Whether to run Strategy Factory backtest after discovery"
     )
 
     class Config:
         json_schema_extra = {
             "examples": [
-                {
-                    "category": "crypto",
-                    "timeframe": "H1",
-                    "run_backtest": False
-                },
-                {
-                    "symbol": "BTCF26.sim",
-                    "timeframe": "H4",
-                    "run_backtest": True
-                }
+                {"category": "crypto", "timeframe": "H1", "run_backtest": False},
+                {"symbol": "BTCF26.sim", "timeframe": "H4", "run_backtest": True},
             ]
         }
 
 
 class LaunchDiscoveryResponse(BaseModel):
     """Response model for launch endpoint."""
+
     run_id: str = Field(..., description="Unique identifier for this run")
     status: str = Field(..., description="Initial status of the run")
     message: str = Field(..., description="Human-readable message")
@@ -125,6 +120,7 @@ class LaunchDiscoveryResponse(BaseModel):
 
 class DiscoveryStatusResponse(BaseModel):
     """Response model for status endpoint."""
+
     run_id: str
     category: Optional[str]
     symbol: Optional[str]
@@ -139,6 +135,7 @@ class DiscoveryStatusResponse(BaseModel):
 
 class DiscoveryListResponse(BaseModel):
     """Response model for listing runs."""
+
     runs: List[Dict]
     count: int
 
@@ -147,7 +144,12 @@ class DiscoveryListResponse(BaseModel):
 # API Endpoints
 # =============================================================================
 
-@router.post("/launch", response_model=LaunchDiscoveryResponse, status_code=status.HTTP_202_ACCEPTED)
+
+@router.post(
+    "/launch",
+    response_model=LaunchDiscoveryResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
 async def launch_discovery(request: LaunchDiscoveryRequest):
     """
     Launch a new discovery run as a background process.
@@ -170,7 +172,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.warning("Launch attempt without category or symbol")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Must provide either 'category' or 'symbol' parameter"
+            detail="Must provide either 'category' or 'symbol' parameter",
         )
 
     # Validate timeframe format (basic check)
@@ -179,7 +181,10 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.warning(f"Invalid timeframe: {request.timeframe}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid timeframe '{request.timeframe}'. Must be one of: {', '.join(valid_timeframes)}"
+            detail=(
+                f"Invalid timeframe '{request.timeframe}'. "
+                f"Must be one of: {', '.join(valid_timeframes)}"
+            ),
         )
 
     try:
@@ -208,7 +213,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
             message=f"Discovery run '{run_id}' launched for {target} {request.timeframe}",
             category=request.category,
             symbol=request.symbol,
-            timeframe=request.timeframe
+            timeframe=request.timeframe,
         )
 
         logger.info(f"Discovery launched successfully: {run_id}")
@@ -217,17 +222,14 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
     except ValueError as e:
         # Validation errors from runner
         logger.error(f"Validation error launching discovery: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     except FileNotFoundError as e:
         # Discovery script not found
         logger.error(f"Discovery script not found: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Discovery script not found. Ensure execution/run_discovery.py exists."
+            detail="Discovery script not found. Ensure execution/run_discovery.py exists.",
         )
 
     except Exception as e:
@@ -235,7 +237,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to launch discovery: {str(e)}"
+            detail=f"Failed to launch discovery: {str(e)}",
         )
 
 
@@ -259,8 +261,7 @@ async def get_discovery_status(run_id: str):
     if status_dict is None:
         logger.warning(f"Status requested for unknown run_id: {run_id}")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Run '{run_id}' not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Run '{run_id}' not found"
         )
 
     return DiscoveryStatusResponse(**status_dict)
@@ -288,15 +289,12 @@ async def list_discovery_runs(status: Optional[str] = None):
             valid_statuses = [s.value for s in RunStatus]
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid status '{status}'. Must be one of: {', '.join(valid_statuses)}"
+                detail=f"Invalid status '{status}'. Must be one of: {', '.join(valid_statuses)}",
             )
 
     runs = runner.list_runs(status=filter_status)
 
-    return DiscoveryListResponse(
-        runs=runs,
-        count=len(runs)
-    )
+    return DiscoveryListResponse(runs=runs, count=len(runs))
 
 
 @router.get("/output/{run_id}")
@@ -319,8 +317,7 @@ async def get_discovery_output(run_id: str, last_n: Optional[int] = None):
 
     if output is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Run '{run_id}' not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Run '{run_id}' not found"
         )
 
     return output
@@ -344,8 +341,7 @@ async def cancel_discovery_run(run_id: str):
     status_dict = runner.get_status(run_id)
     if status_dict is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Run '{run_id}' not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Run '{run_id}' not found"
         )
 
     # Attempt cancellation
@@ -354,7 +350,7 @@ async def cancel_discovery_run(run_id: str):
     if not success:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Run '{run_id}' cannot be cancelled (may have already completed)"
+            detail=f"Run '{run_id}' cannot be cancelled (may have already completed)",
         )
 
     logger.info(f"Cancelled discovery run: {run_id}")
@@ -383,8 +379,7 @@ async def get_discovery_progress(run_id: str):
     status_dict = runner.get_status(run_id)
     if status_dict is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Run '{run_id}' not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Run '{run_id}' not found"
         )
 
     # Get progress update
@@ -401,4 +396,3 @@ async def get_discovery_progress(run_id: str):
         }
 
     return progress
-
