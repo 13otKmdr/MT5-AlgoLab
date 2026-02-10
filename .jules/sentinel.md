@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-01-29 - Argument Injection in Subprocess via API
+**Vulnerability:** Found lack of input validation in `web/api/discovery.py` where `category` and `symbol` inputs were passed directly to `DiscoveryRunner.start_discovery`. Although `subprocess.exec` was used safely (list args), the inputs could still confuse the `argparse` logic of the underlying script if they started with `-` (Flag Injection) or contained unexpected characters.
+**Learning:** Even when using `subprocess.exec` without shell, command-line tools often have flexible parsing logic (like `argparse`) that can be abused via Argument Injection.
+**Prevention:** Strictly validate all inputs that will become command-line arguments using whitelists (e.g., alphanumeric regex), preventing any control characters or flag prefixes.

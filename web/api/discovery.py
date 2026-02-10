@@ -57,11 +57,13 @@ class LaunchDiscoveryRequest(BaseModel):
     """
     category: Optional[str] = Field(
         None,
-        description="Discovery category (crypto, commodities, indices, spot_fx_tier1, etc.)"
+        description="Discovery category (crypto, commodities, indices, spot_fx_tier1, etc.)",
+        pattern=r"^[a-zA-Z0-9_]+$"
     )
     symbol: Optional[str] = Field(
         None,
-        description="Single symbol to analyze (alternative to category)"
+        description="Single symbol to analyze (alternative to category)",
+        pattern=r"^[a-zA-Z0-9_][a-zA-Z0-9._-]*$"
     )
     timeframe: str = Field(
         "H1",
