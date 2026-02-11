@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-01-29 - Missing Input Validation in Discovery API
+**Vulnerability:** The `LaunchDiscoveryRequest` model in `web/api/discovery.py` lacked validation for `category` and `symbol` fields. This allowed arbitrary strings (including potentially malicious payloads or log injection vectors) to be passed to the backend.
+**Learning:** Pydantic models do not automatically validate string content beyond type checking. Explicit `field_validator` methods are needed for regex patterns, allowed values, and length limits.
+**Prevention:** Always implement `field_validator` for string fields in Pydantic models that accept user input, especially for fields used in logging, file paths, or shell commands. Enforce whitelists where possible.
