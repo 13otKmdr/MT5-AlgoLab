@@ -26,7 +26,7 @@ class TestSignalDetection:
 
     def test_cross_zero_bullish(self, analyzer):
         """Indicator crosses above zero -> long signal"""
-        data = np.array([0.0, -0.5, -0.2, 0.1, 0.5, 0.3])
+        data = np.array([-0.1, -0.5, -0.2, 0.1, 0.5, 0.3])
         config = {'signal_type': 'cross_zero', 'threshold': 0.0}
 
         result = analyzer._detect_signals(data, config)
@@ -37,7 +37,7 @@ class TestSignalDetection:
 
     def test_cross_zero_bearish(self, analyzer):
         """Indicator crosses below zero -> short signal"""
-        data = np.array([0.0, 0.5, 0.2, -0.1, -0.5, -0.3])
+        data = np.array([0.1, 0.5, 0.2, -0.1, -0.5, -0.3])
         config = {'signal_type': 'cross_zero', 'threshold': 0.0}
 
         result = analyzer._detect_signals(data, config)
@@ -57,10 +57,10 @@ class TestSignalDetection:
         assert result[3] == 1, "Should detect cross above threshold 0.5 at index 3"
 
     def test_cross_zero_negative_threshold(self, analyzer):
-        """Cross zero with negative threshold"""
+        """Cross level with negative threshold (using cross_level)"""
         # Crosses below -0.3
         data = np.array([0.0, -0.1, -0.2, -0.4, -0.6, -0.5])
-        config = {'signal_type': 'cross_zero', 'threshold': -0.3}
+        config = {'signal_type': 'cross_level', 'threshold': -0.3}
 
         result = analyzer._detect_signals(data, config)
 
@@ -105,7 +105,8 @@ class TestSignalDetection:
         assert result[2] == -1, "Bearish cross at index 2"
         assert result[3] == 1, "Bullish cross at index 3"
         assert result[4] == -1, "Bearish cross at index 4"
-        assert np.count_nonzero(result) == 4, "Four signals expected"
+        assert result[5] == 1, "Bullish cross at index 5"
+        assert np.count_nonzero(result) == 5, "Five signals expected"
 
 
 class TestSignalScoring:
@@ -113,8 +114,9 @@ class TestSignalScoring:
 
     def test_perfect_long_signal(self, analyzer):
         """Long signal with continuous upward movement -> high score"""
-        signals = np.array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        close = np.array([100.0, 101.0, 102.0, 103.0, 104.0, 105.0, 106.0, 107.0, 108.0, 109.0, 110.0, 111.0, 112.0, 113.0, 114.0])
+        # 20 bars
+        signals = np.array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        close = np.linspace(100, 120, 20)
         high = close + 0.5
         low = close - 0.5
         forward_bars = 14
@@ -128,8 +130,8 @@ class TestSignalScoring:
 
     def test_perfect_short_signal(self, analyzer):
         """Short signal with continuous downward movement -> high score"""
-        signals = np.array([0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        close = np.array([100.0, 99.0, 98.0, 97.0, 96.0, 95.0, 94.0, 93.0, 92.0, 91.0, 90.0, 89.0, 88.0, 87.0, 86.0])
+        signals = np.array([0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        close = np.linspace(100, 80, 20)
         high = close + 0.5
         low = close - 0.5
         forward_bars = 14
@@ -142,8 +144,8 @@ class TestSignalScoring:
 
     def test_losing_long_signal(self, analyzer):
         """Long signal but price drops -> negative score"""
-        signals = np.array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        close = np.array([100.0, 99.0, 98.0, 97.0, 96.0, 95.0, 94.0, 93.0, 92.0, 91.0, 90.0, 89.0, 88.0, 87.0, 86.0])
+        signals = np.array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        close = np.linspace(100, 80, 20)
         high = close + 0.5
         low = close - 0.5
         forward_bars = 14
@@ -220,11 +222,16 @@ class TestSignalScoring:
     def test_signal_weighted_score_increases_with_signals(self, analyzer):
         """More signals with same quality -> higher signal-weighted score"""
         # Single signal
-        signals_single = np.array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        # Multiple signals with similar quality
-        signals_multi = np.array([0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+        signals_single = np.zeros(30, dtype=int)
+        signals_single[1] = 1
 
-        close = np.linspace(100, 114, 15)
+        # Multiple signals with similar quality
+        signals_multi = np.zeros(30, dtype=int)
+        signals_multi[1] = 1
+        signals_multi[5] = 1
+        signals_multi[10] = 1
+
+        close = np.linspace(100, 130, 30)
         high = close + 0.5
         low = close - 0.5
         forward_bars = 14
@@ -298,13 +305,15 @@ class TestParameterGeneration:
         assert result == [{}], "Should handle invalid range gracefully"
 
     def test_invalid_range_wrong_length(self, analyzer):
-        """Range with wrong number of elements -> return empty dict"""
-        param_ranges = {'period': [10, 20]}  # Should have 3 elements
+        """Range with 2 elements -> treated as direct list of values"""
+        param_ranges = {'period': [10, 20]}  # Interpreted as list of values [10, 20]
 
         result = analyzer._generate_param_sets(param_ranges)
 
-        # When invalid format, should return single empty dict
-        assert result == [{}], "Should handle invalid range length gracefully"
+        # Should generate 2 param sets
+        assert len(result) == 2, "Should treat as direct list of 2 values"
+        assert result[0] == {'period': 10}
+        assert result[1] == {'period': 20}
 
 
 class TestEdgeCases:

@@ -13,6 +13,7 @@ import numpy as np
 
 # Mock MetaTrader5 module before any imports
 mt5_mock = MagicMock()
+sys.modules["MetaTrader5"] = mt5_mock
 
 # --- Create Mock Data Structures ---
 

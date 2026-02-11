@@ -230,7 +230,7 @@ class TriggerAnalyzer:
                 min_val, max_val, step = range_def
                 # Heuristic: if step is reasonable for the range, treat as [start, end, step]
                 # Otherwise, treat as direct value list
-                if step > 0 and step <= (max_val - min_val):
+                if step > 0 and (step <= (max_val - min_val) or min_val == max_val):
                     # Range format: [start, end, step]
                     values = list(range(min_val, max_val + 1, step))
                     param_names.append(param_name)
@@ -293,6 +293,21 @@ class TriggerAnalyzer:
                 'avg_magnitude': float
             }
         """
+        # Guard against invalid forward_bars or empty arrays
+        if forward_bars <= 0 or len(signals) == 0:
+            return {
+                'signal_count': 0,
+                'average_score': 0,
+                'win_rate': 0.0,
+                'avg_duration': 0.0,
+                'avg_magnitude': 0.0,
+                'signal_weighted_score': 0.0,
+                'opportunity_score': 0.0,
+                'total_score': 0.0,
+                'positive_signal_count': 0,
+                'trend_score': 0.0
+            }
+
         scores = []
         
         for i in range(len(signals) - forward_bars):
@@ -354,7 +369,18 @@ class TriggerAnalyzer:
             })
         
         if not scores:
-            return {'signal_count': 0, 'average_score': 0}
+            return {
+                'signal_count': 0,
+                'average_score': 0,
+                'win_rate': 0.0,
+                'avg_duration': 0.0,
+                'avg_magnitude': 0.0,
+                'signal_weighted_score': 0.0,
+                'opportunity_score': 0.0,
+                'total_score': 0.0,
+                'positive_signal_count': 0,
+                'trend_score': 0.0
+            }
         
         # Aggregate
         avg_score = np.mean([s['signal_score'] for s in scores])
