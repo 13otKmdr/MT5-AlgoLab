@@ -1,6 +1,9 @@
-from ..base import BaseIndicator
+"""
+Chandelier Exit Indicator Module
+"""
 import numpy as np
 import pandas as pd
+from ..base import BaseIndicator
 
 
 class ChandelierExit(BaseIndicator):
@@ -43,7 +46,8 @@ class ChandelierExit(BaseIndicator):
         tr = np.maximum(tr1, np.maximum(tr2, tr3))
         return pd.Series(tr).rolling(window=period, min_periods=1).mean().values
 
-    def calculate(self, open_p, high, low, close, volume, range_period=7, atr_period=9, atr_multiplier=2.5, shift=0, **kwargs):
+    def calculate(self, open_p, high, low, close, volume, range_period=7, atr_period=9,
+                  atr_multiplier=2.5, shift=0, **kwargs):
         """
         Calculate Chandelier Exit indicator.
 
@@ -87,8 +91,10 @@ class ChandelierExit(BaseIndicator):
         window_size = range_period + shift
 
         # Calculate rolling max/min
-        highest_highs = pd.Series(high).rolling(window=window_size, min_periods=window_size).max().values
-        lowest_lows = pd.Series(low).rolling(window=window_size, min_periods=window_size).min().values
+        highest_highs = pd.Series(high).rolling(window=window_size,
+                                                min_periods=window_size).max().values
+        lowest_lows = pd.Series(low).rolling(window=window_size,
+                                             min_periods=window_size).min().values
 
         # Prepare shifted ATR
         shifted_atr = np.full_like(atr, np.nan)
@@ -104,7 +110,7 @@ class ChandelierExit(BaseIndicator):
         # Mask invalid values before range_period + shift
         # Original loop starts filling at i = range_period + shift
         start_fill_idx = range_period + shift
-        if start_fill_idx > 0 and start_fill_idx < n:
+        if 0 < start_fill_idx < n:
             long_exit[:start_fill_idx] = np.nan
             short_exit[:start_fill_idx] = np.nan
 
