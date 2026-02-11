@@ -82,22 +82,31 @@ class ChandelierExit(BaseIndicator):
         direction = np.zeros(n, dtype=np.int8)  # 1 = long, -1 = short
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate exit levels for each bar
-        for i in range(n):
-            # Apply shift
-            idx = i - shift
-            if idx < 0:
-                continue
+        # Calculate exit levels using vectorized operations
+        # Window includes shift as per original logic: high[i - range_period - shift + 1:i + 1]
+        window_size = range_period + shift
 
-            # Calculate long exit (below price)
-            if i >= range_period + shift:
-                highest_high = np.max(high[i - range_period - shift + 1:i + 1])
-                long_exit[i] = highest_high - atr[idx] * atr_multiplier
+        # Calculate rolling max/min
+        highest_highs = pd.Series(high).rolling(window=window_size, min_periods=window_size).max().values
+        lowest_lows = pd.Series(low).rolling(window=window_size, min_periods=window_size).min().values
 
-            # Calculate short exit (above price)
-            if i >= range_period + shift:
-                lowest_low = np.min(low[i - range_period - shift + 1:i + 1])
-                short_exit[i] = lowest_low + atr[idx] * atr_multiplier
+        # Prepare shifted ATR
+        shifted_atr = np.full_like(atr, np.nan)
+        if shift > 0:
+            shifted_atr[shift:] = atr[:-shift]
+        else:
+            shifted_atr = atr
+
+        # Calculate initial exit levels
+        long_exit = highest_highs - shifted_atr * atr_multiplier
+        short_exit = lowest_lows + shifted_atr * atr_multiplier
+
+        # Mask invalid values before range_period + shift
+        # Original loop starts filling at i = range_period + shift
+        start_fill_idx = range_period + shift
+        if start_fill_idx > 0 and start_fill_idx < n:
+            long_exit[:start_fill_idx] = np.nan
+            short_exit[:start_fill_idx] = np.nan
 
         # Determine direction and final exit values
         # Start from first valid position
