@@ -45,15 +45,25 @@ class HMA(BaseIndicator):
 
         # Helper function for WMA
         def wma(prices, period):
-            wma_result = np.full(len(prices), np.nan)
             if len(prices) < period:
-                return wma_result
+                return np.full(len(prices), np.nan)
 
             weights = np.arange(1, period + 1)
             weights_sum = weights.sum()
 
-            for i in range(period - 1, len(prices)):
-                wma_result[i] = np.dot(prices[i - period + 1:i + 1], weights) / weights_sum
+            # Vectorized WMA calculation using convolution
+            # convolve(prices, weights[::-1], mode='valid') computes the weighted sum
+            # such that result[i] corresponds to the window ending at index i + period - 1
+            # We reverse weights because np.convolve performs convolution (flips kernel),
+            # but we want correlation (dot product without flip).
+            raw = np.convolve(prices, weights[::-1], mode='valid') / weights_sum
+
+            # Create result array initialized with NaNs
+            wma_result = np.full(len(prices), np.nan)
+
+            # Place the valid convolution results starting from index `period - 1`
+            # This matches the loop implementation where result[i] is computed for i >= period - 1
+            wma_result[period - 1:] = raw
 
             return wma_result
 
