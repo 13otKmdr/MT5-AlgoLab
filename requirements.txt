@@ -6,3 +6,9 @@ sphinx>=7.0.0
 sphinx-rtd-theme>=2.0.0
 sphinx-autodoc-typehints>=2.0.0
 tree-sitter
+fastapi
+uvicorn
+httpx
+pydantic
+jinja2
+python-multipart
