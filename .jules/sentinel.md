@@ -35,3 +35,8 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
+
+## 2026-01-29 - Path Traversal in Discovery API
+**Vulnerability:** Found Path Traversal vulnerability in `web/api/discovery.py`. The `LaunchDiscoveryRequest` model accepted arbitrary strings for `category` and `symbol`, which were used to construct file paths in execution scripts (`execution/run_discovery.py`). An attacker could supply `../evil` to access or overwrite files outside the intended directory.
+**Learning:** Even if `subprocess.run` is used safely (without shell), the *arguments passed* to the subprocess can still trigger vulnerabilities in the invoked script if they are used for file operations. The API layer is the first line of defense.
+**Prevention:** Implement strict input validation at the API boundary using Pydantic validators (`field_validator`) with allowlists (enums/lists) and regex patterns.
