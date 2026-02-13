@@ -8,9 +8,10 @@ Following pattern from execution/run_discovery.py
 import logging
 from typing import Optional, List, Dict
 from datetime import datetime
+import re
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from web.services.discovery_runner import DiscoveryRunner, RunStatus
 
@@ -24,6 +25,20 @@ router = APIRouter(
 
 # Global runner instance (singleton)
 _runner: Optional[DiscoveryRunner] = None
+
+# Valid discovery categories from execution/run_discovery.py
+VALID_CATEGORIES = [
+    "crypto",
+    "commodities",
+    "indices",
+    "spot_fx_tier1",
+    "spot_fx_tier2",
+    "spot_fx_tier3",
+    "spot_fx_tier4"
+]
+
+# Regex for valid symbol characters (must start with alphanumeric, then alphanumeric, dot, underscore, dash)
+SYMBOL_REGEX = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"
 
 
 def get_discovery_runner() -> DiscoveryRunner:
@@ -71,6 +86,24 @@ class LaunchDiscoveryRequest(BaseModel):
         False,
         description="Whether to run Strategy Factory backtest after discovery"
     )
+
+    @field_validator('category')
+    @classmethod
+    def validate_category(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        if v not in VALID_CATEGORIES:
+            raise ValueError(f"Invalid category '{v}'. Must be one of: {', '.join(VALID_CATEGORIES)}")
+        return v
+
+    @field_validator('symbol')
+    @classmethod
+    def validate_symbol(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        if not re.match(SYMBOL_REGEX, v):
+            raise ValueError(f"Invalid symbol format '{v}'. Must match regex: {SYMBOL_REGEX}")
+        return v
 
     class Config:
         json_schema_extra = {
