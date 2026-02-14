@@ -32,18 +32,26 @@ class McGinleyDynamic(BaseIndicator):
         elif ma_method == 'sma':
             ma = pd.Series(close).rolling(window=period).mean().values
         elif ma_method == 'smma':
-            # Smoothed Moving Average
+            # Smoothed Moving Average (Vectorized)
             ma = np.zeros_like(close)
             if len(close) >= period:
-                ma[period-1] = np.mean(close[:period])
-                for i in range(period, len(close)):
-                    ma[i] = (ma[i-1] * (period - 1) + close[i]) / period
+                # Initialize with mean of first 'period' elements
+                initial_val = np.mean(close[:period])
+                # Construct input series for recursive calculation
+                input_series = np.concatenate(([initial_val], close[period:]))
+                # Calculate EWM
+                ewm_vals = pd.Series(input_series).ewm(alpha=1.0/period, adjust=False).mean().values
+                ma[period-1:] = ewm_vals
+
         elif ma_method == 'lwma':
-            # Linearly Weighted Moving Average
-            ma = np.zeros_like(close)
+            # Linearly Weighted Moving Average (Vectorized)
             weights = np.arange(1, period + 1)
-            for i in range(period - 1, len(close)):
-                ma[i] = np.dot(close[i - period + 1:i + 1], weights) / weights.sum()
+            w_sum = weights.sum()
+            ma = np.zeros_like(close)
+            if len(close) >= period:
+                # Convolve reverses the kernel, so we need to reverse weights to match np.dot
+                ma[period-1:] = np.convolve(close, weights[::-1], mode='valid') / w_sum
+
         elif ma_method == 'generic':
             # Generic MA = average of SMA, EMA, SMMA, LWMA
             sma = pd.Series(close).rolling(window=period).mean().values
@@ -51,14 +59,19 @@ class McGinleyDynamic(BaseIndicator):
 
             smma = np.zeros_like(close)
             if len(close) >= period:
-                smma[period-1] = np.mean(close[:period])
-                for i in range(period, len(close)):
-                    smma[i] = (smma[i-1] * (period - 1) + close[i]) / period
+                # Vectorized SMMA logic
+                initial_val = np.mean(close[:period])
+                input_series = np.concatenate(([initial_val], close[period:]))
+                ewm_vals = pd.Series(input_series).ewm(alpha=1.0/period, adjust=False).mean().values
+                smma[period-1:] = ewm_vals
 
+            # Vectorized LWMA
             lwma = np.zeros_like(close)
             weights = np.arange(1, period + 1)
-            for i in range(period - 1, len(close)):
-                lwma[i] = np.dot(close[i - period + 1:i + 1], weights) / weights.sum()
+            w_sum = weights.sum()
+            if len(close) >= period:
+                # Convolve reverses the kernel, so we need to reverse weights to match np.dot
+                lwma[period-1:] = np.convolve(close, weights[::-1], mode='valid') / w_sum
 
             ma = (sma + ema + smma + lwma) / 4.0
         else:
@@ -66,28 +79,26 @@ class McGinleyDynamic(BaseIndicator):
             ma = pd.Series(close).ewm(span=period, adjust=False).mean().values
 
         # Calculate McGinley Dynamic
-        result = np.zeros_like(close)
+        # Vectorized implementation
 
-        # First value cannot be calculated (need previous MA value)
-        result[0] = np.nan
+        # Shift ma array to align previous values
+        ma_prev = np.roll(ma, 1)
+        ma_prev[0] = np.nan
 
-        for i in range(1, len(close)):
-            ma_prev = ma[i - 1]
-            price = close[i]
+        # Identify valid indices to process
+        # ma_prev must be valid (not NaN) and non-zero to avoid division errors
+        valid_mask = (ma_prev != 0) & (~np.isnan(ma_prev))
 
-            # Handle edge cases
-            if ma_prev == 0 or np.isnan(ma_prev):
-                result[i] = np.nan
-                continue
+        # Initialize result array with NaNs
+        result = np.full_like(close, np.nan, dtype=np.float64)
 
-            # Calculate ratio
-            ratio = price / ma_prev
+        if np.any(valid_mask):
+            mp = ma_prev[valid_mask]
+            p = close[valid_mask]
 
-            # Calculate adjustment factor
-            # Add epsilon to prevent division by zero
+            # Vectorized calculation
+            ratio = p / mp
             denominator = constant * period * (ratio ** 4) + 1e-10
-
-            # McGinley Dynamic formula
-            result[i] = ma_prev + (price - ma_prev) / denominator
+            result[valid_mask] = mp + (p - mp) / denominator
 
         return result
