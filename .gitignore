@@ -23,3 +23,5 @@ node_runtime/
 
 # Auto Claude data directory
 .auto-claude/
+.coverage
+.pytest_cache/
