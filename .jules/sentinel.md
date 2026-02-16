@@ -35,8 +35,3 @@
 **Vulnerability:** `ExposureManager` naively assumed all symbols were 6 characters (e.g., "EURUSD") and split them 3/3 for Base/Quote exposure. This caused non-standard symbols like "US30", "GOLD", or "BTCUSDT" to be parsed incorrectly (e.g., "US3"/"0"), leading to completely broken risk limit checks for these assets.
 **Learning:** Financial logic often makes implicit assumptions about standard formats (like 6-char tickers) that fail for other asset classes (Indices, Crypto).
 **Prevention:** Never assume fixed lengths for identifiers. Use explicit parsing logic that handles variable lengths, separators, and known suffixes/quotes.
-
-## 2026-02-14 - Insecure CORS Configuration (Wildcard with Credentials)
-**Vulnerability:** Found `allow_origins=["*"]` with `allow_credentials=True` in `web/main.py`. This configuration allows any website (including malicious ones) to make authenticated cross-origin requests to the API, potentially leaking sensitive data or performing unauthorized actions.
-**Learning:** Defaulting to permissive configurations for development convenience often leaks into production or creates immediate risks even in local environments if the service is exposed. Testing module-level configuration (like middleware setup) requires reloading the module in tests.
-**Prevention:** Use environment variables (`ALLOWED_ORIGINS`) to configure CORS, defaulting to a secure list (e.g., localhost only). Never use wildcard origins with credentials.
