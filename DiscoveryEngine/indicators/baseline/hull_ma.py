@@ -3,7 +3,10 @@ from ..base import BaseIndicator
 
 
 class HullMA(BaseIndicator):
-    """Hull Moving Average (HMA) indicator implementation."""
+    """Hull Moving Average (HMA) indicator implementation.
+
+    Note: Optimization logic may be duplicated in newer PRs.
+    """
 
     @property
     def name(self):
