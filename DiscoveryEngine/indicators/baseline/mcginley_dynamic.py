@@ -26,68 +26,86 @@ class McGinleyDynamic(BaseIndicator):
         if len(close) == 0:
             return np.array([])
 
+        # Ensure input is float
+        close = close.astype(np.float64)
+
         # Calculate base moving average
         if ma_method == 'ema':
             ma = pd.Series(close).ewm(span=period, adjust=False).mean().values
         elif ma_method == 'sma':
             ma = pd.Series(close).rolling(window=period).mean().values
         elif ma_method == 'smma':
-            # Smoothed Moving Average
-            ma = np.zeros_like(close)
-            if len(close) >= period:
-                ma[period-1] = np.mean(close[:period])
-                for i in range(period, len(close)):
-                    ma[i] = (ma[i-1] * (period - 1) + close[i]) / period
+            # Smoothed Moving Average - Optimized
+            # SMMA is equivalent to EMA with alpha = 1/period
+            ma = pd.Series(close).ewm(alpha=1/period, adjust=False).mean().values
         elif ma_method == 'lwma':
-            # Linearly Weighted Moving Average
-            ma = np.zeros_like(close)
-            weights = np.arange(1, period + 1)
-            for i in range(period - 1, len(close)):
-                ma[i] = np.dot(close[i - period + 1:i + 1], weights) / weights.sum()
+            # Linearly Weighted Moving Average - Optimized
+            weights = np.arange(1, period + 1).astype(np.float64)
+            w_sum = weights.sum()
+
+            if len(close) >= period:
+                # Use convolve with mode='valid' and reversed weights
+                conv = np.convolve(close, weights[::-1], mode='valid')
+                ma_valid = conv / w_sum
+
+                # Initialize full array with NaNs
+                ma = np.full_like(close, np.nan)
+                # Fill valid values starting from period-1
+                ma[period-1:] = ma_valid
+            else:
+                ma = np.full_like(close, np.nan)
+
         elif ma_method == 'generic':
             # Generic MA = average of SMA, EMA, SMMA, LWMA
             sma = pd.Series(close).rolling(window=period).mean().values
             ema = pd.Series(close).ewm(span=period, adjust=False).mean().values
+            smma = pd.Series(close).ewm(alpha=1/period, adjust=False).mean().values
 
-            smma = np.zeros_like(close)
+            lwma = np.full_like(close, np.nan)
+            weights = np.arange(1, period + 1).astype(np.float64)
+            w_sum = weights.sum()
+
             if len(close) >= period:
-                smma[period-1] = np.mean(close[:period])
-                for i in range(period, len(close)):
-                    smma[i] = (smma[i-1] * (period - 1) + close[i]) / period
+                conv = np.convolve(close, weights[::-1], mode='valid')
+                lwma_valid = conv / w_sum
+                lwma[period-1:] = lwma_valid
 
-            lwma = np.zeros_like(close)
-            weights = np.arange(1, period + 1)
-            for i in range(period - 1, len(close)):
-                lwma[i] = np.dot(close[i - period + 1:i + 1], weights) / weights.sum()
-
+            # Average them. Note: sma/lwma have NaNs at the start.
+            # We preserve NaNs where any component is NaN.
             ma = (sma + ema + smma + lwma) / 4.0
         else:
             # Default to EMA
             ma = pd.Series(close).ewm(span=period, adjust=False).mean().values
 
-        # Calculate McGinley Dynamic
-        result = np.zeros_like(close)
+        # Calculate McGinley Dynamic - Vectorized
 
-        # First value cannot be calculated (need previous MA value)
+        # Shift ma by 1 to get ma[i-1] aligned with close[i]
+        ma_shifted = np.roll(ma, 1)
+
+        # The first element of shifted array is the last element (wrap around),
+        # which is incorrect. We must treat it as NaN.
+        ma_shifted[0] = np.nan
+
+        # Calculate ratio: close[i] / ma[i-1]
+        # Use np.divide to handle division by zero or NaN safely
+        # If ma_shifted is 0 or NaN, result is NaN (or 0 if specified, but NaN is safer for further calc)
+        # We handle NaN propagation naturally.
+
+        # Handle zero division: if ma_shifted is 0, ratio becomes inf, which might be okay or not.
+        # Original code: if ma_prev == 0: continue (result[i] stays 0 or NaN)
+        # Here we can let it be inf, or handle it.
+        # But denominator = ... + 1e-10 prevents zero division there.
+        # If ratio is inf, denominator is inf, so (close - ma) / inf -> 0.
+        # So result = ma + 0 = ma.
+        # If ma_shifted is 0: result = 0 + (close - 0) / (inf) = 0.
+        # This seems consistent with "result stays 0/NaN".
+
+        with np.errstate(divide='ignore', invalid='ignore'):
+            ratio = close / ma_shifted
+            denominator = constant * period * np.power(ratio, 4) + 1e-10
+            result = ma_shifted + (close - ma_shifted) / denominator
+
+        # Explicitly set first element to NaN
         result[0] = np.nan
-
-        for i in range(1, len(close)):
-            ma_prev = ma[i - 1]
-            price = close[i]
-
-            # Handle edge cases
-            if ma_prev == 0 or np.isnan(ma_prev):
-                result[i] = np.nan
-                continue
-
-            # Calculate ratio
-            ratio = price / ma_prev
-
-            # Calculate adjustment factor
-            # Add epsilon to prevent division by zero
-            denominator = constant * period * (ratio ** 4) + 1e-10
-
-            # McGinley Dynamic formula
-            result[i] = ma_prev + (price - ma_prev) / denominator
 
         return result
