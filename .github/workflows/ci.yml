@@ -5,26 +5,19 @@ on:
     branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch:  # Allow manual triggers
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       with:
-        fetch-depth: 0  # Fetch all history for secrets scanning
-
-    # Temporarily disabled - trufflehog action is failing
-    # - name: Scan for secrets
-    #   uses: trufflesecurity/trufflehog@main
-    #   with:
-    #     path: ./
-    #     base: ${{ github.event.repository.default_branch }}
-    #     head: HEAD
+        fetch-depth: 1  # Only fetch latest commit - no need for full history
 
     - name: Set up Python 3.10
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: "3.10"
         cache: 'pip'
