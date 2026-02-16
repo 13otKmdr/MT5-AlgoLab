@@ -16,3 +16,7 @@
 ## 2025-02-18 - Conditional Vectorization with np.where
 **Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
 **Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
+
+## 2025-02-18 - WMA Vectorization with np.convolve
+**Learning:** Replacing an explicit Python loop for Weighted Moving Average (WMA) with `np.convolve(prices, weights[::-1], mode='valid')` yielded a ~97x speedup (0.075s -> 0.00078s for 10k points).
+**Action:** Use `np.convolve` with reversed weights for any linear weighted sum or moving average calculation instead of manual loops.

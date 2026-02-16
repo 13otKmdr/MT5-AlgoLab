@@ -52,8 +52,13 @@ class HMA(BaseIndicator):
             weights = np.arange(1, period + 1)
             weights_sum = weights.sum()
 
-            for i in range(period - 1, len(prices)):
-                wma_result[i] = np.dot(prices[i - period + 1:i + 1], weights) / weights_sum
+            # Vectorized WMA: convolve with reversed weights
+            # mode='valid' returns only the fully overlapping parts
+            # Result length is N - K + 1
+            conv = np.convolve(prices, weights[::-1], mode='valid') / weights_sum
+
+            # Pad the beginning with NaNs to match original length
+            wma_result[period - 1:] = conv
 
             return wma_result
 
