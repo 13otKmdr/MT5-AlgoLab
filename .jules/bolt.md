@@ -16,3 +16,7 @@
 ## 2025-02-18 - Conditional Vectorization with np.where
 **Learning:** Replacing an explicit Python loop containing `if/else` logic in the `wae` (Waddah Attar Explosion) indicator with `np.where` yielded a ~5.7x speedup (0.85s -> 0.15s).
 **Action:** Use `np.where(condition, true_val, false_val)` to vectorize conditional logic in indicators.
+
+## 2025-02-18 - HullMA Optimization (Closed)
+**Learning:** PR was closed as a duplicate of a newer PR. Always check for existing/merged PRs before starting work to avoid redundancy.
+**Action:** Check for existing PRs before starting work.
