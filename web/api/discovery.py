@@ -6,7 +6,6 @@ Following pattern from execution/run_discovery.py
 """
 
 import logging
-import re
 from typing import Optional, List, Dict
 from datetime import datetime
 
@@ -22,12 +21,6 @@ router = APIRouter(
     prefix="/api/discovery",
     tags=["discovery"]
 )
-
-# Valid categories from execution/run_discovery.py
-VALID_CATEGORIES = [
-    'test', 'crypto', 'commodities', 'indices',
-    'spot_fx_tier1', 'spot_fx_tier2', 'spot_fx_tier3', 'spot_fx_tier4'
-]
 
 # Global runner instance (singleton)
 _runner: Optional[DiscoveryRunner] = None
@@ -155,30 +148,6 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Must provide either 'category' or 'symbol' parameter"
         )
-
-    # Validate category
-    if request.category and request.category not in VALID_CATEGORIES:
-        logger.warning(f"Invalid category: {request.category}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid category '{request.category}'. Must be one of: {', '.join(VALID_CATEGORIES)}"
-        )
-
-    # Validate symbol format to prevent argument injection
-    if request.symbol:
-        if request.symbol.startswith("-"):
-            logger.warning(f"Invalid symbol (starts with -): {request.symbol}")
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Symbol cannot start with '-'"
-            )
-
-        if not re.match(r"^[A-Za-z0-9._-]+$", request.symbol):
-            logger.warning(f"Invalid symbol format: {request.symbol}")
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid symbol format. Must contain only alphanumeric characters, dots, underscores, or hyphens."
-            )
 
     # Validate timeframe format (basic check)
     valid_timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"]
