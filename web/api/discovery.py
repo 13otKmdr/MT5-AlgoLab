@@ -13,7 +13,7 @@ import re
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
-from web.services.discovery_runner import DiscoveryRunner, RunStatus
+from web.services.discovery_runner import DiscoveryRunner, RunStatus, MaxConcurrentRunsError
 
 logger = logging.getLogger("DiscoveryAPI")
 
@@ -217,6 +217,14 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
 
         logger.info(f"Discovery launched successfully: {run_id}")
         return response
+
+    except MaxConcurrentRunsError as e:
+        # Rate limiting (Too Many Requests)
+        logger.warning(f"Rate limiting discovery launch: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(e)
+        )
 
     except ValueError as e:
         # Validation errors from runner
