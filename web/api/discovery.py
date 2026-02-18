@@ -13,7 +13,7 @@ import re
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
-from web.services.discovery_runner import DiscoveryRunner, RunStatus
+from web.services.discovery_runner import DiscoveryRunner, RunStatus, MaxConcurrentRunsError
 
 logger = logging.getLogger("DiscoveryAPI")
 
@@ -223,6 +223,14 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Validation error launching discovery: {e}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+
+    except MaxConcurrentRunsError as e:
+        # Concurrency limit reached
+        logger.warning(f"Concurrency limit reached: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=str(e)
         )
 
