@@ -64,8 +64,10 @@ class ChaikinMoneyFlow(BaseIndicator):
         # Calculate True Range High and Low
         # TRH = max(High[i], Close[i-1])
         # TRL = min(Low[i], Close[i-1])
-        trh = np.maximum(high, np.roll(close, 1))
-        trl = np.minimum(low, np.roll(close, 1))
+        prev_close = np.roll(close, 1)
+        prev_close[0] = close[0]  # Fix: prevent wrapping last element to first
+        trh = np.maximum(high, prev_close)
+        trl = np.minimum(low, prev_close)
 
         # True Range
         tr = trh - trl
@@ -83,16 +85,12 @@ class ChaikinMoneyFlow(BaseIndicator):
         alpha = 1.0 / period
 
         # Smooth AD using Welles Wilder smoothing
-        smoothed_ad = np.zeros_like(ad, dtype=np.float64)
-        smoothed_ad[0] = ad[0]
-        for i in range(1, len(ad)):
-            smoothed_ad[i] = alpha * ad[i] + (1 - alpha) * smoothed_ad[i-1]
+        # Vectorized replacement for loop: smoothed_ad[i] = alpha * ad[i] + (1 - alpha) * smoothed_ad[i-1]
+        smoothed_ad = pd.Series(ad).ewm(alpha=alpha, adjust=False).mean().values
 
         # Smooth Volume using Welles Wilder smoothing
-        smoothed_vol = np.zeros_like(volume, dtype=np.float64)
-        smoothed_vol[0] = volume[0]
-        for i in range(1, len(volume)):
-            smoothed_vol[i] = alpha * volume[i] + (1 - alpha) * smoothed_vol[i-1]
+        # Vectorized replacement for loop: smoothed_vol[i] = alpha * volume[i] + (1 - alpha) * smoothed_vol[i-1]
+        smoothed_vol = pd.Series(volume).ewm(alpha=alpha, adjust=False).mean().values
 
         # Calculate Twiggs Money Flow
         tmf = np.zeros_like(close, dtype=np.float64)
