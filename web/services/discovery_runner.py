@@ -10,6 +10,7 @@ Pattern based on: execution/run_discovery.py
 import asyncio
 import logging
 import uuid
+import os
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -28,6 +29,11 @@ class RunStatus(str, Enum):
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+
+
+class MaxConcurrentRunsError(Exception):
+    """Raised when the maximum number of concurrent discovery runs is reached."""
+    pass
 
 
 @dataclass
@@ -86,18 +92,29 @@ class DiscoveryRunner:
         output = runner.get_output(run_id)
     """
 
-    def __init__(self, project_root: Optional[Path] = None):
+    def __init__(self, project_root: Optional[Path] = None, max_concurrent_runs: int = 3):
         """
         Initialize discovery runner.
 
         Args:
             project_root: Path to project root. Defaults to 4 levels up from this file.
+            max_concurrent_runs: Maximum number of concurrent runs allowed. Defaults to 3.
         """
         if project_root is None:
             # Default: web/services/discovery_runner.py -> 3 levels up to project root
             project_root = Path(__file__).parent.parent.parent
 
         self.project_root = project_root
+        self.max_concurrent_runs = max_concurrent_runs
+
+        # Read from env if not provided (allow override)
+        env_max = os.environ.get("MAX_CONCURRENT_DISCOVERY_RUNS")
+        if env_max:
+            try:
+                self.max_concurrent_runs = int(env_max)
+            except ValueError:
+                logger.warning(f"Invalid MAX_CONCURRENT_DISCOVERY_RUNS: {env_max}, using default {self.max_concurrent_runs}")
+
         self.discovery_script = project_root / "execution" / "run_discovery.py"
         self.active_runs: Dict[str, DiscoveryRun] = {}
         self.progress_monitor = ProgressMonitor()
@@ -139,6 +156,22 @@ class DiscoveryRunner:
         if not self.discovery_script.exists():
             raise FileNotFoundError(
                 f"Discovery script not found: {self.discovery_script}"
+            )
+
+        # Clean up old runs first to ensure accurate count
+        self.cleanup_completed()
+
+        # Check concurrency limit
+        active_count = len([
+            r for r in self.active_runs.values()
+            if r.status in (RunStatus.PENDING, RunStatus.RUNNING)
+        ])
+
+        if active_count >= self.max_concurrent_runs:
+            logger.warning(f"Max concurrent runs reached ({active_count}/{self.max_concurrent_runs})")
+            raise MaxConcurrentRunsError(
+                f"Maximum number of concurrent discovery runs reached ({self.max_concurrent_runs}). "
+                "Please wait for a run to complete."
             )
 
         # Generate unique run ID
