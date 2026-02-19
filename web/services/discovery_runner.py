@@ -10,6 +10,7 @@ Pattern based on: execution/run_discovery.py
 import asyncio
 import logging
 import uuid
+import os
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -19,6 +20,14 @@ from dataclasses import dataclass, field
 from web.services.progress_monitor import ProgressMonitor
 
 logger = logging.getLogger("DiscoveryRunner")
+
+# Concurrency limit to prevent resource exhaustion
+MAX_CONCURRENT_DISCOVERY_RUNS = int(os.getenv("MAX_CONCURRENT_DISCOVERY_RUNS", 3))
+
+
+class MaxConcurrentRunsError(Exception):
+    """Raised when maximum number of concurrent discovery runs is exceeded."""
+    pass
 
 
 class RunStatus(str, Enum):
@@ -131,6 +140,7 @@ class DiscoveryRunner:
         Raises:
             ValueError: If neither category nor symbol is provided
             FileNotFoundError: If discovery script doesn't exist
+            MaxConcurrentRunsError: If too many runs are already active
         """
         # Validation
         if not category and not symbol:
@@ -139,6 +149,25 @@ class DiscoveryRunner:
         if not self.discovery_script.exists():
             raise FileNotFoundError(
                 f"Discovery script not found: {self.discovery_script}"
+            )
+
+        # Check concurrency limit
+        # First cleanup completed runs to ensure accurate count
+        self.cleanup_completed()
+
+        running_count = len([
+            r for r in self.active_runs.values()
+            if r.status == RunStatus.RUNNING
+        ])
+
+        if running_count >= MAX_CONCURRENT_DISCOVERY_RUNS:
+            logger.warning(
+                f"Discovery run rejected: {running_count} active runs "
+                f"(limit: {MAX_CONCURRENT_DISCOVERY_RUNS})"
+            )
+            raise MaxConcurrentRunsError(
+                f"Maximum concurrent discovery runs ({MAX_CONCURRENT_DISCOVERY_RUNS}) reached. "
+                "Please wait for a run to complete."
             )
 
         # Generate unique run ID
