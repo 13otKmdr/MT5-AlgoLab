@@ -15,10 +15,19 @@ from enum import Enum
 from pathlib import Path
 from typing import Dict, Optional, List
 from dataclasses import dataclass, field
+import os
 
 from web.services.progress_monitor import ProgressMonitor
 
 logger = logging.getLogger("DiscoveryRunner")
+
+# Default concurrency limit to prevent DoS
+MAX_CONCURRENT_DISCOVERY_RUNS = int(os.getenv("MAX_CONCURRENT_DISCOVERY_RUNS", "3"))
+
+
+class MaxConcurrentRunsError(Exception):
+    """Raised when the maximum number of concurrent runs is reached."""
+    pass
 
 
 class RunStatus(str, Enum):
@@ -139,6 +148,22 @@ class DiscoveryRunner:
         if not self.discovery_script.exists():
             raise FileNotFoundError(
                 f"Discovery script not found: {self.discovery_script}"
+            )
+
+        # Check concurrency limit
+        # First, clean up any completed runs to free up slots
+        self.cleanup_completed()
+
+        running_count = len([
+            r for r in self.active_runs.values()
+            if r.status in (RunStatus.RUNNING, RunStatus.PENDING)
+        ])
+
+        if running_count >= MAX_CONCURRENT_DISCOVERY_RUNS:
+            logger.warning(f"Concurrency limit reached ({running_count}/{MAX_CONCURRENT_DISCOVERY_RUNS})")
+            raise MaxConcurrentRunsError(
+                f"Maximum concurrent discovery runs reached ({MAX_CONCURRENT_DISCOVERY_RUNS}). "
+                "Please wait for a run to complete."
             )
 
         # Generate unique run ID
