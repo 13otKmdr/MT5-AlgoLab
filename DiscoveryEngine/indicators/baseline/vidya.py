@@ -65,38 +65,50 @@ class VIDYA(BaseIndicator):
         # Long-term standard deviation
         std_long = close_series.rolling(window=histper, min_periods=1).std().values
 
-        # Initialize result array
-        result = np.full_like(close, np.nan, dtype=np.float64)
+        # Calculate k (ratio of standard deviations)
+        # Vectorized safe division
+        epsilon = 1e-10
+        k = np.divide(std_short, std_long, out=np.ones_like(std_short), where=std_long > epsilon)
+
+        # Clamp k to reasonable range
+        k = np.clip(k, 0.0, 2.0)
 
         # Calculate smoothing factor
         sc = 2.0 / (period + 1)
 
-        # Initialize with first close price
+        # Calculate adaptive smoothing factor
+        adaptive_sc = k * sc
+
+        # Clamp to valid range [0, 1]
+        adaptive_sc = np.clip(adaptive_sc, 0.0, 1.0)
+
+        # Initialize result array
+        result = np.full_like(close, np.nan, dtype=np.float64)
+
+        # Initialize with first close price at histper-1
         result[histper - 1] = close[histper - 1]
 
-        # Calculate VIDYA for each bar (from oldest to newest in Python indexing)
-        for i in range(histper, len(close)):
-            # Calculate k (ratio of standard deviations)
-            # Add epsilon to prevent division by zero
-            epsilon = 1e-10
-            if std_long[i] > epsilon:
-                k = std_short[i] / std_long[i]
-            else:
-                k = 1.0
+        # Recursive calculation
+        prev = result[histper - 1]
 
-            # Clamp k to reasonable range
-            k = max(0.0, min(2.0, k))
+        # Optimization: Pre-calculate slices to avoid indexing overhead in loop
+        # We process from histper to end
+        close_slice = close[histper:]
+        alpha_slice = adaptive_sc[histper:]
 
-            # Calculate adaptive smoothing factor
-            adaptive_sc = k * sc
+        # Use a local list for fast append or pre-allocate numpy array and fill it
+        # Since we need to update 'prev' based on result, we can't fully vectorise without ufunc.accumulate
+        # But we can minimize loop overhead.
 
-            # Clamp to valid range [0, 1]
-            adaptive_sc = max(0.0, min(1.0, adaptive_sc))
+        # Direct array assignment is faster than list append
+        result_slice = np.empty_like(close_slice)
 
-            # Calculate VIDYA
-            if not np.isnan(result[i - 1]):
-                result[i] = adaptive_sc * close[i] + (1 - adaptive_sc) * result[i - 1]
-            else:
-                result[i] = close[i]
+        for i in range(len(close_slice)):
+            alpha = alpha_slice[i]
+            # VIDYA formula: alpha * price + (1 - alpha) * prev_val
+            prev = alpha * close_slice[i] + (1.0 - alpha) * prev
+            result_slice[i] = prev
+
+        result[histper:] = result_slice
 
         return result
