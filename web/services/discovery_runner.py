@@ -14,7 +14,8 @@ import os
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, Deque
+from collections import deque
 from dataclasses import dataclass, field
 
 from web.services.progress_monitor import ProgressMonitor
@@ -47,8 +48,8 @@ class DiscoveryRun:
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     process: Optional[asyncio.subprocess.Process] = None
-    stdout_lines: List[str] = field(default_factory=list)
-    stderr_lines: List[str] = field(default_factory=list)
+    stdout_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=20000))
+    stderr_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=20000))
     exit_code: Optional[int] = None
     error_message: Optional[str] = None
 
@@ -370,8 +371,9 @@ class DiscoveryRunner:
         if not run:
             return None
 
-        stdout = run.stdout_lines
-        stderr = run.stderr_lines
+        # Convert deque to list for slicing/response
+        stdout = list(run.stdout_lines)
+        stderr = list(run.stderr_lines)
 
         if last_n is not None:
             stdout = stdout[-last_n:]
