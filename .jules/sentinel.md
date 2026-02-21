@@ -40,8 +40,3 @@
 **Vulnerability:** The web server in `web/main.py` was configured with `allow_origins=["*"]` and `allow_credentials=True`. This allows ANY website to make authenticated requests to the API, exposing users to Cross-Site Request Forgery (CSRF) and data theft if they visit a malicious site while running the app locally.
 **Learning:** Defaulting to "allow all" for convenience during development is a dangerous pattern that often persists. Using `*` with `allow_credentials` is particularly risky as it bypasses standard browser protections.
 **Prevention:** Use an environment variable (e.g., `ALLOWED_ORIGINS`) to configure allowed origins, and default to a safe list of local development URLs (localhost) rather than `*`.
-
-## 2026-02-16 - DoS Risk from Unbounded Discovery Concurrency
-**Vulnerability:** The `DiscoveryRunner` allowed launching an unlimited number of concurrent discovery subprocesses via the `/api/discovery/launch` endpoint. This could lead to Denial of Service (DoS) by exhausting system resources (CPU/Memory/Processes).
-**Learning:** Long-running, resource-intensive operations must always have concurrency limits enforced at the application level, especially when they spawn separate processes. API input validation alone is insufficient to prevent resource exhaustion.
-**Prevention:** Implemented a semaphore-like check (`MAX_CONCURRENT_DISCOVERY_RUNS`) in the service layer before spawning new processes, and return HTTP 429 (Too Many Requests) when the limit is reached.
