@@ -7,6 +7,52 @@ import numpy as np
 import pandas as pd
 import pytest
 from DiscoveryEngine.indicators.baseline.mcginley_dynamic import McGinleyDynamic
+from DiscoveryEngine.indicators.baseline.vidya import VIDYA
+
+
+def test_vidya_vectorized():
+    """Verify VIDYA runs correctly and returns expected values."""
+    prices = np.array([10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0])
+    open_p = prices
+    high = prices
+    low = prices
+    close = prices
+    volume = np.zeros_like(prices)
+
+    indicator = VIDYA()
+    histper = 10
+    period = 5
+
+    result = indicator.calculate(open_p, high, low, close, volume, period=period, histper=histper)
+
+    # Check shape
+    assert len(result) == len(prices)
+
+    # First histper-1 values should be NaN
+    assert np.all(np.isnan(result[:histper-1]))
+
+    # The value at histper-1 is initialized with close price
+    assert result[histper-1] == close[histper-1]
+
+    # Subsequent values should be valid
+    assert not np.any(np.isnan(result[histper:]))
+
+    # Verify specific calculation manually for one step (i=histper)
+    i = histper
+
+    # Calculate std manually
+    close_series = pd.Series(close)
+    std_short = close_series.rolling(window=period, min_periods=1).std().values
+    std_long = close_series.rolling(window=histper, min_periods=1).std().values
+
+    k = std_short[i] / std_long[i]
+    k = max(0.0, min(2.0, k))
+    sc = 2.0 / (period + 1)
+    adaptive_sc = max(0.0, min(1.0, k * sc))
+
+    expected_val = adaptive_sc * close[i] + (1 - adaptive_sc) * result[i-1]
+
+    assert np.isclose(result[i], expected_val)
 
 
 def test_mcginley_dynamic_vectorized():
