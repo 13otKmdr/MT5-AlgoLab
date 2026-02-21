@@ -10,7 +10,6 @@ Pattern based on: execution/run_discovery.py
 import asyncio
 import logging
 import uuid
-import os
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -20,11 +19,6 @@ from dataclasses import dataclass, field
 from web.services.progress_monitor import ProgressMonitor
 
 logger = logging.getLogger("DiscoveryRunner")
-
-
-class MaxConcurrentRunsError(Exception):
-    """Raised when maximum number of concurrent discovery runs is reached."""
-    pass
 
 
 class RunStatus(str, Enum):
@@ -115,9 +109,6 @@ class DiscoveryRunner:
                 "Ensure execution/run_discovery.py exists."
             )
 
-        # Configuration
-        self.MAX_CONCURRENT_RUNS = int(os.getenv("MAX_CONCURRENT_DISCOVERY_RUNS", "3"))
-
     async def start_discovery(
         self,
         category: Optional[str] = None,
@@ -148,22 +139,6 @@ class DiscoveryRunner:
         if not self.discovery_script.exists():
             raise FileNotFoundError(
                 f"Discovery script not found: {self.discovery_script}"
-            )
-
-        # Clean up old runs first
-        self.cleanup_completed()
-
-        # Check for max concurrent runs
-        running_count = sum(
-            1 for r in self.active_runs.values()
-            if r.status in [RunStatus.PENDING, RunStatus.RUNNING]
-        )
-
-        if running_count >= self.MAX_CONCURRENT_RUNS:
-            logger.warning(f"Rejected discovery run: limit of {self.MAX_CONCURRENT_RUNS} concurrent runs reached")
-            raise MaxConcurrentRunsError(
-                f"Maximum number of concurrent discovery runs ({self.MAX_CONCURRENT_RUNS}) reached. "
-                "Please wait for a run to complete."
             )
 
         # Generate unique run ID
