@@ -14,12 +14,17 @@ class ALMA(BaseIndicator):
         m = offset * (period - 1)
         s = period / sigma
         result = np.zeros_like(close)
-        weights = np.zeros(period)
-        
-        for i in range(period):
-            weights[i] = np.exp(-((i - m) ** 2) / (2 * s * s))
+        # Vectorize weights calculation
+        i = np.arange(period)
+        weights = np.exp(-((i - m) ** 2) / (2 * s * s))
         weights /= weights.sum()
         
-        for i in range(period - 1, len(close)):
-            result[i] = np.dot(close[i - period + 1:i + 1], weights)
+        # Handle edge case where data is shorter than period
+        if len(close) < period:
+            return result
+
+        # Vectorized implementation using convolution
+        # np.convolve with mode='valid' returns the dot product of the sliding window
+        # We reverse weights because convolution definition is sum(f[m]g[n-m])
+        result[period - 1:] = np.convolve(close, weights[::-1], mode='valid')
         return result
