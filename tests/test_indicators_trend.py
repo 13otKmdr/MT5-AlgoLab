@@ -449,3 +449,26 @@ def test_sma_comparison_with_ema():
     # EMA should react faster to the jump at index 4
     # Note: Check at the jump point (index 4), not the end where SMA might catch up
     assert ema[4] > sma[4]
+
+def test_alma_short_data():
+    """Verify ALMA returns zeros when data is shorter than period."""
+    prices = np.array([1.0, 2.0, 3.0])
+    period = 5
+
+    # This should not raise ValueError
+    alma = IndicatorLibrary.alma(prices, period)
+
+    assert len(alma) == len(prices)
+    assert np.all(alma == 0.0)
+
+def test_alma_exact_length():
+    """Verify ALMA works when data length equals period."""
+    prices = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    period = 5
+
+    alma = IndicatorLibrary.alma(prices, period)
+
+    assert len(alma) == len(prices)
+    # Only last element should be non-zero (if calculation works correctly)
+    assert alma[-1] != 0.0
+    assert np.all(alma[:-1] == 0.0)
