@@ -13,7 +13,7 @@ import re
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
-from web.services.discovery_runner import DiscoveryRunner, RunStatus, MaxConcurrentRunsError
+from web.services.discovery_runner import DiscoveryRunner, RunStatus
 
 logger = logging.getLogger("DiscoveryAPI")
 
@@ -232,14 +232,6 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Discovery script not found. Ensure execution/run_discovery.py exists."
-        )
-
-    except MaxConcurrentRunsError as e:
-        # Concurrency limit reached
-        logger.warning(f"Discovery launch rejected due to concurrency limit: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=str(e)
         )
 
     except Exception as e:
