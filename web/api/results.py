@@ -6,6 +6,7 @@ Following pattern from execution/report_discovery_metrics.py
 """
 
 import logging
+import re
 from typing import Optional, List, Dict
 from datetime import datetime
 
@@ -42,6 +43,23 @@ def get_results_service() -> ResultsService:
         _service = ResultsService()
         logger.info("Initialized ResultsService singleton")
     return _service
+
+
+def sanitize_filename(name: str) -> str:
+    """
+    Sanitize a string to be safe for use in filenames.
+    Replaces unsafe characters with underscores.
+
+    Args:
+        name: Input string to sanitize
+
+    Returns:
+        Sanitized string containing only alphanumeric, underscore, hyphen, and dot.
+    """
+    if not name:
+        return ""
+    # Replace anything that isn't alphanumeric, dot, hyphen, or underscore
+    return re.sub(r'[^a-zA-Z0-9_\-\.]', '_', name)
 
 
 # =============================================================================
@@ -489,9 +507,9 @@ async def export_strategies_csv(
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filters = []
             if symbol:
-                filters.append(symbol)
+                filters.append(sanitize_filename(symbol))
             if timeframe:
-                filters.append(timeframe)
+                filters.append(sanitize_filename(timeframe))
             filter_suffix = "_".join(filters) if filters else "all"
             filename = f"strategies_{filter_suffix}_{timestamp}.csv"
 
