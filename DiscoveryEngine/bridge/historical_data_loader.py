@@ -75,6 +75,11 @@ class HistoricalDataLoader:
             logger.error(f"Security: Path traversal attempt detected in {field_name}: {value}")
             raise ValueError(f"Invalid characters in {field_name}. Path separators are not allowed.")
 
+        # Check for directory traversal sequence
+        if '..' in value:
+            logger.error(f"Security: Path traversal attempt detected in {field_name}: {value}")
+            raise ValueError(f"Invalid characters in {field_name}. Directory traversal sequences are not allowed.")
+
         # Check for null bytes
         if '\0' in value:
             logger.error(f"Security: Null byte detected in {field_name}")

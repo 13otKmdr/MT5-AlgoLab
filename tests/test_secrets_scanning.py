@@ -96,8 +96,8 @@ class TestSecretsScanning(unittest.TestCase):
         violations = []
 
         for root, dirs, files in os.walk(str(PROJECT_ROOT)):
-            # Skip .git directory
-            dirs[:] = [d for d in dirs if d not in ['.git']]
+            # Skip .git and .venv directories
+            dirs[:] = [d for d in dirs if d not in ['.git', '.venv', 'venv', 'node_modules']]
 
             for file in files:
                 if file.endswith(('.pem', '.key', '.cert', '.crt')):
