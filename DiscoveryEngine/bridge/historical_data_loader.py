@@ -80,6 +80,11 @@ class HistoricalDataLoader:
             logger.error(f"Security: Null byte detected in {field_name}")
             raise ValueError(f"Invalid characters in {field_name}")
 
+        # Check for parent directory traversal attempt
+        if '..' in value:
+            logger.error(f"Security: Parent directory traversal attempt detected in {field_name}: {value}")
+            raise ValueError(f"Invalid characters in {field_name}. Parent directory traversal attempts are not allowed.")
+
     def load_csv(
         self,
         symbol: str,
