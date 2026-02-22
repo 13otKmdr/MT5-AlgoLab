@@ -12,18 +12,27 @@ class HullMA(BaseIndicator):
         return "baseline"
 
     def calculate(self, open_p, high, low, close, volume, period=14, **kwargs):
+        # Helper function for WMA
+        def wma(prices, p):
+            weights = np.arange(1, p + 1)
+            w_sum = weights.sum()
+
+            ret = np.full(len(prices), np.nan)
+            if len(prices) < p:
+                return ret
+
+            # Convolve with reversed weights
+            conv = np.convolve(prices, weights[::-1], mode='valid') / w_sum
+            ret[p-1:] = conv
+            return ret
+
         half_period = int(period / 2)
         sqrt_period = int(np.sqrt(period))
         
-        wma_half = pd.Series(close).rolling(half_period).apply(
-            lambda x: np.dot(x, np.arange(1, half_period + 1)) / np.arange(1, half_period + 1).sum()
-        ).values
-        wma_full = pd.Series(close).rolling(period).apply(
-            lambda x: np.dot(x, np.arange(1, period + 1)) / np.arange(1, period + 1).sum()
-        ).values
+        wma_half = wma(close, half_period)
+        wma_full = wma(close, period)
         
         raw_hma = 2 * wma_half - wma_full
-        hma = pd.Series(raw_hma).rolling(sqrt_period).apply(
-            lambda x: np.dot(x, np.arange(1, sqrt_period + 1)) / np.arange(1, sqrt_period + 1).sum()
-        ).values
+        hma = wma(raw_hma, sqrt_period)
+
         return hma
