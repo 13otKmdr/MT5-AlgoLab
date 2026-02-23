@@ -14,8 +14,20 @@ class ChaikinVolatility(BaseIndicator):
     def calculate(self, open_p, high, low, close, volume, period=10, **kwargs):
         hl_diff = high - low
         ema = pd.Series(hl_diff).ewm(span=period, adjust=False).mean().values
-        cv = np.zeros(len(high))
-        for i in range(period, len(high)):
-            if ema[i - period] != 0:
-                cv[i] = ((ema[i] - ema[i - period]) / ema[i - period]) * 100
+
+        # Optimized implementation using vectorization
+        shifted_ema = np.roll(ema, period)
+
+        # Calculate percentage change: ((EMA - EMA_prev) / EMA_prev) * 100
+        # Use np.errstate to suppress division by zero warnings
+        with np.errstate(divide='ignore', invalid='ignore'):
+            cv = ((ema - shifted_ema) / shifted_ema) * 100
+
+        # Handle division by zero (inf/nan) and replace with 0
+        cv[~np.isfinite(cv)] = 0
+
+        # Mask the first 'period' elements as they are invalid due to roll wrap-around
+        # and lack of historical data
+        cv[:period] = 0
+
         return cv
