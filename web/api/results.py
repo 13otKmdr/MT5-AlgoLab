@@ -131,7 +131,7 @@ class FilterOptionsResponse(BaseModel):
 @router.get("", response_model=StrategyListResponse)
 async def query_strategies(
     symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')"),
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
     min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades"),
@@ -286,7 +286,7 @@ async def get_top_strategies(
     order_by: str = Query("edge_score", description="Column to order by"),
     min_trades: int = Query(10, ge=0, description="Minimum number of trades"),
     symbol: Optional[str] = Query(None, description="Filter by symbol"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe")
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$")
 ):
     """
     Get top performing strategies.
@@ -336,7 +336,7 @@ async def get_top_strategies(
 @router.get("/export/json")
 async def export_strategies_json(
     symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')"),
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
     min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
@@ -420,7 +420,7 @@ async def export_strategies_json(
 @router.get("/export/csv")
 async def export_strategies_csv(
     symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')"),
+    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
     min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
