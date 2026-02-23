@@ -79,6 +79,14 @@ class LaunchDiscoveryRequest(BaseModel):
         description="Whether to run Strategy Factory backtest after discovery"
     )
 
+    @field_validator('timeframe')
+    @classmethod
+    def validate_timeframe(cls, v: str) -> str:
+        valid_timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"]
+        if v not in valid_timeframes:
+            raise ValueError(f"Invalid timeframe '{v}'. Must be one of: {', '.join(valid_timeframes)}")
+        return v
+
     @field_validator('category')
     @classmethod
     def validate_category(cls, v: Optional[str]) -> Optional[str]:
@@ -175,15 +183,6 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Must provide either 'category' or 'symbol' parameter"
-        )
-
-    # Validate timeframe format (basic check)
-    valid_timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"]
-    if request.timeframe not in valid_timeframes:
-        logger.warning(f"Invalid timeframe: {request.timeframe}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid timeframe '{request.timeframe}'. Must be one of: {', '.join(valid_timeframes)}"
         )
 
     try:
