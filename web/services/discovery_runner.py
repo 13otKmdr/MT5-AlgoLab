@@ -88,6 +88,8 @@ class DiscoveryRunner:
         output = runner.get_output(run_id)
     """
 
+    MAX_LINE_LENGTH = 4096
+
     def __init__(self, project_root: Optional[Path] = None):
         """
         Initialize discovery runner.
@@ -303,6 +305,11 @@ class DiscoveryRunner:
                     break
 
                 decoded = line.decode('utf-8').rstrip()
+
+                # Truncate overly long lines to prevent memory exhaustion
+                if len(decoded) > self.MAX_LINE_LENGTH:
+                    decoded = decoded[:self.MAX_LINE_LENGTH] + " ... [TRUNCATED]"
+
                 run.stdout_lines.append(decoded)
                 logger.debug(f"[{run_id}] STDOUT: {decoded}")
 
@@ -331,6 +338,11 @@ class DiscoveryRunner:
                     break
 
                 decoded = line.decode('utf-8').rstrip()
+
+                # Truncate overly long lines to prevent memory exhaustion
+                if len(decoded) > self.MAX_LINE_LENGTH:
+                    decoded = decoded[:self.MAX_LINE_LENGTH] + " ... [TRUNCATED]"
+
                 run.stderr_lines.append(decoded)
                 logger.warning(f"[{run_id}] STDERR: {decoded}")
 
