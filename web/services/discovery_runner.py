@@ -296,6 +296,9 @@ class DiscoveryRunner:
         if not run:
             return
 
+        # Maximum line length to capture (prevent memory exhaustion DoS)
+        MAX_LINE_LENGTH = 4096
+
         try:
             while True:
                 line = await stdout.readline()
@@ -303,6 +306,11 @@ class DiscoveryRunner:
                     break
 
                 decoded = line.decode('utf-8').rstrip()
+
+                # Truncate excessively long lines
+                if len(decoded) > MAX_LINE_LENGTH:
+                    decoded = decoded[:MAX_LINE_LENGTH] + "... [TRUNCATED]"
+
                 run.stdout_lines.append(decoded)
                 logger.debug(f"[{run_id}] STDOUT: {decoded}")
 
@@ -324,6 +332,9 @@ class DiscoveryRunner:
         if not run:
             return
 
+        # Maximum line length to capture
+        MAX_LINE_LENGTH = 4096
+
         try:
             while True:
                 line = await stderr.readline()
@@ -331,6 +342,11 @@ class DiscoveryRunner:
                     break
 
                 decoded = line.decode('utf-8').rstrip()
+
+                # Truncate excessively long lines
+                if len(decoded) > MAX_LINE_LENGTH:
+                    decoded = decoded[:MAX_LINE_LENGTH] + "... [TRUNCATED]"
+
                 run.stderr_lines.append(decoded)
                 logger.warning(f"[{run_id}] STDERR: {decoded}")
 
