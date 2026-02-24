@@ -65,38 +65,61 @@ class SSLChannel(BaseIndicator):
         sma_high = pd.Series(high).rolling(window=lb, min_periods=lb).mean().values
         sma_low = pd.Series(low).rolling(window=lb, min_periods=lb).mean().values
 
-        # Initialize arrays
-        ssl_up = np.full_like(close, np.nan, dtype=np.float64)
-        ssl_down = np.full_like(close, np.nan, dtype=np.float64)
-        hlv = np.zeros(n, dtype=np.int8)  # High/Low value: +1 bullish, -1 bearish
-        result = np.full_like(close, np.nan, dtype=np.float64)
+        # Vectorized implementation of trend logic
 
-        # Calculate SSL Channel for each bar
-        for i in range(lb, n):
-            # Determine trend direction
-            if i > 0:
-                hlv[i] = hlv[i - 1]
+        # Shift SMAs to align with previous bar (i-1) matching the loop logic
+        # Original: if close[i] > sma_high[i-1]
+        sma_high_shifted = np.roll(sma_high, 1)
+        sma_low_shifted = np.roll(sma_low, 1)
 
-            # Check for trend change
-            # Use previous bar's SMA values (like in MQL code: i+1 index)
-            if i >= lb:
-                if close[i] > sma_high[i - 1]:
-                    hlv[i] = 1  # Bullish
-                elif close[i] < sma_low[i - 1]:
-                    hlv[i] = -1  # Bearish
+        # Mask invalid values at the beginning due to shift
+        sma_high_shifted[0] = np.nan
+        sma_low_shifted[0] = np.nan
 
-            # Set SSL channel lines based on trend
-            if hlv[i] == -1:  # Bearish trend
-                ssl_down[i] = sma_high[i - 1] if i >= lb else np.nan
-                ssl_up[i] = sma_low[i - 1] if i >= lb else np.nan
-            else:  # Bullish trend
-                ssl_down[i] = sma_low[i - 1] if i >= lb else np.nan
-                ssl_up[i] = sma_high[i - 1] if i >= lb else np.nan
+        # Initialize HLV series with NaNs to allow ffill
+        # We use a float array for NaNs, then cast to int if needed, but keeping as float/object for ffill is easier
+        hlv_series = np.full(n, np.nan)
 
-            # Result is the upper line (trend-following)
-            result[i] = ssl_up[i]
+        # Create boolean masks for signals
+        # Only consider indices >= lb (to match original loop range)
+        # Note: Comparisons with NaN return False, so we don't need to explicitly check for NaNs in SMAs
+        with np.errstate(invalid='ignore'):
+            bullish_mask = close > sma_high_shifted
+            bearish_mask = close < sma_low_shifted
 
-        # Fill initial NaN values
-        result[:lb] = np.nan
+        # Mask out indices < lb where signals shouldn't be generated
+        valid_mask = np.arange(n) >= lb
+
+        # Apply signals
+        # Priority: bullish check first, then bearish check
+        # In original loop:
+        # if close > high: 1
+        # elif close < low: -1
+        # This means if BOTH are true (impossible if high > low), bullish wins.
+        # But logically high >= low.
+        # If high < low (bad data), bullish wins.
+        # We can implement this by setting bearish first, then bullish (overwriting).
+        # Wait, numpy boolean indexing doesn't work sequentially like that in one go if we use assignments.
+        # We can use np.where or just assign.
+
+        hlv_series[valid_mask & bearish_mask] = -1
+        hlv_series[valid_mask & bullish_mask] = 1
+
+        # Forward fill to propagate state
+        # Pandas ffill is efficient
+        hlv = pd.Series(hlv_series).ffill().fillna(0).values
+
+        # Calculate SSL lines based on trend
+        # if hlv == -1 (bearish): down=high, up=low
+        # else:                   down=low,  up=high
+
+        ssl_down = np.where(hlv == -1, sma_high_shifted, sma_low_shifted)
+        ssl_up   = np.where(hlv == -1, sma_low_shifted, sma_high_shifted)
+
+        # Mask initial values before lb
+        ssl_down[:lb] = np.nan
+        ssl_up[:lb] = np.nan
+
+        result = ssl_up
 
         return (result, ssl_up, ssl_down) if calc_bands else result

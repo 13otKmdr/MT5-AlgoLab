@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 from DiscoveryEngine.indicators.baseline.mcginley_dynamic import McGinleyDynamic
 from DiscoveryEngine.indicators.baseline.vidya import VIDYA
+from DiscoveryEngine.indicators.baseline.ssl_channel import SSLChannel
 
 
 def test_vidya_vectorized():
@@ -294,3 +295,86 @@ def test_mcginley_dynamic_lwma_method():
     # LWMA should produce valid results
     assert not np.isnan(result[-1])
     assert 10.0 < result[-1] < 19.0
+
+
+def test_ssl_channel_logic():
+    """Verify SSL Channel logic on a small, deterministic dataset."""
+    # Data designed to switch trends
+    # SMA period = 3
+    # 0: 10, 11, 9
+    # 1: 11, 12, 10
+    # 2: 12, 13, 11 -> SMA(H,3)=12, SMA(L,3)=10
+    # 3: Close=13 (Bullish trigger > 12)
+    # 4: Close=9 (Bearish trigger < 10)
+
+    close = np.array([10.0, 11.0, 12.0, 13.0, 9.0, 8.0, 15.0])
+    high  = np.array([11.0, 12.0, 13.0, 14.0, 10.0, 9.0, 16.0])
+    low   = np.array([9.0, 10.0, 11.0, 12.0, 8.0, 7.0, 14.0])
+    open_p = close # unused
+    volume = np.zeros_like(close)
+
+    indicator = SSLChannel()
+    lb = 3
+    result, ssl_up, ssl_down = indicator.calculate(open_p, high, low, close, volume, lb=lb, calc_bands=True)
+
+    # Check lengths
+    assert len(result) == len(close)
+
+    # Calculate expected SMA manually
+    # i=0,1,2: insufficient data (lb=3 needs indices 0,1,2 for sma[2])
+    # But rolling(3) produces value at index 2 using data 0,1,2.
+    # sma_high: [NaN, NaN, (11+12+13)/3=12.0, (12+13+14)/3=13.0, (13+14+10)/3=12.33, ...]
+    # sma_low:  [NaN, NaN, (9+10+11)/3=10.0,  (10+11+12)/3=11.0,  (11+12+8)/3=10.33, ...]
+
+    sma_high = pd.Series(high).rolling(window=lb).mean().values
+    sma_low = pd.Series(low).rolling(window=lb).mean().values
+
+    # Indices 0,1,2 should be NaN in result (filled with NaN initially)
+    # Loop starts at lb=3.
+    assert np.isnan(result[0])
+    assert np.isnan(result[1])
+    assert np.isnan(result[2])
+
+    # i=3:
+    # hlv[2] is 0 (default)
+    # Check: close[3]=13.0 > sma_high[2]=12.0? Yes -> hlv[3]=1 (Bullish)
+    # SSL Up = sma_high[2] = 12.0? No, wait.
+    # Logic: if hlv==1: ssl_down=sma_low, ssl_up=sma_high.
+    # Wait, logic says:
+    # if hlv[i] == -1: ssl_down = sma_high, ssl_up = sma_low
+    # else:            ssl_down = sma_low,  ssl_up = sma_high
+    # Result = ssl_up.
+
+    # So if Bullish (hlv=1), result = sma_high[i-1] = sma_high[2] = 12.0.
+
+    # Let's verify code logic:
+    # if close[i] > sma_high[i-1]: hlv[i] = 1
+    # ...
+    # if hlv[i] == -1: ... ssl_up[i] = sma_low[i-1]
+    # else:            ... ssl_up[i] = sma_high[i-1]
+
+    # So for i=3 (Bullish): result[3] should be 12.0.
+    assert result[3] == 12.0
+
+    # i=4:
+    # hlv[4] = hlv[3] = 1 (propagated)
+    # Check: close[4]=9.0 > sma_high[3]=13.0? No.
+    # Check: close[4]=9.0 < sma_low[3]=11.0? Yes -> hlv[4]=-1 (Bearish)
+    # Bearish -> ssl_up[4] = sma_low[3] = 11.0.
+    # result[4] should be 11.0.
+    assert result[4] == 11.0
+
+    # i=5:
+    # hlv[5] = -1
+    # Check: close[5]=8.0 > sma_high[4]=12.33? No.
+    # Check: close[5]=8.0 < sma_low[4]=10.33? Yes -> hlv[5]=-1 (stay Bearish)
+    # Bearish -> result[5] = sma_low[4] = 10.33333333
+    assert np.isclose(result[5], 10.33333333)
+
+    # i=6:
+    # hlv[6] = -1
+    # Check: close[6]=15.0 > sma_high[5]=...
+    # sma_high[5] = (14+10+9)/3 = 11.0
+    # 15.0 > 11.0? Yes -> hlv[6]=1 (Bullish)
+    # Bullish -> result[6] = sma_high[5] = 11.0
+    assert result[6] == 11.0
