@@ -56,7 +56,7 @@ class TestDiscoveryRunnerMemory(unittest.IsolatedAsyncioTestCase):
             mock_exec.return_value = mock_process
 
             # Start run
-            run_id = await self.runner.start_discovery(category="test_memory")
+            run_id = await self.runner.start_discovery(category="test")
 
             # Wait for run to complete
             for _ in range(50):
@@ -73,14 +73,14 @@ class TestDiscoveryRunnerMemory(unittest.IsolatedAsyncioTestCase):
             print(f"Stdout lines count: {stdout_count}")
 
             # Assert capped growth (fix)
-            # Should be capped at 20000
-            self.assertEqual(stdout_count, 20000)
+            # Should be capped at 2000
+            self.assertEqual(stdout_count, 2000)
 
             # Verify content is the tail
             output = self.runner.get_output(run_id)
-            self.assertEqual(len(output['stdout']), 20000)
+            self.assertEqual(len(output['stdout']), 2000)
             self.assertEqual(output['stdout'][-1], "Line 24999")
-            self.assertEqual(output['stdout'][0], "Line 5000") # 25000 - 20000 = 5000
+            self.assertEqual(output['stdout'][0], "Line 23000") # 25000 - 2000 = 23000
 
 if __name__ == '__main__':
     unittest.main()
