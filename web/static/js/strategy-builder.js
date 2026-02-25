@@ -2,6 +2,7 @@
  * Strategy Builder Module
  * 
  * UI for building and running custom strategy backtests.
+ * Includes presets and equity curve visualization.
  */
 
 class StrategyBuilder {
@@ -9,7 +10,7 @@ class StrategyBuilder {
         this.indicators = null;
         this.symbols = null;
         this.selectedSymbol = 'EURUSD';
-        this.selectedTimeframe = 'H1';
+        this.selectedTimeframe = 'D1';
         this.selectedIndicators = {
             trigger: { name: 'RSI', params: [14] },
             confirmation: { name: 'CCI', params: [14] },
@@ -26,18 +27,75 @@ class StrategyBuilder {
         };
         this.isLoading = false;
         this.lastResults = null;
+        
+        // Preset strategies from discovery results
+        this.presets = [
+            {
+                name: "🏆 Best H1 (63.7% WR, 2.0 PF)",
+                description: "Top performer from Spot FX Tier1 H1 discovery",
+                config: {
+                    trigger: { name: 'TRIX', params: [14] },
+                    confirmation: { name: 'ADX', params: [14] },
+                    baseline: { name: 'HullMA', params: [200] },
+                    volume: { name: 'MFI', params: [14] },
+                    exit: { name: 'TRIX', params: [14] }
+                }
+            },
+            {
+                name: "📈 RSI + CCI Classic",
+                description: "Classic momentum combo with EMA baseline",
+                config: {
+                    trigger: { name: 'RSI', params: [14] },
+                    confirmation: { name: 'CCI', params: [14] },
+                    baseline: { name: 'EMA', params: [200] },
+                    volume: { name: 'VolumeOscillator', params: [5, 10] },
+                    exit: { name: 'TRIX', params: [14] }
+                }
+            },
+            {
+                name: "🔄 Stochastic Momentum",
+                description: "Stoch trigger with Momentum confirmation",
+                config: {
+                    trigger: { name: 'Stochastic', params: [14] },
+                    confirmation: { name: 'Momentum', params: [14] },
+                    baseline: { name: 'EMA', params: [100] },
+                    volume: { name: 'MFI', params: [14] },
+                    exit: { name: 'RSI', params: [14] }
+                }
+            },
+            {
+                name: "📊 MACD Trend Follower",
+                description: "MACD-based trend following with SMA baseline",
+                config: {
+                    trigger: { name: 'MACD', params: [12, 26, 9] },
+                    confirmation: { name: 'TRIX', params: [14] },
+                    baseline: { name: 'SMA', params: [200] },
+                    volume: { name: 'VolumeOscillator', params: [5, 10] },
+                    exit: { name: 'Momentum', params: [14] }
+                }
+            },
+            {
+                name: "⚡ Fast RSI Scalper",
+                description: "Quick RSI signals for shorter timeframes",
+                config: {
+                    trigger: { name: 'RSI', params: [7] },
+                    confirmation: { name: 'RSI', params: [14] },
+                    baseline: { name: 'EMA', params: [50] },
+                    volume: { name: 'VolumeOscillator', params: [3, 7] },
+                    exit: { name: 'RSI', params: [7] }
+                }
+            }
+        ];
     }
 
     async init() {
         console.log('Initializing Strategy Builder...');
         
-        // Load data
         await Promise.all([
             this.loadIndicators(),
             this.loadSymbols()
         ]);
         
-        // Render UI
         this.render();
         this.bindEvents();
         
@@ -49,7 +107,6 @@ class StrategyBuilder {
             const response = await fetch('/api/strategy/indicators');
             if (!response.ok) throw new Error('Failed to load indicators');
             this.indicators = await response.json();
-            console.log('Loaded indicators:', this.indicators);
         } catch (error) {
             console.error('Error loading indicators:', error);
             this.showError('Failed to load indicators: ' + error.message);
@@ -63,7 +120,6 @@ class StrategyBuilder {
             const data = await response.json();
             this.symbols = data.symbols;
             this.categories = data.categories;
-            console.log('Loaded symbols:', this.symbols.length);
         } catch (error) {
             console.error('Error loading symbols:', error);
             this.showError('Failed to load symbols: ' + error.message);
@@ -76,6 +132,19 @@ class StrategyBuilder {
 
         container.innerHTML = `
             <div class="strategy-builder-grid">
+                <!-- Preset Strategies -->
+                <div class="config-section presets-section">
+                    <h4>🎯 Quick Presets</h4>
+                    <div class="presets-grid">
+                        ${this.presets.map((p, i) => `
+                            <button class="preset-btn" data-preset="${i}">
+                                <span class="preset-name">${p.name}</span>
+                                <span class="preset-desc">${p.description}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
                 <!-- Symbol & Timeframe Selection -->
                 <div class="config-section">
                     <h4>Market & Timeframe</h4>
@@ -93,9 +162,9 @@ class StrategyBuilder {
                                 <option value="M5">M5 (5 Min)</option>
                                 <option value="M15">M15 (15 Min)</option>
                                 <option value="M30">M30 (30 Min)</option>
-                                <option value="H1" selected>H1 (1 Hour)</option>
+                                <option value="H1">H1 (1 Hour)</option>
                                 <option value="H4">H4 (4 Hour)</option>
-                                <option value="D1">D1 (Daily)</option>
+                                <option value="D1" selected>D1 (Daily)</option>
                                 <option value="W1">W1 (Weekly)</option>
                             </select>
                         </div>
@@ -128,7 +197,7 @@ class StrategyBuilder {
                         </div>
                         <div class="config-group">
                             <label for="sb-lot-size">Lot Size</label>
-                            <input type="number" id="sb-lot-size" class="form-control" value="0.01" step="0.01" min="0.01">
+                            <input type="number" id="sb-lot-size" class="form-control" value="0.1" step="0.01" min="0.01">
                         </div>
                         <div class="config-group">
                             <label for="sb-risk-pct">Risk % (optional)</label>
@@ -136,7 +205,7 @@ class StrategyBuilder {
                         </div>
                         <div class="config-group">
                             <label for="sb-atr-mult">ATR Multiplier</label>
-                            <input type="number" id="sb-atr-mult" class="form-control" value="1.5" step="0.1" min="0.5">
+                            <input type="number" id="sb-atr-mult" class="form-control" value="2.0" step="0.1" min="0.5">
                         </div>
                         <div class="config-group">
                             <label for="sb-max-hold">Max Hold (bars)</label>
@@ -213,7 +282,7 @@ class StrategyBuilder {
 
     renderIndicatorParams(category, indicator) {
         if (!indicator || !indicator.params || indicator.params.length === 0) {
-            return '<input type="hidden" id="sb-params-hidden" value="[]">';
+            return '<input type="hidden" value="[]">';
         }
 
         return indicator.params.map((p, idx) => `
@@ -230,6 +299,14 @@ class StrategyBuilder {
     }
 
     bindEvents() {
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(e.currentTarget.dataset.preset);
+                this.applyPreset(idx);
+            });
+        });
+
         // Symbol change
         document.getElementById('sb-symbol')?.addEventListener('change', (e) => {
             this.selectedSymbol = e.target.value;
@@ -252,15 +329,12 @@ class StrategyBuilder {
                     return;
                 }
 
-                // Find indicator definition
                 const indicators = this.indicators[category];
                 const indicator = indicators.find(i => i.name === indicatorName);
                 
-                // Update params UI
                 document.getElementById(`sb-${category}-params`).innerHTML = 
                     this.renderIndicatorParams(category, indicator);
                 
-                // Update selection
                 this.selectedIndicators[category] = {
                     name: indicatorName,
                     params: indicator.params.map(p => p.default),
@@ -276,6 +350,31 @@ class StrategyBuilder {
         });
     }
 
+    applyPreset(idx) {
+        const preset = this.presets[idx];
+        if (!preset) return;
+
+        console.log('Applying preset:', preset.name);
+
+        // Update selected indicators
+        for (const [category, config] of Object.entries(preset.config)) {
+            this.selectedIndicators[category] = { ...config };
+            
+            // Update dropdown
+            const select = document.getElementById(`sb-${category}`);
+            if (select) {
+                select.value = config.name;
+                
+                // Trigger change to update params
+                select.dispatchEvent(new Event('change'));
+            }
+        }
+
+        // Visual feedback
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`[data-preset="${idx}"]`)?.classList.add('active');
+    }
+
     async runBacktest() {
         if (this.isLoading) return;
 
@@ -289,7 +388,6 @@ class StrategyBuilder {
         btn.disabled = true;
 
         try {
-            // Collect config
             const config = this.collectConfig();
             console.log('Running backtest with config:', config);
 
@@ -321,7 +419,6 @@ class StrategyBuilder {
     }
 
     collectConfig() {
-        // Collect indicator params from inputs
         const collectParams = (category) => {
             const indicator = this.selectedIndicators[category];
             if (!indicator) return null;
@@ -365,6 +462,9 @@ class StrategyBuilder {
         const metrics = result.metrics || {};
         const results = result.results || {};
 
+        // Calculate equity curve data
+        const equityCurve = this.calculateEquityCurve(result.trades || [], results.initial_balance);
+
         content.innerHTML = `
             <div class="results-summary-cards">
                 <div class="metric-card ${results.profit >= 0 ? 'profit' : 'loss'}">
@@ -394,6 +494,14 @@ class StrategyBuilder {
                 <div class="metric-card">
                     <div class="metric-value">${metrics.max_drawdown_pct?.toFixed(2) || '0.00'}%</div>
                     <div class="metric-label">Max Drawdown</div>
+                </div>
+            </div>
+
+            <!-- Equity Curve Chart -->
+            <div class="equity-curve-section">
+                <h5>📈 Equity Curve</h5>
+                <div class="equity-chart" id="equity-chart">
+                    ${this.renderEquityChart(equityCurve)}
                 </div>
             </div>
 
@@ -449,6 +557,76 @@ class StrategyBuilder {
         `;
 
         container.style.display = 'block';
+    }
+
+    calculateEquityCurve(trades, initialBalance) {
+        const curve = [{ trade: 0, balance: initialBalance, drawdown: 0 }];
+        let balance = initialBalance;
+        let peak = initialBalance;
+
+        trades.forEach((trade, i) => {
+            balance += trade.profit;
+            if (balance > peak) peak = balance;
+            const drawdown = peak > 0 ? ((peak - balance) / peak * 100) : 0;
+            curve.push({
+                trade: i + 1,
+                balance: balance,
+                drawdown: drawdown
+            });
+        });
+
+        return curve;
+    }
+
+    renderEquityChart(curve) {
+        if (!curve || curve.length < 2) {
+            return '<p class="no-data">Not enough data for chart</p>';
+        }
+
+        const width = 100;
+        const height = 40;
+        const maxBalance = Math.max(...curve.map(c => c.balance));
+        const minBalance = Math.min(...curve.map(c => c.balance));
+        const range = maxBalance - minBalance || 1;
+
+        // Generate path
+        const points = curve.map((c, i) => {
+            const x = (i / (curve.length - 1)) * width;
+            const y = height - ((c.balance - minBalance) / range) * height;
+            return `${x},${y}`;
+        }).join(' ');
+
+        const initialY = height - ((curve[0].balance - minBalance) / range) * height;
+        const finalY = height - ((curve[curve.length - 1].balance - minBalance) / range) * height;
+        const isProfit = curve[curve.length - 1].balance >= curve[0].balance;
+        const lineColor = isProfit ? '#10b981' : '#ef4444';
+
+        return `
+            <svg viewBox="0 0 ${width} ${height}" class="equity-svg" preserveAspectRatio="none">
+                <!-- Grid lines -->
+                <line x1="0" y1="${height/2}" x2="${width}" y2="${height/2}" stroke="#374151" stroke-width="0.2"/>
+                
+                <!-- Equity line -->
+                <polyline 
+                    points="${points}" 
+                    fill="none" 
+                    stroke="${lineColor}" 
+                    stroke-width="0.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+                
+                <!-- Start point -->
+                <circle cx="0" cy="${initialY}" r="0.8" fill="#6b7280"/>
+                
+                <!-- End point -->
+                <circle cx="${width}" cy="${finalY}" r="0.8" fill="${lineColor}"/>
+            </svg>
+            <div class="equity-labels">
+                <span>Trade #1</span>
+                <span>Trade #${curve.length - 1}</span>
+            </div>
+        `;
     }
 
     hideResults() {
