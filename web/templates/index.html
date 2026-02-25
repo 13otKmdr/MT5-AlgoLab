@@ -6,6 +6,246 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>MT5-AlgoLab Discovery Interface</title>
     <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        /* Strategy Builder Styles */
+        .strategy-builder-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .config-section {
+            background: rgba(255,255,255,0.05);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .config-section h4 {
+            margin: 0 0 1rem 0;
+            color: #818cf8;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .config-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .config-group label {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+        
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .indicator-selector {
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        
+        .indicator-selector label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #c4b5fd;
+        }
+        
+        .indicator-params {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .param-input {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 80px;
+        }
+        
+        .param-input label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        .run-section {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .btn-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .results-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .results-section h4 {
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        
+        .results-summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .metric-card {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-card.profit {
+            border-left: 3px solid #10b981;
+        }
+        
+        .metric-card.loss {
+            border-left: 3px solid #ef4444;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+        
+        .results-details {
+            margin-bottom: 1.5rem;
+        }
+        
+        .results-details h5 {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+        
+        .strategy-info, .strategy-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .strategy-info span, .strategy-indicators span {
+            background: rgba(0,0,0,0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .trades-section h5 {
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+        }
+        
+        .trades-table-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .trades-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        
+        .trades-table th {
+            position: sticky;
+            top: 0;
+            background: #1f2937;
+            padding: 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+        
+        .trades-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .trades-table tr.win {
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .trades-table tr.loss {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .trades-table .profit {
+            color: #10b981;
+        }
+        
+        .trades-table .loss {
+            color: #ef4444;
+        }
+        
+        .no-trades {
+            color: #6b7280;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .error-section {
+            margin-top: 1rem;
+        }
+        
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+    </style>
 </head>
 <body>
     <!-- Navigation -->
@@ -15,6 +255,7 @@
                 <h1>MT5-AlgoLab Discovery Interface</h1>
             </div>
             <ul class="nav-menu">
+                <li><a href="#strategy-builder" class="nav-link">Strategy Builder</a></li>
                 <li><a href="#discovery" class="nav-link">Discovery</a></li>
                 <li><a href="#progress" class="nav-link">Progress</a></li>
                 <li><a href="#results" class="nav-link">Results</a></li>
@@ -24,6 +265,19 @@
 
     <!-- Main Content -->
     <main class="main-content">
+        <!-- Strategy Builder Section -->
+        <section id="strategy-builder" class="section">
+            <div class="container">
+                <h2 class="section-title">🧪 Strategy Builder</h2>
+                <p class="section-desc">Build and backtest custom NNFX strategies with your choice of indicators.</p>
+                <div class="card">
+                    <div id="strategy-builder-content">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Discovery Configuration Section -->
         <section id="discovery" class="section">
             <div class="container">
@@ -280,5 +534,6 @@
     <script src="/static/js/discovery.js"></script>
     <script src="/static/js/progress.js"></script>
     <script src="/static/js/results.js"></script>
+    <script src="/static/js/strategy-builder.js"></script>
 </body>
 </html>

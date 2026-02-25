@@ -22,6 +22,7 @@ from fastapi import Request
 # Import API routers
 from web.api.discovery import router as discovery_router
 from web.api.results import router as results_router
+from web.api.strategy import router as strategy_router
 from web.services.progress_monitor import ProgressMonitor, DiscoveryStage
 
 # Configure logging
@@ -52,7 +53,7 @@ def get_progress_monitor() -> ProgressMonitor:
 app = FastAPI(
     title="MT5-AlgoLab Discovery Interface",
     description="Web interface for NNFX strategy discovery and backtesting",
-    version="0.1.0"
+    version="0.2.0"
 )
 
 # Configure CORS
@@ -91,7 +92,8 @@ logger.info(f"Templates configured from {templates_dir}")
 # Include API routers
 app.include_router(discovery_router)
 app.include_router(results_router)
-logger.info("API routers registered")
+app.include_router(strategy_router)
+logger.info("API routers registered (discovery, results, strategy)")
 
 
 # =============================================================================
