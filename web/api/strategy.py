@@ -7,9 +7,10 @@ API routes for building and running custom strategy backtests.
 import logging
 from typing import Optional, List, Dict
 from datetime import datetime
+import re
 
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 logger = logging.getLogger("StrategyAPI")
 
@@ -52,6 +53,19 @@ class BacktestRequest(BaseModel):
     symbol: str = Field(..., description="Symbol to backtest (e.g., EURUSD, BTCUSD)")
     timeframe: str = Field("H1", description="Timeframe (M1, M5, M15, M30, H1, H4, D1, W1)")
     bars: int = Field(500, description="Number of bars to backtest (max 1000)")
+
+    @field_validator('symbol')
+    @classmethod
+    def validate_symbol(cls, v: str) -> str:
+        """Validate symbol to prevent path traversal and injection."""
+        if '..' in v or '/' in v or '\\' in v:
+            raise ValueError("Symbol contains invalid characters")
+
+        # Allow alphanumeric, dots, underscores, hyphens
+        # Must start with alphanumeric
+        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
+            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
+        return v
     
     trigger: IndicatorConfig = Field(
         default_factory=lambda: IndicatorConfig(name="RSI", params=[14]),

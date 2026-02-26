@@ -652,12 +652,10 @@ class StrategyBuilderService:
             }
             
         except Exception as e:
-            logger.error(f"Backtest error: {e}")
-            import traceback
+            logger.error(f"Backtest error: {e}", exc_info=True)
             return {
                 "success": False,
-                "error": str(e),
-                "traceback": traceback.format_exc(),
+                "error": "An error occurred during backtest execution. Please check parameters.",
             }
     
     @classmethod
