@@ -9,6 +9,7 @@ import pytest
 from DiscoveryEngine.indicators.baseline.mcginley_dynamic import McGinleyDynamic
 from DiscoveryEngine.indicators.baseline.vidya import VIDYA
 from DiscoveryEngine.indicators.baseline.ssl_channel import SSLChannel
+from DiscoveryEngine.indicators.baseline.smma import SMMA
 
 
 def test_vidya_vectorized():
@@ -378,3 +379,61 @@ def test_ssl_channel_logic():
     # 15.0 > 11.0? Yes -> hlv[6]=1 (Bullish)
     # Bullish -> result[6] = sma_high[5] = 11.0
     assert result[6] == 11.0
+
+
+def test_smma_vectorized_match():
+    """Verify SMMA vectorized implementation matches the loop implementation logic."""
+    np.random.seed(42)
+    close = np.random.random(100) * 100
+    open_p = close
+    high = close + 1
+    low = close - 1
+    volume = np.zeros_like(close)
+
+    indicator = SMMA()
+    period = 14
+
+    # Calculate expected result using the loop logic manually to be sure
+    expected = np.zeros_like(close)
+    if len(close) >= period:
+        expected[period-1] = np.mean(close[:period])
+        for i in range(period, len(close)):
+            expected[i] = (expected[i-1] * (period - 1) + close[i]) / period
+
+    result = indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    assert np.allclose(result, expected), "Vectorized SMMA result does not match expected loop logic"
+
+
+def test_smma_short_data():
+    """Verify SMMA handles data shorter than period."""
+    close = np.array([10.0, 11.0, 12.0])
+    open_p = close
+    high = close
+    low = close
+    volume = np.zeros_like(close)
+
+    indicator = SMMA()
+    period = 14
+
+    result = indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    assert np.all(result == 0), "SMMA should be zero for insufficient data"
+    assert len(result) == len(close)
+
+
+def test_smma_exact_period():
+    """Verify SMMA handles data length exactly equal to period."""
+    period = 5
+    close = np.arange(period, dtype=float)
+    open_p = close
+    high = close
+    low = close
+    volume = np.zeros_like(close)
+
+    indicator = SMMA()
+    result = indicator.calculate(open_p, high, low, close, volume, period=period)
+
+    expected_val = np.mean(close)
+    assert np.isclose(result[period-1], expected_val)
+    assert np.all(result[:period-1] == 0)
