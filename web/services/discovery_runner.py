@@ -11,6 +11,7 @@ import asyncio
 import logging
 import uuid
 import os
+import re
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -48,8 +49,9 @@ class DiscoveryRun:
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     process: Optional[asyncio.subprocess.Process] = None
-    stdout_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=20000))
-    stderr_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=20000))
+    # Limit log lines to prevent memory exhaustion (DoS mitigation)
+    stdout_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=2000))
+    stderr_lines: Deque[str] = field(default_factory=lambda: deque(maxlen=2000))
     exit_code: Optional[int] = None
     error_message: Optional[str] = None
 
@@ -89,6 +91,21 @@ class DiscoveryRunner:
     """
 
     MAX_LINE_LENGTH = 4096
+    MAX_LOG_LINES = 2000
+    MAX_COMPLETED_RUNS = 5
+
+    VALID_CATEGORIES = {
+        'test', 'crypto', 'commodities', 'indices',
+        'spot_fx_tier1', 'spot_fx_tier2',
+        'spot_fx_tier3', 'spot_fx_tier4'
+    }
+
+    VALID_TIMEFRAMES = {
+        "M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"
+    }
+
+    # Allow alphanumeric, dot, underscore, hyphen. Must start with alphanumeric.
+    SYMBOL_PATTERN = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 
     def __init__(self, project_root: Optional[Path] = None):
         """
@@ -133,12 +150,25 @@ class DiscoveryRunner:
             run_id: Unique identifier for this run
 
         Raises:
-            ValueError: If neither category nor symbol is provided
+            ValueError: If neither category nor symbol is provided, or if inputs are invalid.
             FileNotFoundError: If discovery script doesn't exist
         """
         # Validation
         if not category and not symbol:
             raise ValueError("Must provide either category or symbol")
+
+        # Security: Input validation
+        if category and category not in self.VALID_CATEGORIES:
+             raise ValueError(f"Invalid category: {category}")
+
+        if symbol:
+            if not self.SYMBOL_PATTERN.match(symbol):
+                raise ValueError(f"Invalid symbol format: {symbol}")
+            if '..' in symbol or '/' in symbol or '\\' in symbol:
+                raise ValueError("Symbol contains invalid path characters")
+
+        if timeframe not in self.VALID_TIMEFRAMES:
+            raise ValueError(f"Invalid timeframe: {timeframe}")
 
         if not self.discovery_script.exists():
             raise FileNotFoundError(
@@ -171,6 +201,9 @@ class DiscoveryRunner:
             timeframe=timeframe,
             run_backtest=run_backtest,
             status=RunStatus.PENDING,
+            # Explicitly set maxlen for logs from class constant
+            stdout_lines=deque(maxlen=self.MAX_LOG_LINES),
+            stderr_lines=deque(maxlen=self.MAX_LOG_LINES)
         )
 
         # Store run
@@ -474,12 +507,12 @@ class DiscoveryRunner:
             logger.error(f"Error cancelling run {run_id}: {e}")
             return False
 
-    def cleanup_completed(self, keep_last: int = 10) -> int:
+    def cleanup_completed(self, keep_last: int = MAX_COMPLETED_RUNS) -> int:
         """
         Remove old completed/failed runs from memory.
 
         Args:
-            keep_last: Number of most recent runs to keep
+            keep_last: Number of most recent runs to keep (default: MAX_COMPLETED_RUNS=5)
 
         Returns:
             Number of runs removed

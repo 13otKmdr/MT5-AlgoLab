@@ -49,7 +49,7 @@ class TestDiscoveryRunnerConcurrency(unittest.IsolatedAsyncioTestCase):
                 await process_finish_event.wait()
                 return 0
 
-            mock_process.wait = mock_wait
+            mock_process.wait = AsyncMock(side_effect=mock_wait)
 
             mock_process.stdout = AsyncMock()
             mock_process.stdout.readline.return_value = b''
@@ -63,10 +63,10 @@ class TestDiscoveryRunnerConcurrency(unittest.IsolatedAsyncioTestCase):
             with patch.dict(os.environ, {'MAX_CONCURRENT_DISCOVERY_RUNS': '2'}):
 
                 # Start run 1
-                await self.runner.start_discovery(category="test1")
+                await self.runner.start_discovery(category="test")
 
                 # Start run 2
-                await self.runner.start_discovery(category="test2")
+                await self.runner.start_discovery(category="crypto")
 
                 # Verify we have 2 active runs
                 active_count = sum(1 for run in self.runner.active_runs.values()
@@ -75,7 +75,7 @@ class TestDiscoveryRunnerConcurrency(unittest.IsolatedAsyncioTestCase):
 
                 # Try to start run 3 - EXPECT FAILURE
                 try:
-                    await self.runner.start_discovery(category="test3")
+                    await self.runner.start_discovery(category="test")
                     self.fail("Should have raised RuntimeError for exceeding concurrency limit")
                 except RuntimeError as e:
                     self.assertIn("Maximum concurrent discovery runs", str(e))
