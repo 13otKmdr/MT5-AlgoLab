@@ -77,6 +77,11 @@ class SuperTrend(BaseIndicator):
         # Calculate median price
         median_price = (high + low) / 2.0
 
+        # Pre-calculate basic bands (Vectorized)
+        # Optimized: Calculate basic bands for the entire array at once
+        basic_upper = median_price + multiplier * atr
+        basic_lower = median_price - multiplier * atr
+
         # Initialize arrays
         upper_band = np.full_like(close, np.nan, dtype=np.float64)
         lower_band = np.full_like(close, np.nan, dtype=np.float64)
@@ -85,45 +90,71 @@ class SuperTrend(BaseIndicator):
 
         # Initialize with first values
         if len(close) > period:
-            upper_band[period] = median_price[period] + multiplier * atr[period]
-            lower_band[period] = median_price[period] - multiplier * atr[period]
-            supertrend[period] = lower_band[period]
+            # Initial state
+            curr_upper = basic_upper[period]
+            curr_lower = basic_lower[period]
+            # Default trend is 1 (uptrend) for initialization
+            curr_trend = 1
+
+            upper_band[period] = curr_upper
+            lower_band[period] = curr_lower
+            supertrend[period] = curr_lower
             trend[period] = 1
 
-        # Calculate SuperTrend for each bar (from period+1 to end)
-        for i in range(period + 1, len(close)):
-            # Calculate basic bands
-            upper_band[i] = median_price[i] + multiplier * atr[i]
-            lower_band[i] = median_price[i] - multiplier * atr[i]
+            # Prepare data for loop
+            # Optimization: Convert to lists for faster iteration in Python
+            # This avoids the overhead of NumPy scalar access in the loop
+            # We iterate from period + 1 to end
+            closes_list = close[period+1:].tolist()
+            basic_upper_list = basic_upper[period+1:].tolist()
+            basic_lower_list = basic_lower[period+1:].tolist()
 
-            # Get previous values
-            prev_trend = trend[i - 1]
-            prev_upper = upper_band[i - 1]
-            prev_lower = lower_band[i - 1]
+            st_list = []
+            ub_list = []
+            lb_list = []
+            trend_list = []
 
-            # Determine trend direction
-            if close[i] > prev_upper:
-                current_trend = 1
-            elif close[i] < prev_lower:
-                current_trend = -1
-            else:
-                current_trend = prev_trend
+            # Local variables for speed
+            for i in range(len(closes_list)):
+                c = closes_list[i]
+                bu = basic_upper_list[i]
+                bl = basic_lower_list[i]
 
-            trend[i] = current_trend
+                # Determine trend direction
+                if c > curr_upper:
+                    curr_trend = 1
+                elif c < curr_lower:
+                    curr_trend = -1
+                # else keep curr_trend
 
-            # Modify bands based on trend
-            if current_trend == 1:
-                # Uptrend: lower band can only increase
-                lower_band[i] = max(lower_band[i], prev_lower)
-                supertrend[i] = lower_band[i]
-            else:
-                # Downtrend: upper band can only decrease
-                upper_band[i] = min(upper_band[i], prev_upper)
-                supertrend[i] = upper_band[i]
+                # Modify bands based on trend
+                if curr_trend == 1:
+                    # Uptrend: lower band can only increase or stay same
+                    curr_lower = max(bl, curr_lower)
+                    curr_upper = bu
+                    st = curr_lower
+                else:
+                    # Downtrend: upper band can only decrease or stay same
+                    curr_upper = min(bu, curr_upper)
+                    curr_lower = bl
+                    st = curr_upper
+
+                st_list.append(st)
+                ub_list.append(curr_upper)
+                lb_list.append(curr_lower)
+                trend_list.append(curr_trend)
+
+            # Assign results back to NumPy arrays
+            slice_obj = slice(period + 1, None)
+            supertrend[slice_obj] = st_list
+            upper_band[slice_obj] = ub_list
+            lower_band[slice_obj] = lb_list
+            trend[slice_obj] = trend_list
 
         # Fill initial NaN values with first valid value
-        first_valid = np.argmax(~np.isnan(supertrend))
-        if first_valid > 0:
+        # Find the index of the first non-NaN value (should be 'period')
+        first_valid = period
+        if 0 < first_valid < len(supertrend):
             supertrend[:first_valid] = supertrend[first_valid]
             upper_band[:first_valid] = upper_band[first_valid]
             lower_band[:first_valid] = lower_band[first_valid]
