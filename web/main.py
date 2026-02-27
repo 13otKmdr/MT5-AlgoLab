@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from web.middleware.security_headers import SecurityHeadersMiddleware
+from web.middleware.rate_limit import RateLimitMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
@@ -55,6 +56,9 @@ app = FastAPI(
     description="Web interface for NNFX strategy discovery and backtesting",
     version="0.2.0"
 )
+
+# Add rate limiting (innermost middleware)
+app.add_middleware(RateLimitMiddleware)
 
 # Configure CORS
 # Read allowed origins from environment variable, default to common local development ports
