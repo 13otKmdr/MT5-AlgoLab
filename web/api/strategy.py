@@ -305,5 +305,5 @@ async def run_backtest(request: BacktestRequest):
         logger.error(f"Backtest error: {e}", exc_info=True)
         return BacktestResponse(
             success=False,
-            error=str(e),
+            error="Failed to run backtest. An unexpected error occurred.",
         )

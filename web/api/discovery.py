@@ -233,12 +233,20 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
             detail="Discovery script not found. Ensure execution/run_discovery.py exists."
         )
 
+    except RuntimeError as e:
+        # Rate limit/Concurrency
+        logger.warning(f"Concurrency limit reached: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(e)
+        )
+
     except Exception as e:
         # Unexpected errors
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to launch discovery: {str(e)}"
+            detail="Failed to launch discovery. An unexpected error occurred."
         )
 
 
