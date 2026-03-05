@@ -12,13 +12,19 @@ class KAMA(BaseIndicator):
         return "baseline"
 
     def calculate(self, open_p, high, low, close, volume, period=10, fast=2, slow=30, **kwargs):
-        change = np.abs(close - np.roll(close, period))
+        # ⚡ Bolt: Fixed change calculation. np.roll() was wrapping values from the end
+        # of the array to the beginning, causing incorrect change values for the first
+        # 'period' elements. Slicing prevents this and avoids wrap-around bugs.
+        change = np.zeros_like(close)
+        if len(close) > period:
+            change[period:] = np.abs(close[period:] - close[:-period])
+
         volatility = pd.Series(np.abs(np.diff(close, prepend=close[0]))).rolling(period).sum().values
         
         er = np.zeros_like(close)
         
         # Safe division
-        mask = volatility != 0
+        mask = (volatility != 0) & (~np.isnan(volatility))
         er[mask] = change[mask] / volatility[mask]
         
         fastest = 2 / (fast + 1)
