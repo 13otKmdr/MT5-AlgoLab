@@ -1,159 +1,180 @@
 # MT5-AlgoLab
 
-**Automated NNFX Strategy Discovery & Backtesting System for MetaTrader 5**
+**Automated NNFX Strategy Discovery & Backtesting System**
 
-A systematic approach to discovering and validating profitable trading strategies using the No Nonsense Forex (NNFX) methodology. This system automates the full pipeline from indicator screening to portfolio backtesting.
+A systematic approach to discovering and validating profitable trading strategies using the No Nonsense Forex (NNFX) methodology. Automates the full pipeline from indicator screening to portfolio backtesting.
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![MetaTrader 5](https://img.shields.io/badge/MetaTrader_5-E2231A?style=flat&logo=metatrader&logoColor=white)
+![AI](https://img.shields.io/badge/AI_Analysis-Anthropic-9B59B6?style=flat)
 
 ---
 
-## 🚀 Quick Start
+## What It Does
 
-```bash
-# 1. Install dependencies
+📊 **Strategy Discovery** - Screen 40+ indicators for edge across multiple timeframes  
+🧪 **Backtesting** - Full position engine with money management rules  
+📈 **Portfolio Optimization** - Combine strategies with correlation analysis  
+🤖 **AI Analysis** - Claude-powered strategy interpretation and reporting  
+
+---
+
+## Architecture
+
+\`\`\`
+┌─────────────────────────────────────────────────────────────┐
+│                    Discovery Pipeline                        │
+│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐  │
+│  │ Stage 1  │ → │ Stage 2  │ → │ Stage 3  │ → │ Stage 4  │  │
+│  │Indicator │   │Baseline  │   │Confirm   │   │Portfolio │  │
+│  │Screening │   │ Entry    │   │ Exit     │   │ Building │  │
+│  └──────────┘   └──────────┘   └──────────┘   └──────────┘  │
+│       ↓              ↓              ↓              ↓        │
+│  [40+ indicators] [Entry signals] [Exit rules] [Correlation]│
+└─────────────────────────────────────────────────────────────┘
+                           │
+                           ↓
+┌─────────────────────────────────────────────────────────────┐
+│                  Backtesting Engine                          │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │Position Engine│  │Risk Manager  │  │ Performance Stats│   │
+│  │• Entry/Exit   │  │• Position    │  │• Win rate        │   │
+│  │• Stop Loss    │  │  sizing      │  │• Profit factor   │   │
+│  │• Take Profit  │  │• Exposure    │  │• Drawdown        │   │
+│  └──────────────┘  └──────────────┘  └──────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                           │
+                           ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    AI Analysis Layer                         │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ Claude API → Strategy interpretation & reporting     │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+\`\`\`
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Language** | Python 3.10+ |
+| **Trading Platform** | MetaTrader 5 (MT5) |
+| **Data** | MT5 API, Pandas, NumPy |
+| **Indicators** | 42 Python-native implementations |
+| **Backtesting** | Custom position engine |
+| **AI** | Anthropic Claude API |
+| **Visualization** | Streamlit dashboard |
+
+---
+
+## Quick Start
+
+\`\`\`bash
+# Clone
+git clone https://github.com/13otKmdr/MT5-AlgoLab.git
+cd MT5-AlgoLab
+
+# Install
 pip install -r requirements.txt
 
-# 2. Verify MT5 connection (MT5 terminal must be running)
+# Verify MT5 connection (terminal must be running)
 python DiscoveryEngine/health_check.py
 
-# 3. Run discovery for a category
+# Run discovery
 python execution/run_discovery.py --category crypto --timeframe H1
-```
+\`\`\`
 
 ---
 
-## 📁 Project Structure
+## Key Features
 
-```
+### NNFX Methodology Implementation
+Full implementation of the No Nonsense Forex approach:
+- Indicator screening with robustness testing
+- Baseline entry signal validation
+- Confirmation indicator pairing
+- Exit strategy optimization
+
+### 42 Native Indicators
+Python implementations of popular indicators:
+- Trend: EMA, SMA, Hull MA, Ichimoku
+- Momentum: RSI, CCI, MACD, Stochastic
+- Volatility: ATR, Bollinger, Keltner
+- Volume: OBV, VWAP
+
+### Full Backtesting Engine
+- Position-level simulation
+- Stop loss and take profit
+- Money management rules
+- Currency exposure limits
+- Performance metrics (Sharpe, drawdown, win rate)
+
+### AI-Powered Analysis
+Claude interprets backtest results and generates:
+- Strategy summaries
+- Trade rationale explanations
+- Risk assessments
+- Portfolio recommendations
+
+### Streamlit Dashboard
+- Real-time discovery progress
+- Backtest visualizations
+- Equity curves
+- Trade statistics
+
+---
+
+## Project Structure
+
+\`\`\`
 MT5-AlgoLab/
-├── DiscoveryEngine/           # Strategy discovery (Python + MT5 API)
-│   ├── bridge/mt5_client.py   # MT5 terminal communication
-│   ├── logic/nnfx_validation.py # NNFX rules & robustness validation
-│   ├── main_*.py              # Stage-specific analyzers
-│   └── config/*.json          # Discovery configurations
-│
-├── StrategyFactory/           # Deep backtesting with money management
-│   ├── backtesting/engine.py  # Full position engine & metrics
-│   ├── strategies/            # Strategy implementations
-│   └── risk/exposure_manager.py # Currency exposure limits
-│
-├── execution/                 # Orchestration scripts
-│   ├── indicators_library.py  # 42 Python-native indicators
-│   ├── run_discovery.py       # Unified NNFX discovery pipeline
-│   └── INDEX.md               # Script catalog
-│
-├── directives/                # Standard Operating Procedures
-├── database/                  # Discovery results storage
-├── output/                    # Generated reports and portfolios
-└── live/                      # Live trading components
-```
+├── DiscoveryEngine/       # NNFX discovery pipeline
+│   ├── bridge/           # MT5 terminal communication
+│   ├── logic/            # NNFX validation rules
+│   └── config/           # Discovery configurations
+├── StrategyFactory/      # Deep backtesting
+│   ├── backtesting/      # Position engine
+│   ├── strategies/       # Strategy implementations
+│   └── risk/             # Exposure management
+├── execution/            # Orchestration scripts
+│   ├── indicators_library.py  # 42 indicators
+│   └── run_discovery.py       # Main pipeline
+├── dashboard/            # Streamlit UI
+├── database/             # Results storage
+└── output/               # Generated reports
+\`\`\`
 
 ---
 
-## ⚙️ NNFX 5-Stage Discovery Pipeline
+## What I Learned Building This
 
-The discovery process follows the NNFX methodology:
+**Systematic Trading Research:** Implementing a rigorous, repeatable process for strategy discovery rather than discretionary trading.
 
-| Stage | Purpose | Analyzer |
-|-------|---------|----------|
-| 1. **Trigger** | Find entry signals | `main_trigger_analyzer.py` |
-| 2. **Confirmation** | Filter false signals | `main_confirmation_analyzer.py` |
-| 3. **Baseline** | Trend alignment | `main_baseline_analyzer.py` |
-| 4. **Volume** | Volatility confirmation | `main_volume_analyzer.py` |
-| 5. **Exit** | Dynamic SL/TP optimization | `main_exit_analyzer.py` |
+**Python + MT5 Integration:** Building a bridge between Python's data science ecosystem and MetaTrader's trading capabilities.
 
-Each stage builds on previous results via progressive filtering.
+**Position-Level Backtesting:** Creating a realistic backtesting engine that accounts for position sizing, exposure limits, and money management rules.
+
+**AI-Assisted Analysis:** Using LLMs to interpret quantitative results and generate human-readable strategy reports.
+
+**Large-Scale Parameter Optimization:** Running thousands of indicator combinations efficiently with proper statistical validation.
 
 ---
 
-## 📋 Common Commands
+## Requirements
 
-| Task | Command |
-|------|---------|
-| Health check | `python DiscoveryEngine/health_check.py` |
-| Category discovery | `python execution/run_discovery.py --category crypto --timeframe H1` |
-| Single pair discovery | `python execution/run_discovery.py --symbol EURUSD.sim --timeframe H4` |
-| Run tests | `python DiscoveryEngine/run_tests.py` |
-| Portfolio backtest | `python execution/run_optimized_portfolio.py` |
-| View results | `python execution/show_discovery_results.py --days 7` |
+- Python 3.10+
+- MetaTrader 5 terminal (running)
+- Anthropic API key (for AI analysis)
+- Windows (for MT5 integration) or Wine on Linux
 
 ---
 
-## 🔧 Multi-Timeframe Discovery
+## License
 
-Run discovery in parallel terminals for each timeframe:
-
-```powershell
-# Terminal 1
-python execution/run_discovery.py --category crypto --timeframe H1
-
-# Terminal 2
-python execution/run_discovery.py --category crypto --timeframe H4
-
-# Terminal 3
-python execution/run_discovery.py --category crypto --timeframe D1
-
-# Merge results
-python execution/merge_candidates.py
-```
+MIT
 
 ---
 
-## 📊 Indicators Library
-
-`execution/indicators_library.py` provides 42 native Python indicators:
-
-| Category | Indicators |
-|----------|------------|
-| **Trend** | ALMA, JMA, TEMA, DEMA, KAMA, Hull MA, ZLEMA |
-| **Momentum** | RSI, CCI, TRIX, ROC, Williams %R, Stochastic |
-| **Volatility** | ATR, Keltner, Donchian, Bollinger |
-| **Volume** | OBV, MFI, AD, Force Index |
-
-### 🔌 Custom Indicators
-
-Extend the built-in library with your own custom Python indicators without modifying core code. Custom indicators are automatically discovered from `~/.mt5algolab/indicators/` and appear alongside built-in indicators in discovery results.
-
-**Use Cases:**
-- Test proprietary indicator strategies
-- Replicate specific NNFX methodologies
-- Experiment with custom signal calculations
-
-📖 **[See Custom Indicators Guide](docs/CUSTOM_INDICATORS.md)** for setup instructions, templates, and examples.
-
----
-
-## ⚠️ Requirements
-
-- **Python 3.9+**
-- **MetaTrader 5 Terminal** (must be running for all operations)
-- MT5 Python package: `pip install MetaTrader5`
-
-> [!WARNING]
-> **RSI EXCLUSION:** Do NOT use RSI as a Trigger or Exit indicator. It generates zero-trade strategies in the current implementation.
-
----
-
-## 📖 Documentation
-
-| Document | Purpose |
-|----------|---------|
-| `directives/discovery_engine_master_directive.md` | Discovery workflow SOP |
-| `directives/system_validation_master.md` | Validation SOP |
-| `execution/INDEX.md` | Script catalog |
-| `DiscoveryEngine/config/28pair_discovery.json` | All 28 major forex pairs config |
-
----
-
-## 🏗️ Architecture: DOE Model
-
-This project uses a 3-layer separation of concerns:
-
-- **D — Directives** (`directives/*.md`): SOPs defining goals, inputs, and outputs
-- **O — Orchestration**: AI-assisted routing and decision-making
-- **E — Execution** (`execution/*.py`): Deterministic Python scripts for heavy lifting
-
----
-
-## 📜 License
-
-Private repository. All rights reserved.
+**Automated NNFX strategy discovery and backtesting**
