@@ -59,16 +59,20 @@ app = FastAPI(
 # Configure CORS
 # Read allowed origins from environment variable, default to common local development ports
 ALLOWED_ORIGINS_ENV = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://localhost:3000")
+allow_credentials = True
+
 if ALLOWED_ORIGINS_ENV == "*":
     logger.warning("CORS configured to allow ALL origins (*). This is insecure for production.")
+    logger.warning("Disabling credentials (allow_credentials=False) to prevent CORS credential reflection vulnerability.")
     allow_origins = ["*"]
+    allow_credentials = False
 else:
     allow_origins = [origin.strip() for origin in ALLOWED_ORIGINS_ENV.split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
-    allow_credentials=True,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],  # Allow all HTTP methods
     allow_headers=["*"],  # Allow all headers
 )
