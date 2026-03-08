@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-28 - KAMA Bug Fix & Optimization
+**Learning:** `np.roll` wraps the array, replacing beginning elements with end elements. Using it for shifted differences introduces mathematical errors for the first N periods while also incurring allocation overhead. Replacing `np.roll` with simple slice indexing (e.g. `arr[period:] - arr[:-period]`) is computationally faster and mathematically correct for leading periods without wrap-around garbage.
+**Action:** When calculating delayed/shifted differences, prefer array slicing `arr[period:] - arr[:-period]` over `np.roll()` whenever you don't actually want wrap-around behavior.
