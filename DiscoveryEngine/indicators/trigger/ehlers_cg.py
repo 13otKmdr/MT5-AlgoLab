@@ -63,23 +63,31 @@ class EhlersCG(BaseIndicator):
         # Initialize result array
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate CG for each bar
-        for i in range(length - 1, n):
-            numerator = 0.0
-            denominator = 0.0
+        # Vectorized calculation using 1D convolution
+        # Numerator weights: [1, 2, ..., length]
+        num_weights = np.arange(1, length + 1, dtype=np.float64)
 
-            # Sum over the lookback period
-            for count in range(length):
-                idx = i - count  # Go back in time
-                if idx >= 0:
-                    numerator += (1.0 + count) * price[idx]
-                    denominator += price[idx]
+        # Denominator weights: [1, 1, ..., 1]
+        den_weights = np.ones(length, dtype=np.float64)
 
-            # Calculate CG value
-            if denominator != 0:
-                cg = -numerator / denominator + (length + 1.0) / 2.0
-                result[i] = cg
-            else:
-                result[i] = 0.0
+        # Apply convolution
+        # np.convolve(price, num_weights, mode='valid') correctly matches the loop logic:
+        # For a window of size L ending at index i, it computes:
+        # sum(price[i - c] * num_weights[c]) for c in 0..L-1
+        # Because convolution inherently reverses the second array (the weights),
+        # we don't need to reverse num_weights here, the default behavior aligns perfectly
+        # with the original O(N*L) lookback loop.
+        numerator = np.convolve(price, num_weights, mode='valid')
+        denominator = np.convolve(price, den_weights, mode='valid')
+
+        # Calculate CG values, handling division by zero
+        with np.errstate(divide='ignore', invalid='ignore'):
+            cg_valid = -numerator / denominator + (length + 1.0) / 2.0
+
+            # Replicate original logic: if denominator is 0, cg is 0.0
+            cg_valid = np.where(denominator != 0, cg_valid, 0.0)
+
+        # Assign valid results back to the result array
+        result[length - 1:] = cg_valid
 
         return result
