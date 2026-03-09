@@ -256,7 +256,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
             "strategy_name": "Strategy 1",
             "symbol": "EURUSD",
             "timeframe": "H1",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": datetime.now().strftime("%Y-%m-%d"),
             "total_trades": 10,
             "win_rate": 50.0
         }
@@ -266,7 +266,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
             "strategy_name": "Strategy 2",
             "symbol": "GBPUSD",
             "timeframe": "H4",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": datetime.now().strftime("%Y-%m-%d"),
             "total_trades": 20,
             "win_rate": 60.0
         }
