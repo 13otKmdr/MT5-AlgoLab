@@ -78,28 +78,20 @@ class CMO(BaseIndicator):
         # Calculate price differences (diff[i] = price[i] - price[i-1])
         diff = np.diff(price, prepend=price[0])
 
-        # Initialize up and down momentum arrays
-        cmo1 = np.zeros_like(diff)  # Up momentum
-        cmo2 = np.zeros_like(diff)  # Down momentum
-
-        # Separate positive and negative changes
-        cmo1[diff > 0] = diff[diff > 0]
-        cmo2[diff < 0] = -diff[diff < 0]
+        # Separate positive and negative changes using vectorized np.where
+        cmo1 = np.where(diff > 0, diff, 0)  # Up momentum
+        cmo2 = np.where(diff < 0, -diff, 0) # Down momentum
 
         # Calculate moving averages using pandas rolling
         s1 = pd.Series(cmo1).rolling(window=period, min_periods=period).mean().values
         s2 = pd.Series(cmo2).rolling(window=period, min_periods=period).mean().values
 
-        # Calculate CMO
-        cmo = np.zeros_like(price, dtype=np.float64)
+        # Vectorized CMO calculation
+        summ = s1 + s2
 
-        # Valid values start after period
-        for i in range(period, len(price)):
-            summ = s1[i] + s2[i]
-            if summ != 0:
-                cmo[i] = ((s1[i] - s2[i]) / summ) * 100
-            else:
-                cmo[i] = 0.0
+        # Safely calculate CMO using np.where to avoid division by zero
+        with np.errstate(divide='ignore', invalid='ignore'):
+            cmo = np.where(summ != 0, ((s1 - s2) / summ) * 100, 0.0)
 
         # First 'period' values are NaN
         cmo[:period] = np.nan
