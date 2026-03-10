@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from web.middleware.security_headers import SecurityHeadersMiddleware
+from web.middleware.rate_limit import RateLimitMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
@@ -75,6 +76,14 @@ app.add_middleware(
 
 # Add security headers
 app.add_middleware(SecurityHeadersMiddleware)
+
+# Add rate limiting for sensitive endpoints
+app.add_middleware(
+    RateLimitMiddleware,
+    limit=10,  # 10 requests
+    window=60, # per 60 seconds
+    protected_routes=["/api/discovery/launch", "/api/strategy/backtest"]
+)
 
 # Mount static files directory
 static_dir = Path(__file__).parent / "static"
