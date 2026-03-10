@@ -93,19 +93,6 @@ class BacktestRequest(BaseModel):
         description="Risk management settings"
     )
 
-    @field_validator('symbol')
-    @classmethod
-    def validate_symbol(cls, v: str) -> str:
-        # Check for path traversal attempts
-        if '..' in v or '/' in v or '\\' in v:
-            raise ValueError("Symbol contains invalid characters")
-
-        # Allow alphanumeric, dots, underscores, hyphens
-        # Must start with alphanumeric
-        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
-            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
-        return v
-    
     class Config:
         json_schema_extra = {
             "examples": [{
@@ -192,7 +179,7 @@ async def get_indicators():
         logger.error(f"Error getting indicators: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get indicators: {str(e)}"
+            detail="Failed to get indicators"
         )
 
 
@@ -217,7 +204,7 @@ async def get_symbols():
         logger.error(f"Error getting symbols: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get symbols: {str(e)}"
+            detail="Failed to get symbols"
         )
 
 
@@ -305,5 +292,5 @@ async def run_backtest(request: BacktestRequest):
         logger.error(f"Backtest error: {e}", exc_info=True)
         return BacktestResponse(
             success=False,
-            error=str(e),
+            error="An internal server error occurred during backtesting.",
         )
