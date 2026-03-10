@@ -8,6 +8,8 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional
 
+from DiscoveryEngine.utils.atomic_file import atomic_write_json
+
 logger = logging.getLogger(__name__)
 
 class StateManager:
@@ -39,8 +41,7 @@ class StateManager:
             self.state["last_update"] = datetime.now().isoformat()
             path = Path(self.file_path)
             path.parent.mkdir(exist_ok=True, parents=True)
-            with open(path, 'w') as f:
-                json.dump(self.state, f, indent=2)
+            atomic_write_json(path, self.state, indent=2)
         except Exception as e:
             logger.error(f"Failed to save state: {e}")
 
