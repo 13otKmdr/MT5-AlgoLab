@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-02-28 - Missing Rate Limiting on Sensitive Endpoints
+**Vulnerability:** The web API endpoints for initiating resource-intensive processes (`/api/discovery/launch` and `/api/strategy/backtest`) lacked rate limiting. This allowed unauthenticated users to trigger excessive backend processing, potentially causing Denial of Service (DoS) via resource exhaustion.
+**Learning:** Application-level rate limiting is crucial for endpoints that trigger expensive operations, especially when authentication is not strictly enforced on those endpoints. Standard IP-based rate limiting must account for reverse proxies.
+**Prevention:** Implemented a custom `RateLimitMiddleware` using an in-memory sliding window (deque) to restrict requests to sensitive paths (10 requests per 60 seconds). Included `X-Forwarded-For` and `X-Real-IP` header parsing to correctly identify client IPs behind proxies. Added periodic cleanup of stale IP records to prevent memory leaks in the tracking dictionary.

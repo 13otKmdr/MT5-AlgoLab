@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from web.middleware.security_headers import SecurityHeadersMiddleware
+from web.middleware.rate_limit import RateLimitMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
@@ -72,6 +73,9 @@ app.add_middleware(
     allow_methods=["*"],  # Allow all HTTP methods
     allow_headers=["*"],  # Allow all headers
 )
+
+# Add rate limiting
+app.add_middleware(RateLimitMiddleware, max_requests=10, window_seconds=60)
 
 # Add security headers
 app.add_middleware(SecurityHeadersMiddleware)
