@@ -275,9 +275,10 @@ class TestStrategyPerformanceDB(unittest.TestCase):
         self.db.record_daily_snapshot(snapshot2)
 
         # Get all snapshots (no strategy_id filter)
+        # Use days=3650 to ensure we include 2026 dates from the current time
         results = self.db.get_historical_performance(
             strategy_id=None,
-            days=30,
+            days=3650,
             data_type="snapshots"
         )
 
