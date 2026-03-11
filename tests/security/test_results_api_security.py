@@ -46,6 +46,18 @@ class TestResultsApiValidation(unittest.TestCase):
         response = self.client.get("/api/results?timeframe=H1")
         self.assertEqual(response.status_code, 200)
 
+    def test_query_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results?order_by=edge_score;DROP TABLE strategies")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("order_by", response.text)
+        self.assertIn("String should match pattern", response.text)
+
+    def test_top_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results/top?order_by=win_rate%20DESC")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("order_by", response.text)
+        self.assertIn("String should match pattern", response.text)
+
     def test_export_csv_invalid_timeframe(self):
         response = self.client.get("/api/results/export/csv?timeframe=INVALID")
         self.assertEqual(response.status_code, 422)
