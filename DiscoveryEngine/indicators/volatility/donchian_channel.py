@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class DonchianChannel(BaseIndicator):
     """
@@ -66,12 +67,9 @@ class DonchianChannel(BaseIndicator):
             return result
 
         # Calculate upper and lower channels
-        upper = np.full_like(close, np.nan, dtype=np.float64)
-        lower = np.full_like(close, np.nan, dtype=np.float64)
-
-        for i in range(period - 1, len(close)):
-            upper[i] = np.max(high[i - period + 1:i + 1])
-            lower[i] = np.min(low[i - period + 1:i + 1])
+        # pd.Series.rolling is optimized in C and avoids O(n * period) Python loop
+        upper = pd.Series(high).rolling(window=period).max().values
+        lower = pd.Series(low).rolling(window=period).min().values
 
         # Middle channel
         result = (upper + lower) / 2.0
