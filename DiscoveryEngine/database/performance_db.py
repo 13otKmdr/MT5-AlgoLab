@@ -361,22 +361,25 @@ class StrategyPerformanceDB:
                 table = "backtest_results"
                 date_col = "backtest_date"
 
+            # Prevent SQL injection in date modifier by using parameterized inputs
+            date_modifier = f"-{int(days)} days"
+
             # Build query with optional strategy_id filter
             if strategy_id is not None:
                 query = f"""
                     SELECT * FROM {table}
                     WHERE strategy_id = ?
-                    AND date({date_col}) >= date('now', '-{days} days')
+                    AND date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query, (strategy_id,))
+                self.cursor.execute(query, (strategy_id, date_modifier))
             else:
                 query = f"""
                     SELECT * FROM {table}
-                    WHERE date({date_col}) >= date('now', '-{days} days')
+                    WHERE date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query)
+                self.cursor.execute(query, (date_modifier,))
 
             # Fetch results and convert to dictionaries
             columns = [desc[0] for desc in self.cursor.description]
