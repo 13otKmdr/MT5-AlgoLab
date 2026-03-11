@@ -250,13 +250,15 @@ class TestStrategyPerformanceDB(unittest.TestCase):
 
     def test_get_historical_performance_all_strategies(self):
         """Test retrieving historical data for all strategies"""
+        from datetime import datetime
+        recent_date = datetime.now().strftime('%Y-%m-%d')
         # Insert snapshots for multiple strategies with recent dates
         snapshot1 = {
             "strategy_id": 1,
             "strategy_name": "Strategy 1",
             "symbol": "EURUSD",
             "timeframe": "H1",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": recent_date,
             "total_trades": 10,
             "win_rate": 50.0
         }
@@ -266,7 +268,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
             "strategy_name": "Strategy 2",
             "symbol": "GBPUSD",
             "timeframe": "H4",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": recent_date,
             "total_trades": 20,
             "win_rate": 60.0
         }
