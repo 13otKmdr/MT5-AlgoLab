@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from web.middleware.security_headers import SecurityHeadersMiddleware
+from web.middleware.rate_limit import RateLimitMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
@@ -56,6 +57,9 @@ app = FastAPI(
     version="0.2.0"
 )
 
+# Configure Rate Limiter (innermost middleware, registered first)
+app.add_middleware(RateLimitMiddleware)
+
 # Configure CORS
 # Read allowed origins from environment variable, default to common local development ports
 ALLOWED_ORIGINS_ENV = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://localhost:3000")
@@ -73,7 +77,7 @@ app.add_middleware(
     allow_headers=["*"],  # Allow all headers
 )
 
-# Add security headers
+# Add security headers (outermost middleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 # Mount static files directory
