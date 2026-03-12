@@ -366,17 +366,17 @@ class StrategyPerformanceDB:
                 query = f"""
                     SELECT * FROM {table}
                     WHERE strategy_id = ?
-                    AND date({date_col}) >= date('now', '-{days} days')
+                    AND date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query, (strategy_id,))
+                self.cursor.execute(query, (strategy_id, f"-{days} days"))
             else:
                 query = f"""
                     SELECT * FROM {table}
-                    WHERE date({date_col}) >= date('now', '-{days} days')
+                    WHERE date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query)
+                self.cursor.execute(query, (f"-{days} days",))
 
             # Fetch results and convert to dictionaries
             columns = [desc[0] for desc in self.cursor.description]

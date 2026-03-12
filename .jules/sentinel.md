@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-05 - SQL Injection in SQLite Date Modifiers
+**Vulnerability:** The `days` parameter in `get_historical_performance` was interpolated directly into a `date('now', '-{days} days')` modifier. Since `days` is user-controllable (e.g. `30 days') UNION SELECT...`), it allowed arbitrary SQL execution.
+**Learning:** SQLite's `date()` function modifiers like `'-30 days'` can and should be fully parameterized (`date('now', ?)` with argument `f'-{days} days'`) rather than constructed using string interpolation. Even numeric inputs should be parameterized or strictly typed to prevent bypass.
+**Prevention:** Always use `?` placeholders for any value within SQL, even inside functions like `date()`. Do not use f-strings for query values.
