@@ -12,8 +12,14 @@ class KAMA(BaseIndicator):
         return "baseline"
 
     def calculate(self, open_p, high, low, close, volume, period=10, fast=2, slow=30, **kwargs):
-        change = np.abs(close - np.roll(close, period))
-        volatility = pd.Series(np.abs(np.diff(close, prepend=close[0]))).rolling(period).sum().values
+        change = np.zeros_like(close)
+        change[period:] = np.abs(close[period:] - close[:-period])
+
+        volatility = np.zeros_like(close)
+        vol_sum = pd.Series(np.abs(np.diff(close, prepend=close[0]))).rolling(period).sum().values
+        # Safe assignment
+        mask_vol = ~np.isnan(vol_sum)
+        volatility[mask_vol] = vol_sum[mask_vol]
         
         er = np.zeros_like(close)
         

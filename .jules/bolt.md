@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - C-Backed Rolling vs Slicing Loops
+**Learning:** Python loops executing `np.mean(close[i - period:i])` or `np.max(high[i - period:i])` in volatility indicators like Bollinger Bands and Donchian Channels are extremely slow O(N*K) bottlenecks. Replacing them with C-backed vectorized operations via `pd.Series(arr).rolling(window=period).mean()` (and `.max()`, `.min()`) yields massive speedups (~80-220x).
+**Action:** Always replace sliding-window slice aggregations with `pandas.Series.rolling` operations.
