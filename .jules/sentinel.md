@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-15 - Missing API-Layer Validation for ORDER BY Parameters
+**Vulnerability:** The `order_by` parameter in the `web/api/results.py` API endpoints lacked regex validation. While mitigated downstream by a whitelist in `results_db.py`, passing unsanitized input across system layers violates the "defense in depth" principle.
+**Learning:** Security validation should occur as close to the external boundary as possible (API layer). Relying solely on internal layer sanitization creates fragile architecture where bugs or new code paths can bypass protections.
+**Prevention:** Always implement strict regex `pattern` validation in API framework routing parameters (like FastAPI's `Query`) for any input that influences database query structure.
