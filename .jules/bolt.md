@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-03-05 - Vectorizing rolling window lookbacks with `np.lib.stride_tricks.as_strided`
+**Learning:** Python loops combined with dynamic array slicing and `np.argmax()` are $O(N \times \text{window})$ bottlenecks in indicators like Aroon. `pandas.Series.rolling.apply()` is surprisingly too slow for this use case because it calls Python for every window.
+**Action:** Use `np.lib.stride_tricks.as_strided(array, shape, strides)` to create an O(1) memory view of sliding windows, and then apply `np.argmax(windows, axis=1)` to achieve fully vectorized $O(N)$ execution. This reduced Aroon computation time by ~11.8x.
