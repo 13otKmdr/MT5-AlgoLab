@@ -80,7 +80,8 @@ def test_laguerre_mapped_indicator():
 
 def test_pmo_mapped_indicator():
     """Test PMO (Price Momentum Oscillator) - mapped from confirmation to trigger."""
-    close = np.linspace(100, 120, 50)
+    # PMO requires at least ema_short + ema_long + signal_period + 1 points (35+20+10+1 = 66 points).
+    close = np.linspace(100, 120, 100)
     open_p = close.copy()
     high = close + 0.5
     low = close - 0.5
