@@ -58,5 +58,45 @@ class TestResultsApiValidation(unittest.TestCase):
         response = self.client.get("/api/results/top?timeframe=INVALID")
         self.assertEqual(response.status_code, 422)
 
+    def test_query_strategies_invalid_symbol(self):
+        # Path traversal
+        response = self.client.get("/api/results?symbol=../../etc/passwd")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("symbol", response.text)
+        self.assertIn("String should match pattern", response.text)
+
+        # SQL injection
+        response = self.client.get("/api/results?symbol=' OR 1=1--")
+        self.assertEqual(response.status_code, 422)
+
+    def test_query_strategies_valid_symbol(self):
+        self.mock_service.get_strategies.return_value = ([], 0)
+
+        response = self.client.get("/api/results?symbol=EURUSD")
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.get("/api/results?symbol=BTCF26.sim")
+        self.assertEqual(response.status_code, 200)
+
+    def test_query_strategies_invalid_order_by(self):
+        # SQL injection in order_by
+        response = self.client.get("/api/results?order_by=edge_score; DROP TABLE strategies--")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("order_by", response.text)
+        self.assertIn("String should match pattern", response.text)
+
+        # Parameter manipulation
+        response = self.client.get("/api/results?order_by=(SELECT 1)")
+        self.assertEqual(response.status_code, 422)
+
+    def test_query_strategies_valid_order_by(self):
+        self.mock_service.get_strategies.return_value = ([], 0)
+
+        response = self.client.get("/api/results?order_by=edge_score")
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.get("/api/results?order_by=win_rate")
+        self.assertEqual(response.status_code, 200)
+
 if __name__ == "__main__":
     unittest.main()
