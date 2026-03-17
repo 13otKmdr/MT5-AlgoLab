@@ -362,21 +362,22 @@ class StrategyPerformanceDB:
                 date_col = "backtest_date"
 
             # Build query with optional strategy_id filter
+            days_modifier = f"-{days} days"
             if strategy_id is not None:
                 query = f"""
                     SELECT * FROM {table}
                     WHERE strategy_id = ?
-                    AND date({date_col}) >= date('now', '-{days} days')
+                    AND date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query, (strategy_id,))
+                self.cursor.execute(query, (strategy_id, days_modifier))
             else:
                 query = f"""
                     SELECT * FROM {table}
-                    WHERE date({date_col}) >= date('now', '-{days} days')
+                    WHERE date({date_col}) >= date('now', ?)
                     ORDER BY {date_col} DESC
                 """
-                self.cursor.execute(query)
+                self.cursor.execute(query, (days_modifier,))
 
             # Fetch results and convert to dictionaries
             columns = [desc[0] for desc in self.cursor.description]
