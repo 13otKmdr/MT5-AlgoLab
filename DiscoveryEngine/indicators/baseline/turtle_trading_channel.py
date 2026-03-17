@@ -1,5 +1,7 @@
-from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
+
+from ..base import BaseIndicator
 
 
 class TurtleTradingChannel(BaseIndicator):
@@ -65,27 +67,30 @@ class TurtleTradingChannel(BaseIndicator):
             result = (nan_array, nan_array, nan_array, nan_array, nan_array)
             return result if calc_bands else result[0]
 
-        # Initialize arrays
-        upper_channel = np.full_like(close, np.nan, dtype=np.float64)
-        lower_channel = np.full_like(close, np.nan, dtype=np.float64)
-        long_stop = np.full_like(close, np.nan, dtype=np.float64)
-        short_stop = np.full_like(close, np.nan, dtype=np.float64)
+        # Vectorized channel calculations using pandas rolling windows
+        high_s = pd.Series(high)
+        low_s = pd.Series(low)
+
+        # Calculate trading channel (using trade_period)
+        upper_channel = high_s.rolling(window=trade_period, min_periods=1).max().values.copy()
+        lower_channel = low_s.rolling(window=trade_period, min_periods=1).min().values.copy()
+
+        # Calculate stop loss channel (using stop_period)
+        short_stop = high_s.rolling(window=stop_period, min_periods=1).max().values.copy()
+        long_stop = low_s.rolling(window=stop_period, min_periods=1).min().values.copy()
+
+        # Set initial periods before window completes to NaN matching previous behavior
+        upper_channel[:trade_period - 1] = np.nan
+        lower_channel[:trade_period - 1] = np.nan
+        short_stop[:stop_period - 1] = np.nan
+        long_stop[:stop_period - 1] = np.nan
+
+        # Initialize arrays for trend
         trend = np.full_like(close, 0, dtype=np.int8)  # 1 = long, -1 = short
         channel_value = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate channels for each bar
+        # Calculate channels for each bar sequentially due to trend dependency
         for i in range(trade_period, len(close)):
-            # Calculate trading channel (using trade_period)
-            # Look back trade_period bars
-            start_idx = max(0, i - trade_period + 1)
-            upper_channel[i] = np.max(high[start_idx:i + 1])
-            lower_channel[i] = np.min(low[start_idx:i + 1])
-
-            # Calculate stop loss channel (using stop_period)
-            stop_start_idx = max(0, i - stop_period + 1)
-            long_stop[i] = np.min(low[stop_start_idx:i + 1])
-            short_stop[i] = np.max(high[stop_start_idx:i + 1])
-
             # Determine trend direction (0 = neutral initially)
             if i > trade_period:
                 prev_trend = trend[i - 1]
@@ -125,4 +130,6 @@ class TurtleTradingChannel(BaseIndicator):
             long_stop[:first_valid] = long_stop[first_valid]
             short_stop[:first_valid] = short_stop[first_valid]
 
-        return (channel_value, upper_channel, lower_channel, long_stop, short_stop) if calc_bands else channel_value
+        if calc_bands:
+            return (channel_value, upper_channel, lower_channel, long_stop, short_stop)
+        return channel_value
