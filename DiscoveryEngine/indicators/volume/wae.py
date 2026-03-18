@@ -26,10 +26,14 @@ class WAE(BaseIndicator):
         trend[np.isnan(trend)] = 0
         
         # Simplified Explosion Signal
-        explosion = np.zeros_like(close)
-        for i in range(1, len(close)):
-            if abs(trend[i] * sensitivity) > dead_zone[i]:
-                explosion[i] = trend[i] * sensitivity
-            else:
-                explosion[i] = 0
+        explosion = np.where(
+            np.abs(trend * sensitivity) > dead_zone,
+            trend * sensitivity,
+            0
+        )
+
+        # Match original initialization where index 0 is 0
+        if len(explosion) > 0:
+            explosion[0] = 0
+
         return explosion
