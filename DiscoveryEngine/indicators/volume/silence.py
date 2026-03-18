@@ -35,27 +35,30 @@ class Silence(BaseIndicator):
         n = len(close)
         result = np.full(n, np.nan)
 
-        # Calculate aggressiveness for each bar
-        for i in range(buff_size, n - my_period + 1):
-            # Calculate price movement (B value)
-            B = 0
-            for x in range(i + my_period - 2, i - 1, -1):
-                if close[x] > open_p[x]:  # Bullish candle
-                    B += (close[x] - close[x + 1])
-                else:  # Bearish candle
-                    B += (close[x + 1] - close[x])
+        # Calculate individual price differences
+        diff = close[:-1] - close[1:]
 
-            # Normalize by period and points (simplified)
-            aggressiveness = B / my_period
+        # Calculate B component based on candle direction
+        abs_diff = np.where(close[:-1] > open_p[:-1], diff, -diff)
 
-            # Get high and low for the period
-            period_high = np.max(high[i:i + my_period])
-            period_low = np.min(low[i:i + my_period])
+        # Pad with 0 for the last element to align arrays
+        abs_diff = np.append(abs_diff, 0)
 
-            # Calculate volatility
-            volatility = (period_high - period_low) / my_period
+        # Vectorized rolling sum over the period length (-1 since loop goes up to my_period - 2)
+        B_array = pd.Series(abs_diff).rolling(window=my_period - 1, min_periods=my_period - 1).sum().values
 
-            # Normalize aggressiveness to 0-100 scale
-            result[i] = np.clip(aggressiveness, 0, 100)
+        # Align the sum back to index i
+        # (result[i] depends on elements up to i + my_period - 2)
+        B_aligned = np.roll(B_array, -(my_period - 2))
+
+        # Normalize aggressiveness
+        aggressiveness = B_aligned / my_period
+
+        # Valid calculation range
+        valid_indices = np.arange(buff_size, n - my_period + 1)
+
+        # Populate result within bounds
+        if len(valid_indices) > 0:
+            result[valid_indices] = np.clip(aggressiveness[valid_indices], 0, 100)
 
         return result
