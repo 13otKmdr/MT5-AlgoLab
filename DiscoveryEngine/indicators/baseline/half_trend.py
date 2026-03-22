@@ -88,18 +88,28 @@ class HalfTrend(BaseIndicator):
         # MQL: index 0 is newest, Python: index 0 is oldest
         # We need to reverse the logic
 
+        # ⚡ Bolt Optimization: Pre-calculate values using vectorized rolling window
+        # Replacing slow iterative slice aggregations with O(N) operations
+        low_series = pd.Series(low)
+        high_series = pd.Series(high)
+
+        roll_low_min = low_series.rolling(window=amplitude).min().values
+        roll_high_max = high_series.rolling(window=amplitude).max().values
+        roll_low_mean = low_series.rolling(window=amplitude).mean().values
+        roll_high_mean = high_series.rolling(window=amplitude).mean().values
+
         # Initialize from the beginning
         max_low_price = np.max(low[:amplitude])
         min_high_price = np.min(high[:amplitude])
 
         for i in range(amplitude, n):
             # Calculate lowest low and highest high over amplitude period
-            low_price_i = np.min(low[i - amplitude + 1:i + 1])
-            high_price_i = np.max(high[i - amplitude + 1:i + 1])
+            low_price_i = roll_low_min[i]
+            high_price_i = roll_high_max[i]
 
             # Calculate SMA of high and low
-            low_ma = pd.Series(low[i - amplitude + 1:i + 1]).mean()
-            high_ma = pd.Series(high[i - amplitude + 1:i + 1]).mean()
+            low_ma = roll_low_mean[i]
+            high_ma = roll_high_mean[i]
 
             # Previous trend
             if i > 0:
