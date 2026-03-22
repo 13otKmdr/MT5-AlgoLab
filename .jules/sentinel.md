@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-01 - Missing API Layer Regex Validation for ORDER BY
+**Vulnerability:** Found missing regex validation for `order_by` query parameters in `web/api/results.py`. This is potentially dangerous because it's passed down to the DB layer which uses dynamic SQL construction. Also discovered a duplicate Pydantic validator method in `web/api/strategy.py` that silently overwrote the security checks.
+**Learning:** Always validate inputs at the API boundary, even if the database layer has its own protections. Never rely on internal validation if the input originates from an untrusted source. Duplicate methods in Python silently override one another.
+**Prevention:** Use FastAPI's `Query(..., pattern=r"...")` to enforce strict formatting constraints before the request is processed. Use linters that detect duplicate definitions.
