@@ -18,12 +18,18 @@ class KAMA(BaseIndicator):
         er = np.zeros_like(close)
         
         # Safe division
-        mask = volatility != 0
+        # Need to handle NaN in volatility, which comes from rolling sum
+        mask = (volatility != 0) & ~np.isnan(volatility)
         er[mask] = change[mask] / volatility[mask]
         
         fastest = 2 / (fast + 1)
         slowest = 2 / (slow + 1)
-        sc = (er * (fastest - slowest) + slowest) ** 2
+
+        # We also need to handle NaNs in ER for SC calculation
+        sc = np.zeros_like(close)
+        sc[mask] = (er[mask] * (fastest - slowest) + slowest) ** 2
+        # Use slowest for NaN/0 volatility periods to avoid NaN propagation
+        sc[~mask] = slowest ** 2
         
         kama = np.zeros_like(close)
         kama[0] = close[0]
