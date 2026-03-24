@@ -17,7 +17,15 @@ class TRIX(BaseIndicator):
         ema3 = pd.Series(ema2).ewm(span=period, adjust=False).mean().values
         
         trix = np.zeros(len(close))
-        for i in range(1, len(ema3)):
-            if ema3[i - 1] != 0:
-                trix[i] = ((ema3[i] - ema3[i - 1]) / ema3[i - 1]) * 10000
+
+        # Optimize TRIX calculation with vectorized NumPy operations
+        # This replaces an O(n) loop with highly efficient C-backed vector math
+        if len(ema3) > 1:
+            prev_ema3 = ema3[:-1]
+            curr_ema3 = ema3[1:]
+
+            with np.errstate(divide='ignore', invalid='ignore'):
+                trix_calc = ((curr_ema3 - prev_ema3) / prev_ema3) * 10000
+                trix[1:] = np.where(prev_ema3 != 0, trix_calc, 0)
+
         return trix
