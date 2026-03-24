@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-01 - Duplicate Pydantic Field Validators
+**Vulnerability:** Found duplicate `@field_validator('symbol')` methods in `BacktestRequest` inside `web/api/strategy.py`, as well as a duplicate `symbol` query parameter in `web/api/results.py`. Python silently overwrites the first method with the second, rendering any security checks in the first method completely void.
+**Learning:** Duplicate methods in Python classes, especially Pydantic models with validators, silently overwrite each other. If a security patch updates the *first* definition but ignores a second duplicate definition further down the file, the patch will be completely bypassed.
+**Prevention:** Remove duplicate methods and query parameters. Use linters that enforce no duplicate function definitions within a class scope to catch this statically.
