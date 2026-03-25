@@ -62,45 +62,39 @@ class PMO(BaseIndicator):
         if n < min_required:
             return np.full_like(close, np.nan, dtype=np.float64)
 
+        import pandas as pd
+
         # Calculate smoothing multipliers
         smoothing_mult1 = 2.0 / ema_short
         smoothing_mult2 = 2.0 / ema_long
 
         # Initialize arrays
         raw_one = np.zeros(n, dtype=np.float64)
-        smoothed_one = np.zeros(n, dtype=np.float64)
-        raw_two = np.zeros(n, dtype=np.float64)
-        result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate raw rate of change (ROC)
-        # ROC[i] = (Close[i] / Close[i-1] - 1) * 100
-        # Note: MQL uses Close[pos] / Close[pos+1], which is the same as Close[i] / Close[i-1] in Python
-        for i in range(1, n):
-            if close[i - 1] != 0:
-                raw_one[i] = ((close[i] / close[i - 1]) * 100.0) - 100.0
-            else:
-                raw_one[i] = 0.0
+        # Calculate raw rate of change (ROC) vectorized
+        prev_close = np.roll(close, 1)
+        valid_mask = prev_close != 0
+        valid_mask[0] = False  # First element has no previous
 
-        # First smoothing pass
-        for i in range(1, n):
-            smoothed_one[i] = (raw_one[i] - smoothed_one[i - 1]) * smoothing_mult1 + smoothed_one[i - 1]
+        raw_one[valid_mask] = (close[valid_mask] / prev_close[valid_mask] * 100.0) - 100.0
+
+        # Vectorized smoothing using pandas EMA
+        # Formula: smoothed[i] = raw[i] * mult + smoothed[i-1] * (1 - mult)
+        # This matches adjust=False in pandas.Series.ewm
+        smoothed_one = pd.Series(raw_one).ewm(alpha=smoothing_mult1, adjust=False).mean().values
 
         # Scale and second smoothing pass
-        for i in range(1, n):
-            raw_two[i] = 10.0 * smoothed_one[i]
+        raw_two = 10.0 * smoothed_one
+        smoothed_two = pd.Series(raw_two).ewm(alpha=smoothing_mult2, adjust=False).mean().values
 
-        # Second smoothing
-        smoothed_two = np.zeros(n, dtype=np.float64)
-        for i in range(1, n):
-            smoothed_two[i] = (raw_two[i] - smoothed_two[i - 1]) * smoothing_mult2 + smoothed_two[i - 1]
+        # Initialize result
+        result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Signal line (simple moving average)
-        # We'll use the smoothed values as the result
         # Valid values start after both smoothing periods
         start_idx = max(ema_short, ema_long) + 1
 
-        for i in range(start_idx, n):
-            result[i] = smoothed_two[i]
+        # Copy valid smoothed values to result array
+        result[start_idx:] = smoothed_two[start_idx:]
 
         # Calculate signal if we have enough data
         if signal_period > 0:
