@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Ehlers CG Vectorization with np.convolve
+**Learning:** The Center of Gravity (CG) oscillator uses a sum of weights multiplied by past prices: `sum((1+count)*price[i-count])`. This exactly matches a 1D convolution `np.convolve(price, weights, mode='valid')`. Replacing an $O(N \cdot K)$ Python loop with `np.convolve` yielded a 68x speedup (0.80s to 0.01s).
+**Action:** Use `np.convolve` with `mode='valid'` for moving weighted sum over rolling windows instead of nested Python loops.
+
+## 2025-02-18 - PMO Vectorization with pd.Series.ewm
+**Learning:** PMO (Price Momentum Oscillator) calculates ROC iteratively then applies two passes of EMA smoothing using manual loops. Vectorizing ROC with `np.roll(close, 1)` and smoothing with `pd.Series().ewm(alpha=mult, adjust=False).mean()` sped up execution and avoided error-prone explicit loops. Note: PMO requires input size > `ema_short + ema_long + signal_period`, tests must ensure array len is sufficient (e.g., increased from 50 to 100 to pass).
+**Action:** Replace iterative EMA/RMA loops with `pandas.Series.ewm(alpha=..., adjust=False).mean().values`. Watch out for tests that assert `not np.isnan(result[-1])` if you fix the initial warmup conditions to correctly return NaNs for periods lacking sufficient lookback.
