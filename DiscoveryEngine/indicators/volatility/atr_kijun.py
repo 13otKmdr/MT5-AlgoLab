@@ -1,5 +1,6 @@
-from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
+from ..base import BaseIndicator
 
 class ATRKijunSen(BaseIndicator):
     """
@@ -70,49 +71,53 @@ class ATRKijunSen(BaseIndicator):
         np.ndarray
             ATR Kijun-Sen values
         """
-        result = np.full_like(close, np.nan, dtype=np.float64)
-
         if len(close) < hhv_period + atr_period + 1:
             # For insufficient data, use close prices
             return close
 
-        # Calculate ATR
+        # Calculate True Range
+        high_close_prev = np.maximum(high[1:], close[:-1])
+        low_close_prev = np.minimum(low[1:], close[:-1])
+        tr = high_close_prev - low_close_prev
+
+        # Calculate ATR (Wilder's smoothing approximated as SMA in original code)
         atr = np.full_like(close, np.nan, dtype=np.float64)
-        if len(close) > atr_period + 1:
-            # True Range calculation
-            high_close_prev = np.maximum(high[1:], close[:-1])
-            low_close_prev = np.minimum(low[1:], close[:-1])
-            tr = high_close_prev - low_close_prev
+        sma_tr = pd.Series(tr).rolling(window=atr_period).mean().values
+        atr[atr_period:] = sma_tr[atr_period-1:]
 
-            # First ATR value
-            first_atr = np.mean(tr[:atr_period])
-            atr[atr_period] = first_atr
+        # Vectorized Modified High array calculation
+        modified_highs = high - multiplier * atr
 
-            # Subsequent ATR values (Wilder's smoothing)
-            for i in range(atr_period + 1, len(close)):
-                tr_idx = i - 1
-                atr[i] = atr[i - 1] + (tr[tr_idx] - tr[tr_idx - atr_period]) / atr_period
+        # Vectorized Highest Modified High using rolling max
+        highest_mod_high = pd.Series(modified_highs).rolling(window=hhv_period, min_periods=1).max().values
 
-        # Initialize result with close prices for first few values
-        for i in range(min(16, len(close))):
-            result[i] = close[i]
+        # Vectorized state update
+        close_prev = np.roll(close, 1)
+        close_prev[0] = np.nan
+        condition = (close > highest_mod_high) & (close > close_prev)
 
-        # Calculate indicator values
-        for i in range(hhv_period, len(close)):
-            # Calculate modified high values
-            modified_highs = []
-            for j in range(hhv_period):
-                if i - j >= 0 and not np.isnan(atr[i - j]):
-                    modified_high = high[i - j] - multiplier * atr[i - j]
-                    modified_highs.append(modified_high)
+        # Vectorize state update
+        # 1. Initialize values to set with NaN
+        values_to_set = np.full_like(close, np.nan)
 
-            if modified_highs:
-                highest_modified_high = np.max(modified_highs)
+        # 2. Set initial values from close
+        values_to_set[:min(16, len(close))] = close[:min(16, len(close))]
 
-                # Update condition
-                if close[i] > highest_modified_high and close[i] > close[i - 1]:
-                    result[i] = highest_modified_high
-                else:
-                    result[i] = result[i - 1]
+        # 3. Where condition is true (starting from hhv_period), set to highest_mod_high
+        valid_idx = np.arange(hhv_period, len(close))
+        cond_valid = condition[valid_idx]
+
+        # We only overwrite with highest_mod_high when condition is true
+        # When condition is false, we want it to be NaN so it can be forward-filled
+        # Note: If it was originally set to close in step 2 (because i < 16) and condition is false,
+        # it should actually be OVERWRITTEN with the forward-filled value!
+        # The original code: else: result[i] = result[i-1]
+        # So for i >= hhv_period, we completely ignore the initial close assignment if condition is false.
+        # This means we must CLEAR the initial assignment for i >= hhv_period before forward-filling.
+
+        values_to_set[hhv_period:] = np.nan
+        values_to_set[valid_idx] = np.where(cond_valid, highest_mod_high[valid_idx], np.nan)
+
+        result = pd.Series(values_to_set).ffill().values
 
         return result
