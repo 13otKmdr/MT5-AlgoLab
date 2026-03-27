@@ -159,6 +159,12 @@ class TestStrategyPerformanceDB(unittest.TestCase):
 
     def test_get_historical_performance_snapshots(self):
         """Test retrieving historical snapshots"""
+        from datetime import datetime, timedelta
+        current_date = datetime.now()
+        date1 = (current_date - timedelta(days=55)).strftime('%Y-%m-%d')
+        date2 = (current_date - timedelta(days=40)).strftime('%Y-%m-%d')
+        date3 = (current_date - timedelta(days=25)).strftime('%Y-%m-%d')
+
         # Insert multiple snapshots with recent dates
         snapshots = [
             {
@@ -166,7 +172,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
                 "strategy_name": "Test Strategy",
                 "symbol": "EURUSD",
                 "timeframe": "H1",
-                "snapshot_date": "2026-01-01",
+                "snapshot_date": date1,
                 "total_trades": 10,
                 "win_rate": 50.0
             },
@@ -175,7 +181,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
                 "strategy_name": "Test Strategy",
                 "symbol": "EURUSD",
                 "timeframe": "H1",
-                "snapshot_date": "2026-01-15",
+                "snapshot_date": date2,
                 "total_trades": 20,
                 "win_rate": 60.0
             },
@@ -184,7 +190,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
                 "strategy_name": "Test Strategy",
                 "symbol": "EURUSD",
                 "timeframe": "H1",
-                "snapshot_date": "2026-02-01",
+                "snapshot_date": date3,
                 "total_trades": 30,
                 "win_rate": 55.0
             }
@@ -202,12 +208,19 @@ class TestStrategyPerformanceDB(unittest.TestCase):
 
         self.assertEqual(len(results), 3)
         # Results should be ordered by date DESC
-        self.assertEqual(results[0]["snapshot_date"], "2026-02-01")
-        self.assertEqual(results[1]["snapshot_date"], "2026-01-15")
-        self.assertEqual(results[2]["snapshot_date"], "2026-01-01")
+        self.assertEqual(results[0]["snapshot_date"], date3)
+        self.assertEqual(results[1]["snapshot_date"], date2)
+        self.assertEqual(results[2]["snapshot_date"], date1)
 
     def test_get_historical_performance_backtests(self):
         """Test retrieving historical backtests"""
+        from datetime import datetime, timedelta
+        current_date = datetime.now()
+
+        # Create dates within the last 60 days
+        date1 = (current_date - timedelta(days=40)).strftime('%Y-%m-%d')
+        date2 = (current_date - timedelta(days=10)).strftime('%Y-%m-%d')
+
         # Insert multiple backtests with recent dates
         backtests = [
             {
@@ -215,7 +228,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
                 "strategy_name": "Backtest Strategy",
                 "symbol": "GBPUSD",
                 "timeframe": "H4",
-                "backtest_date": "2026-01-10",
+                "backtest_date": date1,
                 "backtest_config": {"param": 1},
                 "total_trades": 100,
                 "win_rate": 60.0
@@ -225,7 +238,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
                 "strategy_name": "Backtest Strategy",
                 "symbol": "GBPUSD",
                 "timeframe": "H4",
-                "backtest_date": "2026-02-15",
+                "backtest_date": date2,
                 "backtest_config": {"param": 2},
                 "total_trades": 150,
                 "win_rate": 62.0
@@ -250,13 +263,17 @@ class TestStrategyPerformanceDB(unittest.TestCase):
 
     def test_get_historical_performance_all_strategies(self):
         """Test retrieving historical data for all strategies"""
+        from datetime import datetime, timedelta
+        current_date = datetime.now()
+        test_date = (current_date - timedelta(days=10)).strftime('%Y-%m-%d')
+
         # Insert snapshots for multiple strategies with recent dates
         snapshot1 = {
             "strategy_id": 1,
             "strategy_name": "Strategy 1",
             "symbol": "EURUSD",
             "timeframe": "H1",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": test_date,
             "total_trades": 10,
             "win_rate": 50.0
         }
@@ -266,7 +283,7 @@ class TestStrategyPerformanceDB(unittest.TestCase):
             "strategy_name": "Strategy 2",
             "symbol": "GBPUSD",
             "timeframe": "H4",
-            "snapshot_date": "2026-01-15",
+            "snapshot_date": test_date,
             "total_trades": 20,
             "win_rate": 60.0
         }
