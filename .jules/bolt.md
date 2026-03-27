@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-28 - Optimize ATRKijunSen indicator performance
+**Learning:** When replacing iterative conditional loops with vectorized array masks in financial indicators (e.g. `result[i] = new_val if condition else result[i-1]`), you can easily recreate the behavior using pandas `ffill()`. Set an array of `np.nan`, assign the new values only where the condition is true, and then apply `ffill()`. However, you must carefully initialize the array (e.g. the first N elements) *before* or *separately* from the condition mask to ensure you don't overwrite dynamically updated state with static initialization values.
+**Action:** Always use a temporary boolean array and map logic step by step. Test edge cases where initialization lengths and lookback periods overlap to ensure values are not inadvertently overridden.
