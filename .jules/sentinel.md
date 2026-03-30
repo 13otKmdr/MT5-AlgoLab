@@ -45,3 +45,13 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-30 - Duplicate Security Validator Overriding
+**Vulnerability:** The `BacktestRequest` in `web/api/strategy.py` had two methods named `validate_symbol`. The second definition did not have the `@field_validator` and actually overrode the first one in Pydantic's internal dictionary, breaking the security check to prevent path traversal in the Backtest symbol.
+**Learning:** Python will quietly allow duplicate method names to be defined in a class body, overwriting the earlier definition. This can easily destroy security logic.
+**Prevention:** Use linting to detect duplicate class methods and ensure validation logic is centralized.
+
+## 2026-03-30 - Missing Rate Limiting on Discovery and Backtest Endpoints
+**Vulnerability:** `RateLimitMiddleware` was missing entirely, allowing an attacker to submit an unlimited number of requests to resource-intensive endpoints like `/api/discovery/launch` and `/api/strategy/backtest`, leading to a denial of service (DoS).
+**Learning:** Expensive operations (like backtests and background discovery launches) must be rate-limited per IP to prevent exhaustion of system resources.
+**Prevention:** Implemented an in-memory sliding window rate limiter (`web/middleware/rate_limit.py`) limiting requests to 10 per 60 seconds per IP for sensitive endpoints. Placed it before `CORSMiddleware` so 429 errors get appropriate CORS headers.

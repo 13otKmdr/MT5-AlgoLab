@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from web.middleware.security_headers import SecurityHeadersMiddleware
+from web.middleware.rate_limit import RateLimitMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
@@ -64,6 +65,9 @@ if ALLOWED_ORIGINS_ENV == "*":
     allow_origins = ["*"]
 else:
     allow_origins = [origin.strip() for origin in ALLOWED_ORIGINS_ENV.split(",") if origin.strip()]
+
+# Add rate limiting middleware before CORS so 429 responses get CORS headers
+app.add_middleware(RateLimitMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
