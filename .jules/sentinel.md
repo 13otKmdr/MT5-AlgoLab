@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-31 - Validation Bypass via Duplicate Method Definitions
+**Vulnerability:** The `BacktestRequest` model in `web/api/strategy.py` contained two identical `@field_validator('symbol')` methods named `validate_symbol`. In Python, the later method definition silently overwrites the earlier one. If the earlier definition contained stricter security checks (like regex validation and path traversal prevention) that were missing from the latter, the validation would be silently bypassed.
+**Learning:** Duplicate method definitions can introduce serious security vulnerabilities by silently bypassing input validation or business logic. Pydantic validators are susceptible to this if they share the same method name.
+**Prevention:** Ensure method names are unique within a class or namespace, and use linters (like Flake8) to detect redefined functions.
