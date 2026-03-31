@@ -82,22 +82,32 @@ class ChandelierExit(BaseIndicator):
         direction = np.zeros(n, dtype=np.int8)  # 1 = long, -1 = short
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate exit levels for each bar
-        for i in range(n):
-            # Apply shift
-            idx = i - shift
-            if idx < 0:
-                continue
+        # Vectorized calculation for highest high and lowest low
+        # Original logic slice: `high[i - range_period - shift + 1:i + 1]`
+        # This is equivalent to rolling window of `range_period + shift` ending at `i`.
+        window_size = range_period + shift
+        if window_size > 0:
+            highest_high = pd.Series(high).rolling(window=window_size, min_periods=window_size).max().values
+            lowest_low = pd.Series(low).rolling(window=window_size, min_periods=window_size).min().values
+        else:
+            highest_high = high.copy()
+            lowest_low = low.copy()
 
-            # Calculate long exit (below price)
-            if i >= range_period + shift:
-                highest_high = np.max(high[i - range_period - shift + 1:i + 1])
-                long_exit[i] = highest_high - atr[idx] * atr_multiplier
+        # `atr[i - shift]` corresponds to the ATR value calculated `shift` periods ago.
+        atr_shifted = np.full_like(atr, np.nan)
+        if shift < n:
+            if shift > 0:
+                atr_shifted[shift:] = atr[:-shift]
+            else:
+                atr_shifted = atr.copy()
 
-            # Calculate short exit (above price)
-            if i >= range_period + shift:
-                lowest_low = np.min(low[i - range_period - shift + 1:i + 1])
-                short_exit[i] = lowest_low + atr[idx] * atr_multiplier
+        long_exit = highest_high - atr_shifted * atr_multiplier
+        short_exit = lowest_low + atr_shifted * atr_multiplier
+
+        # Clean up values before start condition
+        if range_period + shift < n:
+            long_exit[:range_period + shift] = np.nan
+            short_exit[:range_period + shift] = np.nan
 
         # Determine direction and final exit values
         # Start from first valid position
