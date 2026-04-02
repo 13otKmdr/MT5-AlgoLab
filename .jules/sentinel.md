@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-04-02 - Missing API-layer Regex Validation for Dynamic SQL Clause Parameter
+**Vulnerability:** Found `order_by` parameters in `/api/results` and `/api/results/top` lacking regex validation in `web/api/results.py`. Even though the database query logic inside `DiscoveryEngine/database/results_db.py` uses a secondary whitelist for `order_by`, not validating input at the edge exposes the API layer to unintended values and potentially complex injection vectors if the secondary whitelist fails.
+**Learning:** Defense-in-depth requires validation at both the API edge (e.g., using Pydantic/FastAPI `Query` regex) and deep within the database interaction logic.
+**Prevention:** Always add a regex pattern to dynamic SQL-related parameters like `order_by` directly at the API route definition, such as `pattern=r'^[A-Za-z0-9_]+$'`.
