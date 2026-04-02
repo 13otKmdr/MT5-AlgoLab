@@ -58,5 +58,13 @@ class TestResultsApiValidation(unittest.TestCase):
         response = self.client.get("/api/results/top?timeframe=INVALID")
         self.assertEqual(response.status_code, 422)
 
+    def test_query_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results?order_by=edge_score; DROP TABLE users")
+        self.assertEqual(response.status_code, 422)
+
+    def test_top_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results/top?order_by=edge_score; DROP TABLE users")
+        self.assertEqual(response.status_code, 422)
+
 if __name__ == "__main__":
     unittest.main()
