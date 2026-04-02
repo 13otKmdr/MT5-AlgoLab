@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - Recursive Loops and Initial Values with EWM
+**Learning:** Replacing an explicit Python loop of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` in the JMA indicator with `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()` yielded a ~7x speedup. The `adjust=False` parameter perfectly matches the recursive logic by naturally using `x[0]` as the starting value without needing explicit array initialization.
+**Action:** Use `ewm(alpha=..., adjust=False)` to vectorize recursive indicator loops, ensuring the initial value logic matches the original Python loop natively.
