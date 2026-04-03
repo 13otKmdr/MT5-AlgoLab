@@ -53,33 +53,35 @@ class EhlersCG(BaseIndicator):
 
         n = len(close)
 
+        # Initialize result array
+        result = np.full_like(close, np.nan, dtype=np.float64)
+
         # Edge case: insufficient data
         if n < length:
-            return np.full_like(close, np.nan, dtype=np.float64)
+            return result
 
         # Calculate median price (High + Low) / 2
         price = (high + low) / 2.0
 
-        # Initialize result array
-        result = np.full_like(close, np.nan, dtype=np.float64)
+        # Vectorized calculation using 1D convolution
+        # For a given i, we want sum_{count=0}^{length-1} (1 + count) * price[i - count]
+        # This is exactly the definition of discrete convolution: (price * weights)[i]
+        # where weights[count] = 1 + count
+        # Note: np.convolve inherently reverses the weights array before sliding
+        weights = np.arange(1.0, length + 1.0, dtype=np.float64)
 
-        # Calculate CG for each bar
-        for i in range(length - 1, n):
-            numerator = 0.0
-            denominator = 0.0
+        # Mode 'valid' returns only where the signals overlap completely,
+        # which corresponds exactly to i from (length - 1) to n.
+        numerator = np.convolve(price, weights, mode='valid')
+        denominator = np.convolve(price, np.ones(length, dtype=np.float64), mode='valid')
 
-            # Sum over the lookback period
-            for count in range(length):
-                idx = i - count  # Go back in time
-                if idx >= 0:
-                    numerator += (1.0 + count) * price[idx]
-                    denominator += price[idx]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            cg = -numerator / denominator + (length + 1.0) / 2.0
 
-            # Calculate CG value
-            if denominator != 0:
-                cg = -numerator / denominator + (length + 1.0) / 2.0
-                result[i] = cg
-            else:
-                result[i] = 0.0
+        # Handle zero denominator
+        cg = np.where(denominator != 0, cg, 0.0)
+
+        # The valid convolution result starts at index length - 1
+        result[length - 1:] = cg
 
         return result
