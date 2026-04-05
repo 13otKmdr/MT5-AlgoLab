@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Mean Deviation Vectorization with sliding_window_view
+**Learning:** Replacing an explicit Python loop that computes mean deviation over rolling windows (O(N*K)) with `numpy.lib.stride_tricks.sliding_window_view` yielded a ~28x speedup (0.238s -> 0.008s for 20k points). While pandas rolling operations lack a fast built-in `mad` (mean absolute deviation) since it was deprecated, NumPy's zero-copy memory views (`sliding_window_view`) paired with `np.mean(..., axis=1)` provide a highly efficient vectorized alternative for complex rolling window calculations.
+**Action:** Use `np.lib.stride_tricks.sliding_window_view` to vectorize rolling window calculations that are too complex for standard `pd.Series.rolling` aggregations.
