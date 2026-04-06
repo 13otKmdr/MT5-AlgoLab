@@ -578,8 +578,13 @@ def test_donchian_channel_within_bounds():
     for i in range(period, len(result)):
         if not np.isnan(result[i]):
             # Result should be between low and high (roughly)
-            assert result[i] >= low[i] - 1.0  # Allow some tolerance
-            assert result[i] <= high[i] + 1.0
+            # The channel uses max high over period and min low over period
+            # So the middle can be outside the *current* bar's low/high, but should be bounded
+            # by the lookback window's low/high.
+            min_low = np.min(low[i - period + 1:i + 1])
+            max_high = np.max(high[i - period + 1:i + 1])
+            assert result[i] >= min_low
+            assert result[i] <= max_high
 
 
 def test_donchian_channel_properties():
