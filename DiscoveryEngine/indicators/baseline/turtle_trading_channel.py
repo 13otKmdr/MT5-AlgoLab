@@ -65,27 +65,28 @@ class TurtleTradingChannel(BaseIndicator):
             result = (nan_array, nan_array, nan_array, nan_array, nan_array)
             return result if calc_bands else result[0]
 
-        # Initialize arrays
-        upper_channel = np.full_like(close, np.nan, dtype=np.float64)
-        lower_channel = np.full_like(close, np.nan, dtype=np.float64)
-        long_stop = np.full_like(close, np.nan, dtype=np.float64)
-        short_stop = np.full_like(close, np.nan, dtype=np.float64)
+        import pandas as pd
+
+        # Initialize tracking arrays
         trend = np.full_like(close, 0, dtype=np.int8)  # 1 = long, -1 = short
         channel_value = np.full_like(close, np.nan, dtype=np.float64)
 
+        # Vectorized rolling channel calculations (O(N*K) -> O(N))
+        upper_channel = pd.Series(high).rolling(window=trade_period, min_periods=1).max().values.copy()
+        lower_channel = pd.Series(low).rolling(window=trade_period, min_periods=1).min().values.copy()
+
+        # Vectorized stop loss channel calculations
+        long_stop = pd.Series(low).rolling(window=stop_period, min_periods=1).min().values.copy()
+        short_stop = pd.Series(high).rolling(window=stop_period, min_periods=1).max().values.copy()
+
+        # Set initial periods for tracking variables to NaN for strict bounds
+        upper_channel[:trade_period] = np.nan
+        lower_channel[:trade_period] = np.nan
+        long_stop[:trade_period] = np.nan
+        short_stop[:trade_period] = np.nan
+
         # Calculate channels for each bar
         for i in range(trade_period, len(close)):
-            # Calculate trading channel (using trade_period)
-            # Look back trade_period bars
-            start_idx = max(0, i - trade_period + 1)
-            upper_channel[i] = np.max(high[start_idx:i + 1])
-            lower_channel[i] = np.min(low[start_idx:i + 1])
-
-            # Calculate stop loss channel (using stop_period)
-            stop_start_idx = max(0, i - stop_period + 1)
-            long_stop[i] = np.min(low[stop_start_idx:i + 1])
-            short_stop[i] = np.max(high[stop_start_idx:i + 1])
-
             # Determine trend direction (0 = neutral initially)
             if i > trade_period:
                 prev_trend = trend[i - 1]
