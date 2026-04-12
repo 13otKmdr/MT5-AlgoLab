@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2024-05-18 - Vectorizing Lookback Sums with `np.convolve`
+**Learning:** For oscillators and indicators calculating backwards-facing weighted sums (e.g., `sum((1 + count) * price[i - count])` over a window), pure python loops are incredibly slow. They can be effectively replaced by `np.convolve(price, weights, mode='valid')`. The `convolve` operation natively reverses the weight array as it slides over the data, which precisely matches the mathematical structure of most look-back weighted summation algorithms.
+**Action:** When optimizing loop-based weighted lookbacks (like Ehlers algorithms or custom MAs), instantly prefer `np.convolve` over creating a custom sliding window view or using pandas rolling loops for pure performance. Also prefer `np.convolve(price, np.ones(length), mode='valid')` over `pd.Series.rolling.sum` if returning directly into NumPy space to avoid the conversion overhead.
