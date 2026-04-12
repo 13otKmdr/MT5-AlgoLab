@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 
 class EhlersCG(BaseIndicator):
@@ -63,23 +64,27 @@ class EhlersCG(BaseIndicator):
         # Initialize result array
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate CG for each bar
-        for i in range(length - 1, n):
-            numerator = 0.0
-            denominator = 0.0
+        # Vectorized implementation for performance (replaces O(N * length) loop)
+        # Weights for the numerator: [length, length-1, ..., 2, 1]
+        # np.convolve with mode='valid' reverses the weights and slides them across the array
+        # effectively doing: sum((1 + count) * price[i - count])
+        weights = np.arange(1, length + 1)
 
-            # Sum over the lookback period
-            for count in range(length):
-                idx = i - count  # Go back in time
-                if idx >= 0:
-                    numerator += (1.0 + count) * price[idx]
-                    denominator += price[idx]
+        # Calculate rolling sum for numerator
+        numerator = np.convolve(price, weights, mode='valid')
 
-            # Calculate CG value
-            if denominator != 0:
-                cg = -numerator / denominator + (length + 1.0) / 2.0
-                result[i] = cg
-            else:
-                result[i] = 0.0
+        # Calculate rolling sum for denominator (using np.convolve for pure numpy speed)
+        denominator = np.convolve(price, np.ones(length), mode='valid')
+
+        # Calculate valid CG values safely
+        cg_valid = np.zeros_like(numerator, dtype=np.float64)
+
+        with np.errstate(divide='ignore', invalid='ignore'):
+            # Calculate CG where denominator != 0
+            valid_mask = denominator != 0
+            cg_valid[valid_mask] = -numerator[valid_mask] / denominator[valid_mask] + (length + 1.0) / 2.0
+
+        # Assign calculated values to the correct positions in the result array
+        result[length - 1:] = cg_valid
 
         return result
