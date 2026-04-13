@@ -90,16 +90,13 @@ class CMO(BaseIndicator):
         s1 = pd.Series(cmo1).rolling(window=period, min_periods=period).mean().values
         s2 = pd.Series(cmo2).rolling(window=period, min_periods=period).mean().values
 
-        # Calculate CMO
+        # Vectorized CMO calculation
+        summ = s1 + s2
         cmo = np.zeros_like(price, dtype=np.float64)
 
-        # Valid values start after period
-        for i in range(period, len(price)):
-            summ = s1[i] + s2[i]
-            if summ != 0:
-                cmo[i] = ((s1[i] - s2[i]) / summ) * 100
-            else:
-                cmo[i] = 0.0
+        # Avoid division by zero
+        mask = summ != 0
+        cmo[mask] = ((s1[mask] - s2[mask]) / summ[mask]) * 100
 
         # First 'period' values are NaN
         cmo[:period] = np.nan
