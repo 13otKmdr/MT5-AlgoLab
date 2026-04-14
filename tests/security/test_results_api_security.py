@@ -58,5 +58,30 @@ class TestResultsApiValidation(unittest.TestCase):
         response = self.client.get("/api/results/top?timeframe=INVALID")
         self.assertEqual(response.status_code, 422)
 
+    def test_invalid_symbol_sql_injection(self):
+        # Symbol should only allow alphanumeric, dot, underscore, hyphen
+        response = self.client.get("/api/results?symbol=EURUSD'; DROP TABLE results;--")
+        self.assertEqual(response.status_code, 422)
+
+    def test_invalid_symbol_path_traversal(self):
+        # Path traversal sequences should be blocked
+        response = self.client.get("/api/results?symbol=../../../etc/passwd")
+        self.assertEqual(response.status_code, 422)
+
+    def test_invalid_order_by_sql_injection(self):
+        # order_by should only allow alphanumeric and underscore
+        response = self.client.get("/api/results?order_by=edge_score DESC; SELECT * FROM users")
+        self.assertEqual(response.status_code, 422)
+
+    def test_valid_symbol(self):
+        self.mock_service.get_strategies.return_value = ([], 0)
+        response = self.client.get("/api/results?symbol=BTCF26.sim-1_A")
+        self.assertEqual(response.status_code, 200)
+
+    def test_valid_order_by(self):
+        self.mock_service.get_strategies.return_value = ([], 0)
+        response = self.client.get("/api/results?order_by=max_drawdown_pct")
+        self.assertEqual(response.status_code, 200)
+
 if __name__ == "__main__":
     unittest.main()
