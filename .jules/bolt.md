@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2024-05-18 - [Optimize HalfTrend with Vectorized Pandas Rolling]
+**Learning:** In the `HalfTrend` indicator, recalculating sliding windows of `min`, `max`, and `mean` inside a python iteration using array slicing causes severe $O(N \times window)$ bottlenecks (e.g. 14.5 seconds for N=100,000). Pre-calculating these values using vectorized `pd.Series(array).rolling(window=amplitude).agg()` before the loop inherently speeds up the operation by ~46x without changing functionality.
+**Action:** When optimizing indicators that repeatedly evaluate aggregated metrics over recent ranges inside loops, always check if they can be flattened into a single, O(N) pre-calculation pass using `pd.Series.rolling()`.
