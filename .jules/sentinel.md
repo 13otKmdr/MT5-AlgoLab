@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-02-28 - Missing regex validation in API layer for Dynamic ORDER BY parameters
+**Vulnerability:** Found `order_by` and `symbol` Query parameters in FastAPI `web/api/results.py` lacked strict regex validation at the API boundary, allowing injection characters like `;` and spaces. While the database layer had an allowlist check for `order_by`, relying solely on the DB layer violates defense-in-depth and exposes internal layers to invalid payloads.
+**Learning:** Defense-in-depth requires validation at every boundary. Dynamic SQL parameters (like `order_by`) must be strictly regex-validated (e.g., `pattern=r'^[A-Za-z0-9_]+$'`) as soon as they enter the API, even if secondary checks exist deeper in the stack.
+**Prevention:** Apply `pattern=r'^[A-Za-z0-9_]+$'` for sorting fields and `pattern=r'^[A-Za-z0-9._-]+$'` for symbols universally in FastAPI Query definitions.
