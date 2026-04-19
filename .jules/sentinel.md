@@ -45,3 +45,13 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-04-19 - Missing Regex Validation on Dynamic API Parameters
+**Vulnerability:** Found lack of API-layer regex validation for the `order_by` and `symbol` query parameters in `web/api/results.py`. This is especially dangerous for parameters like `order_by` which are interpolated directly into raw SQL string queries further down in `DiscoveryEngine/database/results_db.py` without prepared statements.
+**Learning:** Even if the database layer has some level of whitelisting, the API edge should always enforce strict regex validation (like `pattern=r"^[A-Za-z0-9_]+$"` for columns) on all inputs that are meant to be identifiers, as a defense-in-depth measure to prevent SQL injection or path traversal attempts from even entering internal logic.
+**Prevention:** Use FastAPI's `Query(pattern=...)` for any parameter that maps to internal identifiers, database columns, or files. Never rely solely on downstream parsing to catch malicious input formats.
+
+## 2026-04-19 - Duplicate Method Definitions Bypassing Validation Check
+**Vulnerability:** Found that the `validate_symbol` method inside the `BacktestRequest` class in `web/api/strategy.py` was defined multiple times. The Pydantic validator overridden by the duplicate method caused unintended behaviors or loss of functionality depending on what order it was defined, bypassing security controls.
+**Learning:** Duplicate method definitions in Python are not syntax errors; the later defined method overrides the earlier one silently. This can silently break or bypass critical security checks like path traversal prevention.
+**Prevention:** Always use static analysis tools like `flake8` or `pylint` and ensure duplicate methods or validators (like `F811`) are strictly forbidden or caught in CI.
