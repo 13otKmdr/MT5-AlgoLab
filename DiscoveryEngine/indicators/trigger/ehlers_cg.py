@@ -63,23 +63,21 @@ class EhlersCG(BaseIndicator):
         # Initialize result array
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate CG for each bar
-        for i in range(length - 1, n):
-            numerator = 0.0
-            denominator = 0.0
+        # Create weights array for convolution [1.0, 2.0, ..., length]
+        weights = np.arange(1.0, length + 1.0)
 
-            # Sum over the lookback period
-            for count in range(length):
-                idx = i - count  # Go back in time
-                if idx >= 0:
-                    numerator += (1.0 + count) * price[idx]
-                    denominator += price[idx]
+        # Calculate convolutions
+        # np.convolve reverses the weights array, which matches exactly
+        # our need to compute sum((1+count) * price[i-count])
+        numerator = np.convolve(price, weights, mode='valid')
+        denominator = np.convolve(price, np.ones(length), mode='valid')
 
-            # Calculate CG value
-            if denominator != 0:
-                cg = -numerator / denominator + (length + 1.0) / 2.0
-                result[i] = cg
-            else:
-                result[i] = 0.0
+        # Safe division and calculation of valid CG values
+        with np.errstate(divide='ignore', invalid='ignore'):
+            val = (-numerator / denominator) + ((length + 1.0) / 2.0)
+            cg_valid = np.where(denominator != 0, val, 0.0)
+
+        # Assign calculated values to the result array
+        result[length - 1:] = cg_valid
 
         return result
