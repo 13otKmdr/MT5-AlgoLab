@@ -46,16 +46,44 @@ class TestResultsApiValidation(unittest.TestCase):
         response = self.client.get("/api/results?timeframe=H1")
         self.assertEqual(response.status_code, 200)
 
+    def test_query_strategies_invalid_symbol(self):
+        response = self.client.get("/api/results?symbol=INVALID/SYMBOL")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("symbol", response.text)
+        self.assertIn("String should match pattern", response.text)
+
+    def test_query_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results?order_by=INVALID/ORDER")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("order_by", response.text)
+        self.assertIn("String should match pattern", response.text)
+
     def test_export_csv_invalid_timeframe(self):
         response = self.client.get("/api/results/export/csv?timeframe=INVALID")
+        self.assertEqual(response.status_code, 422)
+
+    def test_export_csv_invalid_symbol(self):
+        response = self.client.get("/api/results/export/csv?symbol=INVALID/SYMBOL")
         self.assertEqual(response.status_code, 422)
 
     def test_export_json_invalid_timeframe(self):
         response = self.client.get("/api/results/export/json?timeframe=INVALID")
         self.assertEqual(response.status_code, 422)
 
+    def test_export_json_invalid_symbol(self):
+        response = self.client.get("/api/results/export/json?symbol=INVALID/SYMBOL")
+        self.assertEqual(response.status_code, 422)
+
     def test_top_strategies_invalid_timeframe(self):
         response = self.client.get("/api/results/top?timeframe=INVALID")
+        self.assertEqual(response.status_code, 422)
+
+    def test_top_strategies_invalid_symbol(self):
+        response = self.client.get("/api/results/top?symbol=INVALID/SYMBOL")
+        self.assertEqual(response.status_code, 422)
+
+    def test_top_strategies_invalid_order_by(self):
+        response = self.client.get("/api/results/top?order_by=INVALID/ORDER")
         self.assertEqual(response.status_code, 422)
 
 if __name__ == "__main__":
