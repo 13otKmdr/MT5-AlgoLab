@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Pandas Object Instantiation Overhead
+**Learning:** Explicitly instantiating `pd.Series` objects *inside* tight calculation loops (e.g., `pd.Series(low[...]).mean()`) creates massive computational overhead. In the `HalfTrend` indicator, this resulted in an $O(N \times window)$ time complexity with severe constant factors, taking ~15 seconds to run on 100k data points.
+**Action:** Always pre-calculate rolling statistics using vectorized `pandas.Series.rolling()` *outside* the calculation loop, turning the loop operations into highly efficient $O(1)$ array lookups.
