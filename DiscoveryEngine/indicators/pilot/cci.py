@@ -38,11 +38,36 @@ class CCI(BaseIndicator):
             CCI values
         """
         typical_price = (high + low + close) / 3
+
+        # Calculate SMA using vectorized rolling mean
         sma = pd.Series(typical_price).rolling(window=period).mean().values
 
-        cci = np.zeros(len(close))
-        for i in range(period - 1, len(close)):
-            mean_dev = np.mean(np.abs(typical_price[i - period + 1:i + 1] - sma[i]))
-            if mean_dev != 0:
-                cci[i] = (typical_price[i] - sma[i]) / (0.015 * mean_dev)
+        cci = np.zeros_like(close)
+
+        # Replace O(N*period) explicit Python loop with vectorized sliding_window_view
+        if len(close) >= period:
+            # Create sliding windows of typical_price
+            windows = np.lib.stride_tricks.sliding_window_view(typical_price, window_shape=period)
+
+            # Match the valid SMA values with the sliding windows
+            sma_valid = sma[period - 1:]
+
+            # Calculate mean absolute deviation for each window against its SMA
+            # Broadcasting sma_valid to subtract from each element in the window
+            mean_dev = np.mean(np.abs(windows - sma_valid[:, None]), axis=1)
+
+            # Calculate CCI
+            mask = mean_dev != 0
+
+            # We only assign to the valid part of cci array (from period-1 onwards)
+            cci_valid = np.zeros_like(sma_valid)
+
+            typical_valid = typical_price[period - 1:]
+
+            # Apply the formula where mean_dev != 0 to prevent division by zero
+            cci_valid[mask] = (typical_valid[mask] - sma_valid[mask]) / (0.015 * mean_dev[mask])
+
+            # Assign valid part back to the original cci array
+            cci[period - 1:] = cci_valid
+
         return cci
