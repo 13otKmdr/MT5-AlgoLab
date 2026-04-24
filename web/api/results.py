@@ -130,14 +130,14 @@ class FilterOptionsResponse(BaseModel):
 
 @router.get("", response_model=StrategyListResponse)
 async def query_strategies(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
+    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')", pattern=r'^[A-Za-z0-9._-]+$'),
     timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
     min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Number of results to skip"),
-    order_by: str = Query("edge_score", description="Column to sort by"),
+    order_by: str = Query("edge_score", description="Column to sort by", pattern=r'^[A-Za-z0-9_]+$'),
     order_desc: bool = Query(True, description="Sort descending if True")
 ):
     """
@@ -283,9 +283,9 @@ async def get_filter_options():
 @router.get("/top", response_model=List[StrategyResponse])
 async def get_top_strategies(
     limit: int = Query(10, ge=1, le=100, description="Maximum number of strategies"),
-    order_by: str = Query("edge_score", description="Column to order by"),
+    order_by: str = Query("edge_score", description="Column to order by", pattern=r'^[A-Za-z0-9_]+$'),
     min_trades: int = Query(10, ge=0, description="Minimum number of trades"),
-    symbol: Optional[str] = Query(None, description="Filter by symbol"),
+    symbol: Optional[str] = Query(None, description="Filter by symbol", pattern=r'^[A-Za-z0-9._-]+$'),
     timeframe: Optional[str] = Query(None, description="Filter by timeframe", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$")
 ):
     """
@@ -335,7 +335,7 @@ async def get_top_strategies(
 
 @router.get("/export/json")
 async def export_strategies_json(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
+    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')", pattern=r'^[A-Za-z0-9._-]+$'),
     timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
@@ -419,7 +419,7 @@ async def export_strategies_json(
 
 @router.get("/export/csv")
 async def export_strategies_csv(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
+    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')", pattern=r'^[A-Za-z0-9._-]+$'),
     timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
     min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),

@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-04-24 - Missing Regex Validation on Query Parameters & Pydantic Decorator Shadowing
+**Vulnerability:** Found missing regex validation for `order_by` and `symbol` in `web/api/results.py` and a duplicate `validate_symbol` method in `web/api/strategy.py` that overwrote a previous implementation.
+**Learning:** Pydantic validation decorators don't issue immediate fatal errors for method shadowing, relying on linters to catch F811. Also, relying only on database level checking leaves the application logic open to injection if changes occur.
+**Prevention:** Ensure Query(...) definitions use `pattern=...` to validate strings at the entry point of the API. Run linters to ensure duplicated code blocks like field validators do not cancel each other out.
