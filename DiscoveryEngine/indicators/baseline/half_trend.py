@@ -92,14 +92,23 @@ class HalfTrend(BaseIndicator):
         max_low_price = np.max(low[:amplitude])
         min_high_price = np.min(high[:amplitude])
 
-        for i in range(amplitude, n):
-            # Calculate lowest low and highest high over amplitude period
-            low_price_i = np.min(low[i - amplitude + 1:i + 1])
-            high_price_i = np.max(high[i - amplitude + 1:i + 1])
+        # Pre-calculate rolling min, max, mean using pandas rolling to vectorize O(N*K) slice operations
+        low_series = pd.Series(low)
+        high_series = pd.Series(high)
 
-            # Calculate SMA of high and low
-            low_ma = pd.Series(low[i - amplitude + 1:i + 1]).mean()
-            high_ma = pd.Series(high[i - amplitude + 1:i + 1]).mean()
+        rolling_low_min = low_series.rolling(window=amplitude).min().values
+        rolling_high_max = high_series.rolling(window=amplitude).max().values
+        rolling_low_mean = low_series.rolling(window=amplitude).mean().values
+        rolling_high_mean = high_series.rolling(window=amplitude).mean().values
+
+        for i in range(amplitude, n):
+            # Retrieve pre-calculated lowest low and highest high over amplitude period
+            low_price_i = rolling_low_min[i]
+            high_price_i = rolling_high_max[i]
+
+            # Retrieve pre-calculated SMA of high and low
+            low_ma = rolling_low_mean[i]
+            high_ma = rolling_high_mean[i]
 
             # Previous trend
             if i > 0:
