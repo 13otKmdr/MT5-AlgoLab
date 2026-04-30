@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-04-30 - SQL Injection in Dynamic ORDER BY and API Path Traversal
+**Vulnerability:** Found `order_by` and `symbol` Query parameters in API endpoints (`web/api/results.py`) lacked strict regex pattern validation. `BacktestRequest` in `web/api/strategy.py` had a duplicate `validate_symbol` method that was a `UserWarning` from Pydantic and shadowed the intended validation.
+**Learning:** API boundaries must enforce strict constraints on parameters. Specifically, sorting columns (`order_by`) must be alphanumeric, and symbols must not contain path traversal characters like `..` or `/`. Python duplicate methods will silently shadow each other.
+**Prevention:** Always add `pattern=r'^[A-Za-z0-9_]+$'` for `order_by` and `pattern=r'^[A-Za-z0-9._-]+$'` for symbols in FastAPI endpoints using `Query`. Avoid duplicate method names and use linters to catch them.

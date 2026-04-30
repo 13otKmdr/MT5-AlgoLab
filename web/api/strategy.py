@@ -93,32 +93,6 @@ class BacktestRequest(BaseModel):
         description="Risk management settings"
     )
 
-    @field_validator('symbol')
-    @classmethod
-    def validate_symbol(cls, v: str) -> str:
-        # Check for path traversal attempts
-        if '..' in v or '/' in v or '\\' in v:
-            raise ValueError("Symbol contains invalid characters")
-
-        # Allow alphanumeric, dots, underscores, hyphens
-        # Must start with alphanumeric
-        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
-            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
-        return v
-    
-    class Config:
-        json_schema_extra = {
-            "examples": [{
-                "symbol": "EURUSD",
-                "timeframe": "H1",
-                "bars": 500,
-                "trigger": {"name": "RSI", "params": [14], "signal_type": "cross_zero"},
-                "confirmation": {"name": "CCI", "params": [14], "signal_type": "cross_zero"},
-                "baseline": {"name": "EMA", "params": [200]},
-                "volume": {"name": "VolumeOscillator", "params": [5, 10], "signal_type": "threshold", "threshold": 0},
-                "risk": {"atr_multiplier": 1.5, "max_hold": 50, "initial_balance": 10000, "lot_size": 0.01}
-            }]
-        }
 
 
 class BacktestResponse(BaseModel):
