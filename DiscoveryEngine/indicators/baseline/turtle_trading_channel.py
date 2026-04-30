@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 
 class TurtleTradingChannel(BaseIndicator):
@@ -60,64 +61,60 @@ class TurtleTradingChannel(BaseIndicator):
             return result if calc_bands else result[0]
 
         # Edge case: insufficient data
-        if len(close) < trade_period:
+        if len(close) <= trade_period:
             nan_array = np.full_like(close, np.nan, dtype=np.float64)
             result = (nan_array, nan_array, nan_array, nan_array, nan_array)
             return result if calc_bands else result[0]
 
-        # Initialize arrays
-        upper_channel = np.full_like(close, np.nan, dtype=np.float64)
-        lower_channel = np.full_like(close, np.nan, dtype=np.float64)
-        long_stop = np.full_like(close, np.nan, dtype=np.float64)
-        short_stop = np.full_like(close, np.nan, dtype=np.float64)
-        trend = np.full_like(close, 0, dtype=np.int8)  # 1 = long, -1 = short
-        channel_value = np.full_like(close, np.nan, dtype=np.float64)
+        high_series = pd.Series(high)
+        low_series = pd.Series(low)
 
-        # Calculate channels for each bar
-        for i in range(trade_period, len(close)):
-            # Calculate trading channel (using trade_period)
-            # Look back trade_period bars
-            start_idx = max(0, i - trade_period + 1)
-            upper_channel[i] = np.max(high[start_idx:i + 1])
-            lower_channel[i] = np.min(low[start_idx:i + 1])
+        # Optimize: Vectorized C-backed operations replace O(N*K) slicing
+        upper_channel = high_series.rolling(window=trade_period, min_periods=1).max().values.copy()
+        lower_channel = low_series.rolling(window=trade_period, min_periods=1).min().values.copy()
 
-            # Calculate stop loss channel (using stop_period)
-            stop_start_idx = max(0, i - stop_period + 1)
-            long_stop[i] = np.min(low[stop_start_idx:i + 1])
-            short_stop[i] = np.max(high[stop_start_idx:i + 1])
+        long_stop = low_series.rolling(window=stop_period, min_periods=1).min().values.copy()
+        short_stop = high_series.rolling(window=stop_period, min_periods=1).max().values.copy()
 
-            # Determine trend direction (0 = neutral initially)
-            if i > trade_period:
-                prev_trend = trend[i - 1]
+        trend = np.full_like(close, 0, dtype=np.int8)
 
-                # Check for breakout signals
-                if prev_trend != 1:  # Not already long
-                    # Breakout to long: close > upper_channel or high > upper_channel (if strict)
-                    if (close[i] > upper_channel[i] and i > trade_period) or \
-                       (strict and high[i] > upper_channel[i] and i > trade_period):
-                        trend[i] = 1
+        long_signal = np.zeros_like(close, dtype=bool)
+        short_signal = np.zeros_like(close, dtype=bool)
 
-                if prev_trend != -1:  # Not already short
-                    # Breakout to short: close < lower_channel or low < lower_channel (if strict)
-                    if (close[i] < lower_channel[i] and i > trade_period) or \
-                       (strict and low[i] < lower_channel[i] and i > trade_period):
-                        trend[i] = -1
+        # Determine signals
+        # Breakout to long/short conditionally calculated after trade_period
+        idx = slice(trade_period + 1, len(close))
+        long_signal[idx] = (close[idx] > upper_channel[idx]) | (strict & (high[idx] > upper_channel[idx]))
+        short_signal[idx] = (close[idx] < lower_channel[idx]) | (strict & (low[idx] < lower_channel[idx]))
 
-                # Preserve trend if no breakout
-                if trend[i] == 0 and prev_trend != 0:
-                    trend[i] = prev_trend
+        # State machine processing
+        for i in range(trade_period + 1, len(close)):
+            prev_trend = trend[i - 1]
+            current_trend = prev_trend
 
-            # Set channel value based on trend
-            if trend[i] == 1:
-                channel_value[i] = lower_channel[i]
-            elif trend[i] == -1:
-                channel_value[i] = upper_channel[i]
-            else:
-                # Neutral - use middle
-                channel_value[i] = (upper_channel[i] + lower_channel[i]) / 2
+            if prev_trend != 1 and long_signal[i]:
+                current_trend = 1
+            elif prev_trend != -1 and short_signal[i]:
+                current_trend = -1
 
-        # Fill initial NaN values
-        first_valid = np.argmax(~np.isnan(channel_value))
+            trend[i] = current_trend
+
+        # Set channel value based on trend
+        channel_value = np.where(trend == 1, lower_channel,
+                        np.where(trend == -1, upper_channel,
+                        (upper_channel + lower_channel) / 2.0))
+
+        # Fill initial values to match original implementation
+        upper_channel[:trade_period] = np.nan
+        lower_channel[:trade_period] = np.nan
+        long_stop[:trade_period] = np.nan
+        short_stop[:trade_period] = np.nan
+        channel_value[:trade_period] = np.nan
+
+        first_valid = trade_period
+        if first_valid < len(close):
+            channel_value[trade_period] = (upper_channel[trade_period] + lower_channel[trade_period]) / 2.0
+
         if first_valid > 0:
             channel_value[:first_valid] = close[:first_valid]
             upper_channel[:first_valid] = upper_channel[first_valid]
