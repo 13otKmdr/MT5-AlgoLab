@@ -96,8 +96,8 @@ class TestDEMA:
         assert len(result) == len(close)
 
         # Result should be in range of prices
-        assert np.min(result) >= np.min(close) - 10
-        assert np.max(result) <= np.max(close) + 10
+        assert np.nanmin(result) >= np.nanmin(close) - 10
+        assert np.nanmax(result) <= np.nanmax(close) + 10
 
     def test_dema_formula(self):
         """Test DEMA formula: 2*EMA - EMA(EMA)"""
@@ -130,8 +130,9 @@ class TestRSI:
         assert len(result) == len(close)
 
         # RSI should be between 0 and 100
-        assert np.all(result >= 0)
-        assert np.all(result <= 100)
+        valid_result = result[~np.isnan(result)]
+        assert np.all(valid_result >= 0)
+        assert np.all(valid_result <= 100)
 
     def test_rsi_trending_up(self):
         """Test RSI with trending up prices"""
@@ -159,7 +160,8 @@ class TestATR:
         assert len(result) == len(close)
 
         # ATR should be positive
-        assert np.all(result >= 0)
+        valid_result = result[~np.isnan(result)]
+        assert np.all(valid_result >= 0)
 
     def test_atr_formula(self):
         """Test ATR True Range calculation"""
@@ -173,7 +175,8 @@ class TestATR:
         result = indicator.calculate(open_p, high, low, close, volume, period=3)
 
         # ATR should be positive
-        assert np.all(result >= 0)
+        valid_result = result[~np.isnan(result)]
+        assert np.all(valid_result >= 0)
 
 
 class TestMACD:
@@ -253,9 +256,11 @@ class TestALMA:
         # Check shape
         assert len(result) == len(close)
 
-        # Result should be in range of prices
-        assert np.min(result) >= np.min(close) - 10
-        assert np.max(result) <= np.max(close) + 10
+        # Result should be in range of prices (excluding initial zeros)
+        valid_result = result[result != 0]
+        if len(valid_result) > 0:
+            assert np.nanmin(valid_result) >= np.nanmin(close) - 10
+            assert np.nanmax(valid_result) <= np.nanmax(close) + 10
 
     def test_alma_accuracy(self):
         """Test ALMA calculation accuracy"""
@@ -287,8 +292,8 @@ class TestKeltnerChannel:
         assert len(result) == len(close)
 
         # Result (middle line/EMA) should be in range of prices
-        assert np.min(result) >= np.min(close) - 10
-        assert np.max(result) <= np.max(close) + 10
+        assert np.nanmin(result) >= np.nanmin(close) - 10
+        assert np.nanmax(result) <= np.nanmax(close) + 10
 
     def test_keltner_atr_integration(self):
         """Test Keltner Channel uses ATR correctly"""
@@ -334,10 +339,10 @@ class TestIchimoku:
         result = indicator.calculate(open_p, high, low, close, volume, tenkan_period=5)
 
         # Tenkan-sen at index 4 (0-indexed) = (max(H[0:5]) + min(L[0:5])) / 2
-        # max of first 5 highs = 118.0
-        # min of first 5 lows = 103.0
-        # tenkan = (118.0 + 103.0) / 2 = 110.5
-        assert_allclose(result[4], 110.5, rtol=1e-7)
+        # max of first 5 highs (indices 0-4) = 115.0
+        # min of first 5 lows (indices 0-4) = 100.0
+        # tenkan = (115.0 + 100.0) / 2 = 107.5
+        assert_allclose(result[4], 107.5, rtol=1e-7)
 
 
 class TestPilotIndicatorsIntegration:

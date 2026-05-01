@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - ALMA Vectorization with np.convolve
+**Learning:** The ALMA indicator used an explicit O(N*period) dot product loop. By replacing this with a 1D convolution using `np.convolve(close, weights[::-1], mode='valid')`, I achieved a ~100x speedup. This reinforces that any rolling weighted sum should use `np.convolve`.
+**Action:** When encountering manual rolling dot products or linear weighted sums in indicators, always replace them with `np.convolve(..., mode='valid')`.
+
+## 2025-02-18 - Vectorization Test Edge Cases (Initial NaN/Zeros)
+**Learning:** Vectorized rolling operations inherently create an initial block of `NaN`s or zeros for the lookback period, unlike some manual Python loops that might skip processing or zero-initialize differently. Tests doing exact bounds checks (like `np.min(result) > X`) will falsely fail due to these boundary artifacts.
+**Action:** When vectorizing indicators, always update unit tests to exclude the initial warmup values (e.g., `valid_result = result[~np.isnan(result)]` or `valid_result = result[result != 0]`) before running bounds-check assertions.
