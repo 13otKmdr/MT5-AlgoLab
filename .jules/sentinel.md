@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-02-25 - Missing API Layer Validation for ORDER BY
+**Vulnerability:** Found `order_by` parameter in `web/api/results.py` API endpoints without pattern validation. While the database layer (`DiscoveryEngine/database/results_db.py` and `web/services/results_service.py`) had secondary whitelists, the API edge lacked regex validation. This violates defense-in-depth and could potentially allow malicious payloads if secondary checks were bypassed.
+**Learning:** Always validate input at the API boundary, even if downstream functions have their own checks. This provides multiple layers of security and prevents malicious payloads from progressing through the system.
+**Prevention:** Added `pattern=r"^[a-zA-Z0-9_]+$"` to `Query` parameters for `order_by` in `web/api/results.py`. This ensures only valid column names (alphanumeric and underscores) are accepted by FastAPI.

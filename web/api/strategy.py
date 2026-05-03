@@ -7,10 +7,8 @@ API routes for building and running custom strategy backtests.
 import logging
 import re
 from typing import Optional, List, Dict
-from datetime import datetime
-import re
 
-from fastapi import APIRouter, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
 logger = logging.getLogger("StrategyAPI")
@@ -67,7 +65,7 @@ class BacktestRequest(BaseModel):
         if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
             raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
         return v
-    
+
     trigger: IndicatorConfig = Field(
         default_factory=lambda: IndicatorConfig(name="RSI", params=[14]),
         description="Trigger indicator (C1)"
@@ -93,19 +91,6 @@ class BacktestRequest(BaseModel):
         description="Risk management settings"
     )
 
-    @field_validator('symbol')
-    @classmethod
-    def validate_symbol(cls, v: str) -> str:
-        # Check for path traversal attempts
-        if '..' in v or '/' in v or '\\' in v:
-            raise ValueError("Symbol contains invalid characters")
-
-        # Allow alphanumeric, dots, underscores, hyphens
-        # Must start with alphanumeric
-        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
-            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
-        return v
-    
     class Config:
         json_schema_extra = {
             "examples": [{
@@ -172,15 +157,15 @@ class SymbolsResponse(BaseModel):
 async def get_indicators():
     """
     Get available indicators by category.
-    
+
     Returns all indicators that can be used in strategy building,
     organized by their role (trigger, confirmation, baseline, volume, exit).
     """
     from web.services.strategy_builder import StrategyBuilderService
-    
+
     try:
         indicators = StrategyBuilderService.get_indicators()
-        
+
         return IndicatorsResponse(
             trigger=[IndicatorInfo(**i) for i in indicators.get("trigger", [])],
             confirmation=[IndicatorInfo(**i) for i in indicators.get("confirmation", [])],
@@ -200,15 +185,15 @@ async def get_indicators():
 async def get_symbols():
     """
     Get available symbols for backtesting.
-    
+
     Returns symbols that can be backtested via yfinance data.
     """
     from web.services.strategy_builder import StrategyBuilderService
-    
+
     try:
         symbols = StrategyBuilderService.get_symbols()
         categories = list(set(s["category"] for s in symbols))
-        
+
         return SymbolsResponse(
             symbols=[SymbolInfo(**s) for s in symbols],
             categories=sorted(categories),
@@ -225,22 +210,22 @@ async def get_symbols():
 async def run_backtest(request: BacktestRequest):
     """
     Run a backtest with custom indicator configuration.
-    
+
     This endpoint runs a full NNFX-style backtest with the specified
     indicators and risk parameters.
-    
+
     Note: Intraday timeframes (M1-H4) are limited to 730 days of history
     due to yfinance API limitations.
     """
     from web.services.strategy_builder import StrategyBuilderService
-    
+
     # Validate bars
     if request.bars > 1000:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Maximum bars is 1000"
         )
-    
+
     # Validate timeframe
     valid_timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1"]
     if request.timeframe not in valid_timeframes:
@@ -248,7 +233,7 @@ async def run_backtest(request: BacktestRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid timeframe. Must be one of: {', '.join(valid_timeframes)}"
         )
-    
+
     try:
         # Build config
         config = {
@@ -285,7 +270,7 @@ async def run_backtest(request: BacktestRequest):
                 "risk_pct": request.risk.risk_pct,
             },
         }
-        
+
         # Add exit if provided
         if request.exit:
             config["exit"] = {
@@ -294,13 +279,13 @@ async def run_backtest(request: BacktestRequest):
                 "signal_type": request.exit.signal_type,
                 "threshold": request.exit.threshold,
             }
-        
+
         # Run backtest
         logger.info(f"Running backtest: {request.symbol} {request.timeframe}")
         result = StrategyBuilderService.run_backtest(config)
-        
+
         return BacktestResponse(**result)
-        
+
     except Exception as e:
         logger.error(f"Backtest error: {e}", exc_info=True)
         return BacktestResponse(
