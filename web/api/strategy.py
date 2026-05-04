@@ -8,7 +8,6 @@ import logging
 import re
 from typing import Optional, List, Dict
 from datetime import datetime
-import re
 
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks
 from pydantic import BaseModel, Field, field_validator
@@ -93,19 +92,6 @@ class BacktestRequest(BaseModel):
         description="Risk management settings"
     )
 
-    @field_validator('symbol')
-    @classmethod
-    def validate_symbol(cls, v: str) -> str:
-        # Check for path traversal attempts
-        if '..' in v or '/' in v or '\\' in v:
-            raise ValueError("Symbol contains invalid characters")
-
-        # Allow alphanumeric, dots, underscores, hyphens
-        # Must start with alphanumeric
-        if not re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', v):
-            raise ValueError("Symbol must contain only alphanumeric characters, dots, underscores, or hyphens")
-        return v
-    
     class Config:
         json_schema_extra = {
             "examples": [{
