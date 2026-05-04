@@ -45,3 +45,13 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-01 - SQL Injection in Dynamic ORDER BY (API layer)
+**Vulnerability:** The API endpoint for fetching results (`web/api/results.py`) allowed unsanitized inputs to the `order_by` query parameter. These are passed to `ResultsService` which ultimately uses it in an SQL query context (`ORDER BY {order_by}`).
+**Learning:** Even if the database layer has some protections, validation should happen at the entry point to adhere to Defense in Depth principle. Query parameters that dictate database structures (like ORDER BY) must be strictly validated against a pattern `r"^[a-zA-Z0-9_]+$"` to prevent injection of malicious SQL commands.
+**Prevention:** Added regex pattern validation `pattern=r"^[a-zA-Z0-9_]+$"` directly to the FastAPI `Query` definition.
+
+## 2026-03-01 - Duplicate Method Overriding Security Checks
+**Vulnerability:** The `BacktestRequest` model in `web/api/strategy.py` had duplicate definitions of the `validate_symbol` method. The second definition silently overwrote the first.
+**Learning:** Duplicate definitions in Python classes override previous ones. This is a subtle bug and can lead to security regressions. Using linters like `flake8` is crucial.
+**Prevention:** Removed the duplicate `validate_symbol` definition and ran `flake8` to ensure no other redefinitions occur.
