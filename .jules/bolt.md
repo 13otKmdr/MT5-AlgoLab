@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - ATR Kijun-Sen Vectorization
+**Learning:** Replaced an O(N*K) loop and iterative path dependency in `ATRKijunSen` with a vectorized approach using `pandas.Series.rolling.max()` and `pandas.Series.ffill()`. The result was a ~35x performance boost (3.29s -> 0.088s) for 100k data points while accurately preserving the path dependent hold logic.
+**Action:** Use `np.where(condition, updated_val, np.nan)` combined with `pd.Series(update_vals).ffill()` to vectorize iterative state-machine updates where the previous state is held when a condition fails.
