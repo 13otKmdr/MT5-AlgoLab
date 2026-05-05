@@ -1,5 +1,7 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
+
 
 class ATRKijunSen(BaseIndicator):
     """
@@ -40,7 +42,8 @@ class ATRKijunSen(BaseIndicator):
     def type(self):
         return "volatility"
 
-    def calculate(self, open_p, high, low, close, volume, length=26, atr_period=5, hhv_period=10, multiplier=2.5, **kwargs):
+    def calculate(self, open_p, high, low, close, volume, length=26,
+                  atr_period=5, hhv_period=10, multiplier=2.5, **kwargs):
         """
         Calculate ATR Kijun-Sen indicator.
 
@@ -74,7 +77,7 @@ class ATRKijunSen(BaseIndicator):
 
         if len(close) < hhv_period + atr_period + 1:
             # For insufficient data, use close prices
-            return close
+            return close.copy()
 
         # Calculate ATR
         atr = np.full_like(close, np.nan, dtype=np.float64)
@@ -91,28 +94,35 @@ class ATRKijunSen(BaseIndicator):
             # Subsequent ATR values (Wilder's smoothing)
             for i in range(atr_period + 1, len(close)):
                 tr_idx = i - 1
-                atr[i] = atr[i - 1] + (tr[tr_idx] - tr[tr_idx - atr_period]) / atr_period
+                diff = tr[tr_idx] - tr[tr_idx - atr_period]
+                atr[i] = atr[i - 1] + diff / atr_period
 
         # Initialize result with close prices for first few values
-        for i in range(min(16, len(close))):
-            result[i] = close[i]
+        init_len = min(16, len(close))
+        result[:init_len] = close[:init_len]
 
-        # Calculate indicator values
-        for i in range(hhv_period, len(close)):
-            # Calculate modified high values
-            modified_highs = []
-            for j in range(hhv_period):
-                if i - j >= 0 and not np.isnan(atr[i - j]):
-                    modified_high = high[i - j] - multiplier * atr[i - j]
-                    modified_highs.append(modified_high)
+        # Vectorized calculation for modified highs
+        modified_highs = high - multiplier * atr
 
-            if modified_highs:
-                highest_modified_high = np.max(modified_highs)
+        # Calculate highest modified high over hhv_period
+        hhv = pd.Series(modified_highs).rolling(
+            window=hhv_period, min_periods=1
+        ).max().values
 
-                # Update condition
-                if close[i] > highest_modified_high and close[i] > close[i - 1]:
-                    result[i] = highest_modified_high
-                else:
-                    result[i] = result[i - 1]
+        # Update condition: Close > HHV AND Close > Previous Close
+        close_prev = np.roll(close, 1)
+        close_prev[0] = np.nan
+        condition = (close > hhv) & (close > close_prev)
+
+        # Valid condition for ffill path dependency
+        valid_max = ~np.isnan(hhv)
+        update_vals = np.where(condition & valid_max, hhv, np.nan)
+
+        # Original loop started updating from hhv_period
+        # Seed the first hhv_period values so they ffill properly
+        update_vals[:hhv_period] = result[:hhv_period]
+
+        # Forward fill the results (holds previous value if condition fails)
+        result = pd.Series(update_vals).ffill().values
 
         return result
