@@ -45,3 +45,13 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-03-01 - Missing API Regex Validation for ORDER BY
+**Vulnerability:** Found missing regex validation for the `order_by` query parameter at the API layer in `web/api/results.py`.
+**Learning:** Even though the database service implements a column whitelist, defense-in-depth dictates we should also reject fundamentally invalid input (like special characters used in SQLi) as early as possible (at the FastAPI request validation layer) using Pydantic's pattern matching. Pydantic is an excellent boundary for this validation.
+**Prevention:** Always add a strict alphanumeric+underscore regex (`pattern=r"^[a-zA-Z0-9_]+$"`) to dynamic `order_by` or sorting fields in `Query` parameters.
+
+## 2026-03-01 - Duplicate Pydantic Field Validators
+**Vulnerability:** Found a duplicate definition of `@field_validator('symbol')` in `web/api/strategy.py`. The second definition is loaded last, silently overwriting the first one. If they differ, security constraints (like path traversal prevention) can be accidentally bypassed.
+**Learning:** Python will quietly allow method redeclaration in classes. Pydantic decorators do not prevent this.
+**Prevention:** Use flake8 or pylint, specifically checking for F811 (redefinition) to spot these overrides. Keep validator blocks unified.

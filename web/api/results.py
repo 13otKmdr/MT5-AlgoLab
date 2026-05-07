@@ -137,7 +137,7 @@ async def query_strategies(
     min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Number of results to skip"),
-    order_by: str = Query("edge_score", description="Column to sort by"),
+    order_by: str = Query("edge_score", description="Column to sort by", pattern=r"^[a-zA-Z0-9_]+$"),
     order_desc: bool = Query(True, description="Sort descending if True")
 ):
     """
@@ -283,7 +283,7 @@ async def get_filter_options():
 @router.get("/top", response_model=List[StrategyResponse])
 async def get_top_strategies(
     limit: int = Query(10, ge=1, le=100, description="Maximum number of strategies"),
-    order_by: str = Query("edge_score", description="Column to order by"),
+    order_by: str = Query("edge_score", description="Column to order by", pattern=r"^[a-zA-Z0-9_]+$"),
     min_trades: int = Query(10, ge=0, description="Minimum number of trades"),
     symbol: Optional[str] = Query(None, description="Filter by symbol"),
     timeframe: Optional[str] = Query(None, description="Filter by timeframe", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$")
