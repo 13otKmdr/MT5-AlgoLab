@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class DonchianChannel(BaseIndicator):
     """
@@ -65,15 +66,15 @@ class DonchianChannel(BaseIndicator):
         if len(close) < period:
             return result
 
-        # Calculate upper and lower channels
-        upper = np.full_like(close, np.nan, dtype=np.float64)
-        lower = np.full_like(close, np.nan, dtype=np.float64)
-
-        for i in range(period - 1, len(close)):
-            upper[i] = np.max(high[i - period + 1:i + 1])
-            lower[i] = np.min(low[i - period + 1:i + 1])
+        # Calculate upper and lower channels using vectorized pandas operations
+        # rolling min_periods is set to period to only produce values after the warmup period
+        upper = pd.Series(high).rolling(window=period, min_periods=period).max().values
+        lower = pd.Series(low).rolling(window=period, min_periods=period).min().values
 
         # Middle channel
         result = (upper + lower) / 2.0
 
+        # Explicitly ensure NaN logic matches numpy logic for empty values
+        # By default rolling with min_periods=period will produce NaNs for the first (period-1) elements
+        # However, it will return np.nan as floats. We preserve the original length and return.
         return result
