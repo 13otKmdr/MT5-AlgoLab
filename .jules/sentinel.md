@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-05-08 - SQL Injection in Dynamic ORDER BY (API Edge Layer)
+**Vulnerability:** Found `order_by` parameters in `web/api/results.py` API endpoints accepting arbitrary strings, which were then passed to the database layer. While the database layer had an internal whitelist, relying solely on internal logic violates defense-in-depth principles.
+**Learning:** API boundaries must strictly validate input to conform to expected formats before passing it downstream. Missing edge validation for SQL clauses opens potential injection vectors if the internal layer is modified or bypassed.
+**Prevention:** Added strict regex validation `Query(pattern=r"^[a-zA-Z0-9_]+$")` to all `order_by` endpoint parameters to enforce alphanumeric and underscore-only inputs, preventing injection payloads like `; DROP TABLE` or subqueries from entering the system.
