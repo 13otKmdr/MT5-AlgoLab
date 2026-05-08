@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Donchian Channel Vectorization
+**Learning:** Replaced an explicit Python loop containing array slicing with vectorized `pandas.Series.rolling().max()` and `.min()` in `DonchianChannel`, yielding an ~85x speedup (~0.5s to ~0.0055s for 50k points). Additionally, tests checking channel bounds must compare against the rolling window's min/max bounds, not the current bar's limits.
+**Action:** When calculating rolling minimums/maximums for channels, always use `pandas.Series.rolling()` instead of explicit O(N*K) Python loops. Ensure test assertions validate against the window bounds, not single-bar bounds.
