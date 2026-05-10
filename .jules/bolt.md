@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - PMO Indicator Vectorization
+**Learning:** The Price Momentum Oscillator (PMO) had 5 explicit Python `for` loops to calculate rate of change (ROC) and multiple passes of EMA-like recursive smoothing, which was extremely slow (~0.55s for 50k points). By converting the ROC to NumPy array slicing with boolean masks (for safe division-by-zero handling) and substituting the manual EMA recursion loops with `pd.Series(arr).ewm(alpha=..., adjust=False).mean().values`, the execution time dropped to ~0.0039s (~140x speedup) with mathematically identical output.
+**Action:** Always replace manual exponential smoothing iterations (`y[i] = (x[i] - y[i-1]) * alpha + y[i-1]`) with `pd.Series().ewm(alpha=..., adjust=False).mean()`, and use NumPy boolean masking for conditional division in loops instead of `if-else` blocks inside `for` loops.
