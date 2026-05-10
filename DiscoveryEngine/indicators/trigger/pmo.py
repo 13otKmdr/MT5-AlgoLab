@@ -72,44 +72,37 @@ class PMO(BaseIndicator):
         raw_two = np.zeros(n, dtype=np.float64)
         result = np.full_like(close, np.nan, dtype=np.float64)
 
+        import pandas as pd
+
         # Calculate raw rate of change (ROC)
         # ROC[i] = (Close[i] / Close[i-1] - 1) * 100
         # Note: MQL uses Close[pos] / Close[pos+1], which is the same as Close[i] / Close[i-1] in Python
-        for i in range(1, n):
-            if close[i - 1] != 0:
-                raw_one[i] = ((close[i] / close[i - 1]) * 100.0) - 100.0
-            else:
-                raw_one[i] = 0.0
+        mask = close[:-1] != 0
+        raw_one[1:][mask] = ((close[1:][mask] / close[:-1][mask]) * 100.0) - 100.0
 
         # First smoothing pass
-        for i in range(1, n):
-            smoothed_one[i] = (raw_one[i] - smoothed_one[i - 1]) * smoothing_mult1 + smoothed_one[i - 1]
+        # Vectorized EMA-like recursive smoothing
+        smoothed_one = pd.Series(raw_one).ewm(alpha=smoothing_mult1, adjust=False).mean().values
 
         # Scale and second smoothing pass
-        for i in range(1, n):
-            raw_two[i] = 10.0 * smoothed_one[i]
+        raw_two = 10.0 * smoothed_one
 
         # Second smoothing
-        smoothed_two = np.zeros(n, dtype=np.float64)
-        for i in range(1, n):
-            smoothed_two[i] = (raw_two[i] - smoothed_two[i - 1]) * smoothing_mult2 + smoothed_two[i - 1]
+        smoothed_two = pd.Series(raw_two).ewm(alpha=smoothing_mult2, adjust=False).mean().values
 
         # Signal line (simple moving average)
         # We'll use the smoothed values as the result
         # Valid values start after both smoothing periods
         start_idx = max(ema_short, ema_long) + 1
 
-        for i in range(start_idx, n):
-            result[i] = smoothed_two[i]
+        result[start_idx:] = smoothed_two[start_idx:]
 
         # Calculate signal if we have enough data
-        if signal_period > 0:
-            signal = np.full_like(close, np.nan, dtype=np.float64)
-            for i in range(start_idx + signal_period, n):
-                # Simple moving average for signal
-                signal[i] = np.mean(result[i - signal_period + 1:i + 1])
+        # If needed in the future, signal calculation can be fully vectorized:
+        # if signal_period > 0:
+        #     signal = pd.Series(result).rolling(window=signal_period).mean().values
 
-            # We return the main PMO line (signal can be calculated separately if needed)
-            # For now, just return the PMO values
+        # We return the main PMO line (signal can be calculated separately if needed)
+        # For now, just return the PMO values
 
         return result
