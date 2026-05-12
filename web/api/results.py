@@ -22,10 +22,7 @@ from web.services.results_service import ResultsService
 logger = logging.getLogger("ResultsAPI")
 
 # Create router
-router = APIRouter(
-    prefix="/api/results",
-    tags=["results"]
-)
+router = APIRouter(prefix="/api/results", tags=["results"])
 
 # Global service instance (singleton)
 _service: Optional[ResultsService] = None
@@ -59,15 +56,17 @@ def sanitize_filename(name: str) -> str:
     if not name:
         return ""
     # Replace anything that isn't alphanumeric, dot, hyphen, or underscore
-    return re.sub(r'[^a-zA-Z0-9_\-\.]', '_', name)
+    return re.sub(r"[^a-zA-Z0-9_\-\.]", "_", name)
 
 
 # =============================================================================
 # Request/Response Models
 # =============================================================================
 
+
 class StrategyResponse(BaseModel):
     """Response model for a single strategy."""
+
     id: int
     strategy_name: str
     symbol: str
@@ -99,6 +98,7 @@ class StrategyResponse(BaseModel):
 
 class StrategyListResponse(BaseModel):
     """Response model for strategy list."""
+
     strategies: List[StrategyResponse]
     total_count: int
     limit: int
@@ -107,6 +107,7 @@ class StrategyListResponse(BaseModel):
 
 class SummaryStatsResponse(BaseModel):
     """Response model for summary statistics."""
+
     total_strategies: int
     total_symbols: int
     total_timeframes: int
@@ -120,6 +121,7 @@ class SummaryStatsResponse(BaseModel):
 
 class FilterOptionsResponse(BaseModel):
     """Response model for filter options."""
+
     symbols: List[str]
     timeframes: List[str]
 
@@ -128,17 +130,28 @@ class FilterOptionsResponse(BaseModel):
 # API Endpoints
 # =============================================================================
 
+
 @router.get("", response_model=StrategyListResponse)
 async def query_strategies(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
-    min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
+    symbol: Optional[str] = Query(
+        None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"
+    ),
+    timeframe: Optional[str] = Query(
+        None,
+        description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')",
+        pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$",
+    ),
+    min_win_rate: Optional[float] = Query(
+        None, ge=0, le=100, description="Minimum win rate (0-100)"
+    ),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
-    min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades"),
+    min_trades: Optional[int] = Query(
+        None, ge=0, description="Minimum number of trades"
+    ),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Number of results to skip"),
     order_by: str = Query("edge_score", description="Column to sort by"),
-    order_desc: bool = Query(True, description="Sort descending if True")
+    order_desc: bool = Query(True, description="Sort descending if True"),
 ):
     """
     Query discovery strategies with optional filters.
@@ -178,7 +191,7 @@ async def query_strategies(
                 limit=limit,
                 offset=offset,
                 order_by=order_by,
-                order_desc=order_desc
+                order_desc=order_desc,
             )
 
             logger.info(
@@ -191,14 +204,14 @@ async def query_strategies(
                 strategies=strategies,
                 total_count=total_count,
                 limit=limit,
-                offset=offset
+                offset=offset,
             )
 
     except Exception as e:
         logger.error(f"Failed to query strategies: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to query strategies: {str(e)}"
+            detail="An unexpected error occurred while querying strategies.",
         )
 
 
@@ -225,10 +238,12 @@ async def get_summary_statistics():
             if not stats:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail="No statistics available"
+                    detail="No statistics available",
                 )
 
-            logger.info(f"Retrieved summary statistics: {stats.get('total_strategies', 0)} strategies")
+            logger.info(
+                f"Retrieved summary statistics: {stats.get('total_strategies', 0)} strategies"
+            )
             return SummaryStatsResponse(**stats)
 
     except HTTPException:
@@ -237,7 +252,7 @@ async def get_summary_statistics():
         logger.error(f"Failed to get summary statistics: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get summary statistics: {str(e)}"
+            detail="An unexpected error occurred while retrieving summary statistics.",
         )
 
 
@@ -267,16 +282,13 @@ async def get_filter_options():
                 f"{len(timeframes)} timeframes"
             )
 
-            return FilterOptionsResponse(
-                symbols=symbols,
-                timeframes=timeframes
-            )
+            return FilterOptionsResponse(symbols=symbols, timeframes=timeframes)
 
     except Exception as e:
         logger.error(f"Failed to get filter options: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get filter options: {str(e)}"
+            detail="An unexpected error occurred while retrieving filter options.",
         )
 
 
@@ -286,7 +298,11 @@ async def get_top_strategies(
     order_by: str = Query("edge_score", description="Column to order by"),
     min_trades: int = Query(10, ge=0, description="Minimum number of trades"),
     symbol: Optional[str] = Query(None, description="Filter by symbol"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$")
+    timeframe: Optional[str] = Query(
+        None,
+        description="Filter by timeframe",
+        pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$",
+    ),
 ):
     """
     Get top performing strategies.
@@ -316,7 +332,7 @@ async def get_top_strategies(
                 order_by=order_by,
                 min_trades=min_trades,
                 symbol=symbol,
-                timeframe=timeframe
+                timeframe=timeframe,
             )
 
             logger.info(
@@ -329,17 +345,27 @@ async def get_top_strategies(
         logger.error(f"Failed to get top strategies: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get top strategies: {str(e)}"
+            detail="An unexpected error occurred while retrieving top strategies.",
         )
 
 
 @router.get("/export/json")
 async def export_strategies_json(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
-    min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
+    symbol: Optional[str] = Query(
+        None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"
+    ),
+    timeframe: Optional[str] = Query(
+        None,
+        description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')",
+        pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$",
+    ),
+    min_win_rate: Optional[float] = Query(
+        None, ge=0, le=100, description="Minimum win rate (0-100)"
+    ),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
-    min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
+    min_trades: Optional[int] = Query(
+        None, ge=0, description="Minimum number of trades"
+    ),
 ):
     """
     Export discovery strategies to JSON format.
@@ -376,14 +402,14 @@ async def export_strategies_json(
                 limit=10000,
                 offset=0,
                 order_by="edge_score",
-                order_desc=True
+                order_desc=True,
             )
 
             if not strategies:
                 logger.warning("No strategies found for JSON export")
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail="No strategies found matching the specified filters"
+                    detail="No strategies found matching the specified filters",
                 )
 
             # Structure the JSON response
@@ -395,17 +421,14 @@ async def export_strategies_json(
                     "timeframe": timeframe,
                     "min_win_rate": min_win_rate,
                     "min_edge_score": min_edge_score,
-                    "min_trades": min_trades
+                    "min_trades": min_trades,
                 },
-                "strategies": strategies
+                "strategies": strategies,
             }
 
             logger.info(f"Exported {len(strategies)} strategies to JSON")
 
-            return JSONResponse(
-                content=export_data,
-                media_type="application/json"
-            )
+            return JSONResponse(content=export_data, media_type="application/json")
 
     except HTTPException:
         raise
@@ -413,17 +436,27 @@ async def export_strategies_json(
         logger.error(f"Failed to export JSON: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to export JSON: {str(e)}"
+            detail="An unexpected error occurred while exporting JSON.",
         )
 
 
 @router.get("/export/csv")
 async def export_strategies_csv(
-    symbol: Optional[str] = Query(None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"),
-    timeframe: Optional[str] = Query(None, description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')", pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$"),
-    min_win_rate: Optional[float] = Query(None, ge=0, le=100, description="Minimum win rate (0-100)"),
+    symbol: Optional[str] = Query(
+        None, description="Filter by symbol (e.g., 'BTCF26', 'EURUSD')"
+    ),
+    timeframe: Optional[str] = Query(
+        None,
+        description="Filter by timeframe (e.g., 'H1', 'H4', 'D1')",
+        pattern=r"^(M1|M5|M15|M30|H1|H4|D1|W1|MN1)$",
+    ),
+    min_win_rate: Optional[float] = Query(
+        None, ge=0, le=100, description="Minimum win rate (0-100)"
+    ),
     min_edge_score: Optional[float] = Query(None, description="Minimum edge score"),
-    min_trades: Optional[int] = Query(None, ge=0, description="Minimum number of trades")
+    min_trades: Optional[int] = Query(
+        None, ge=0, description="Minimum number of trades"
+    ),
 ):
     """
     Export discovery strategies to CSV format.
@@ -460,14 +493,14 @@ async def export_strategies_csv(
                 limit=10000,
                 offset=0,
                 order_by="edge_score",
-                order_desc=True
+                order_desc=True,
             )
 
             if not strategies:
                 logger.warning("No strategies found for CSV export")
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail="No strategies found matching the specified filters"
+                    detail="No strategies found matching the specified filters",
                 )
 
             # Create CSV in memory
@@ -475,27 +508,52 @@ async def export_strategies_csv(
 
             # Define CSV fieldnames
             fieldnames = [
-                "id", "strategy_name", "symbol", "timeframe",
-                "total_trades", "winning_trades", "losing_trades", "win_rate",
-                "average_win", "average_loss", "profit_factor", "expectancy",
-                "edge_score", "sharpe_ratio", "max_drawdown", "max_drawdown_pct",
-                "max_consecutive_wins", "max_consecutive_losses", "total_pnl",
-                "trigger_indicator", "confirmation_indicator", "trendline_indicator",
-                "created_at", "updated_at"
+                "id",
+                "strategy_name",
+                "symbol",
+                "timeframe",
+                "total_trades",
+                "winning_trades",
+                "losing_trades",
+                "win_rate",
+                "average_win",
+                "average_loss",
+                "profit_factor",
+                "expectancy",
+                "edge_score",
+                "sharpe_ratio",
+                "max_drawdown",
+                "max_drawdown_pct",
+                "max_consecutive_wins",
+                "max_consecutive_losses",
+                "total_pnl",
+                "trigger_indicator",
+                "confirmation_indicator",
+                "trendline_indicator",
+                "created_at",
+                "updated_at",
             ]
 
-            writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction='ignore')
+            writer = csv.DictWriter(
+                output, fieldnames=fieldnames, extrasaction="ignore"
+            )
             writer.writeheader()
 
             for strategy in strategies:
                 # Convert parameters to string for CSV
                 row = strategy.copy()
                 if row.get("trigger_parameters"):
-                    row["trigger_indicator"] = f'{row["trigger_indicator"]}:{row["trigger_parameters"]}'
+                    row["trigger_indicator"] = (
+                        f'{row["trigger_indicator"]}:{row["trigger_parameters"]}'
+                    )
                 if row.get("confirmation_parameters"):
-                    row["confirmation_indicator"] = f'{row["confirmation_indicator"]}:{row["confirmation_parameters"]}'
+                    row["confirmation_indicator"] = (
+                        f'{row["confirmation_indicator"]}:{row["confirmation_parameters"]}'
+                    )
                 if row.get("trendline_parameters"):
-                    row["trendline_indicator"] = f'{row["trendline_indicator"]}:{row["trendline_parameters"]}'
+                    row["trendline_indicator"] = (
+                        f'{row["trendline_indicator"]}:{row["trendline_parameters"]}'
+                    )
 
                 writer.writerow(row)
 
@@ -518,9 +576,7 @@ async def export_strategies_csv(
             return StreamingResponse(
                 io.StringIO(csv_data),
                 media_type="text/csv",
-                headers={
-                    "Content-Disposition": f'attachment; filename="{filename}"'
-                }
+                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
             )
 
     except HTTPException:
@@ -529,7 +585,7 @@ async def export_strategies_csv(
         logger.error(f"Failed to export CSV: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to export CSV: {str(e)}"
+            detail="An unexpected error occurred while exporting CSV.",
         )
 
 
@@ -558,10 +614,12 @@ async def get_strategy_by_id(strategy_id: int):
                 logger.warning(f"Strategy not found: {strategy_id}")
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Strategy {strategy_id} not found"
+                    detail=f"Strategy {strategy_id} not found",
                 )
 
-            logger.info(f"Retrieved strategy {strategy_id}: {strategy.get('strategy_name')}")
+            logger.info(
+                f"Retrieved strategy {strategy_id}: {strategy.get('strategy_name')}"
+            )
             return StrategyResponse(**strategy)
 
     except HTTPException:
@@ -570,7 +628,7 @@ async def get_strategy_by_id(strategy_id: int):
         logger.error(f"Failed to get strategy by ID: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get strategy: {str(e)}"
+            detail="An unexpected error occurred while retrieving the strategy.",
         )
 
 
@@ -599,7 +657,7 @@ async def get_strategy_trades(strategy_id: int):
                 logger.warning(f"Strategy not found: {strategy_id}")
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Strategy {strategy_id} not found"
+                    detail=f"Strategy {strategy_id} not found",
                 )
 
             # Get trades
@@ -610,7 +668,7 @@ async def get_strategy_trades(strategy_id: int):
                 "strategy_id": strategy_id,
                 "strategy_name": strategy.get("strategy_name"),
                 "total_trades": len(trades),
-                "trades": trades
+                "trades": trades,
             }
 
     except HTTPException:
@@ -619,5 +677,5 @@ async def get_strategy_trades(strategy_id: int):
         logger.error(f"Failed to get strategy trades: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get trades: {str(e)}"
+            detail="An unexpected error occurred while retrieving strategy trades.",
         )
