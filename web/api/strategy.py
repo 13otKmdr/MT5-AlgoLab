@@ -189,10 +189,10 @@ async def get_indicators():
             exit=[IndicatorInfo(**i) for i in indicators.get("exit", [])],
         )
     except Exception as e:
-        logger.error(f"Error getting indicators: {e}")
+        logger.error(f"Error getting indicators: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get indicators: {str(e)}"
+            detail="Failed to get indicators. An internal error occurred."
         )
 
 
@@ -214,10 +214,10 @@ async def get_symbols():
             categories=sorted(categories),
         )
     except Exception as e:
-        logger.error(f"Error getting symbols: {e}")
+        logger.error(f"Error getting symbols: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get symbols: {str(e)}"
+            detail="Failed to get symbols. An internal error occurred."
         )
 
 
@@ -305,5 +305,5 @@ async def run_backtest(request: BacktestRequest):
         logger.error(f"Backtest error: {e}", exc_info=True)
         return BacktestResponse(
             success=False,
-            error=str(e),
+            error="An internal error occurred during backtest.",
         )
