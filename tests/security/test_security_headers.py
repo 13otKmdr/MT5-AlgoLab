@@ -11,6 +11,14 @@ sys.modules['web.services.discovery_runner'] = MagicMock()
 sys.modules['web.services.results_service'] = MagicMock()
 
 # Import app
+from unittest.mock import patch
+
+# Mock TemplateResponse to avoid the Jinja2 issue
+patcher = patch('fastapi.templating.Jinja2Templates.TemplateResponse')
+mock_template = patcher.start()
+from fastapi.responses import HTMLResponse
+mock_template.return_value = HTMLResponse("<html></html>")
+
 from web.main import app
 
 class TestSecurityHeaders(unittest.TestCase):
