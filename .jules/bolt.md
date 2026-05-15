@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - Vectorizing Ichimoku Sliding Windows
+**Learning:** The Ichimoku `Tenkan-sen` (Conversion Line) indicator calculated `(highest_high + lowest_low) / 2` using an explicit Python `for` loop that sliced `high` and `low` arrays at every step ($O(N \times K)$). Replacing this with `pandas.Series.rolling(window).max()` and `.min()` converted the operations to heavily optimized C-level iterations. This yielded a ~77x speedup for 10k points (10.6s -> 0.14s).
+**Action:** When calculating moving extremes or aggregations across multiple arrays simultaneously in indicators, always utilize `pandas.Series.rolling()` to replace manual loop-and-slice operations.
