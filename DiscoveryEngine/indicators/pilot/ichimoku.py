@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class Ichimoku(BaseIndicator):
     @property
@@ -44,11 +45,26 @@ class Ichimoku(BaseIndicator):
         np.ndarray
             Tenkan-sen (Conversion Line) values
         """
-        tenkan = np.zeros_like(close)
+        # Edge cases
+        if len(close) == 0:
+            return np.array([])
 
-        for i in range(tenkan_period - 1, len(close)):
-            high_slice = high[i - tenkan_period + 1:i + 1]
-            low_slice = low[i - tenkan_period + 1:i + 1]
-            tenkan[i] = (np.max(high_slice) + np.min(low_slice)) / 2
+        if len(close) < tenkan_period:
+            return np.zeros_like(close)
+
+        # Vectorized rolling calculation
+        high_series = pd.Series(high)
+        low_series = pd.Series(low)
+
+        # Rolling max and min over the window
+        highest_high = high_series.rolling(window=tenkan_period, min_periods=tenkan_period).max().values
+        lowest_low = low_series.rolling(window=tenkan_period, min_periods=tenkan_period).min().values
+
+        # Calculate Tenkan-sen
+        tenkan = (highest_high + lowest_low) / 2.0
+
+        # Replace NaNs at the beginning with 0 to match original iterative behavior
+        # Original loop left the first `tenkan_period - 1` indices as 0.0
+        tenkan = np.nan_to_num(tenkan, nan=0.0)
 
         return tenkan

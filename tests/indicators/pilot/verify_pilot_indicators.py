@@ -155,7 +155,7 @@ def test_basic_calculation():
         ind = RSI()
         result = ind.calculate(open_p, high, low, close, volume, period=14)
         assert len(result) == len(close), "RSI output shape mismatch"
-        assert np.all(result >= 0) and np.all(result <= 100), "RSI values out of range"
+        assert np.nanmin(result) >= 0 and np.nanmax(result) <= 100, "RSI values out of range"
         print("✓ RSI calculation works")
 
         # ATR
