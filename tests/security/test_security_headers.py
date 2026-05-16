@@ -10,6 +10,18 @@ sys.modules['web.services.progress_monitor'] = MagicMock()
 sys.modules['web.services.discovery_runner'] = MagicMock()
 sys.modules['web.services.results_service'] = MagicMock()
 
+
+import fastapi.templating
+from fastapi.responses import HTMLResponse
+
+class DummyTemplates:
+    def __init__(self, *args, **kwargs):
+        pass
+    def TemplateResponse(self, *args, **kwargs):
+        return HTMLResponse("<html></html>")
+
+fastapi.templating.Jinja2Templates = DummyTemplates
+
 # Import app
 from web.main import app
 
