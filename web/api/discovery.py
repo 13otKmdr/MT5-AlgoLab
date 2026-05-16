@@ -222,7 +222,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Validation error launching discovery: {e}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
+            detail="Invalid request data."
         )
 
     except FileNotFoundError as e:
@@ -238,7 +238,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to launch discovery: {str(e)}"
+            detail="Failed to launch discovery. Please check server logs."
         )
 
 
