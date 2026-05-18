@@ -1,6 +1,7 @@
 from ..base import BaseIndicator
 import numpy as np
 
+
 class BollingerBands(BaseIndicator):
     """
     Bollinger Bands volatility indicator.
@@ -37,7 +38,10 @@ class BollingerBands(BaseIndicator):
     def type(self):
         return "volatility"
 
-    def calculate(self, open_p, high, low, close, volume, period=20, deviation=2.0, **kwargs):
+    def calculate(
+        self, open_p, high, low, close, volume, period=20,
+        deviation=2.0, **kwargs
+    ):
         """
         Calculate Bollinger Bands indicator.
 
@@ -68,8 +72,8 @@ class BollingerBands(BaseIndicator):
         if len(close) < period:
             return result
 
-        # Calculate SMA (middle band)
-        for i in range(period - 1, len(close)):
-            result[i] = np.mean(close[i - period + 1:i + 1])
+        # Calculate SMA (middle band) vectorized using convolution
+        weights = np.ones(period) / period
+        result[period - 1:] = np.convolve(close, weights, mode="valid")
 
         return result
