@@ -17,7 +17,9 @@ class TRIX(BaseIndicator):
         ema3 = pd.Series(ema2).ewm(span=period, adjust=False).mean().values
         
         trix = np.zeros(len(close))
-        for i in range(1, len(ema3)):
-            if ema3[i - 1] != 0:
-                trix[i] = ((ema3[i] - ema3[i - 1]) / ema3[i - 1]) * 10000
+        if len(ema3) > 1:
+            ema3_curr = ema3[1:]
+            ema3_prev = ema3[:-1]
+            mask = ema3_prev != 0
+            trix[1:][mask] = ((ema3_curr[mask] - ema3_prev[mask]) / ema3_prev[mask]) * 10000
         return trix
