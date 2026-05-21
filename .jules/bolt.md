@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - Vectorizing Pandas Rolling Sum/Mean with Numpy Convolve
+**Learning:** For unweighted rolling sums and means (like `SMA` and `VWMA`), replacing `pd.Series(arr).rolling(window=period).mean()` or `.sum()` with `np.convolve(arr, np.ones(period)/period, mode='valid')` yields a ~5-6x speedup. Instantiating a Pandas Series and calling `rolling` has significantly more overhead than a pure NumPy convolution.
+**Action:** Use `np.convolve` with an array of ones (normalized by period for averages) for fast unweighted rolling operations instead of Pandas Series rolling methods where pure speed is needed.

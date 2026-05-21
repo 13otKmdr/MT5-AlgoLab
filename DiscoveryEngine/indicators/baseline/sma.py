@@ -1,6 +1,5 @@
 from ..base import BaseIndicator
 import numpy as np
-import pandas as pd
 
 class SMA(BaseIndicator):
     @property
@@ -12,4 +11,11 @@ class SMA(BaseIndicator):
         return "baseline"
 
     def calculate(self, open_p, high, low, close, volume, period=14, **kwargs):
-        return pd.Series(close).rolling(window=period).mean().values
+        # Edge case: insufficient data
+        if len(close) < period:
+            return np.full_like(close, np.nan, dtype=np.float64)
+
+        # Vectorized calculation using numpy convolve (moving average)
+        res = np.full_like(close, np.nan, dtype=np.float64)
+        res[period-1:] = np.convolve(close, np.ones(period)/period, mode='valid')
+        return res
