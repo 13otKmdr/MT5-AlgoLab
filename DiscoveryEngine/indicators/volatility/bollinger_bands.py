@@ -68,8 +68,8 @@ class BollingerBands(BaseIndicator):
         if len(close) < period:
             return result
 
-        # Calculate SMA (middle band)
-        for i in range(period - 1, len(close)):
-            result[i] = np.mean(close[i - period + 1:i + 1])
+        # Calculate SMA (middle band) using vectorized convolution
+        # np.convolve with np.ones(period)/period computes the SMA much faster than a loop
+        result[period - 1:] = np.convolve(close, np.ones(period) / period, mode='valid')
 
         return result
