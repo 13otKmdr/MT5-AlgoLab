@@ -89,13 +89,13 @@ class BacktestRequest(BaseModel):
         description="Exit indicator (optional, defaults to TRIX)"
     )
     risk: RiskConfig = Field(
-        default_factory=RiskConfig,
+        default_factory=lambda: RiskConfig(),
         description="Risk management settings"
     )
 
     @field_validator('symbol')
     @classmethod
-    def validate_symbol(cls, v: str) -> str:
+    def validate_symbol_characters(cls, v: str) -> str:
         # Check for path traversal attempts
         if '..' in v or '/' in v or '\\' in v:
             raise ValueError("Symbol contains invalid characters")
