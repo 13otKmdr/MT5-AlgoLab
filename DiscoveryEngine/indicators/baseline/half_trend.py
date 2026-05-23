@@ -88,18 +88,23 @@ class HalfTrend(BaseIndicator):
         # MQL: index 0 is newest, Python: index 0 is oldest
         # We need to reverse the logic
 
+        # Pre-calculate rolling statistics outside the loop to avoid pd.Series overhead
+        low_price_arr = pd.Series(low).rolling(window=amplitude).min().values
+        high_price_arr = pd.Series(high).rolling(window=amplitude).max().values
+        low_ma_arr = pd.Series(low).rolling(window=amplitude).mean().values
+        high_ma_arr = pd.Series(high).rolling(window=amplitude).mean().values
+
         # Initialize from the beginning
         max_low_price = np.max(low[:amplitude])
         min_high_price = np.min(high[:amplitude])
 
         for i in range(amplitude, n):
-            # Calculate lowest low and highest high over amplitude period
-            low_price_i = np.min(low[i - amplitude + 1:i + 1])
-            high_price_i = np.max(high[i - amplitude + 1:i + 1])
+            # Access pre-calculated values
+            low_price_i = low_price_arr[i]
+            high_price_i = high_price_arr[i]
 
-            # Calculate SMA of high and low
-            low_ma = pd.Series(low[i - amplitude + 1:i + 1]).mean()
-            high_ma = pd.Series(high[i - amplitude + 1:i + 1]).mean()
+            low_ma = low_ma_arr[i]
+            high_ma = high_ma_arr[i]
 
             # Previous trend
             if i > 0:
