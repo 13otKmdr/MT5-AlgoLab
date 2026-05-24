@@ -45,3 +45,7 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+## 2026-03-01 - Sentinel: [security improvement]
+**Vulnerability:** Information Exposure via Unhandled Exception Strings
+**Learning:** Fast API 500 server errors or generic exceptions mapped to `str(e)` in responses can leak stack traces or internal configuration to the user. Also, duplicate Pydantic field validators can override previous declarations silently, neutralizing the security check they implement.
+**Prevention:** Replace unhandled exception messages with generic safe messages and log exceptions properly with `logger.error(..., exc_info=True)`. Rename duplicated `validate_symbol` variables in Pydantic models to prevent overwrite.
