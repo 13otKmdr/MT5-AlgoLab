@@ -33,15 +33,19 @@ class HalfTrend(BaseIndicator):
         return "baseline"
 
     @staticmethod
-    def _atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 100) -> np.ndarray:
+    def _atr(
+        high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 100
+    ) -> np.ndarray:
         """Calculate Average True Range"""
         tr1 = high - low
         tr2 = np.abs(high - np.roll(close, 1))
         tr3 = np.abs(low - np.roll(close, 1))
         tr = np.maximum(tr1, np.maximum(tr2, tr3))
-        return pd.Series(tr).rolling(window=period, min_periods=1).mean().values
+        return np.asarray(pd.Series(tr).rolling(window=period, min_periods=1).mean().values)
 
-    def calculate(self, open_p, high, low, close, volume, amplitude=2, calc_bands=False, **kwargs):
+    def calculate(
+        self, open_p, high, low, close, volume, amplitude=2, calc_bands=False, **kwargs
+    ):
         """
         Calculate HalfTrend indicator.
 
@@ -60,7 +64,11 @@ class HalfTrend(BaseIndicator):
         """
         # Edge case: empty arrays
         if len(close) == 0:
-            return (np.array([]), np.array([]), np.array([])) if calc_bands else np.array([])
+            return (
+                (np.array([]), np.array([]), np.array([]))
+                if calc_bands
+                else np.array([])
+            )
 
         n = len(close)
 
@@ -92,14 +100,26 @@ class HalfTrend(BaseIndicator):
         max_low_price = np.max(low[:amplitude])
         min_high_price = np.min(high[:amplitude])
 
-        for i in range(amplitude, n):
-            # Calculate lowest low and highest high over amplitude period
-            low_price_i = np.min(low[i - amplitude + 1:i + 1])
-            high_price_i = np.max(high[i - amplitude + 1:i + 1])
+        # Optimization: Pre-calculate rolling statistics outside the loop
+        # to avoid massive pandas.Series instantiation overhead in each iteration.
+        low_series = pd.Series(low)
+        high_series = pd.Series(high)
 
-            # Calculate SMA of high and low
-            low_ma = pd.Series(low[i - amplitude + 1:i + 1]).mean()
-            high_ma = pd.Series(high[i - amplitude + 1:i + 1]).mean()
+        low_price_arr = low_series.rolling(window=amplitude, min_periods=1).min().values
+        high_price_arr = (
+            high_series.rolling(window=amplitude, min_periods=1).max().values
+        )
+        low_ma_arr = low_series.rolling(window=amplitude, min_periods=1).mean().values
+        high_ma_arr = high_series.rolling(window=amplitude, min_periods=1).mean().values
+
+        for i in range(amplitude, n):
+            # Use pre-calculated values (O(1) array lookup instead of O(K) slicing/Series creation)
+            low_price_i = low_price_arr[i]
+            high_price_i = high_price_arr[i]
+
+            # Use pre-calculated SMA
+            low_ma = low_ma_arr[i]
+            high_ma = high_ma_arr[i]
 
             # Previous trend
             if i > 0:
@@ -143,7 +163,9 @@ class HalfTrend(BaseIndicator):
                     down[i] = up[i - 1]
                     down[i - 1] = down[i]
                 else:
-                    down[i] = min(min_high_price, down[i - 1] if i > 0 else high_price_i)
+                    down[i] = min(
+                        min_high_price, down[i - 1] if i > 0 else high_price_i
+                    )
 
                 upper_band[i] = down[i] + atr[i]
                 lower_band[i] = down[i]
