@@ -1,6 +1,7 @@
 from ..base import BaseIndicator
 import numpy as np
 
+
 class KeltnerChannel(BaseIndicator):
     """
     Keltner Channel volatility indicator.
@@ -39,7 +40,18 @@ class KeltnerChannel(BaseIndicator):
     def type(self):
         return "volatility"
 
-    def calculate(self, open_p, high, low, close, volume, ema_period=20, atr_period=10, multiplier=2.0, **kwargs):
+    def calculate(
+        self,
+        open_p,
+        high,
+        low,
+        close,
+        volume,
+        ema_period=20,
+        atr_period=10,
+        multiplier=2.0,
+        **kwargs
+    ):
         """
         Calculate Keltner Channel indicator.
 
@@ -72,13 +84,24 @@ class KeltnerChannel(BaseIndicator):
         if len(close) < ema_period + 1:
             return result
 
-        # Calculate EMA using exponential smoothing
+        # Calculate EMA using exponential smoothing via vectorized pandas ewm
+        import pandas as pd
+
         alpha = 2.0 / (ema_period + 1)
-        ema = np.full_like(close, np.nan, dtype=np.float64)
-        ema[ema_period - 1] = np.mean(close[:ema_period])
 
-        for i in range(ema_period, len(close)):
-            ema[i] = alpha * close[i] + (1 - alpha) * ema[i - 1]
+        # We need the first valid value to be the SMA
+        sma = np.mean(close[:ema_period])
 
-        result = ema
+        # Create a padded series for calculation
+        close_padded = np.pad(close, (1, 0), constant_values=np.nan)
+        close_padded[ema_period] = sma
+
+        # Calculate EMA
+        ema = (
+            pd.Series(close_padded[ema_period:])
+            .ewm(alpha=alpha, adjust=False)
+            .mean()
+            .values
+        )
+        result[ema_period - 1:] = ema
         return result

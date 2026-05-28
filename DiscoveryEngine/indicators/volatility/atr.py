@@ -1,6 +1,7 @@
 from ..base import BaseIndicator
 import numpy as np
 
+
 class ATR(BaseIndicator):
     """
     Average True Range (ATR) volatility indicator.

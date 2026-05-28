@@ -574,12 +574,15 @@ def test_donchian_channel_within_bounds():
     indicator = DonchianChannel()
     result = indicator.calculate(open_p, high, low, prices, volume, period=period)
 
-    # For valid indices, check that result is between low and high (with tolerance)
+    # For valid indices, check that result is bounded by rolling min and max
+    import pandas as pd
+    upper = pd.Series(high).rolling(window=period).max().values
+    lower = pd.Series(low).rolling(window=period).min().values
+
     for i in range(period, len(result)):
         if not np.isnan(result[i]):
-            # Result should be between low and high (roughly)
-            assert result[i] >= low[i] - 1.0  # Allow some tolerance
-            assert result[i] <= high[i] + 1.0
+            assert result[i] >= lower[i]
+            assert result[i] <= upper[i]
 
 
 def test_donchian_channel_properties():
