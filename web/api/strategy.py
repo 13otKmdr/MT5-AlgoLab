@@ -192,7 +192,7 @@ async def get_indicators():
         logger.error(f"Error getting indicators: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get indicators: {str(e)}"
+            detail="An internal server error occurred"
         )
 
 
@@ -217,7 +217,7 @@ async def get_symbols():
         logger.error(f"Error getting symbols: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get symbols: {str(e)}"
+            detail="An internal server error occurred"
         )
 
 
