@@ -315,7 +315,7 @@ class DiscoveryRunner:
             # Handle errors
             run.status = RunStatus.FAILED
             run.end_time = datetime.utcnow()
-            run.error_message = str(e)
+            run.error_message = "An internal error occurred during execution."
             self.progress_monitor.complete_run(run_id, success=False)
             logger.error(f"Discovery run {run_id} failed with exception: {e}", exc_info=True)
 
