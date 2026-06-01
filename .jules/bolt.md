@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2024-06-01 - Vectorizing sliding windows using np.convolve
+**Learning:** For indicators requiring linearly weighted moving averages or sliding sum computations over a lookback period (like `EhlersCG`), using Python nested loops scales at $O(N \times K)$ and is very slow. `np.convolve(..., mode='valid')` performs these operations automatically in C. However, it implicitly reverses the secondary sequence. For a weighted sum where the current price has weight 1 and older prices have increasingly higher weights (2, 3, etc.), simply passing `np.arange(1, length + 1)` works correctly without manual reversal, as the convolution flips it to match the time series structure properly.
+**Action:** Always prefer `np.convolve` for simple sliding weighted sums, but double check weight alignments due to the inherent flip.
+
+## 2024-06-01 - Vectorizing ROC via array slicing
+**Learning:** Basic rate-of-change or price subtraction momentum indicators implemented with explicit `for` loops can be drastically sped up using basic NumPy array slicing (e.g. `prev = close[:-period]` and `curr = close[period:]`).
+**Action:** Replace explicit $O(N)$ Python loops that map single values across arrays with array slicing and boolean masks.
