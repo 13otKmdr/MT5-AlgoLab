@@ -20,7 +20,25 @@ from DiscoveryEngine.indicators.baseline.ssl_channel import SSLChannel
 
 def test_cmo_mapped_indicator():
     """Test CMO (Chande Momentum Oscillator) - mapped from confirmation to trigger."""
-    close = np.array([10.0, 11.0, 12.0, 11.0, 13.0, 14.0, 13.0, 15.0, 16.0, 15.0, 17.0, 18.0, 17.0, 19.0, 20.0])
+    close = np.array(
+        [
+            10.0,
+            11.0,
+            12.0,
+            11.0,
+            13.0,
+            14.0,
+            13.0,
+            15.0,
+            16.0,
+            15.0,
+            17.0,
+            18.0,
+            17.0,
+            19.0,
+            20.0,
+        ]
+    )
     open_p = close.copy()
     high = close + 0.5
     low = close - 0.5
@@ -80,14 +98,16 @@ def test_laguerre_mapped_indicator():
 
 def test_pmo_mapped_indicator():
     """Test PMO (Price Momentum Oscillator) - mapped from confirmation to trigger."""
-    close = np.linspace(100, 120, 50)
+    close = np.linspace(100, 120, 70)
     open_p = close.copy()
     high = close + 0.5
     low = close - 0.5
     volume = np.ones(len(close)) * 100
 
     indicator = PMO()
-    result = indicator.calculate(open_p, high, low, close, volume, ema_short=35, ema_long=20, signal_period=10)
+    result = indicator.calculate(
+        open_p, high, low, close, volume, ema_short=35, ema_long=20, signal_period=10
+    )
 
     # Check shape
     assert len(result) == len(close)
@@ -137,7 +157,16 @@ def test_chandelier_exit_mapped_indicator():
     volume = np.ones(len(close)) * 100
 
     indicator = ChandelierExit()
-    result = indicator.calculate(open_p, high, low, close, volume, range_period=7, atr_period=9, atr_multiplier=2.5)
+    result = indicator.calculate(
+        open_p,
+        high,
+        low,
+        close,
+        volume,
+        range_period=7,
+        atr_period=9,
+        atr_multiplier=2.5,
+    )
 
     # Check shape
     assert len(result) == len(close)
@@ -212,7 +241,9 @@ def test_cmo_edge_cases():
 
     # Insufficient data
     short_close = np.array([10.0, 11.0, 12.0])
-    result = indicator.calculate(short_close, short_close, short_close, short_close, np.ones(3))
+    result = indicator.calculate(
+        short_close, short_close, short_close, short_close, np.ones(3)
+    )
     # Should return array with NaN for insufficient data
     assert len(result) == 3
 
@@ -249,7 +280,12 @@ def test_half_trend_edge_cases():
     # Insufficient data
     short_close = np.linspace(100, 102, 3)
     result = indicator.calculate(
-        short_close, short_close + 1, short_close - 1, short_close, np.ones(3), amplitude=5
+        short_close,
+        short_close + 1,
+        short_close - 1,
+        short_close,
+        np.ones(3),
+        amplitude=5,
     )
     # Should return array with NaN for insufficient data
     assert len(result) == 3
@@ -286,7 +322,9 @@ def test_laguerre_edge_cases():
 
     # Insufficient data
     short_close = np.array([10.0, 11.0, 12.0])
-    result = indicator.calculate(short_close, short_close, short_close, short_close, np.ones(3))
+    result = indicator.calculate(
+        short_close, short_close, short_close, short_close, np.ones(3)
+    )
     # Should return array with NaN for insufficient data
     assert len(result) == 3
 
@@ -322,6 +360,8 @@ def test_ehlers_cg_edge_cases():
 
     # Insufficient data
     short_close = np.array([10.0, 11.0, 12.0])
-    result = indicator.calculate(short_close, short_close, short_close, short_close, np.ones(3))
+    result = indicator.calculate(
+        short_close, short_close, short_close, short_close, np.ones(3)
+    )
     # Should return array with NaN for insufficient data
     assert len(result) == 3
