@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-06-02 - Information Exposure in Error Responses
+**Vulnerability:** Several FastAPI route handlers and a WebSocket endpoint were returning `str(e)` inside generic `except Exception as e:` blocks, sending it back to the client as an HTTP 500 error detail or a generic WebSocket error message.
+**Learning:** Any generic unhandled exception can potentially leak sensitive internal state such as file paths, database query syntax, internal IP addresses, configuration secrets, or third-party API keys if an underlying library includes them in the exception string.
+**Prevention:** For generic server errors (HTTP 500 / WebSocket internal errors), always log the raw exception securely using `logger.error(..., exc_info=True)` but return a generic, static message to the client (e.g., "An internal server error occurred."). Only exceptions raised from explicit input validation errors (like a custom `ValueError` causing a 400 Bad Request) should safely return `str(e)`.
