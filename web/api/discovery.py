@@ -238,7 +238,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to launch discovery: {str(e)}"
+            detail="Failed to launch discovery: An internal server error occurred."
         )
 
 
