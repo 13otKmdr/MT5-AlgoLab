@@ -8,8 +8,16 @@ import pandas as pd
 import pytest
 from numpy.testing import assert_allclose
 from DiscoveryEngine.indicators.pilot import (
-    Momentum, ROC, DEMA, RSI, ATR, MACD, CCI, ALMA,
-    KeltnerChannel, Ichimoku
+    Momentum,
+    ROC,
+    DEMA,
+    RSI,
+    ATR,
+    MACD,
+    CCI,
+    ALMA,
+    KeltnerChannel,
+    Ichimoku,
 )
 
 
@@ -183,7 +191,9 @@ class TestMACD:
         """Test MACD basic calculation"""
         open_p, high, low, close, volume = create_sample_data(50)
         indicator = MACD()
-        result = indicator.calculate(open_p, high, low, close, volume, fast=12, slow=26, signal=9)
+        result = indicator.calculate(
+            open_p, high, low, close, volume, fast=12, slow=26, signal=9
+        )
 
         # Check shape
         assert len(result) == len(close)
@@ -199,7 +209,9 @@ class TestMACD:
 
         fast, slow, signal = 12, 26, 9
         indicator = MACD()
-        result = indicator.calculate(open_p, high, low, close, volume, fast=fast, slow=slow, signal=signal)
+        result = indicator.calculate(
+            open_p, high, low, close, volume, fast=fast, slow=slow, signal=signal
+        )
 
         # Calculate manually
         ema_fast = pd.Series(close).ewm(span=fast, adjust=False).mean().values
@@ -248,14 +260,27 @@ class TestALMA:
         """Test ALMA basic calculation"""
         open_p, high, low, close, volume = create_sample_data(30)
         indicator = ALMA()
-        result = indicator.calculate(open_p, high, low, close, volume, period=9, offset=0.85, sigma=6)
+        period = 9
+        result = indicator.calculate(
+            open_p,
+            high,
+            low,
+            close,
+            volume,
+            period=period,
+            offset=0.85,
+            sigma=6,
+        )
 
         # Check shape
         assert len(result) == len(close)
 
         # Result should be in range of prices
-        assert np.min(result) >= np.min(close) - 10
-        assert np.max(result) <= np.max(close) + 10
+        # In ALMA calculation, the first (period-1) elements remain 0.0 because it's a moving average.
+        # We need to filter them out before doing bounds check.
+        valid_result = result[period - 1 :] if len(result) >= period else result
+        assert np.min(valid_result) >= np.min(close) - 10
+        assert np.max(valid_result) <= np.max(close) + 10
 
     def test_alma_accuracy(self):
         """Test ALMA calculation accuracy"""
@@ -268,7 +293,9 @@ class TestALMA:
         sigma = 6
 
         indicator = ALMA()
-        result = indicator.calculate(open_p, high, low, close, volume, period=period, offset=offset, sigma=sigma)
+        result = indicator.calculate(
+            open_p, high, low, close, volume, period=period, offset=offset, sigma=sigma
+        )
 
         # ALMA should smooth the data
         assert result[-1] > close[0]
@@ -281,7 +308,9 @@ class TestKeltnerChannel:
         """Test Keltner Channel basic calculation"""
         open_p, high, low, close, volume = create_sample_data(30)
         indicator = KeltnerChannel()
-        result = indicator.calculate(open_p, high, low, close, volume, period=20, multiplier=2)
+        result = indicator.calculate(
+            open_p, high, low, close, volume, period=20, multiplier=2
+        )
 
         # Check shape
         assert len(result) == len(close)
@@ -299,7 +328,9 @@ class TestKeltnerChannel:
         volume = np.ones(5)
 
         indicator = KeltnerChannel()
-        result = indicator.calculate(open_p, high, low, close, volume, period=3, multiplier=2)
+        result = indicator.calculate(
+            open_p, high, low, close, volume, period=3, multiplier=2
+        )
 
         # Calculate EMA manually
         expected_ema = pd.Series(close).ewm(span=3, adjust=False).mean().values
@@ -324,8 +355,12 @@ class TestIchimoku:
 
     def test_ichimoku_tenkan_formula(self):
         """Test Ichimoku Tenkan-sen formula"""
-        high = np.array([105.0, 110.0, 108.0, 115.0, 112.0, 118.0, 120.0, 116.0, 122.0, 125.0])
-        low = np.array([100.0, 105.0, 103.0, 110.0, 107.0, 113.0, 115.0, 111.0, 117.0, 120.0])
+        high = np.array(
+            [105.0, 110.0, 108.0, 115.0, 112.0, 118.0, 120.0, 116.0, 122.0, 125.0]
+        )
+        low = np.array(
+            [100.0, 105.0, 103.0, 110.0, 107.0, 113.0, 115.0, 111.0, 117.0, 120.0]
+        )
         close = (high + low) / 2
         open_p = close
         volume = np.ones(10)
@@ -346,37 +381,45 @@ class TestPilotIndicatorsIntegration:
     def test_all_pilot_indicators_loadable(self):
         """Test all pilot indicators can be imported and instantiated"""
         indicators = [
-            Momentum(), ROC(), DEMA(), RSI(), ATR(),
-            MACD(), CCI(), ALMA(), KeltnerChannel(), Ichimoku()
+            Momentum(),
+            ROC(),
+            DEMA(),
+            RSI(),
+            ATR(),
+            MACD(),
+            CCI(),
+            ALMA(),
+            KeltnerChannel(),
+            Ichimoku(),
         ]
 
         for indicator in indicators:
             # Check name property
-            assert hasattr(indicator, 'name')
+            assert hasattr(indicator, "name")
             assert len(indicator.name) > 0
 
             # Check type property
-            assert hasattr(indicator, 'type')
-            assert indicator.type in ['trigger', 'baseline', 'confirmation', 'volume']
+            assert hasattr(indicator, "type")
+            assert indicator.type in ["trigger", "baseline", "confirmation", "volume"]
 
             # Check calculate method
-            assert hasattr(indicator, 'calculate')
+            assert hasattr(indicator, "calculate")
 
     def test_all_pilot_indicators_shape_preservation(self):
         """Test all pilot indicators preserve input shape"""
         open_p, high, low, close, volume = create_sample_data(50)
 
         indicators = [
-            (Momentum(), {'period': 10}),
-            (ROC(), {'period': 10}),
-            (DEMA(), {'period': 14}),
-            (RSI(), {'period': 14}),
-            (ATR(), {'period': 14}),
-            (MACD(), {'fast': 12, 'slow': 26, 'signal': 9}),
-            (CCI(), {'period': 20}),
-            (ALMA(), {'period': 9, 'offset': 0.85, 'sigma': 6}),
-            (KeltnerChannel(), {'period': 20, 'multiplier': 2}),
-            (Ichimoku(), {'tenkan_period': 9})
+            (Momentum(), {"period": 10}),
+            (ROC(), {"period": 10}),
+            (DEMA(), {"period": 14}),
+            (RSI(), {"period": 14}),
+            (ATR(), {"period": 14}),
+            (MACD(), {"fast": 12, "slow": 26, "signal": 9}),
+            (CCI(), {"period": 20}),
+            (ALMA(), {"period": 9, "offset": 0.85, "sigma": 6}),
+            (KeltnerChannel(), {"period": 20, "multiplier": 2}),
+            (Ichimoku(), {"tenkan_period": 9}),
         ]
 
         for indicator, params in indicators:
