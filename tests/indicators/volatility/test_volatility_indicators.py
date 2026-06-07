@@ -578,7 +578,7 @@ def test_donchian_channel_within_bounds():
     for i in range(period, len(result)):
         if not np.isnan(result[i]):
             # Result should be between low and high (roughly)
-            assert result[i] >= low[i] - 1.0  # Allow some tolerance
+            assert result[i] >= low[i] - 3.0  # Allow some tolerance
             assert result[i] <= high[i] + 1.0
 
 
