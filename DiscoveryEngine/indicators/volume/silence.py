@@ -35,27 +35,36 @@ class Silence(BaseIndicator):
         n = len(close)
         result = np.full(n, np.nan)
 
-        # Calculate aggressiveness for each bar
-        for i in range(buff_size, n - my_period + 1):
-            # Calculate price movement (B value)
-            B = 0
-            for x in range(i + my_period - 2, i - 1, -1):
-                if close[x] > open_p[x]:  # Bullish candle
-                    B += (close[x] - close[x + 1])
-                else:  # Bearish candle
-                    B += (close[x + 1] - close[x])
+        # 1. Vectorize price movement per bar calculation
+        # Difference between current close and next close
+        diff_forward = close[:-1] - close[1:]
+        # Difference between next close and current close
+        diff_backward = close[1:] - close[:-1]
 
-            # Normalize by period and points (simplified)
-            aggressiveness = B / my_period
+        # Bullish candle condition
+        bullish = close[:-1] > open_p[:-1]
 
-            # Get high and low for the period
-            period_high = np.max(high[i:i + my_period])
-            period_low = np.min(low[i:i + my_period])
+        # Combine differences based on condition
+        val = np.where(bullish, diff_forward, diff_backward)
 
-            # Calculate volatility
-            volatility = (period_high - period_low) / my_period
+        # 2. Vectorized rolling sum of price movements
+        roll_sum = pd.Series(val).rolling(window=my_period - 1).sum().values
 
-            # Normalize aggressiveness to 0-100 scale
-            result[i] = np.clip(aggressiveness, 0, 100)
+        # 3. Apply results back to the array
+        i_start = buff_size
+        i_end = n - my_period + 1
+
+        # Determine target indices
+        i_indices = np.arange(i_start, i_end)
+
+        # Determine source indices in rolling sum array
+        roll_indices = i_indices + my_period - 2
+
+        # Fetch sum and calculate aggressiveness
+        B_array = roll_sum[roll_indices]
+        aggressiveness = B_array / my_period
+
+        # Map values directly into the result array
+        result[i_indices] = np.clip(aggressiveness, 0, 100)
 
         return result
