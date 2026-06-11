@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2024-05-18 - Ehlers Center of Gravity Optimization
+**Learning:** Nested loops calculating rolling weighted sums `sum((1 + count) * price[i - count])` over an `O(N * length)` complexity can be directly replaced with a 1D convolution `np.convolve(price, weights, mode='valid')` where the weight array is constructed via `np.arange(1, length + 1)`. This results in extreme constant-factor speedups (e.g. ~100x+) since it offloads sliding window multiplications to C arrays.
+**Action:** Always map mathematically equivalent windowed summing/multiplication operations inside `for` loops to `np.convolve(..., mode='valid')` with explicit numpy float weight arrays.
