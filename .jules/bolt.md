@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-23 - KAMA Indicator `np.roll` Wrap Bug and Optimization
+**Learning:** `np.roll(close, period)` was used to find the difference between the current price and the price `period` ago. However, `np.roll` wraps the array, meaning the first `period` elements are incorrectly compared to the last `period` elements of the series, creating a logical bug and poor performance. Additionally, division by `np.nan` resulting from `pd.Series.rolling.sum()` propagates `np.nan` indefinitely in the KAMA recursive equation.
+**Action:** Replace `np.roll` with O(1) array slicing `change[period:] = np.abs(close[period:] - close[:-period])` which fixes the mathematical wrapping bug and optimizes performance. Explicitly use `~np.isnan(volatility)` in the division mask.
