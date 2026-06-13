@@ -198,7 +198,7 @@ async def query_strategies(
         logger.error(f"Failed to query strategies: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to query strategies: {str(e)}"
+            detail="Failed to query strategies due to an internal server error."
         )
 
 
@@ -237,7 +237,7 @@ async def get_summary_statistics():
         logger.error(f"Failed to get summary statistics: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get summary statistics: {str(e)}"
+            detail="Failed to get summary statistics due to an internal server error."
         )
 
 
@@ -276,7 +276,7 @@ async def get_filter_options():
         logger.error(f"Failed to get filter options: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get filter options: {str(e)}"
+            detail="Failed to get filter options due to an internal server error."
         )
 
 
@@ -329,7 +329,7 @@ async def get_top_strategies(
         logger.error(f"Failed to get top strategies: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get top strategies: {str(e)}"
+            detail="Failed to get top strategies due to an internal server error."
         )
 
 
@@ -413,7 +413,7 @@ async def export_strategies_json(
         logger.error(f"Failed to export JSON: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to export JSON: {str(e)}"
+            detail="Failed to export JSON due to an internal server error."
         )
 
 
@@ -529,7 +529,7 @@ async def export_strategies_csv(
         logger.error(f"Failed to export CSV: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to export CSV: {str(e)}"
+            detail="Failed to export CSV due to an internal server error."
         )
 
 
@@ -570,7 +570,7 @@ async def get_strategy_by_id(strategy_id: int):
         logger.error(f"Failed to get strategy by ID: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get strategy: {str(e)}"
+            detail="Failed to get strategy due to an internal server error."
         )
 
 
@@ -619,5 +619,5 @@ async def get_strategy_trades(strategy_id: int):
         logger.error(f"Failed to get strategy trades: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get trades: {str(e)}"
+            detail="Failed to get trades due to an internal server error."
         )

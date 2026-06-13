@@ -227,7 +227,7 @@ def register_routes(app):
             return jsonify({
                 'status': 'error',
                 'error': 'Failed to perform health check',
-                'message': str(e)
+                'message': 'An internal error occurred'
             }), 500
 
     @app.route('/api/account', methods=['GET'])
@@ -251,7 +251,7 @@ def register_routes(app):
             logger.error(f"Error fetching account metrics: {e}")
             return jsonify({
                 'error': 'Failed to fetch account metrics',
-                'message': str(e),
+                'message': 'An internal error occurred',
                 'mt5_connected': False
             }), 500
 
@@ -274,7 +274,7 @@ def register_routes(app):
             logger.error(f"Error fetching positions: {e}")
             return jsonify({
                 'error': 'Failed to fetch positions',
-                'message': str(e)
+                'message': 'An internal error occurred'
             }), 500
 
     @app.route('/api/compliance', methods=['GET'])
@@ -296,7 +296,7 @@ def register_routes(app):
             logger.error(f"Error fetching compliance metrics: {e}")
             return jsonify({
                 'error': 'Failed to fetch compliance metrics',
-                'message': str(e)
+                'message': 'An internal error occurred'
             }), 500
 
     logger.info("Dashboard routes registered successfully")
