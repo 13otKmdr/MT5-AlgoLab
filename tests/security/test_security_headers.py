@@ -1,3 +1,5 @@
+from unittest.mock import patch
+from fastapi.responses import HTMLResponse
 
 import unittest
 from unittest.mock import MagicMock, patch
@@ -17,7 +19,8 @@ class TestSecurityHeaders(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
 
-    def test_security_headers_present(self):
+    @patch("web.main.templates.TemplateResponse", return_value=HTMLResponse("Mock"))
+    def test_security_headers_present(self, mock_template):
         """Test that security headers are present in responses."""
         response = self.client.get("/")
 
