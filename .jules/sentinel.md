@@ -45,3 +45,8 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+
+## 2026-02-28 - Information Exposure via unhandled exception strings
+**Vulnerability:** Fast API routes in `web/api/discovery.py`, `web/api/strategy.py`, `web/api/results.py`, and websocket in `web/main.py` returned raw exception message (`str(e)`) via HTTP 500 responses when facing errors like DB query fails or module loading fails.
+**Learning:** Using raw exception strings (`str(e)`) in API response can lead to information exposure, like sensitive paths, database table names, or tokens if exceptions contain them.
+**Prevention:** Instead of sending `detail=f"Failed to... {str(e)}"`, log the exception and return a generic error message, e.g. `detail="An internal server error occurred while..."`.
