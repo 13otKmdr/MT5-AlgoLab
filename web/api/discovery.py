@@ -219,7 +219,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
 
     except ValueError as e:
         # Validation errors from runner
-        logger.error(f"Validation error launching discovery: {e}")
+        logger.error(f"Validation error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
@@ -227,7 +227,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
 
     except FileNotFoundError as e:
         # Discovery script not found
-        logger.error(f"Discovery script not found: {e}")
+        logger.error(f"Discovery script not found: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Discovery script not found. Ensure execution/run_discovery.py exists."
@@ -238,7 +238,7 @@ async def launch_discovery(request: LaunchDiscoveryRequest):
         logger.error(f"Unexpected error launching discovery: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to launch discovery: {str(e)}"
+            detail="An internal server error occurred."
         )
 
 
