@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - ChandelierExit Vectorization
+**Learning:** The Chandelier Exit indicator calculates rolling max/min over an offset window, leading to a slow O(N*W) loop. By vectorizing the high/low calculation using  and preparing the ATR shift with , we transformed it into a fast O(N) array assignment.
+**Action:** Always vectorize sliding max/min arrays and ATR bounds rather than calculating inside the state machine loop.
+
+## 2025-02-18 - ChandelierExit Vectorization
+**Learning:** The Chandelier Exit indicator calculates rolling max/min over an offset window, leading to a slow O(N*W) loop. By vectorizing the high/low calculation using `pd.Series().rolling().max().values.copy()` and preparing the ATR shift with `np.roll()`, we transformed it into a fast O(N) array assignment.
+**Action:** Always vectorize sliding max/min arrays and ATR bounds rather than calculating inside the state machine loop.

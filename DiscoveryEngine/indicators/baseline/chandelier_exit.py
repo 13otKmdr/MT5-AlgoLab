@@ -82,22 +82,35 @@ class ChandelierExit(BaseIndicator):
         direction = np.zeros(n, dtype=np.int8)  # 1 = long, -1 = short
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate exit levels for each bar
-        for i in range(n):
-            # Apply shift
-            idx = i - shift
-            if idx < 0:
-                continue
+        # Vectorized calculations for highest high and lowest low
+        window_size = range_period + shift
+        if window_size > 0:
+            highest_high_arr = pd.Series(high).rolling(window=window_size).max().values.copy()
+            lowest_low_arr = pd.Series(low).rolling(window=window_size).min().values.copy()
+        else:
+            highest_high_arr = high.copy()
+            lowest_low_arr = low.copy()
 
-            # Calculate long exit (below price)
-            if i >= range_period + shift:
-                highest_high = np.max(high[i - range_period - shift + 1:i + 1])
-                long_exit[i] = highest_high - atr[idx] * atr_multiplier
+        # Pre-calculate shifted ATR
+        if shift > 0:
+            atr_shifted = np.roll(atr, shift)
+            atr_shifted[:shift] = np.nan
+        elif shift < 0:
+            atr_shifted = np.roll(atr, shift)
+            atr_shifted[shift:] = np.nan
+        else:
+            atr_shifted = atr
 
-            # Calculate short exit (above price)
-            if i >= range_period + shift:
-                lowest_low = np.min(low[i - range_period - shift + 1:i + 1])
-                short_exit[i] = lowest_low + atr[idx] * atr_multiplier
+        # Vectorize the long_exit and short_exit calculation
+        start_calc_idx = range_period + shift
+        if start_calc_idx < n:
+            # Create a boolean mask for indices where we should calculate exits
+            valid_mask = np.arange(n) >= start_calc_idx
+            valid_mask &= (np.arange(n) >= shift)
+
+            # Vectorized assignment
+            long_exit[valid_mask] = highest_high_arr[valid_mask] - atr_shifted[valid_mask] * atr_multiplier
+            short_exit[valid_mask] = lowest_low_arr[valid_mask] + atr_shifted[valid_mask] * atr_multiplier
 
         # Determine direction and final exit values
         # Start from first valid position
