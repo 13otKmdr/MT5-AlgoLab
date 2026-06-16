@@ -15,14 +15,17 @@ class Aroon(BaseIndicator):
         aroon_up = np.zeros(len(high))
         aroon_down = np.zeros(len(low))
         
-        for i in range(period, len(high)):
-            high_window = high[i - period + 1:i + 1]
-            low_window = low[i - period + 1:i + 1]
+        if len(high) > period:
+            # Vectorized sliding window view over high and low prices
+            high_windows = np.lib.stride_tricks.sliding_window_view(high, period)[1:]
+            low_windows = np.lib.stride_tricks.sliding_window_view(low, period)[1:]
             
-            periods_since_high = period - 1 - np.argmax(high_window)
-            periods_since_low = period - 1 - np.argmin(low_window)
+            # Find the indices of the max and min values in each window
+            periods_since_high = period - 1 - np.argmax(high_windows, axis=1)
+            periods_since_low = period - 1 - np.argmin(low_windows, axis=1)
             
-            aroon_up[i] = ((period - periods_since_high) / period) * 100
-            aroon_down[i] = ((period - periods_since_low) / period) * 100
+            # Calculate Aroon Up and Aroon Down
+            aroon_up[period:] = ((period - periods_since_high) / period) * 100
+            aroon_down[period:] = ((period - periods_since_low) / period) * 100
         
         return aroon_up - aroon_down
