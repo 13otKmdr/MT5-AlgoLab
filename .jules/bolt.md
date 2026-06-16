@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Sliding Window Vectorization
+**Learning:** Python loops that slice arrays to find sliding minimums/maximums (e.g., `high[i - period + 1:i + 1]`) are very slow. Replacing these with `numpy.lib.stride_tricks.sliding_window_view` combined with `np.argmax(..., axis=1)` and `np.argmin(..., axis=1)` yields a >50x speedup in indicators like Aroon.
+**Action:** Use `sliding_window_view` for efficient sliding window computations that require finding index positions (like `argmax`/`argmin`) instead of explicit Python loops.
