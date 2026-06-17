@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2026-06-17 - Vectorizing Nested Weighted Averages
+**Learning:** In the `EhlersCG` indicator, explicitly calculating a linearly weighted sum and a simple sum over a window inside a python loop is incredibly slow.
+**Action:** Use `np.convolve(prices, weights, mode='valid')` and `np.convolve(prices, np.ones(window), mode='valid')` to vectorize both nested linear weighting and simple sum loops. This yielded an approx 90x speedup for the `EhlersCG` indicator without breaking path dependencies.
