@@ -79,10 +79,15 @@ class HalfTrend(BaseIndicator):
         upper_band = np.full_like(close, np.nan, dtype=np.float64)
         lower_band = np.full_like(close, np.nan, dtype=np.float64)
 
+        # Pre-calculate rolling window statistics to avoid slow pd.Series instantiation in the loop
+        # The window covers i-amplitude+1 to i, which means the window size is amplitude
+        rolling_low_min = pd.Series(low).rolling(window=amplitude).min().values
+        rolling_high_max = pd.Series(high).rolling(window=amplitude).max().values
+        rolling_low_mean = pd.Series(low).rolling(window=amplitude).mean().values
+        rolling_high_mean = pd.Series(high).rolling(window=amplitude).mean().values
+
         # Initialize tracking variables
         next_trend = 0  # 0 = up trend, 1 = down trend
-        min_high_price = high[-1]  # Start from end (reverse indexing in MQL)
-        max_low_price = low[-1]
 
         # Process from oldest to newest (reverse of MQL indexing)
         # MQL: index 0 is newest, Python: index 0 is oldest
@@ -94,12 +99,12 @@ class HalfTrend(BaseIndicator):
 
         for i in range(amplitude, n):
             # Calculate lowest low and highest high over amplitude period
-            low_price_i = np.min(low[i - amplitude + 1:i + 1])
-            high_price_i = np.max(high[i - amplitude + 1:i + 1])
+            low_price_i = rolling_low_min[i]
+            high_price_i = rolling_high_max[i]
 
             # Calculate SMA of high and low
-            low_ma = pd.Series(low[i - amplitude + 1:i + 1]).mean()
-            high_ma = pd.Series(high[i - amplitude + 1:i + 1]).mean()
+            low_ma = rolling_low_mean[i]
+            high_ma = rolling_high_mean[i]
 
             # Previous trend
             if i > 0:
