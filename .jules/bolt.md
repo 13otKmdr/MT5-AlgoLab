@@ -24,3 +24,6 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - Pre-Calculating Rolling Arrays for Path-Dependent Loops
+**Learning:** For indicators containing path-dependent state machines (like `HalfTrend` or `SuperTrend`) that cannot be fully vectorized, recalculating Pandas `Series().rolling()` statistics *inside* the python loop for every element is an immense bottleneck, leading to O(N^2) complexity and massive `pd.Series` instantiation overhead.
+**Action:** When full vectorization is impossible, drastically reduce the constant factor by pre-calculating the rolling statistics arrays *outside* the loop (e.g. `pd.Series(x).rolling(window).min().values`) and simply indexing into the pre-calculated arrays within the state-machine loop.
