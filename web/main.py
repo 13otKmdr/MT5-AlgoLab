@@ -189,7 +189,7 @@ async def websocket_progress(
         try:
             await websocket.send_json({
                 "type": "error",
-                "message": f"Error in progress monitoring: {str(e)}"
+                "message": "An internal error occurred during progress monitoring"
             })
         except Exception:
             pass  # Connection may already be closed
