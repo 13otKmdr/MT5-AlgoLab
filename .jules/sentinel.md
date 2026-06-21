@@ -45,3 +45,12 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+## 2026-03-01 - Exception Leakage in HTTP 500
+**Vulnerability:** HTTP 500 error handlers and WebSocket handlers leaked raw exception strings (`str(e)`) to the client. This exposes stack traces, server internals, or third-party service error messages.
+**Learning:** Returning `str(e)` in error responses is dangerous, especially in a production application handling financial data or strategy execution.
+**Prevention:** Mask raw exception details with generic error messages (e.g., "An internal error occurred.") for HTTP 500 responses while preserving detailed logs internally using `logger.error(..., exc_info=True)`. Ensure input validation errors (HTTP 400) selectively inform the client when safe.
+
+## 2026-03-01 - Pydantic Field Validator Overwrite
+**Vulnerability:** A Pydantic model (`BacktestRequest`) contained two identically named methods `validate_symbol` with the `@field_validator` decorator. The second method silently overwrote the first, potentially bypassing security constraints (like path traversal checks) if they differed.
+**Learning:** Duplicate function names in Pydantic models silently overwrite prior definitions, which can bypass critical security validators.
+**Prevention:** Ensure each `@field_validator` function has a unique name, even if they validate the same field, to guarantee all validation rules are evaluated.
