@@ -11,8 +11,10 @@ class ROC(BaseIndicator):
         return "trigger"
 
     def calculate(self, open_p, high, low, close, volume, period=12, **kwargs):
-        roc = np.zeros(len(close))
-        for i in range(period, len(close)):
-            if close[i - period] != 0:
-                roc[i] = ((close[i] - close[i - period]) / close[i - period]) * 100
+        roc = np.zeros(len(close), dtype=np.float64)
+        if len(close) > period:
+            shifted = close[:-period]
+            curr = close[period:]
+            mask = shifted != 0
+            roc[period:][mask] = ((curr[mask] - shifted[mask]) / shifted[mask]) * 100
         return roc

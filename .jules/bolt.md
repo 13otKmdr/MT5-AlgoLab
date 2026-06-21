@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Momentum & ROC Vectorization
+**Learning:** Simple `for` loops that iterate over an entire array computing differences at a constant offset (e.g., `close[i] - close[i - period]`) are extreme bottlenecks and entirely unnecessary. Using NumPy array slicing (`close[period:] - close[:-period]`) is a standard vectorization technique that yields a >100x speedup with safer edge-case handling when boolean masking is combined.
+**Action:** Replace all offset-based difference calculations in Python loops with NumPy array slicing and boolean masking.
