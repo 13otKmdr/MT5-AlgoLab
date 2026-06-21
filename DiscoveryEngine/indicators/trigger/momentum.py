@@ -11,7 +11,7 @@ class Momentum(BaseIndicator):
         return "trigger"
 
     def calculate(self, open_p, high, low, close, volume, period=10, **kwargs):
-        mom = np.zeros(len(close))
-        for i in range(period, len(close)):
-            mom[i] = close[i] - close[i - period]
+        mom = np.zeros(len(close), dtype=np.float64)
+        if len(close) > period:
+            mom[period:] = close[period:] - close[:-period]
         return mom
