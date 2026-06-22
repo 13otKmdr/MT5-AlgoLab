@@ -95,7 +95,7 @@ class BacktestRequest(BaseModel):
 
     @field_validator('symbol')
     @classmethod
-    def validate_symbol(cls, v: str) -> str:
+    def validate_symbol_format(cls, v: str) -> str:
         # Check for path traversal attempts
         if '..' in v or '/' in v or '\\' in v:
             raise ValueError("Symbol contains invalid characters")
