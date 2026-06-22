@@ -45,3 +45,7 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+## 2025-02-27 - Fast API HTTP 500 error messages information exposure
+**Vulnerability:** Multiple endpoints in `web/api/discovery.py` and `web/api/results.py` leaked the raw exception details (`str(e)`) in their `HTTPException(status_code=500, detail=...)` responses (e.g., `detail=f"Failed to launch discovery: {str(e)}"`). This violates the security boundary principle of failing securely.
+**Learning:** Detailed error messages can leak sensitive internal details like database connection strings or directory paths.
+**Prevention:** Ensure all HTTP 500 responses return generic error messages. Distinguish between internal server errors (HTTP 500), which require generic messages, and input validation errors (e.g., HTTP 400 from `ValueError`), which safely use specific error strings to inform the client.
