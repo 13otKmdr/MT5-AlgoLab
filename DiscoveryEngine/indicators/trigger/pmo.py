@@ -62,54 +62,40 @@ class PMO(BaseIndicator):
         if n < min_required:
             return np.full_like(close, np.nan, dtype=np.float64)
 
+        import pandas as pd
+
         # Calculate smoothing multipliers
         smoothing_mult1 = 2.0 / ema_short
         smoothing_mult2 = 2.0 / ema_long
 
-        # Initialize arrays
-        raw_one = np.zeros(n, dtype=np.float64)
-        smoothed_one = np.zeros(n, dtype=np.float64)
-        raw_two = np.zeros(n, dtype=np.float64)
-        result = np.full_like(close, np.nan, dtype=np.float64)
-
         # Calculate raw rate of change (ROC)
         # ROC[i] = (Close[i] / Close[i-1] - 1) * 100
-        # Note: MQL uses Close[pos] / Close[pos+1], which is the same as Close[i] / Close[i-1] in Python
-        for i in range(1, n):
-            if close[i - 1] != 0:
-                raw_one[i] = ((close[i] / close[i - 1]) * 100.0) - 100.0
-            else:
-                raw_one[i] = 0.0
+        close_prev = np.roll(close, 1)
+        close_prev[0] = np.nan
 
-        # First smoothing pass
-        for i in range(1, n):
-            smoothed_one[i] = (raw_one[i] - smoothed_one[i - 1]) * smoothing_mult1 + smoothed_one[i - 1]
+        # Avoid division by zero
+        with np.errstate(divide='ignore', invalid='ignore'):
+            raw_one = np.where(close_prev != 0, ((close / close_prev) * 100.0) - 100.0, 0.0)
+        raw_one[0] = 0.0 # handle nan
 
-        # Scale and second smoothing pass
-        for i in range(1, n):
-            raw_two[i] = 10.0 * smoothed_one[i]
+        # First smoothing pass using EWMA
+        # smoothed_one[i] = (raw_one[i] - smoothed_one[i - 1]) * smoothing_mult1 + smoothed_one[i - 1]
+        # This is equivalent to EWMA with alpha = smoothing_mult1
+        smoothed_one = pd.Series(raw_one).ewm(alpha=smoothing_mult1, adjust=False).mean().values
 
-        # Second smoothing
-        smoothed_two = np.zeros(n, dtype=np.float64)
-        for i in range(1, n):
-            smoothed_two[i] = (raw_two[i] - smoothed_two[i - 1]) * smoothing_mult2 + smoothed_two[i - 1]
+        # Scale
+        raw_two = 10.0 * smoothed_one
 
-        # Signal line (simple moving average)
-        # We'll use the smoothed values as the result
+        # Second smoothing pass using EWMA
+        # smoothed_two[i] = (raw_two[i] - smoothed_two[i - 1]) * smoothing_mult2 + smoothed_two[i - 1]
+        smoothed_two = pd.Series(raw_two).ewm(alpha=smoothing_mult2, adjust=False).mean().values
+
+        # Set up final result array
+        result = np.full_like(close, np.nan, dtype=np.float64)
+
         # Valid values start after both smoothing periods
         start_idx = max(ema_short, ema_long) + 1
-
-        for i in range(start_idx, n):
-            result[i] = smoothed_two[i]
-
-        # Calculate signal if we have enough data
-        if signal_period > 0:
-            signal = np.full_like(close, np.nan, dtype=np.float64)
-            for i in range(start_idx + signal_period, n):
-                # Simple moving average for signal
-                signal[i] = np.mean(result[i - signal_period + 1:i + 1])
-
-            # We return the main PMO line (signal can be calculated separately if needed)
-            # For now, just return the PMO values
+        if start_idx < n:
+            result[start_idx:] = smoothed_two[start_idx:]
 
         return result
