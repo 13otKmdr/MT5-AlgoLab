@@ -2,6 +2,7 @@ from ..base import BaseIndicator
 import numpy as np
 import pandas as pd
 
+
 class Silence(BaseIndicator):
     """
     Silence indicator.
@@ -35,27 +36,26 @@ class Silence(BaseIndicator):
         n = len(close)
         result = np.full(n, np.nan)
 
-        # Calculate aggressiveness for each bar
-        for i in range(buff_size, n - my_period + 1):
-            # Calculate price movement (B value)
-            B = 0
-            for x in range(i + my_period - 2, i - 1, -1):
-                if close[x] > open_p[x]:  # Bullish candle
-                    B += (close[x] - close[x + 1])
-                else:  # Bearish candle
-                    B += (close[x + 1] - close[x])
+        # Vectorized calculation for aggressiveness
+        # B value represents price movement
+        diff = close[:-1] - close[1:]
+        is_bull = close[:-1] > open_p[:-1]
+        terms = np.where(is_bull, diff, -diff)
 
-            # Normalize by period and points (simplified)
-            aggressiveness = B / my_period
+        # Calculate B for all periods using a rolling sum
+        # B_all[idx] corresponds to sum from idx - (my_period-2) to idx
+        B_all = pd.Series(terms).rolling(window=my_period-1).sum().values
 
-            # Get high and low for the period
-            period_high = np.max(high[i:i + my_period])
-            period_low = np.min(low[i:i + my_period])
+        aggressiveness = B_all / my_period
 
-            # Calculate volatility
-            volatility = (period_high - period_low) / my_period
+        # Apply the aggressiveness values to the correct indices
+        start_idx = buff_size
+        end_idx = n - my_period + 1
 
-            # Normalize aggressiveness to 0-100 scale
-            result[i] = np.clip(aggressiveness, 0, 100)
+        # Vectorized assignment with clipping
+        s1 = start_idx + my_period - 2
+        s2 = end_idx + my_period - 2
+        agg_slice = aggressiveness[s1:s2]
+        result[start_idx:end_idx] = np.clip(agg_slice, 0, 100)
 
         return result
