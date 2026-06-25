@@ -248,14 +248,16 @@ class TestALMA:
         """Test ALMA basic calculation"""
         open_p, high, low, close, volume = create_sample_data(30)
         indicator = ALMA()
-        result = indicator.calculate(open_p, high, low, close, volume, period=9, offset=0.85, sigma=6)
+        period = 9
+        result = indicator.calculate(open_p, high, low, close, volume, period=period, offset=0.85, sigma=6)
 
         # Check shape
         assert len(result) == len(close)
 
-        # Result should be in range of prices
-        assert np.min(result) >= np.min(close) - 10
-        assert np.max(result) <= np.max(close) + 10
+        # Result should be in range of prices for valid values
+        valid_result = result[period - 1:] if len(result) >= period else result
+        assert np.min(valid_result) >= np.min(close) - 10
+        assert np.max(valid_result) <= np.max(close) + 10
 
     def test_alma_accuracy(self):
         """Test ALMA calculation accuracy"""
