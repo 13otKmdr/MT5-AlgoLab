@@ -35,27 +35,34 @@ class Silence(BaseIndicator):
         n = len(close)
         result = np.full(n, np.nan)
 
-        # Calculate aggressiveness for each bar
-        for i in range(buff_size, n - my_period + 1):
-            # Calculate price movement (B value)
-            B = 0
-            for x in range(i + my_period - 2, i - 1, -1):
-                if close[x] > open_p[x]:  # Bullish candle
-                    B += (close[x] - close[x + 1])
-                else:  # Bearish candle
-                    B += (close[x + 1] - close[x])
+        # Ensure pure numpy arrays to prevent pandas index alignment issues
+        open_arr = np.asarray(open_p)
+        close_arr = np.asarray(close)
 
-            # Normalize by period and points (simplified)
-            aggressiveness = B / my_period
+        valid_indices = np.arange(buff_size, n - my_period + 1)
+        if len(valid_indices) == 0:
+            return result
 
-            # Get high and low for the period
-            period_high = np.max(high[i:i + my_period])
-            period_low = np.min(low[i:i + my_period])
+        if my_period > 1:
+            # Vectorized B calculation using pure numpy operations for max performance
+            # diff[x] is the price difference for the candle at index x
+            diff = np.where(close_arr[:-1] > open_arr[:-1],
+                            close_arr[:-1] - close_arr[1:],
+                            close_arr[1:] - close_arr[:-1])
 
-            # Calculate volatility
-            volatility = (period_high - period_low) / my_period
+            # Fast rolling sum using convolve
+            B_vals = np.convolve(diff, np.ones(my_period - 1), mode='valid')
 
-            # Normalize aggressiveness to 0-100 scale
-            result[i] = np.clip(aggressiveness, 0, 100)
+            # Extract the correct window corresponding to the loop iterations
+            B_for_valid = B_vals[valid_indices]
+
+            # Calculate aggressiveness
+            aggr_vec = B_for_valid / my_period
+
+            # Normalize aggressiveness to 0-100 scale and store in result
+            result[valid_indices] = np.clip(aggr_vec, 0, 100)
+        else:
+            # Edge case handling for my_period <= 1 where B evaluates to 0
+            result[valid_indices] = 0.0
 
         return result
