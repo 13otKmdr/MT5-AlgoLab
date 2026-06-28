@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class BollingerBands(BaseIndicator):
     """
@@ -68,8 +69,7 @@ class BollingerBands(BaseIndicator):
         if len(close) < period:
             return result
 
-        # Calculate SMA (middle band)
-        for i in range(period - 1, len(close)):
-            result[i] = np.mean(close[i - period + 1:i + 1])
+        # Calculate SMA (middle band) using vectorized pandas rolling mean
+        result = pd.Series(close).rolling(window=period).mean().values
 
         return result
