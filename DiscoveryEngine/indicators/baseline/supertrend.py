@@ -85,41 +85,42 @@ class SuperTrend(BaseIndicator):
 
         # Initialize with first values
         if len(close) > period:
-            upper_band[period] = median_price[period] + multiplier * atr[period]
-            lower_band[period] = median_price[period] - multiplier * atr[period]
+            # We can vectorize basic band calculation
+            basic_upper = median_price + multiplier * atr
+            basic_lower = median_price - multiplier * atr
+
+            upper_band[period:] = basic_upper[period:]
+            lower_band[period:] = basic_lower[period:]
+
+            # Reset the initial state
             supertrend[period] = lower_band[period]
             trend[period] = 1
 
-        # Calculate SuperTrend for each bar (from period+1 to end)
-        for i in range(period + 1, len(close)):
-            # Calculate basic bands
-            upper_band[i] = median_price[i] + multiplier * atr[i]
-            lower_band[i] = median_price[i] - multiplier * atr[i]
+            for i in range(period + 1, len(close)):
+                # Get previous values
+                prev_trend = trend[i - 1]
+                prev_upper = upper_band[i - 1]
+                prev_lower = lower_band[i - 1]
 
-            # Get previous values
-            prev_trend = trend[i - 1]
-            prev_upper = upper_band[i - 1]
-            prev_lower = lower_band[i - 1]
+                # Determine trend direction
+                if close[i] > prev_upper:
+                    current_trend = 1
+                elif close[i] < prev_lower:
+                    current_trend = -1
+                else:
+                    current_trend = prev_trend
 
-            # Determine trend direction
-            if close[i] > prev_upper:
-                current_trend = 1
-            elif close[i] < prev_lower:
-                current_trend = -1
-            else:
-                current_trend = prev_trend
+                trend[i] = current_trend
 
-            trend[i] = current_trend
-
-            # Modify bands based on trend
-            if current_trend == 1:
-                # Uptrend: lower band can only increase
-                lower_band[i] = max(lower_band[i], prev_lower)
-                supertrend[i] = lower_band[i]
-            else:
-                # Downtrend: upper band can only decrease
-                upper_band[i] = min(upper_band[i], prev_upper)
-                supertrend[i] = upper_band[i]
+                # Modify bands based on trend
+                if current_trend == 1:
+                    # Uptrend: lower band can only increase
+                    lower_band[i] = max(lower_band[i], prev_lower)
+                    supertrend[i] = lower_band[i]
+                else:
+                    # Downtrend: upper band can only decrease
+                    upper_band[i] = min(upper_band[i], prev_upper)
+                    supertrend[i] = upper_band[i]
 
         # Fill initial NaN values with first valid value
         first_valid = np.argmax(~np.isnan(supertrend))
