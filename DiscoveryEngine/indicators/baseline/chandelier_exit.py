@@ -82,26 +82,27 @@ class ChandelierExit(BaseIndicator):
         direction = np.zeros(n, dtype=np.int8)  # 1 = long, -1 = short
         result = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate exit levels for each bar
-        for i in range(n):
-            # Apply shift
-            idx = i - shift
-            if idx < 0:
-                continue
+        # Vectorized highest high / lowest low over the effective lookback window
+        window_size = range_period + shift
+        rolling_high = pd.Series(high).rolling(window=window_size).max().values.copy()
+        rolling_low = pd.Series(low).rolling(window=window_size).min().values.copy()
 
-            # Calculate long exit (below price)
-            if i >= range_period + shift:
-                highest_high = np.max(high[i - range_period - shift + 1:i + 1])
-                long_exit[i] = highest_high - atr[idx] * atr_multiplier
+        # Calculate exit levels for valid indices
+        start_idx = window_size
+        if start_idx < n:
+            highest_high = rolling_high[start_idx:]
+            lowest_low = rolling_low[start_idx:]
 
-            # Calculate short exit (above price)
-            if i >= range_period + shift:
-                lowest_low = np.min(low[i - range_period - shift + 1:i + 1])
-                short_exit[i] = lowest_low + atr[idx] * atr_multiplier
+            # The original logic aligns ATR such that at index i, ATR is taken from i - shift
+            # Since our vectorized array starts from start_idx, the matched ATR slice is:
+            valid_atr = atr[range_period : n - shift]
+
+            long_exit[start_idx:] = highest_high - valid_atr * atr_multiplier
+            short_exit[start_idx:] = lowest_low + valid_atr * atr_multiplier
 
         # Determine direction and final exit values
-        # Start from first valid position
-        start_idx = range_period + shift + 1
+        # Start from first valid position where we can look back one step
+        start_idx = window_size + 1
 
         if start_idx < n:
             # Initial direction

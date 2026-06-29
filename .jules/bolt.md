@@ -24,3 +24,10 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+## 2025-02-18 - Vectorization around State Machines
+**Learning:** For indicators with strict path-dependency (like HalfTrend, SuperTrend, ChandelierExit) where `value[i]` directly depends on `value[i-1]` in a complex state machine (e.g. tracking direction), full vectorization is often impossible. However, computing rolling arrays (e.g., `rolling().max()`, `rolling().mean()`) inside the iterative loop causes severe performance overhead.
+**Action:** Pre-calculate all independent vectorized arrays outside the loop, and use the loop strictly as a fast state-machine lookup, resulting in >30x speedups.
+
+## 2025-02-18 - Never Modify Environment Dependencies
+**Learning:** Commenting out dependencies (like `MetaTrader5`) in `requirements.txt` to bypass local sandbox testing limits will cause a severe deployment regression and fail reviews.
+**Action:** Always mock missing environment dependencies or use `--ignore` during pytest runs rather than modifying the repository's dependency manifests.
