@@ -35,27 +35,19 @@ class Silence(BaseIndicator):
         n = len(close)
         result = np.full(n, np.nan)
 
-        # Calculate aggressiveness for each bar
-        for i in range(buff_size, n - my_period + 1):
-            # Calculate price movement (B value)
-            B = 0
-            for x in range(i + my_period - 2, i - 1, -1):
-                if close[x] > open_p[x]:  # Bullish candle
-                    B += (close[x] - close[x + 1])
-                else:  # Bearish candle
-                    B += (close[x + 1] - close[x])
+        # Pre-calculate difference between consecutive close prices
+        diff = close[:-1] - close[1:]
 
-            # Normalize by period and points (simplified)
-            aggressiveness = B / my_period
+        # Calculate price movement (B value) for each individual candle
+        B_val = np.zeros_like(close)
+        B_val[:-1] = np.where(close[:-1] > open_p[:-1], diff, -diff)
 
-            # Get high and low for the period
-            period_high = np.max(high[i:i + my_period])
-            period_low = np.min(low[i:i + my_period])
+        # Calculate rolling sum of price movements
+        roll_sum = pd.Series(B_val).rolling(window=my_period-1).sum().values
 
-            # Calculate volatility
-            volatility = (period_high - period_low) / my_period
-
-            # Normalize aggressiveness to 0-100 scale
-            result[i] = np.clip(aggressiveness, 0, 100)
+        # Assign aggressiveness to result array
+        idx = np.arange(buff_size, n - my_period + 1)
+        if len(idx) > 0:
+            result[idx] = np.clip(roll_sum[idx + my_period - 2] / my_period, 0, 100)
 
         return result
