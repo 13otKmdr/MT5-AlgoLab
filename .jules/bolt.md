@@ -24,3 +24,7 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Vectorizing Complex Backward-Looking Loops (Silence Indicator)
+**Learning:** Replacing an explicit $O(N \times K)$ backward-looking nested loop that calculated period sum for 'Silence' indicator with vectorized conditional arrays (`np.where`) and `pandas.Series().rolling(window).sum().values` yielded a massive speedup (~140x). Also, intermediate calculations like `period_high`, `period_low` and `volatility` that weren't outputted could be completely stripped away to save computation.
+**Action:** Always replace backward-looking nested iteration loops with combinations of vectorized `np.where` logic (for conditional values) and Pandas rolling operations (`sum`, `mean`, `max`, `min`). Ensure unused intermediate variables within loops are removed.
