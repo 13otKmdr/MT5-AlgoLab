@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class ATRKijunSen(BaseIndicator):
     """
@@ -78,40 +79,35 @@ class ATRKijunSen(BaseIndicator):
 
         # Calculate ATR
         atr = np.full_like(close, np.nan, dtype=np.float64)
-        if len(close) > atr_period + 1:
-            # True Range calculation
-            high_close_prev = np.maximum(high[1:], close[:-1])
-            low_close_prev = np.minimum(low[1:], close[:-1])
-            tr = high_close_prev - low_close_prev
 
-            # First ATR value
-            first_atr = np.mean(tr[:atr_period])
-            atr[atr_period] = first_atr
+        # True Range calculation
+        high_close_prev = np.maximum(high[1:], close[:-1])
+        low_close_prev = np.minimum(low[1:], close[:-1])
+        tr = high_close_prev - low_close_prev
 
-            # Subsequent ATR values (Wilder's smoothing)
-            for i in range(atr_period + 1, len(close)):
-                tr_idx = i - 1
-                atr[i] = atr[i - 1] + (tr[tr_idx] - tr[tr_idx - atr_period]) / atr_period
+        # Calculate SMA of TR using pandas rolling (shifted by 1 to align correctly)
+        sma_tr = pd.Series(tr).rolling(window=atr_period).mean().values
+        atr[1:] = sma_tr
 
         # Initialize result with close prices for first few values
         for i in range(min(16, len(close))):
             result[i] = close[i]
 
+        # Vectorized modified high calculation
+        mod_high = high - multiplier * atr
+        highest_modified_high = pd.Series(mod_high).rolling(window=hhv_period, min_periods=1).max().values
+
+        # Vectorized condition components
+        cond1 = close > highest_modified_high
+        cond2 = np.zeros_like(close, dtype=bool)
+        cond2[1:] = close[1:] > close[:-1]
+        update_cond = cond1 & cond2
+
         # Calculate indicator values
         for i in range(hhv_period, len(close)):
-            # Calculate modified high values
-            modified_highs = []
-            for j in range(hhv_period):
-                if i - j >= 0 and not np.isnan(atr[i - j]):
-                    modified_high = high[i - j] - multiplier * atr[i - j]
-                    modified_highs.append(modified_high)
-
-            if modified_highs:
-                highest_modified_high = np.max(modified_highs)
-
-                # Update condition
-                if close[i] > highest_modified_high and close[i] > close[i - 1]:
-                    result[i] = highest_modified_high
+            if not np.isnan(highest_modified_high[i]):
+                if update_cond[i]:
+                    result[i] = highest_modified_high[i]
                 else:
                     result[i] = result[i - 1]
 
