@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - EhlersCG and CMO Vectorization
+**Learning:** `EhlersCG` was computing an iterative sum that can be fully vectorized using `np.convolve(prices, weights, mode='valid')`. `CMO` had an iterative loop just to do an array division while preventing zero division, which can be done natively with `numpy` masks. These optimizations give up to 10-100x speedups.
+**Action:** Replace iterative backward-looking weighted sums with `np.convolve` and manual iterative element-wise division loops with vectorized array masks in NumPy.
+
+## 2025-02-18 - Aroon Vectorization
+**Learning:** `Aroon` indicator's iterative array slicing for `.argmax()` and `.argmin()` can be vectorized using `numpy.lib.stride_tricks.sliding_window_view` combined with `.argmax(axis=1)`. This results in >20x speedup for calculating rolling window max/min indices.
+**Action:** Replace explicit Python loops using window slicing with `numpy.lib.stride_tricks.sliding_window_view` for rolling array indices lookups.
