@@ -153,12 +153,25 @@ class ResultsService:
             self.cursor.execute(count_query, params)
             total_count = self.cursor.fetchone()["count"]
 
+            # Validate order_by against a whitelist to prevent SQL injection
+            valid_order_columns = [
+                "id", "strategy_name", "symbol", "timeframe",
+                "total_trades", "winning_trades", "losing_trades", "win_rate",
+                "average_win", "average_loss", "profit_factor", "expectancy",
+                "edge_score", "sharpe_ratio", "max_drawdown", "max_drawdown_pct",
+                "max_consecutive_wins", "max_consecutive_losses", "total_pnl",
+                "trigger_indicator", "confirmation_indicator", "trendline_indicator",
+                "created_at", "updated_at"
+            ]
+
+            safe_order_by = order_by if order_by in valid_order_columns else "edge_score"
+
             # Get paginated results
             order_direction = "DESC" if order_desc else "ASC"
             query = f"""
                 SELECT * FROM strategies
                 WHERE {where_clause}
-                ORDER BY {order_by} {order_direction}
+                ORDER BY {safe_order_by} {order_direction}
                 LIMIT ? OFFSET ?
             """
 
