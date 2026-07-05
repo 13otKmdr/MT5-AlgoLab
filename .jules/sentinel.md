@@ -45,3 +45,7 @@
 **Vulnerability:** The `DiscoveryRunner` accumulated output from subprocesses into memory using `readline()` without a length limit. A malicious or malfunctioning script could output an extremely long line (e.g., minified JSON or binary data), causing excessive memory consumption (DoS) as the line is read fully into memory before being processed.
 **Learning:** `readline()` in Python's `asyncio` (and standard library) reads until a newline, which can be indefinitely far. Standard `deque(maxlen=N)` only limits the *count* of lines, not their *size*.
 **Prevention:** Always enforce a maximum line length when reading from untrusted streams. Truncate lines that exceed a reasonable limit (e.g., 4KB) to prevent OOM.
+## 2026-02-24 - SQL Injection in Strategy Results API
+**Vulnerability:** Found an SQL Injection vulnerability in `web/services/results_service.py` inside the `get_strategies` method. The user-provided `order_by` parameter was directly interpolated into the SQL query without any sanitization (`ORDER BY {order_by} {order_direction}`).
+**Learning:** String interpolation for `ORDER BY` clauses cannot be secured using standard SQL parameterization (i.e. `?`). This leaves it completely open to SQL injection if the input originates from a user request.
+**Prevention:** When building dynamic SQL queries that require dynamic column names or sort directions, always validate the user input against a hardcoded whitelist of valid column names before interpolating it into the query. If the input is invalid, fall back to a safe default.
