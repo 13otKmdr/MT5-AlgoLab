@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 
 class TurtleTradingChannel(BaseIndicator):
@@ -65,27 +66,19 @@ class TurtleTradingChannel(BaseIndicator):
             result = (nan_array, nan_array, nan_array, nan_array, nan_array)
             return result if calc_bands else result[0]
 
-        # Initialize arrays
-        upper_channel = np.full_like(close, np.nan, dtype=np.float64)
-        lower_channel = np.full_like(close, np.nan, dtype=np.float64)
-        long_stop = np.full_like(close, np.nan, dtype=np.float64)
-        short_stop = np.full_like(close, np.nan, dtype=np.float64)
+        # Vectorized calculation of channel bounds
+        # .copy() is required to avoid read-only assignment errors when modifying arrays later
+        upper_channel = pd.Series(high).rolling(window=trade_period).max().values.copy()
+        lower_channel = pd.Series(low).rolling(window=trade_period).min().values.copy()
+        long_stop = pd.Series(low).rolling(window=stop_period).min().values.copy()
+        short_stop = pd.Series(high).rolling(window=stop_period).max().values.copy()
+
+        # Initialize remaining arrays
         trend = np.full_like(close, 0, dtype=np.int8)  # 1 = long, -1 = short
         channel_value = np.full_like(close, np.nan, dtype=np.float64)
 
-        # Calculate channels for each bar
+        # Calculate path-dependent trend and channel values
         for i in range(trade_period, len(close)):
-            # Calculate trading channel (using trade_period)
-            # Look back trade_period bars
-            start_idx = max(0, i - trade_period + 1)
-            upper_channel[i] = np.max(high[start_idx:i + 1])
-            lower_channel[i] = np.min(low[start_idx:i + 1])
-
-            # Calculate stop loss channel (using stop_period)
-            stop_start_idx = max(0, i - stop_period + 1)
-            long_stop[i] = np.min(low[stop_start_idx:i + 1])
-            short_stop[i] = np.max(high[stop_start_idx:i + 1])
-
             # Determine trend direction (0 = neutral initially)
             if i > trade_period:
                 prev_trend = trend[i - 1]
@@ -93,14 +86,14 @@ class TurtleTradingChannel(BaseIndicator):
                 # Check for breakout signals
                 if prev_trend != 1:  # Not already long
                     # Breakout to long: close > upper_channel or high > upper_channel (if strict)
-                    if (close[i] > upper_channel[i] and i > trade_period) or \
-                       (strict and high[i] > upper_channel[i] and i > trade_period):
+                    if (close[i] > upper_channel[i]) or \
+                       (strict and high[i] > upper_channel[i]):
                         trend[i] = 1
 
                 if prev_trend != -1:  # Not already short
                     # Breakout to short: close < lower_channel or low < lower_channel (if strict)
-                    if (close[i] < lower_channel[i] and i > trade_period) or \
-                       (strict and low[i] < lower_channel[i] and i > trade_period):
+                    if (close[i] < lower_channel[i]) or \
+                       (strict and low[i] < lower_channel[i]):
                         trend[i] = -1
 
                 # Preserve trend if no breakout
