@@ -37,12 +37,43 @@ class CCI(BaseIndicator):
         np.ndarray
             CCI values
         """
-        typical_price = (high + low + close) / 3
+        # Edge case: empty arrays
+        if len(close) == 0:
+            return np.array([])
+
+        # Edge case: insufficient data
+        if len(close) < period:
+            return np.zeros_like(close, dtype=np.float64)
+
+        n = len(close)
+
+        typical_price = (high + low + close) / 3.0
         sma = pd.Series(typical_price).rolling(window=period).mean().values
 
-        cci = np.zeros(len(close))
-        for i in range(period - 1, len(close)):
-            mean_dev = np.mean(np.abs(typical_price[i - period + 1:i + 1] - sma[i]))
-            if mean_dev != 0:
-                cci[i] = (typical_price[i] - sma[i]) / (0.015 * mean_dev)
+        cci = np.zeros(n, dtype=np.float64)
+
+        # Vectorized Mean Absolute Deviation using sliding window view
+        from numpy.lib.stride_tricks import sliding_window_view
+
+        if n >= period:
+            # Create sliding windows of typical_price of size `period`
+            windows = sliding_window_view(typical_price, window_shape=period)
+
+            # Calculate absolute deviations
+            # sma[period-1:] is the corresponding moving average value for each window
+            abs_devs = np.abs(windows - sma[period-1:][:, np.newaxis])
+
+            # Calculate mean of absolute deviations
+            mad = np.mean(abs_devs, axis=1)
+
+            # Calculate CCI
+            mask = mad != 0
+
+            valid_idx = np.where(mask)[0]
+
+            # Map back to original indices
+            orig_valid_idx = period - 1 + valid_idx
+
+            cci[orig_valid_idx] = (typical_price[orig_valid_idx] - sma[orig_valid_idx]) / (0.015 * mad[valid_idx])
+
         return cci
