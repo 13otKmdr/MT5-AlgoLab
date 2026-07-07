@@ -1,5 +1,6 @@
 from ..base import BaseIndicator
 import numpy as np
+import pandas as pd
 
 class ATRKijunSen(BaseIndicator):
     """
@@ -74,7 +75,7 @@ class ATRKijunSen(BaseIndicator):
 
         if len(close) < hhv_period + atr_period + 1:
             # For insufficient data, use close prices
-            return close
+            return close.copy()
 
         # Calculate ATR
         atr = np.full_like(close, np.nan, dtype=np.float64)
@@ -82,37 +83,35 @@ class ATRKijunSen(BaseIndicator):
             # True Range calculation
             high_close_prev = np.maximum(high[1:], close[:-1])
             low_close_prev = np.minimum(low[1:], close[:-1])
-            tr = high_close_prev - low_close_prev
+            tr_orig = high_close_prev - low_close_prev
 
-            # First ATR value
-            first_atr = np.mean(tr[:atr_period])
-            atr[atr_period] = first_atr
+            # The original logic computes: atr[i] = atr[i-1] + (tr[i-1] - tr[i-1-atr_period]) / atr_period
+            # This is mathematically identical to a Simple Moving Average of TR over atr_period.
+            # Vectorize it using Pandas rolling mean
+            tr_series = pd.Series(tr_orig)
+            atr_sma = tr_series.rolling(window=atr_period).mean().values
 
-            # Subsequent ATR values (Wilder's smoothing)
-            for i in range(atr_period + 1, len(close)):
-                tr_idx = i - 1
-                atr[i] = atr[i - 1] + (tr[tr_idx] - tr[tr_idx - atr_period]) / atr_period
+            # Align with original index logic where atr[atr_period] equals the first SMA value
+            atr[atr_period:] = atr_sma[atr_period - 1:]
 
         # Initialize result with close prices for first few values
         for i in range(min(16, len(close))):
             result[i] = close[i]
 
         # Calculate indicator values
+        # Vectorize nested modified high loop with rolling max
+        modified_high_array = high - multiplier * atr
+        highest_modified_high = pd.Series(modified_high_array).rolling(window=hhv_period, min_periods=1).max().values
+
+        # Vectorize conditions
+        condition = (close > highest_modified_high) & (close > np.roll(close, 1))
+        condition[0] = False  # np.roll wraps around, manually invalidate first element
+
         for i in range(hhv_period, len(close)):
-            # Calculate modified high values
-            modified_highs = []
-            for j in range(hhv_period):
-                if i - j >= 0 and not np.isnan(atr[i - j]):
-                    modified_high = high[i - j] - multiplier * atr[i - j]
-                    modified_highs.append(modified_high)
-
-            if modified_highs:
-                highest_modified_high = np.max(modified_highs)
-
-                # Update condition
-                if close[i] > highest_modified_high and close[i] > close[i - 1]:
-                    result[i] = highest_modified_high
-                else:
-                    result[i] = result[i - 1]
+            # Update condition
+            if condition[i]:
+                result[i] = highest_modified_high[i]
+            else:
+                result[i] = result[i - 1]
 
         return result

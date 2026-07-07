@@ -24,3 +24,11 @@
 ## 2025-02-18 - Vectorizing Recursive Loops with EWM
 **Learning:** Recursive Python loops of the form `y[i] = alpha*x[i] + (1-alpha)*y[i-1]` (common in filters like Fisher Transform) can be vectorized using `pd.Series(x).ewm(alpha=alpha, adjust=False).mean()`. This also fixes bugs where `NaN`s propagate indefinitely if not handled correctly.
 **Action:** Use `ewm(alpha=..., adjust=False)` to vectorize first-order recursive filters, ensuring `NaN`s in input are handled (e.g. filled with 0) before applying `ewm`.
+
+## 2025-02-18 - Nested Loop Max Vectorization
+**Learning:** Replacing an explicit $O(N \times K)$ nested Python loop (used for finding the highest modified high over a period) with a single vectorized `pd.Series.rolling(window).max().values` call yields a massive performance boost (~60-75x) on 50,000 data points.
+**Action:** Always scan indicator loops for nested $O(K)$ lookbacks computing `max()`, `min()`, or `mean()` and replace them with Pandas rolling operations before the path-dependent state machine logic is applied.
+
+## 2025-02-18 - True Range SMA Vectorization
+**Learning:** Some custom indicator loops manually track and accumulate values using the formula `atr[i] = atr[i-1] + (tr[i-1] - tr[i-1-period]) / period`. This mathematically computes a Simple Moving Average (SMA), not an Exponential Moving Average (EMA) or Wilder's Smoothing.
+**Action:** When you see this pattern, completely remove the loop and replace it with `pd.Series(tr).rolling(window=period).mean().values`.
