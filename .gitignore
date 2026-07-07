@@ -25,3 +25,4 @@ node_runtime/
 .auto-claude/
 .coverage
 .pytest_cache/
+venv/
